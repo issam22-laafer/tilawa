@@ -1,0 +1,248 @@
+import React, { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { FaPlayCircle, FaPauseCircle, FaStepBackward, FaStepForward } from "react-icons/fa";
+
+export default function Sorah() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [sorahname, setsorahname] = useState("");
+  const [sorah, setSorah] = useState([]);
+  const [audios, setAudios] = useState([]);
+  const [durations, setDurations] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [wasEnded, setWasEnded] = useState(false); // ⬅️ track if all ayahs ended
+
+  const audioRef = useRef(null);
+  const { id } = useParams();
+  const cleanSurahName = (name) => {
+    const diacriticsRegex =
+      /[\u064B-\u065F\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g;
+    return name
+      .replace(diacriticsRegex, "") // remove harakat
+    //   .replace(/^سورة\s*/, "") // remove "سورة" at beginning
+      .replace(/ٱ/g, "ا") // normalize ٱ to ا
+      .trim();
+  };
+  const cleanayah = (ayah) =>
+    ayah
+      .replace(/ٱ/g, "ا")
+      .replace(/ ۖ| ۗ|ۚ|ۛ/g, "")
+      .trim();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      try {
+        const [resp1, resp2] = await Promise.all([
+          fetch(`http://api.alquran.cloud/v1/surah/${id}/ar.asad`),
+          fetch(`http://api.alquran.cloud/v1/surah/${id}/ar.alafasy`),
+        ]);
+        const [json1, json2] = await Promise.all([resp1.json(), resp2.json()]);
+        setSorah(json1.data.ayahs);
+        setAudios(json2.data.ayahs);
+        setsorahname(json2.data.name);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchData();
+  }, [id]);
+
+  // Load durations
+  useEffect(() => {
+    if (audios.length < 1) return;
+    const temp = [];
+    let loaded = 0;
+    audios.forEach((a, i) => {
+      const aEl = new Audio(a.audio);
+      aEl.addEventListener("loadedmetadata", () => {
+        temp[i] = aEl.duration;
+        loaded += 1;
+        if (loaded === audios.length) setDurations(temp);
+      });
+    });
+  }, [audios]);
+
+  // Handle play/pause logic
+  const handlePlay = (idx) => {
+    // If we're clicking the already selected ayah
+    if (idx === currentIndex) {
+      if (audioRef.current.paused) {
+        audioRef.current.play();
+        setIsPlaying(true);
+      } else {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    } else {
+      // New ayah: load its src, reset time, play
+      audioRef.current.src = audios[idx].audio;
+      audioRef.current.currentTime = 0;
+      audioRef.current.play();
+      setCurrentIndex(idx);
+      setIsPlaying(true);
+      setWasEnded(false);
+    }
+  };
+
+  const handleGlobalPlayPause = () => {
+    // Replay from start if all finished
+    if (wasEnded) {
+      const firstAudio = audios[0];
+      if (firstAudio) {
+        audioRef.current.src = firstAudio.audio;
+        audioRef.current.currentTime = 0;
+        audioRef.current.play();
+        setCurrentIndex(0);
+        setIsPlaying(true);
+        setWasEnded(false);
+      }
+      return;
+    }
+
+    if (currentIndex === null) {
+      // First time play
+      audioRef.current.src = audios[0].audio;
+      audioRef.current.play();
+      setCurrentIndex(0);
+      setIsPlaying(true);
+    } else {
+      if (audioRef.current.paused) {
+        audioRef.current.play();
+        setIsPlaying(true);
+      } else {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentIndex === null || currentIndex === 0) return;
+    
+    const prevIndex = currentIndex - 1;
+    audioRef.current.src = audios[prevIndex].audio;
+    audioRef.current.currentTime = 0;
+    audioRef.current.play();
+    setCurrentIndex(prevIndex);
+    setIsPlaying(true);
+    setWasEnded(false);
+  };
+
+  const handleNext = () => {
+    if (currentIndex === null || currentIndex >= audios.length - 1) return;
+    
+    const nextIndex = currentIndex + 1;
+    audioRef.current.src = audios[nextIndex].audio;
+    audioRef.current.currentTime = 0;
+    audioRef.current.play();
+    setCurrentIndex(nextIndex);
+    setIsPlaying(true);
+    setWasEnded(false);
+  };
+
+  const handleEnded = () => {
+    if (currentIndex < audios.length - 1) {
+      const next = currentIndex + 1;
+      audioRef.current.src = audios[next].audio;
+      audioRef.current.play();
+      setCurrentIndex(next);
+    } else {
+      // Ended last ayah
+      setIsPlaying(false);
+      setWasEnded(true);
+      setCurrentIndex(null);
+    }
+  };
+
+  const totalTime = durations.reduce((a, b) => a + b, 0);
+  const timelineSegments = durations.map((d, i) => ({
+    widthPercent: (d / totalTime) * 100,
+    isActive: i === currentIndex,
+  }));
+
+  return (
+    <div className="min-h-screen text-white bg-black flex flex-col items-center pb-24">
+      <div className="mt-36 mb-10 font-bold md:text-4xl text-3xl ">
+        {sorahname}
+      </div>
+      {isLoading ? (
+        <div className="flex  gap-2 animate-bounce text-white">
+          <div className="w-5 h-5 rounded-full bg-white" />
+          <div className="w-5 h-5 rounded-full bg-white animation-delay-150" />
+          <div className="w-5 h-5 rounded-full bg-white animation-delay-300" />
+        </div>
+      ) : (
+        <div
+          dir="rtl"
+          className="max-w-7xl mb-36 w-full gap-12 px-4 md:text-3xl text-xl flex flex-col justify-center "
+        >
+          {sorah.map((ayah, i) => (
+            <div
+              key={ayah.number}
+              className="flex justify-between items-center border-b border-gray-700 py-4"
+            >
+              <p>{ayah.text}</p>
+              <button className="cursor-pointer" onClick={() => handlePlay(i)}>
+                {currentIndex === i && isPlaying ? (
+                  <FaPauseCircle size={36} />
+                ) : (
+                  <FaPlayCircle size={36} />
+                )}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Bottom fixed player with timeline */}
+      <div className="fixed max-w-7xl mx-auto rounded-lg bg-white bottom-0 left-0 right-0 text-black py-2 px-4 z-50">
+        <div className="flex justify-center items-center flex-col">
+          <div dir="rtl" className="w-full text-center mb-2 ">
+            {currentIndex !== null ? sorah[currentIndex]?.text : "-"}
+          </div>
+          <div className="flex items-center gap-2 ml-2">
+            <button 
+              onClick={handlePrevious}
+              disabled={currentIndex === null || currentIndex === 0}
+              className={`${currentIndex === null || currentIndex === 0 ? 'text-gray-400' : 'text-black hover:text-gray-600'}`}
+            >
+              <FaStepBackward size={24} />
+            </button>
+            <button onClick={handleGlobalPlayPause}>
+              {isPlaying ? (
+                <FaPauseCircle size={28} />
+              ) : (
+                <FaPlayCircle size={28} />
+              )}
+            </button>
+            <button 
+              onClick={handleNext}
+              disabled={currentIndex === null || currentIndex >= audios.length - 1}
+              className={`${currentIndex === null || currentIndex >= audios.length - 1 ? 'text-gray-400' : 'text-black hover:text-gray-600'}`}
+            >
+              <FaStepForward size={24} />
+            </button>
+          </div>
+        </div>
+        <div className="relative h-2 mt-2 bg-gray-700 rounded">
+          <div className="absolute inset-0 flex">
+            {timelineSegments.map((seg, i) => (
+              <div
+                key={i}
+                className={`h-full ${
+                  seg.isActive ? "bg-black" : "bg-gray-500"
+                }`}
+                style={{ width: `${seg.widthPercent}%` }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <audio ref={audioRef} onEnded={handleEnded} />
+    </div>
+  );
+}
