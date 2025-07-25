@@ -8,8 +8,8 @@ const cleanSurahName = (name) => {
     /[\u064B-\u065F\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g;
   return name
     .replace(diacriticsRegex, "") // remove harakat
-    .replace(/^سورة\s*/, "")     // remove "سورة" at beginning
-    .replace(/ٱ/g, "ا")           // normalize ٱ to ا
+    .replace(/^سورة\s*/, "") // remove "سورة" at beginning
+    .replace(/ٱ/g, "ا") // normalize ٱ to ا
     .trim();
 };
 
@@ -36,14 +36,16 @@ export default function Quran() {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const response = await fetch("http://api.alquran.cloud/v1/quran/ar.asad");
+        const response = await fetch(
+          "http://api.alquran.cloud/v1/quran/ar.asad"
+        );
         const result = await response.json();
 
         const cleanedSurahs = result.data.surahs.map((surah) => ({
           ...surah,
           cleanedName: cleanSurahName(surah.name),
         }));
-        
+
         setSowar(cleanedSurahs);
       } catch (error) {
         console.log("Error while fetching data from API:", error);
@@ -71,8 +73,11 @@ export default function Quran() {
   );
 
   return (
-    <div className="min-h-screen bg-black/[0.96] flex flex-col justify-start items-center">
-      <PlaceholdersAndVanishInputDemo onChange={handleChange} onSubmit={onSubmit} />
+    <div className="min-h-screen  bg-[#1f2125] flex flex-col justify-start items-center">
+      <PlaceholdersAndVanishInputDemo
+        onChange={handleChange}
+        onSubmit={onSubmit}
+      />
 
       {isLoading ? (
         <div className="flex gap-2 mt-8">
@@ -84,15 +89,15 @@ export default function Quran() {
         <div className="w-full max-w-7xl mx-auto my-10 flex-row-reverse justify-center items-center flex flex-wrap">
           {filteredSowar.map((sorah) => (
             <Link
-            to={`/sorah/${sorah.number}`}
+              to={`/sorah/${sorah.number}`}
               key={sorah.number}
               dir="rtl"
-              className="m-3 sm:w-80 w-full border border-white p-4 rounded-md outline-1 outline-amber-50 flex items-center justify-between"
+              className=" group m-3 sm:w-80 w-full border border-white p-4 rounded-md outline-1 hover:text-blue-400 text-white outline-amber-50 flex items-center justify-between"
             >
-              <div id="quran" className="text-white text-xl font-bold">
+              <div id="quran" className=" text-xl font-bold">
                 {sorah.name}
               </div>
-              <div className="text-white flex flex-col justify-center items-center ">
+              <div className=" flex flex-col justify-center items-center ">
                 {sorah.revelationType === "Meccan" ? "مكية" : "مدنية"}
                 <span className="text-xs">
                   {sorah.ayahs.length}
@@ -101,8 +106,8 @@ export default function Quran() {
                   </span>
                 </span>
               </div>
-              <div className="h-10 w-10 flex items-center justify-center border-2 rounded-lg bg-white border-amber-50 rotate-45">
-                <span className="text-black font-bold -rotate-45">
+              <div className="h-10 w-10 flex items-center justify-center group-hover:bg-blue-400  border-2 rounded-lg bg-white border-amber-50 rotate-45">
+                <span className="text-black  group-hover:text-white font-bold -rotate-45">
                   {sorah.number}
                 </span>
               </div>

@@ -9,13 +9,17 @@ import {
   FaBookOpen,
   FaListUl,
 } from "react-icons/fa";
-
+import { IoCloseCircleSharp } from "react-icons/io5";
+import { PiTranslateFill } from "react-icons/pi";
 export default function Sorah() {
   const [isLoading, setIsLoading] = useState(true);
   const [sorahname, setsorahname] = useState("");
   const [sorah, setSorah] = useState([]);
   const [viewMode, setviewMode] = useState("List");
   const [audios, setAudios] = useState([]);
+  const [translationopen, settranslationopen] = useState(false);
+  const [translationtext, settranslationtext] = useState("");
+
   const [durations, setDurations] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -23,17 +27,17 @@ export default function Sorah() {
 
   const audioRef = useRef(null);
   const { id } = useParams();
-  const cleanSurahName = (name) => {
-    const diacriticsRegex =
-      /[\u064B-\u065F\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g;
-    return (
-      name
-        .replace(diacriticsRegex, "") // remove harakat
-        //   .replace(/^سورة\s*/, "") // remove "سورة" at beginning
-        .replace(/ٱ/g, "ا") // normalize ٱ to ا
-        .trim()
-    );
-  };
+  // const cleanSurahName = (name) => {
+  //   const diacriticsRegex =
+  //     /[\u064B-\u065F\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g;
+  //   return (
+  //     name
+  //       .replace(diacriticsRegex, "") // remove harakat
+  //       //   .replace(/^سورة\s*/, "") // remove "سورة" at beginning
+  //       .replace(/ٱ/g, "ا") // normalize ٱ to ا
+  //       .trim()
+  //   );
+  // };
 
   function getAyahNumberSymbol(number) {
     const symbols = {};
@@ -57,11 +61,38 @@ export default function Sorah() {
     return `﴿${arabicDigits}﴾`;
   }
 
-  const cleanayah = (ayah) =>
-    ayah
-      .replace(/ٱ/g, "ا")
-      .replace(/ ۖ| ۗ|ۚ|ۛ/g, "")
-      .trim();
+  // const cleanayah = (ayah) =>
+  //   ayah
+  //     .replace(/ٱ/g, "ا")
+  //     .replace(/ ۖ| ۗ|ۚ|ۛ/g, "")
+  //     .trim();
+
+  const opentranslation = (id, number) => {
+    const fetchData = async () => {
+      // setIsLoading(true);
+      try {
+        const response = await fetch(
+          `https://api.alquran.cloud/v1/ayah/${id}:${number}/en.asad`
+        );
+        const result = await response.json();
+
+        // const cleanedSurahs = result.data.surahs.map((surah) => ({
+        //   ...surah,
+        //   cleanedName: cleanSurahName(surah.name),
+        // }));
+        settranslationtext(result.data.text);
+        settranslationopen(true);
+
+        setSowar(cleanedSurahs);
+      } catch (error) {
+        console.log("Error while fetching data from API:", error);
+      } finally {
+        // setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -198,24 +229,42 @@ export default function Sorah() {
   }));
 
   return (
-    <div className="min-h-screen text-white bg-black flex flex-col items-center pb-24">
+    <div className="min-h-screen text-white  bg-[#1f2125] flex flex-col items-center pb-24">
+      {translationopen && (
+        <div className="fixed flex justify-center items-center top-0 h-screen w-screen bg-black/70 z-[9999] ">
+          <div className="relative flex gap-10 flex-col justify-center items-center w-full max-w-7xl bg-[#1f2125] p-4 rounded-lg text-center">
+            <IoCloseCircleSharp
+              onClick={() => {
+                settranslationopen(false);
+              }}
+              className="absolute  -top-3 cursor-pointer -right-3 hover:text-red-400 md:text-3xl text-2xl"
+            />
+            <span className="md:text-xl text-md">{translationtext}</span>
+            <span className="text-blue-400 text-md ">Muhammad Asad's translation</span>
+          </div>
+        </div>
+      )}
       <div
         id="quran"
-        className="mt-36 mb-10 font-bold md:text-4xl max-w-7xl mx-auto w-full text-3xl flex flex-col justify-center items-center"
+        className="mt-32 mb-10 font-bold md:text-4xl max-w-7xl p-4 mx-auto  w-full text-3xl flex  border-b border-white  justify-between items-center"
       >
         {sorahname}
-        <div className="flex justify-center mt-10  border-b border-white pb-4 gap-6 items-center w-full">
+        <div className="flex justify-center mt-10   pb-4 gap-6 items-center ">
           <FaBookOpen
+            className={`${
+              viewMode == "Book" ? "text-blue-400" : "text-white"
+            } cursor-pointer md:text-3xl  hover:text-gray-300 text-2xl`}
             onClick={() => {
               setviewMode("Book");
             }}
-            className="cursor-pointer md:text-4xl text-white hover:text-gray-300 text-3xl"
           />
           <FaListUl
+            className={`${
+              viewMode == "List" ? "text-blue-400" : "text-white"
+            } cursor-pointer md:text-3xl  hover:text-gray-300 text-2xl`}
             onClick={() => {
               setviewMode("List");
             }}
-            className="cursor-pointer md:text-4xl text-white hover:text-gray-300 text-3xl"
           />
         </div>
       </div>
@@ -236,7 +285,14 @@ export default function Sorah() {
               key={i}
               className="flex justify-between items-center border-b border-gray-700 py-4"
             >
-              <p>
+              <p
+                onClick={() => handlePlay(i)}
+                className={`${
+                  currentIndex === i && isPlaying
+                    ? "text-blue-400"
+                    : "text-white"
+                } cursor-pointer`}
+              >
                 {ayah.text} <span>{getAyahNumberSymbol(i + 1)}</span>
               </p>
               <div className="flex flex-col gap-2 justify-center items-center">
@@ -245,29 +301,45 @@ export default function Sorah() {
                   onClick={() => handlePlay(i)}
                 >
                   {currentIndex === i && isPlaying ? (
-                    <FaPauseCircle size={36} />
+                    <FaPauseCircle className="md:text-3xl text-2xl text-blue-400" />
                   ) : (
-                    <FaPlayCircle size={36} />
+                    <FaPlayCircle className="md:text-3xl text-2xl" />
                   )}
                 </button>
 
                 <a
-                  className="mr-3 rounded-full"
+                  className="mr-3 rounded-full "
                   href={`http://localhost:3000/download-image?id=${id}&number=${
                     i + 1
                   }`}
                 >
-                  <FaImage size={36} />
+                  <FaImage className="md:text-3xl text-2xl" />
                 </a>
+                <PiTranslateFill
+                  onClick={() => {
+                    opentranslation(id, i + 1);
+                  }}
+                  className="mr-3 rounded-full md:text-3xl text-2xl"
+                />
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div dir="rtl" className="max-w-7xl md:text-3xl text-xl leading-[4rem] mx-auto text-right p-4">
+        <div
+          dir="rtl"
+          className="max-w-7xl md:text-3xl text-xl leading-[4rem] mx-auto text-right p-4"
+        >
           {sorah.map((ayah, i) => (
-            <span id="quran" key={i} className="">
-              {ayah.text} <span>{getAyahNumberSymbol(i + 1)}</span> {" "}
+            <span
+              id="quran"
+              key={i}
+              onClick={() => handlePlay(i)}
+              className={`${
+                currentIndex === i && isPlaying ? "text-blue-400" : "text-white"
+              } cursor-pointer`}
+            >
+              {ayah.text} <span>{getAyahNumberSymbol(i + 1)}</span>{" "}
             </span>
           ))}
         </div>
@@ -302,13 +374,13 @@ export default function Sorah() {
                   : "text-black hover:text-gray-600"
               } cursor-pointer`}
             >
-              <FaStepBackward size={22} />
+              <FaStepBackward className="md:text-3xl text-2xl" />
             </button>
             <button className="cursor-pointer" onClick={handleGlobalPlayPause}>
               {isPlaying ? (
-                <FaPauseCircle size={38} />
+                <FaPauseCircle className="md:text-4xl text-3xl" />
               ) : (
-                <FaPlayCircle size={38} />
+                <FaPlayCircle className="md:text-4xl text-3xl" />
               )}
             </button>
             <button
@@ -322,7 +394,7 @@ export default function Sorah() {
                   : "text-black hover:text-gray-600"
               } cursor-pointer`}
             >
-              <FaStepForward size={22} />
+              <FaStepForward className="md:text-3xl text-2xl" />
             </button>
           </div>
         </div>

@@ -6,7 +6,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 z-50 w-full bg-black/80 backdrop-blur-xl text-white px-4 py-3">
+    <nav className="fixed top-0 z-50 w-full  bg-[#1f2125] backdrop-blur-xl text-white px-4 py-3">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
         {/* Logo */}
         <div className="text-3xl font-bold">تلاوة</div>
