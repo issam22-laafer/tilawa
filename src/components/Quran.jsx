@@ -89,7 +89,7 @@ export default function Quran() {
               dir="rtl"
               className="m-3 sm:w-80 w-full border border-white p-4 rounded-md outline-1 outline-amber-50 flex items-center justify-between"
             >
-              <div className="text-white text-xl font-bold">
+              <div id="quran" className="text-white text-xl font-bold">
                 {sorah.name}
               </div>
               <div className="text-white flex flex-col justify-center items-center ">
