@@ -11,6 +11,8 @@ import {
 } from "react-icons/fa";
 import { IoCloseCircleSharp } from "react-icons/io5";
 import { PiTranslateFill } from "react-icons/pi";
+import { TbDeviceUnknownFilled } from "react-icons/tb";
+
 export default function Sorah() {
   const [isLoading, setIsLoading] = useState(true);
   const [sorahname, setsorahname] = useState("");
@@ -21,8 +23,9 @@ export default function Sorah() {
   const [audios, setAudios] = useState([]);
   const [translationopen, settranslationopen] = useState(false);
   const [translationoriginaltext, settranslationoriginaltext] = useState(false);
-
   const [translationtext, settranslationtext] = useState("");
+
+  const [tafssiropen, settafssiropen] = useState(false);
 
   const [durations, setDurations] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(null);
@@ -72,6 +75,34 @@ export default function Sorah() {
   //     .trim();
 
   const opentranslation = (id, number, originaltext) => {
+    const fetchData = async () => {
+      // setIsLoading(true);
+      try {
+        const response = await fetch(
+          `https://api.alquran.cloud/v1/ayah/${id}:${number}/en.asad`
+        );
+        const result = await response.json();
+
+        // const cleanedSurahs = result.data.surahs.map((surah) => ({
+        //   ...surah,
+        //   cleanedName: cleanSurahName(surah.name),
+        // }));
+        settranslationoriginaltext(originaltext);
+        settranslationtext(result.data.text);
+        settranslationopen(true);
+
+        setSowar(cleanedSurahs);
+      } catch (error) {
+        console.log("Error while fetching data from API:", error);
+      } finally {
+        // setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  };
+
+  const opentafsir = (id, number, originaltext) => {
     const fetchData = async () => {
       // setIsLoading(true);
       try {
@@ -236,25 +267,45 @@ export default function Sorah() {
 
   return (
     <div className="min-h-screen text-white  bg-[#1f2125] flex flex-col items-center pb-24">
-   {translationopen && (
-  <div className="fixed flex justify-center items-center top-0 left-0 w-screen h-screen p-6 bg-black/70 z-[9999]">
-    <div className="relative w-full max-w-7xl max-h-[calc(100vh-3rem)] bg-[#1f2125] p-4 rounded-lg text-center ">
-      <IoCloseCircleSharp
-        onClick={() => settranslationopen(false)}
-        className="absolute -top-3 -right-3 cursor-pointer z-[9999] hover:text-red-400 md:text-3xl text-2xl"
-      />
-      <div className="overflow-y-auto max-h-[calc(100vh-6rem)] px-4 py-2 flex flex-col gap-10 items-center">
-        <span id="quran" className="md:text-xl text-md">
-          {translationoriginaltext}
-        </span>
-        <span className="md:text-xl text-md">{translationtext}</span>
-        <span className="text-blue-400 text-md">
-          Muhammad Asad's translation
-        </span>
-      </div>
-    </div>
-  </div>
-)}
+      {translationopen && (
+        <div className="fixed flex justify-center items-center top-0 left-0 w-screen h-screen p-6 bg-black/70 z-[9999]">
+          <div className="relative w-full  max-w-7xl max-h-[calc(100vh-3rem)] bg-[#1f2125] p-4 rounded-lg text-center ">
+            <IoCloseCircleSharp
+              onClick={() => settranslationopen(false)}
+              className="absolute -top-3  -right-3 cursor-pointer z-[9999] hover:text-red-400 md:text-3xl text-2xl"
+            />
+            <div className="overflow-y-auto custom-scrollbar   max-h-[calc(100vh-6rem)] px-4 py-2 flex flex-col gap-10 items-center">
+              <span id="quran" className="md:text-xl text-md">
+                {translationoriginaltext}
+              </span>
+              <span className="md:text-xl text-md">{translationtext}</span>
+              <span className="text-blue-400 text-md">
+                Muhammad Asad's translation
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tafssiropen && (
+        <div className="fixed flex justify-center items-center top-0 left-0 w-screen h-screen p-6 bg-black/70 z-[9999]">
+          <div className="relative w-full  max-w-7xl max-h-[calc(100vh-3rem)] bg-[#1f2125] p-4 rounded-lg text-center ">
+            <IoCloseCircleSharp
+              onClick={() => settranslationopen(false)}
+              className="absolute -top-3  -right-3 cursor-pointer z-[9999] hover:text-red-400 md:text-3xl text-2xl"
+            />
+            <div className="overflow-y-auto custom-scrollbar   max-h-[calc(100vh-6rem)] px-4 py-2 flex flex-col gap-10 items-center">
+              <span id="quran" className="md:text-xl text-md">
+                {translationoriginaltext}
+              </span>
+              <span className="md:text-xl text-md">{translationtext}</span>
+              <span className="text-blue-400 text-md">
+                Muhammad Asad's translation
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div
         id="quran"
@@ -321,7 +372,6 @@ export default function Sorah() {
                     <FaPlayCircle className="md:text-2xl text-xl" />
                   )}
                 </button>
-
                 <a
                   className="mr-3 rounded-full "
                   href={`http://localhost:3000/download-image?id=${id}&number=${
@@ -334,7 +384,13 @@ export default function Sorah() {
                   onClick={() => {
                     opentranslation(id, i + 1, ayah.text);
                   }}
-                  className="mr-3 rounded-full md:text-2xl text-xl"
+                  className="mr-3 cursor-pointer  rounded-full md:text-2xl text-xl"
+                />
+                <TbDeviceUnknownFilled
+                  onClick={() => {
+                    opentafsir(id, i + 1, ayah.text);
+                  }}
+                  className="mr-3 cursor-pointer  rounded-full md:text-2xl text-xl"
                 />
               </div>
             </div>

@@ -56,3 +56,22 @@
 {
   font-family: "ayatnumber";
 } */
+
+/* In your main CSS file or a dedicated CSS file imported into your project */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px; /* Width of the scrollbar */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1; /* Color of the scrollbar track */
+  border-radius: 10px; /* Rounded corners for the track */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: oklch(50.952% 0.13924 254.452); /* Color of the scrollbar thumb */
+  border-radius: 10px; /* Rounded corners for the thumb */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: oklch(70.7% 0.165 254.624)  ; /* Color of the thumb on hover */
+}
