@@ -94,8 +94,12 @@ export default function Quran() {
               dir="rtl"
               className=" group m-3 sm:w-80 w-full border border-white p-4 rounded-md outline-1 hover:text-blue-400 text-white outline-amber-50 flex items-center justify-between"
             >
-              <div id="quran" className=" text-xl font-bold">
-                {sorah.name}
+              <div
+                id="quran"
+                className=" text-xl flex flex-col justify-center items-start font-bold"
+              >
+                <span>{sorah.name}</span>
+                <span className="text-sm">{sorah.englishName}</span>
               </div>
               <div className=" flex flex-col justify-center items-center ">
                 {sorah.revelationType === "Meccan" ? "مكية" : "مدنية"}

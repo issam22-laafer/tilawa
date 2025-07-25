@@ -14,10 +14,14 @@ import { PiTranslateFill } from "react-icons/pi";
 export default function Sorah() {
   const [isLoading, setIsLoading] = useState(true);
   const [sorahname, setsorahname] = useState("");
+  const [sorahenglishname, setsorahenglishname] = useState("");
+
   const [sorah, setSorah] = useState([]);
   const [viewMode, setviewMode] = useState("List");
   const [audios, setAudios] = useState([]);
   const [translationopen, settranslationopen] = useState(false);
+  const [translationoriginaltext, settranslationoriginaltext] = useState(false);
+
   const [translationtext, settranslationtext] = useState("");
 
   const [durations, setDurations] = useState([]);
@@ -67,7 +71,7 @@ export default function Sorah() {
   //     .replace(/ ۖ| ۗ|ۚ|ۛ/g, "")
   //     .trim();
 
-  const opentranslation = (id, number) => {
+  const opentranslation = (id, number, originaltext) => {
     const fetchData = async () => {
       // setIsLoading(true);
       try {
@@ -80,6 +84,7 @@ export default function Sorah() {
         //   ...surah,
         //   cleanedName: cleanSurahName(surah.name),
         // }));
+        settranslationoriginaltext(originaltext);
         settranslationtext(result.data.text);
         settranslationopen(true);
 
@@ -106,6 +111,7 @@ export default function Sorah() {
         setSorah(json1.data.ayahs);
         setAudios(json2.data.ayahs);
         setsorahname(json2.data.name);
+        setsorahenglishname(json2.data.englishName);
       } catch (e) {
         console.error(e);
       } finally {
@@ -230,30 +236,39 @@ export default function Sorah() {
 
   return (
     <div className="min-h-screen text-white  bg-[#1f2125] flex flex-col items-center pb-24">
-      {translationopen && (
-        <div className="fixed flex justify-center items-center top-0 h-screen w-screen bg-black/70 z-[9999] ">
-          <div className="relative flex gap-10 flex-col justify-center items-center w-full max-w-7xl bg-[#1f2125] p-4 rounded-lg text-center">
-            <IoCloseCircleSharp
-              onClick={() => {
-                settranslationopen(false);
-              }}
-              className="absolute  -top-3 cursor-pointer -right-3 hover:text-red-400 md:text-3xl text-2xl"
-            />
-            <span className="md:text-xl text-md">{translationtext}</span>
-            <span className="text-blue-400 text-md ">Muhammad Asad's translation</span>
-          </div>
-        </div>
-      )}
+   {translationopen && (
+  <div className="fixed flex justify-center items-center top-0 left-0 w-screen h-screen p-6 bg-black/70 z-[9999]">
+    <div className="relative w-full max-w-7xl max-h-[calc(100vh-3rem)] bg-[#1f2125] p-4 rounded-lg text-center ">
+      <IoCloseCircleSharp
+        onClick={() => settranslationopen(false)}
+        className="absolute -top-3 -right-3 cursor-pointer z-[9999] hover:text-red-400 md:text-3xl text-2xl"
+      />
+      <div className="overflow-y-auto max-h-[calc(100vh-6rem)] px-4 py-2 flex flex-col gap-10 items-center">
+        <span id="quran" className="md:text-xl text-md">
+          {translationoriginaltext}
+        </span>
+        <span className="md:text-xl text-md">{translationtext}</span>
+        <span className="text-blue-400 text-md">
+          Muhammad Asad's translation
+        </span>
+      </div>
+    </div>
+  </div>
+)}
+
       <div
         id="quran"
-        className="mt-32 mb-10 font-bold md:text-4xl max-w-7xl p-4 mx-auto  w-full text-3xl flex  border-b border-white  justify-between items-center"
+        className="md:mt-32 mt-24 mb-10 font-bold md:text-3xl max-w-7xl p-4 mx-auto  w-full text-2xl flex  border-b border-white  justify-between items-center"
       >
-        {sorahname}
-        <div className="flex justify-center mt-10   pb-4 gap-6 items-center ">
+        <div className="flex flex-col h-full justify-center gap-2 items-end">
+          <span> {sorahname}</span>
+          <span className="text-xl"> {sorahenglishname}</span>
+        </div>
+        <div className="flex justify-center gap-6 items-center ">
           <FaBookOpen
             className={`${
               viewMode == "Book" ? "text-blue-400" : "text-white"
-            } cursor-pointer md:text-3xl  hover:text-gray-300 text-2xl`}
+            } cursor-pointer md:text-2xl  hover:text-gray-300 text-xl`}
             onClick={() => {
               setviewMode("Book");
             }}
@@ -261,7 +276,7 @@ export default function Sorah() {
           <FaListUl
             className={`${
               viewMode == "List" ? "text-blue-400" : "text-white"
-            } cursor-pointer md:text-3xl  hover:text-gray-300 text-2xl`}
+            } cursor-pointer md:text-2xl text-xl  hover:text-gray-300 `}
             onClick={() => {
               setviewMode("List");
             }}
@@ -301,9 +316,9 @@ export default function Sorah() {
                   onClick={() => handlePlay(i)}
                 >
                   {currentIndex === i && isPlaying ? (
-                    <FaPauseCircle className="md:text-3xl text-2xl text-blue-400" />
+                    <FaPauseCircle className="md:text-2xl text-xl text-blue-400" />
                   ) : (
-                    <FaPlayCircle className="md:text-3xl text-2xl" />
+                    <FaPlayCircle className="md:text-2xl text-xl" />
                   )}
                 </button>
 
@@ -313,13 +328,13 @@ export default function Sorah() {
                     i + 1
                   }`}
                 >
-                  <FaImage className="md:text-3xl text-2xl" />
+                  <FaImage className="md:text-2xl text-xl" />
                 </a>
                 <PiTranslateFill
                   onClick={() => {
-                    opentranslation(id, i + 1);
+                    opentranslation(id, i + 1, ayah.text);
                   }}
-                  className="mr-3 rounded-full md:text-3xl text-2xl"
+                  className="mr-3 rounded-full md:text-2xl text-xl"
                 />
               </div>
             </div>
@@ -374,13 +389,13 @@ export default function Sorah() {
                   : "text-black hover:text-gray-600"
               } cursor-pointer`}
             >
-              <FaStepBackward className="md:text-3xl text-2xl" />
+              <FaStepBackward className="md:text-2xl text-xl" />
             </button>
             <button className="cursor-pointer" onClick={handleGlobalPlayPause}>
               {isPlaying ? (
-                <FaPauseCircle className="md:text-4xl text-3xl" />
+                <FaPauseCircle className="md:text-3xl text-2xl" />
               ) : (
-                <FaPlayCircle className="md:text-4xl text-3xl" />
+                <FaPlayCircle className="md:text-3xl text-2xl" />
               )}
             </button>
             <button
@@ -394,7 +409,7 @@ export default function Sorah() {
                   : "text-black hover:text-gray-600"
               } cursor-pointer`}
             >
-              <FaStepForward className="md:text-3xl text-2xl" />
+              <FaStepForward className="md:text-2xl text-xl" />
             </button>
           </div>
         </div>
