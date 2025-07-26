@@ -13,7 +13,7 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex space-x-6 font-bold">
-          <Link to="#" className="hover:text-gray-100 hover:no-underline underline">أوقات الصلاة</Link>
+          <Link to="/PrayerTimesApp" className="hover:text-gray-100 hover:no-underline underline">أوقات الصلاة</Link>
           <Link to="/quran" className="hover:text-gray-100 hover:no-underline underline">القرآن الكريم</Link>
           <Link to="/" className="hover:text-gray-100 hover:no-underline underline">الرئسية</Link>
         </div>
@@ -38,7 +38,7 @@ export default function Navbar() {
         <div className="md:hidden p-2 transition duration-150 ease-in-out flex flex-col justify-center items-center text-white font-bold mt-2 space-y-2 bg-black/80 backdrop-blur-xl border border-gray-100 rounded-md">
           <Link to="/" className="hover:text-gray-100 hover:no-underline underline">الرئسية</Link>
           <Link to="/quran" className="block hover:text-gray-100 hover:no-underline underline">القرآن الكريم</Link>
-          <Link to="#" className="block hover:text-gray-100 hover:no-underline underline">أوقات الصلاة</Link>
+          <Link to="/PrayerTimesApp" className="block hover:text-gray-100 hover:no-underline underline">أوقات الصلاة</Link>
         </div>
       )}
     </nav>

@@ -8,6 +8,7 @@ import { div } from "motion/react-client";
 import Navbar from "./components/Navbar";
 import Quran from "./components/Quran";
 import Sorah from "./components/Sorah";
+import PrayerTimesApp from "./components/PrayerTime";
 function App() {
   return (
     <div>
@@ -16,6 +17,7 @@ function App() {
         <Route path="/" element={<SpotlightPreview />} />
         <Route path="/quran" element={<Quran />} />
         <Route path="/sorah/:id" element={<Sorah />} />
+        <Route path="/PrayerTimesApp" element={<PrayerTimesApp />} />
       </Routes>
       {/* <SpotlightPreview /> */}
     </div>
