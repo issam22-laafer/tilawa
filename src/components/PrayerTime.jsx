@@ -605,19 +605,15 @@ const PrayerTimesApp = () => {
 
   if (loadingLocation) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center space-y-6">
-          <div className="relative">
-            <div className="w-20 h-20 rounded-full border-4 border-emerald-200 border-t-emerald-500 animate-spin"></div>
-            <div className="absolute inset-0 w-20 h-20 rounded-full border-4 border-transparent border-r-amber-400 animate-spin"></div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center space-y-6 w-full flex flex-col justify-center items-center">
+          <div className="relative mx-auto">
+            <div className="w-20 h-20 rounded-full border-4 border-blue-200 border-t-blue-500 animate-spin"></div>
+            <div className="absolute inset-0 w-20 h-20 rounded-full border-4 border-transparent border-r-blue-700 animate-spin"></div>
           </div>
           <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-white">
-              Detecting Your Location
-            </h3>
-            <p className="text-slate-300">
-              Setting up prayer times for your area...
-            </p>
+            <h3 className="text-2xl font-bold text-white">تحديد موقعك</h3>
+            <p className="text-slate-300">إعداد أوقات الصلاة لمنطقتك...</p>
           </div>
         </div>
       </div>
@@ -625,31 +621,32 @@ const PrayerTimesApp = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br bg-[#1f2125]">
       {/* Floating orbs background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
+      {/* <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute top-1/2 right-1/3 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl animate-pulse"></div>
-      </div>
+      </div> */}
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 py-8">
+      <div className="relative  z-10 max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-12 mt-28">
           <div className="relative inline-block">
-            <h1 className="text-6xl font-bold bg-gradient-to-r from-emerald-400 via-amber-400 to-purple-400 bg-clip-text text-transparent mb-4">
-              Prayer Times
+            <h1 className="md:text-6xl text-4xl font-bold text-white bg-clip-text mb-4">
+              أوقات الصلاة
             </h1>
-            <div className="absolute -inset-1 bg-gradient-to-r from-emerald-600 via-amber-600 to-purple-600 rounded-lg blur opacity-20"></div>
+            {/* <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 via-amber-600 to-purple-600 rounded-lg blur opacity-20"></div> */}
           </div>
-          <p className="text-xl text-slate-300 mb-6">
+          {/* <p className="text-xl text-slate-300 mb-6">
             Precise Islamic prayer times with intelligent location detection
-          </p>
+          </p> */}
+          <br />
           {userLocation && (
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 rounded-full backdrop-blur-sm border border-emerald-500/30">
-              <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
-              <span className="text-emerald-300 text-sm font-medium">
-                Location automatically detected
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 rounded-full backdrop-blur-sm border border-blue-500/30">
+              <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+              <span className="text-white text-sm font-medium">
+                تم اكتشاف الموقع تلقائيًا
               </span>
             </div>
           )}
@@ -662,17 +659,17 @@ const PrayerTimesApp = () => {
               {/* Country Selection */}
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-white font-semibold text-lg">
-                  <Globe className="w-5 h-5 text-emerald-400" />
-                  Country
+                  <Globe className="w-5 h-5 text-blue-400" />
+                  الدولة
                 </label>
                 <div className="relative">
                   <select
                     value={selectedCountry}
                     onChange={handleCountryChange}
-                    className="w-full p-4 rounded-2xl bg-slate-800/50 border border-slate-600/30 text-white backdrop-blur-sm focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition-all appearance-none cursor-pointer hover:bg-slate-800/70"
+                    className="w-full p-4 rounded-2xl bg-slate-800/50 border border-slate-600/30 text-white backdrop-blur-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all appearance-none cursor-pointer hover:bg-slate-800/70"
                   >
                     <option value="" className="bg-slate-800">
-                      Select Country
+                      إختر الدولة
                     </option>
                     {countries.map((country) => (
                       <option
@@ -691,18 +688,18 @@ const PrayerTimesApp = () => {
               {/* City Selection */}
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-white font-semibold text-lg">
-                  <MapPin className="w-5 h-5 text-amber-400" />
-                  City
+                  <MapPin className="w-5 h-5 text-blue-400" />
+                  المدينة
                 </label>
                 <div className="relative">
                   <select
                     value={selectedCity}
                     onChange={(e) => setSelectedCity(e.target.value)}
                     disabled={!selectedCountry}
-                    className="w-full p-4 rounded-2xl bg-slate-800/50 border border-slate-600/30 text-white backdrop-blur-sm focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all appearance-none cursor-pointer hover:bg-slate-800/70 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full p-4 rounded-2xl bg-slate-800/50 border border-slate-600/30 text-white backdrop-blur-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all appearance-none cursor-pointer hover:bg-slate-800/70 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="" className="bg-slate-800">
-                      Select City
+                      إختر المدينة
                     </option>
                     {cities.map((city) => (
                       <option key={city} value={city} className="bg-slate-800">
@@ -717,14 +714,14 @@ const PrayerTimesApp = () => {
               {/* Date Selection */}
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-white font-semibold text-lg">
-                  <Calendar className="w-5 h-5 text-purple-400" />
-                  Date
+                  <Calendar className="w-5 h-5 text-blue-400" />
+                  التاريخ
                 </label>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full p-4 rounded-2xl bg-slate-800/50 border border-slate-600/30 text-white backdrop-blur-sm focus:ring-2 focus:ring-purple-400 focus:border-purple-400 transition-all hover:bg-slate-800/70"
+                  className="w-full p-4 rounded-2xl bg-slate-800/50 border border-slate-600/30 text-white backdrop-blur-sm focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all hover:bg-slate-800/70"
                 />
               </div>
             </div>
@@ -735,11 +732,11 @@ const PrayerTimesApp = () => {
         {loading && (
           <div className="text-center py-16">
             <div className="relative inline-block">
-              <div className="w-16 h-16 rounded-full border-4 border-emerald-200 border-t-emerald-500 animate-spin"></div>
-              <div className="absolute inset-0 w-16 h-16 rounded-full border-4 border-transparent border-r-amber-400 animate-spin"></div>
+              <div className="w-16 h-16 rounded-full border-4 border-blue-200 border-t-blue-500 animate-spin"></div>
+              <div className="absolute inset-0 w-16 h-16 rounded-full border-4 border-transparent border-r-blue-400 animate-spin"></div>
             </div>
             <p className="text-slate-300 mt-4 text-lg">
-              Calculating precise prayer times...
+              حساب أوقات الصلاة بدقة...
             </p>
           </div>
         )}
@@ -755,7 +752,7 @@ const PrayerTimesApp = () => {
                 </h2>
                 <div className="flex flex-col md:flex-row items-center justify-center gap-4 text-slate-300">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-emerald-400" />
+                    <Calendar className="w-5 h-5 text-blue-400" />
                     <span className="text-lg">{prayerTimes.date.readable}</span>
                   </div>
                   <div className="hidden md:block w-1 h-1 bg-slate-500 rounded-full"></div>
@@ -782,8 +779,8 @@ const PrayerTimesApp = () => {
                   {userLocation && (
                     <>
                       <div className="hidden md:block w-1 h-1 bg-slate-500 rounded-full"></div>
-                      <span className="text-emerald-400">
-                        ✨ Auto-detected location
+                      <span className="text-blue-400">
+                        ✨ الموقع المُكتشف تلقائيًا
                       </span>
                     </>
                   )}
@@ -802,12 +799,12 @@ const PrayerTimesApp = () => {
                     key={key}
                     className={`relative overflow-hidden rounded-3xl backdrop-blur-xl border shadow-2xl transition-all duration-500 hover:scale-105 hover:shadow-3xl ${
                       isCurrentPrayer
-                        ? "bg-gradient-to-br from-emerald-500/20 to-amber-500/20 border-emerald-400/40 shadow-emerald-500/20"
+                        ? "bg-gradient-to-br from-blue-500/20 to-white/20 border-blue-400/40 shadow-blue-500/20"
                         : "bg-white/5 border-white/10 hover:bg-white/10"
                     }`}
                   >
                     {isCurrentPrayer && (
-                      <div className="absolute top-0 right-0 px-3 py-1 bg-emerald-500 text-white text-xs font-semibold rounded-bl-xl">
+                      <div className="absolute top-0 right-0 px-3 py-1 bg-blue-500 text-white text-xs font-semibold rounded-bl-xl">
                         CURRENT
                       </div>
                     )}
@@ -824,13 +821,24 @@ const PrayerTimesApp = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <h3 className="text-2xl font-bold text-white">{key}</h3>
+                        <h3 className="text-2xl font-bold text-white">
+                          {key === "Fajr"
+                            ? "الفجر"
+                            : key === "Sunrise"
+                            ? "الشروق"
+                            : key === "Dhuhr"
+                            ? "الظهر"
+                            : key === "Asr"
+                            ? "العصر"
+                            : key === "Maghrib"
+                            ? "المغرب"
+                            : key === "Isha"
+                            ? "العشاء"
+                            : ""}
+                        </h3>
                         <p className="text-4xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
                           {time}
                         </p>
-                        {key === "Sunrise" && (
-                          <p className="text-sm text-slate-400">Shuruk</p>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -840,33 +848,31 @@ const PrayerTimesApp = () => {
 
             {/* Additional Info */}
             <div className="backdrop-blur-xl bg-slate-800/20 rounded-3xl border border-white/10 shadow-2xl p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <Compass className="w-6 h-6 text-emerald-400" />
-                <h3 className="text-2xl font-bold text-white">
-                  Prayer Details
-                </h3>
+              <div dir="rtl" className="flex items-center gap-3 mb-6">
+                <Compass className="w-6 h-6 text-blue-400" />
+                <h3 className="text-2xl font-bold text-white">تفاصيل الصلاة</h3>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div dir="rtl" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="space-y-2">
                   <p className="text-slate-400 text-sm uppercase tracking-wide">
-                    Qibla Direction
+                    اتجاه القبلة
                   </p>
-                  <p className="text-2xl font-bold text-emerald-400">
+                  <p className="text-2xl font-bold text-blue-400">
                     {prayerTimes.meta.qibla_direction}°
                   </p>
                 </div>
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <p className="text-slate-400 text-sm uppercase tracking-wide">
-                    Calculation Method
+                    طريقة الحساب
                   </p>
                   <p className="text-white font-semibold">
                     {prayerTimes.meta.method}
                   </p>
-                </div>
+                </div> */}
                 <div className="space-y-2">
                   <p className="text-slate-400 text-sm uppercase tracking-wide">
-                    Timezone
+                    المنطقة الزمنية
                   </p>
                   <p className="text-white font-semibold">
                     {prayerTimes.meta.timezone}
@@ -874,20 +880,26 @@ const PrayerTimesApp = () => {
                 </div>
                 <div className="space-y-2">
                   <p className="text-slate-400 text-sm uppercase tracking-wide">
-                    Fajr Angle
+                    زاوية الفجر
                   </p>
                   <p className="text-white font-semibold">18°</p>
                 </div>
               </div>
 
-              <div className="mt-8 p-6 bg-gradient-to-r from-emerald-500/10 to-amber-500/10 rounded-2xl border border-emerald-500/20">
+              <div
+                dir="rtl"
+                className="mt-8 p-6 bg-gradient-to-r from-blue-500/10 to-amber-500/10 rounded-2xl border border-blue-500/20"
+              >
                 <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 w-2 h-2 bg-emerald-400 rounded-full mt-2"></div>
+                  <div className="flex-shrink-0 w-2 h-2 bg-blue-400 rounded-full mt-2"></div>
                   <p className="text-slate-300 leading-relaxed">
-                    Prayer times calculated using precise astronomical
+                    {/* Prayer times calculated using precise astronomical
                     algorithms with automatic location detection. Supports
                     Morocco and 15+ countries with major cities, ensuring
-                    accurate Islamic prayer schedules worldwide.
+                    accurate Islamic prayer schedules worldwide. */}
+                    أوقات الصلاة محسوبة باستخدام خوارزميات فلكية دقيقة مع تحديد
+                    تلقائي للموقع. يدعم التطبيق المغرب وأكثر من 15 دولة ذات مدن
+                    رئيسية، مما يضمن دقة مواعيد الصلاة الإسلامية حول العالم.
                   </p>
                 </div>
               </div>
@@ -896,14 +908,14 @@ const PrayerTimesApp = () => {
         )}
 
         {/* Welcome Screen for new users */}
-        {!prayerTimes && !loading && (
+        {/* {!prayerTimes && !loading && (
           <div className="backdrop-blur-xl bg-slate-800/20 rounded-3xl border border-white/10 shadow-2xl p-12 text-center">
             <div className="space-y-8">
               <div className="relative inline-block">
-                <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-emerald-500 to-amber-500 flex items-center justify-center shadow-2xl">
+                <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-blue-500 flex items-center justify-center shadow-2xl">
                   <Globe className="w-12 h-12 text-white" />
                 </div>
-                <div className="absolute -inset-1 bg-gradient-to-r from-emerald-600 to-amber-600 rounded-3xl blur opacity-20"></div>
+                <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-blue-600 rounded-3xl blur opacity-20"></div>
               </div>
 
               <div className="space-y-4">
@@ -918,7 +930,7 @@ const PrayerTimesApp = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                <div className="backdrop-blur-sm bg-emerald-500/10 p-6 rounded-2xl border border-emerald-500/20">
+                <div className="backdrop-blur-sm bg-blue-500/10 p-6 rounded-2xl border border-blue-500/20">
                   <div className="text-4xl mb-3">🇲🇦</div>
                   <h4 className="text-white font-bold text-lg mb-2">
                     Morocco Featured
@@ -950,7 +962,7 @@ const PrayerTimesApp = () => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );
