@@ -35,6 +35,9 @@ export default function Sorah() {
   const [tafsirsorahid, settafsirsorahid] = useState();
   const [tafsirayahid, settafsirayahid] = useState("");
 
+  const [readers, setreaders] = useState([]);
+  const [reader, setreader] = useState("ar.alafasy");
+
   const [durations, setDurations] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -121,21 +124,91 @@ export default function Sorah() {
     settafsiraya(originaltext);
     fetchtafsir(id, number, tafasirid);
   };
+
+  // const changereader = () => {
+  //   const fetchData = async () => {
+  //     setIsLoading(true);
+
+  //     try {
+  //       const response = await fetch(
+  //         `http://api.alquran.cloud/v1/surah/${id}/${reader}`
+  //       );
+  //       const result = await response.json();
+  //       console.log(result.data.ayahs)
+  //       setAudios(result.data.ayahs);
+
+  //     } catch (error) {
+  //       console.log("Error while fetching data from API:", error);
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+
+  //   fetchData();
+  // };
+  const changereader = (reader__) => {
+    const fetchData = async () => {
+      setIsLoading(true);
+
+      try {
+        const response = await fetch(
+          `http://api.alquran.cloud/v1/surah/${id}/${reader__}`
+        );
+        const result = await response.json();
+        const newAudios = result.data.ayahs;
+
+        setAudios(newAudios);
+
+        // Pause and reset current audio
+        if (audioRef.current) {
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+
+          // If a verse was playing, re-set the src to the new reader's version
+          if (currentIndex !== null && newAudios[currentIndex]) {
+            audioRef.current.src = newAudios[currentIndex].audio;
+
+            // Optional: autoplay after switching reader
+            // audioRef.current.play();
+            setIsPlaying(false);
+          } else {
+            audioRef.current.src = "";
+            setIsPlaying(false);
+          }
+        }
+
+        setWasEnded(false);
+      } catch (error) {
+        console.log("Error while fetching data from API:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
         // fetch surah & audio
-        const [resp1, resp2] = await Promise.all([
+        const [resp1, resp2, resp3] = await Promise.all([
           fetch(`http://api.alquran.cloud/v1/surah/${id}/ar.asad`),
-          fetch(`http://api.alquran.cloud/v1/surah/${id}/ar.alafasy`),
+          fetch(`http://api.alquran.cloud/v1/surah/${id}/${reader}`), //=================================================================
+          fetch(`https://api.alquran.cloud/v1/edition/format/audio`),
         ]);
-        const [json1, json2] = await Promise.all([resp1.json(), resp2.json()]);
+        const [json1, json2, json3] = await Promise.all([
+          resp1.json(),
+          resp2.json(),
+          resp3.json(),
+        ]);
         setSorah(json1.data.ayahs);
         setAudios(json2.data.ayahs);
         setsorahname(json2.data.name);
         setsorahenglishname(json2.data.englishName);
-
+        console.log(json3.data);
+        setreaders(json3.data);
         // ✅ fetch tafasir from proxy server
         const tafsirResponse = await fetch("http://localhost:3000/api/tafasir");
         const tafsirJson = await tafsirResponse.json();
@@ -402,6 +475,40 @@ export default function Sorah() {
       </div>
       {/* Quran section */}
 
+      {/* ================================================== */}
+      <div className="w-full max-w-7xl mx-auto flex justify-end items-start">
+        <div dir="rtl" className="flex gap-2 w-full px-4 justify-center items-start flex-col">
+          <span className="text-xl text-blue-400 md:text-2xl">إختر قارئك المفضل</span>
+
+          <select
+            onChange={(e) => {
+              setreader(e.target.value);
+              changereader(e.target.value);
+            }}
+            className=" border w-64 border-gray-300 py-2 outline-0 bg-[#1f2125] text-md rounded-lg  block  px-2.5 text-center"
+            name=""
+            id=""
+          >
+            {readers
+              .filter((reader) => reader.language == "ar")
+              .map((reader) =>
+                reader.identifier == "ar.alafasy" ? (
+                  <option
+                    key={reader.identifier}
+                    selected={true}
+                    value={reader.identifier}
+                  >
+                    {reader.name}
+                  </option>
+                ) : (
+                  <option key={reader.identifier} value={reader.identifier}>
+                    {reader.name}
+                  </option>
+                )
+              )}
+          </select>
+        </div>
+      </div>
       {isLoading ? (
         <div className="flex gap-2 mt-8">
           <div className="w-5 h-5 rounded-full animate-bounce bg-white"></div>
