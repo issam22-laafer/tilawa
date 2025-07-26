@@ -1,17 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-  FaPlayCircle,
-  FaPauseCircle,
-  FaStepBackward,
-  FaStepForward,
-  FaImage,
-  FaBookOpen,
-  FaListUl,
-} from "react-icons/fa";
+
 import { IoCloseCircleSharp } from "react-icons/io5";
-import { PiTranslateFill } from "react-icons/pi";
-import { TbDeviceUnknownFilled } from "react-icons/tb";
+
+import { CiPlay1, CiPause1, CiImageOn, CiBoxList } from "react-icons/ci";
+import {
+  PiSkipBackLight,
+  PiSkipForwardLight,
+  PiTranslateLight,
+  PiNotebookLight,
+  PiBookOpen,
+} from "react-icons/pi";
 
 export default function Sorah() {
   const [isLoading, setIsLoading] = useState(true);
@@ -21,11 +20,20 @@ export default function Sorah() {
   const [sorah, setSorah] = useState([]);
   const [viewMode, setviewMode] = useState("List");
   const [audios, setAudios] = useState([]);
+
   const [translationopen, settranslationopen] = useState(false);
   const [translationoriginaltext, settranslationoriginaltext] = useState(false);
   const [translationtext, settranslationtext] = useState("");
 
   const [tafssiropen, settafssiropen] = useState(false);
+  const [tafasir, settafasir] = useState([]);
+  const [tafasirlanguage, settafasirlanguage] = useState("ar");
+  const [tafasirid, settafasirid] = useState(1);
+  const [tafsirisloading, settafsirisloading] = useState(true);
+  const [tafsiraya, settafsiraya] = useState("");
+  const [tafsir, settafsir] = useState("");
+  const [tafsirsorahid, settafsirsorahid] = useState();
+  const [tafsirayahid, settafsirayahid] = useState("");
 
   const [durations, setDurations] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(null);
@@ -34,17 +42,6 @@ export default function Sorah() {
 
   const audioRef = useRef(null);
   const { id } = useParams();
-  // const cleanSurahName = (name) => {
-  //   const diacriticsRegex =
-  //     /[\u064B-\u065F\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g;
-  //   return (
-  //     name
-  //       .replace(diacriticsRegex, "") // remove harakat
-  //       //   .replace(/^سورة\s*/, "") // remove "سورة" at beginning
-  //       .replace(/ٱ/g, "ا") // normalize ٱ to ا
-  //       .trim()
-  //   );
-  // };
 
   function getAyahNumberSymbol(number) {
     const symbols = {};
@@ -68,12 +65,6 @@ export default function Sorah() {
     return `﴿${arabicDigits}﴾`;
   }
 
-  // const cleanayah = (ayah) =>
-  //   ayah
-  //     .replace(/ٱ/g, "ا")
-  //     .replace(/ ۖ| ۗ|ۚ|ۛ/g, "")
-  //     .trim();
-
   const opentranslation = (id, number, originaltext) => {
     const fetchData = async () => {
       // setIsLoading(true);
@@ -82,11 +73,6 @@ export default function Sorah() {
           `https://api.alquran.cloud/v1/ayah/${id}:${number}/en.asad`
         );
         const result = await response.json();
-
-        // const cleanedSurahs = result.data.surahs.map((surah) => ({
-        //   ...surah,
-        //   cleanedName: cleanSurahName(surah.name),
-        // }));
         settranslationoriginaltext(originaltext);
         settranslationtext(result.data.text);
         settranslationopen(true);
@@ -96,6 +82,32 @@ export default function Sorah() {
         console.log("Error while fetching data from API:", error);
       } finally {
         // setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  };
+
+  const fetchtafsir = (sorahid, ayah, tafsirid) => {
+    const fetchData = async () => {
+      settafsirisloading(true);
+
+      try {
+        const tafsirResponse = await fetch(
+          `http://localhost:3000/api/tafseer/${tafsirid}/${sorahid}/${ayah}`
+        );
+        const response = await fetch(
+          `https://api.alquran.cloud/v1/ayah/${id}:${ayah}/en.asad`
+        );
+        const result = await response.json();
+        settranslationtext(result.data.text);
+
+        const tafsirJson = await tafsirResponse.json();
+        settafsir(tafsirJson.text);
+      } catch (error) {
+        console.log("Error while fetching data from API:", error);
+      } finally {
+        settafsirisloading(false);
       }
     };
 
@@ -103,37 +115,17 @@ export default function Sorah() {
   };
 
   const opentafsir = (id, number, originaltext) => {
-    const fetchData = async () => {
-      // setIsLoading(true);
-      try {
-        const response = await fetch(
-          `https://api.alquran.cloud/v1/ayah/${id}:${number}/en.asad`
-        );
-        const result = await response.json();
-
-        // const cleanedSurahs = result.data.surahs.map((surah) => ({
-        //   ...surah,
-        //   cleanedName: cleanSurahName(surah.name),
-        // }));
-        settranslationoriginaltext(originaltext);
-        settranslationtext(result.data.text);
-        settranslationopen(true);
-
-        setSowar(cleanedSurahs);
-      } catch (error) {
-        console.log("Error while fetching data from API:", error);
-      } finally {
-        // setIsLoading(false);
-      }
-    };
-
-    fetchData();
+    settafssiropen(true);
+    settafsirayahid(number);
+    settafsirsorahid(id);
+    settafsiraya(originaltext);
+    fetchtafsir(id, number, tafasirid);
   };
-
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
+        // fetch surah & audio
         const [resp1, resp2] = await Promise.all([
           fetch(`http://api.alquran.cloud/v1/surah/${id}/ar.asad`),
           fetch(`http://api.alquran.cloud/v1/surah/${id}/ar.alafasy`),
@@ -143,12 +135,18 @@ export default function Sorah() {
         setAudios(json2.data.ayahs);
         setsorahname(json2.data.name);
         setsorahenglishname(json2.data.englishName);
+
+        // ✅ fetch tafasir from proxy server
+        const tafsirResponse = await fetch("http://localhost:3000/api/tafasir");
+        const tafsirJson = await tafsirResponse.json();
+        settafasir(tafsirJson);
       } catch (e) {
         console.error(e);
       } finally {
         setIsLoading(false);
       }
     };
+
     fetchData();
   }, [id]);
 
@@ -267,6 +265,7 @@ export default function Sorah() {
 
   return (
     <div className="min-h-screen text-white  bg-[#1f2125] flex flex-col items-center pb-24">
+      {/* translation popup */}
       {translationopen && (
         <div className="fixed flex justify-center items-center top-0 left-0 w-screen h-screen p-6 bg-black/70 z-[9999]">
           <div className="relative w-full  max-w-7xl max-h-[calc(100vh-3rem)] bg-[#1f2125] p-4 rounded-lg text-center ">
@@ -286,27 +285,94 @@ export default function Sorah() {
           </div>
         </div>
       )}
-
+      {/* tafsir popup */}
       {tafssiropen && (
         <div className="fixed flex justify-center items-center top-0 left-0 w-screen h-screen p-6 bg-black/70 z-[9999]">
           <div className="relative w-full  max-w-7xl max-h-[calc(100vh-3rem)] bg-[#1f2125] p-4 rounded-lg text-center ">
             <IoCloseCircleSharp
-              onClick={() => settranslationopen(false)}
+              onClick={() => settafssiropen(false)}
               className="absolute -top-3  -right-3 cursor-pointer z-[9999] hover:text-red-400 md:text-3xl text-2xl"
             />
             <div className="overflow-y-auto custom-scrollbar   max-h-[calc(100vh-6rem)] px-4 py-2 flex flex-col gap-10 items-center">
-              <span id="quran" className="md:text-xl text-md">
-                {translationoriginaltext}
+              <span
+                id="quran"
+                className="md:text-xl gap-4 flex justify-center items-center text-md"
+              >
+                <select
+                  dir="rlt"
+                  className=" border border-gray-300 bg-[#1f2125] text-md rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-2.5 text-center"
+                  onChange={(e) => {
+                    console.log(e.target.value);
+                    e.target.value == "ar"
+                      ? fetchtafsir(tafsirsorahid, tafsirayahid, 1)
+                      : fetchtafsir(tafsirsorahid, tafsirayahid, 9);
+                    settafasirlanguage(e.target.value);
+                  }}
+                  name=""
+                  id=""
+                >
+                  <option
+                    className="bg-[#1f2125] w-full text-center flex justify-center items-center"
+                    value="ar"
+                  >
+                    العربية
+                  </option>
+                  <option
+                    className="bg-[#1f2125] w-full text-center flex justify-center items-center"
+                    value="en"
+                  >
+                    English
+                  </option>
+                </select>
+                <select
+                  onChange={(e) => {
+                    settafasirid(e.target.value);
+
+                    fetchtafsir(tafsirsorahid, tafsirayahid, e.target.value);
+                  }}
+                  dir="rlt"
+                  className=" border border-gray-300 bg-[#1f2125] text-md rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-2.5 text-center"
+                  name=""
+                  id=""
+                >
+                  {tafasir
+                    .filter((item) => item.language === tafasirlanguage)
+                    .map((item) => (
+                      <option
+                        className="bg-[#1f2125] text-center flex justify-center items-center"
+                        value={item.id}
+                        key={item.id}
+                      >
+                        {item.name}
+                      </option>
+                    ))}
+                </select>
               </span>
-              <span className="md:text-xl text-md">{translationtext}</span>
-              <span className="text-blue-400 text-md">
+              <div
+                id="quran"
+                className="md:text-xl flex flex-col justify-center items-center gap-2 text-md"
+              >
+                <span> {tafsiraya}</span>
+                <span> {tafasirlanguage == "ar" ? "" : translationtext}</span>
+              </div>
+              <span className="md:text-xl text-md">{tafsir}</span>
+              {tafsirisloading ? (
+                <div className="flex gap-2 mt-8">
+                  <div className="w-5 h-5 rounded-full animate-bounce bg-white"></div>
+                  <div className="w-5 h-5 rounded-full animate-bounce [animation-delay:-0.3s] bg-white"></div>
+                  <div className="w-5 h-5 rounded-full animate-bounce [animation-delay:-0.6s] bg-white"></div>
+                </div>
+              ) : (
+                <div></div>
+              )}
+              {/* <span className="text-blue-400 text-md">
                 Muhammad Asad's translation
-              </span>
+              </span> */}
             </div>
           </div>
         </div>
       )}
-
+      {/* sorah name and change mode  */}
       <div
         id="quran"
         className="md:mt-32 mt-24 mb-10 font-bold md:text-3xl max-w-7xl p-4 mx-auto  w-full text-2xl flex  border-b border-white  justify-between items-center"
@@ -316,29 +382,31 @@ export default function Sorah() {
           <span className="text-xl"> {sorahenglishname}</span>
         </div>
         <div className="flex justify-center gap-6 items-center ">
-          <FaBookOpen
+          <PiBookOpen
             className={`${
               viewMode == "Book" ? "text-blue-400" : "text-white"
-            } cursor-pointer md:text-2xl  hover:text-gray-300 text-xl`}
+            } cursor-pointer md:text-2xl  hover:text-blue-200  text-xl`}
             onClick={() => {
               setviewMode("Book");
             }}
           />
-          <FaListUl
+          <CiBoxList
             className={`${
               viewMode == "List" ? "text-blue-400" : "text-white"
-            } cursor-pointer md:text-2xl text-xl  hover:text-gray-300 `}
+            } cursor-pointer font-extrabold md:text-2xl hover:text-blue-200 text-xl   `}
             onClick={() => {
               setviewMode("List");
             }}
           />
         </div>
       </div>
+      {/* Quran section */}
+
       {isLoading ? (
-        <div className="flex  gap-2 animate-bounce text-white">
-          <div className="w-5 h-5 rounded-full bg-white" />
-          <div className="w-5 h-5 rounded-full bg-white animation-delay-150" />
-          <div className="w-5 h-5 rounded-full bg-white animation-delay-300" />
+        <div className="flex gap-2 mt-8">
+          <div className="w-5 h-5 rounded-full animate-bounce bg-white"></div>
+          <div className="w-5 h-5 rounded-full animate-bounce [animation-delay:-0.3s] bg-white"></div>
+          <div className="w-5 h-5 rounded-full animate-bounce [animation-delay:-0.6s] bg-white"></div>
         </div>
       ) : viewMode == "List" ? (
         <div
@@ -367,9 +435,9 @@ export default function Sorah() {
                   onClick={() => handlePlay(i)}
                 >
                   {currentIndex === i && isPlaying ? (
-                    <FaPauseCircle className="md:text-2xl text-xl text-blue-400" />
+                    <CiPause1 className="md:text-2xl text-xl text-blue-400" />
                   ) : (
-                    <FaPlayCircle className="md:text-2xl text-xl" />
+                    <CiPlay1 className="md:text-2xl text-xl" />
                   )}
                 </button>
                 <a
@@ -378,15 +446,15 @@ export default function Sorah() {
                     i + 1
                   }`}
                 >
-                  <FaImage className="md:text-2xl text-xl" />
+                  <CiImageOn className="md:text-2xl text-xl" />
                 </a>
-                <PiTranslateFill
+                <PiTranslateLight
                   onClick={() => {
                     opentranslation(id, i + 1, ayah.text);
                   }}
                   className="mr-3 cursor-pointer  rounded-full md:text-2xl text-xl"
                 />
-                <TbDeviceUnknownFilled
+                <PiNotebookLight
                   onClick={() => {
                     opentafsir(id, i + 1, ayah.text);
                   }}
@@ -418,9 +486,9 @@ export default function Sorah() {
 
       {/* Bottom fixed player with timeline */}
       <div className="fixed max-w-7xl mx-auto rounded-lg bg-white bottom-0 left-0 right-0 text-black py-2 px-4 z-50">
-        <div id="quran" dir="rtl" className="w-full text-center mb-2 ">
+        {/* <div id="quran" dir="rtl" className="w-full text-center mb-2 ">
           {currentIndex !== null ? sorah[currentIndex]?.text : "-"}
-        </div>
+        </div> */}
         <div className="relative h-2 mb-2 mt-3 rounded-md bg-gray-800 ">
           <div className="absolute inset-0  flex">
             {timelineSegments.map((seg, i) => (
@@ -445,13 +513,13 @@ export default function Sorah() {
                   : "text-black hover:text-gray-600"
               } cursor-pointer`}
             >
-              <FaStepBackward className="md:text-2xl text-xl" />
+              <PiSkipBackLight className="md:text-2xl text-xl" />
             </button>
             <button className="cursor-pointer" onClick={handleGlobalPlayPause}>
               {isPlaying ? (
-                <FaPauseCircle className="md:text-3xl text-2xl" />
+                <CiPause1 className="md:text-3xl text-2xl" />
               ) : (
-                <FaPlayCircle className="md:text-3xl text-2xl" />
+                <CiPlay1 className="md:text-3xl text-2xl" />
               )}
             </button>
             <button
@@ -465,7 +533,7 @@ export default function Sorah() {
                   : "text-black hover:text-gray-600"
               } cursor-pointer`}
             >
-              <FaStepForward className="md:text-2xl text-xl" />
+              <PiSkipForwardLight className="md:text-2xl text-xl" />
             </button>
           </div>
         </div>
