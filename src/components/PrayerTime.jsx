@@ -1222,39 +1222,7 @@ function App() {
         </header>
 
         <div className="bg- rounded-xl shadow-lg overflow-hidden">
-          <div className="p-6">
-            {nextPrayer.name && (
-              <div
-                dir="rtl"
-                className="mb-6 p-4  rounded-lg  border-white border-2"
-              >
-                <h3 className="text-lg font-medium text-white mb-1">
-                  الصلاة القادمة
-                </h3>
-                <div className="flex justify-between items-center">
-                  <span className="text-xl flex gap-2 font-bold text-white">
-                    {nextPrayer.name === "Fajr"
-                      ? "الفجر"
-                      : nextPrayer.name === "Sunrise"
-                      ? "الشروق"
-                      : nextPrayer.name === "Dhuhr"
-                      ? "الظهر"
-                      : nextPrayer.name === "Asr"
-                      ? "العصر"
-                      : nextPrayer.name === "Maghrib"
-                      ? "المغرب"
-                      : nextPrayer.name === "Isha"
-                      ? "العشاء"
-                      : ""}
-                    : <span>{nextPrayer.time}</span>
-                  </span>
-                  <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full">
-                    {nextPrayer.remaining}
-                  </span>
-                </div>
-              </div>
-            )}
-
+          <div className="mb-3">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-2">
                 <PrayerTimesDisplay
@@ -1281,7 +1249,37 @@ function App() {
               </div>
             </div>
           </div>
-
+          {nextPrayer.name && (
+            <div
+              dir="rtl"
+              className="mb-6 p-4  rounded-lg  border-white border-2"
+            >
+              <h3 className="text-lg font-medium text-white mb-1">
+                الصلاة القادمة
+              </h3>
+              <div className="flex justify-between items-center">
+                <span className="text-xl flex gap-2 font-bold text-white">
+                  {nextPrayer.name === "Fajr"
+                    ? "الفجر"
+                    : nextPrayer.name === "Sunrise"
+                    ? "الشروق"
+                    : nextPrayer.name === "Dhuhr"
+                    ? "الظهر"
+                    : nextPrayer.name === "Asr"
+                    ? "العصر"
+                    : nextPrayer.name === "Maghrib"
+                    ? "المغرب"
+                    : nextPrayer.name === "Isha"
+                    ? "العشاء"
+                    : ""}
+                  : <span>{nextPrayer.time}</span>
+                </span>
+                <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full">
+                  {nextPrayer.remaining}
+                </span>
+              </div>
+            </div>
+          )}
           {error && (
             <div className="px-6 py-4 bg-red-50 text-red-700 border-t border-red-200">
               {error}
