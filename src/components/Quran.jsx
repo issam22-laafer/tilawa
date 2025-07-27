@@ -37,7 +37,7 @@ export default function Quran() {
       setIsLoading(true);
       try {
         const response = await fetch(
-          "http://api.alquran.cloud/v1/quran/ar.asad"
+          "https://api.alquran.cloud/v1/quran/ar.asad"
         );
         const result = await response.json();
 

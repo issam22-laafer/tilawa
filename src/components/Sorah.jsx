@@ -152,7 +152,7 @@ export default function Sorah() {
 
       try {
         const response = await fetch(
-          `http://api.alquran.cloud/v1/surah/${id}/${reader__}`
+          `https://api.alquran.cloud/v1/surah/${id}/${reader__}`
         );
         const result = await response.json();
         const newAudios = result.data.ayahs;
@@ -194,8 +194,8 @@ export default function Sorah() {
       try {
         // fetch surah & audio
         const [resp1, resp2, resp3] = await Promise.all([
-          fetch(`http://api.alquran.cloud/v1/surah/${id}/ar.asad`),
-          fetch(`http://api.alquran.cloud/v1/surah/${id}/${reader}`), //=================================================================
+          fetch(`https://api.alquran.cloud/v1/surah/${id}/ar.asad`),
+          fetch(`https://api.alquran.cloud/v1/surah/${id}/${reader}`), //=================================================================
           fetch(`https://api.alquran.cloud/v1/edition/format/audio`),
         ]);
         const [json1, json2, json3] = await Promise.all([
