@@ -1091,7 +1091,7 @@ function App() {
       }
 
       const response = await axios.get(
-        "http://api.aladhan.com/v1/timings/" + formattedDate,
+        "https://api.aladhan.com/v1/timings/" + formattedDate,
         { params }
       );
 
