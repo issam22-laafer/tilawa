@@ -14,7 +14,7 @@ export default function Navbar() {
         {/* Desktop Nav */}
         <div className="hidden md:flex space-x-6 font-bold">
           <Link
-            to="/PrayerTimesApp"
+            to="/PrayerTimes"
             className="hover:text-gray-100 hover:no-underline underline"
           >
             أوقات الصلاة
@@ -79,7 +79,7 @@ export default function Navbar() {
             القرآن الكريم
           </Link>
           <Link
-            to="/PrayerTimesApp"
+            to="/PrayerTimes"
             className="block hover:text-gray-100 hover:no-underline underline"
           >
             أوقات الصلاة

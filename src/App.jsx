@@ -17,7 +17,7 @@ function App() {
         <Route path="/" element={<SpotlightPreview />} />
         <Route path="/quran" element={<Quran />} />
         <Route path="/sorah/:id" element={<Sorah />} />
-        <Route path="/PrayerTimesApp" element={<PrayerTimesApp />} />
+        <Route path="/PrayerTimes" element={<PrayerTimesApp />} />
       </Routes>
       {/* <SpotlightPreview /> */}
     </div>

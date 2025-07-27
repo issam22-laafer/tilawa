@@ -477,15 +477,20 @@ export default function Sorah() {
 
       {/* ================================================== */}
       <div className="w-full max-w-7xl mx-auto flex justify-end items-start">
-        <div dir="rtl" className="flex gap-2 w-full px-4 justify-center items-start flex-col">
-          <span className="text-xl text-blue-400 md:text-2xl">إختر قارئك المفضل</span>
+        <div
+          dir="rtl"
+          className="flex gap-2 w-full px-4 justify-center items-start flex-col"
+        >
+          <span className="text-xl text-blue-400 md:text-2xl">
+            إختر قارئك المفضل
+          </span>
 
           <select
             onChange={(e) => {
               setreader(e.target.value);
               changereader(e.target.value);
             }}
-            className=" border w-64 border-gray-300 py-2 outline-0 bg-[#1f2125] text-md rounded-lg  block  px-2.5 text-center"
+            className="border-transparent border-b-2 w-64 border-b-blue-300 py-2  outline-0 bg-[#1f2125] text-md rounded-lg  block  px-2.5 text-center"
             name=""
             id=""
           >

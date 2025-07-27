@@ -2,6 +2,8 @@ import React from "react";
 import { cn } from "../assets/lib/utils";
 import { Spotlight } from "./ui/Spotlight";
 import { FlipWordsDemo } from "./FlipWordsDemo";
+import { Link } from "react-router-dom";
+
 export function SpotlightPreview() {
   return (
     <div className="relative flex min-h-screen w-full overflow-hidden  bg-black/[0.96] antialiased items-center justify-center">
@@ -23,12 +25,12 @@ export function SpotlightPreview() {
           <FlipWordsDemo />
         </div>
         <div className="w-full md:mt-10 mt-5 flex flex-wrap justify-center items-center ">
-          <button className="px-8 py-0.5 mx-4 md:my-0 my-3 font-bold border-2 border-black dark:border-white uppercase bg-white cursor-pointer text-black transition duration-200 text-lg shadow-[1px_1px_rgba(0,0,0),2px_2px_rgba(0,0,0),3px_3px_rgba(0,0,0),4px_4px_rgba(0,0,0),5px_5px_0px_0px_rgba(0,0,0)] dark:shadow-[1px_1px_rgba(255,255,255),2px_2px_rgba(255,255,255),3px_3px_rgba(255,255,255),4px_4px_rgba(255,255,255),5px_5px_0px_0px_rgba(255,255,255)] ">
+          <Link  to="/PrayerTimes"className="px-8 py-0.5 mx-4 md:my-0 my-3 font-bold border-2 border-black dark:border-white uppercase bg-white cursor-pointer text-black transition duration-200 text-lg shadow-[1px_1px_rgba(0,0,0),2px_2px_rgba(0,0,0),3px_3px_rgba(0,0,0),4px_4px_rgba(0,0,0),5px_5px_0px_0px_rgba(0,0,0)] dark:shadow-[1px_1px_rgba(255,255,255),2px_2px_rgba(255,255,255),3px_3px_rgba(255,255,255),4px_4px_rgba(255,255,255),5px_5px_0px_0px_rgba(255,255,255)] ">
             أوقات الصلاة
-          </button>
-          <button className="px-8 py-0.5 mx-4 md:my-0 my-3 font-bold border-2 border-white dark:border-white uppercase bg-transparent cursor-pointer text-white transition duration-200 text-lg shadow-[1px_1px_rgba(0,0,0),2px_2px_rgba(0,0,0),3px_3px_rgba(0,0,0),4px_4px_rgba(0,0,0),5px_5px_0px_0px_rgba(0,0,0)] dark:shadow-[1px_1px_rgba(255,255,255),2px_2px_rgba(255,255,255),3px_3px_rgba(255,255,255),4px_4px_rgba(255,255,255),5px_5px_0px_0px_rgba(255,255,255)] ">
+          </Link>
+          <Link  to="/quran"className="px-8 py-0.5 mx-4 md:my-0 my-3 font-bold border-2 border-white dark:border-white uppercase bg-transparent cursor-pointer text-white transition duration-200 text-lg shadow-[1px_1px_rgba(0,0,0),2px_2px_rgba(0,0,0),3px_3px_rgba(0,0,0),4px_4px_rgba(0,0,0),5px_5px_0px_0px_rgba(0,0,0)] dark:shadow-[1px_1px_rgba(255,255,255),2px_2px_rgba(255,255,255),3px_3px_rgba(255,255,255),4px_4px_rgba(255,255,255),5px_5px_0px_0px_rgba(255,255,255)] ">
             القرأن الكريم
-          </button>
+          </Link>
         </div>
       </div>
     </div>
