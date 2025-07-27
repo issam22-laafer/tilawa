@@ -65,7 +65,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden p-2 transition duration-150 ease-in-out flex flex-col justify-center items-center text-white font-bold mt-2 space-y-2 bg-black/80 backdrop-blur-xl border border-gray-100 rounded-md">
+        <div className="md:hidden p-2 transition duration-150 ease-in-out flex flex-col justify-center items-center text-white font-bold mt-2 space-y-2 bg-[#1f2125]/80 backdrop-blur-xl border border-gray-100 rounded-md">
           <Link
             to="/"
             className="hover:text-gray-100 hover:no-underline underline"

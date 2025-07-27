@@ -9,6 +9,8 @@ import Navbar from "./components/Navbar";
 import Quran from "./components/Quran";
 import Sorah from "./components/Sorah";
 import PrayerTimesApp from "./components/PrayerTime";
+import NotFound from "./components/NotFound";
+
 function App() {
   return (
     <div>
@@ -18,6 +20,7 @@ function App() {
         <Route path="/quran" element={<Quran />} />
         <Route path="/sorah/:id" element={<Sorah />} />
         <Route path="/PrayerTimes" element={<PrayerTimesApp />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       {/* <SpotlightPreview /> */}
     </div>

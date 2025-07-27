@@ -2,7 +2,7 @@ import React from "react";
 import { FlipWords } from "./ui/flip-words";
 
 export function FlipWordsDemo() {
-    const words = ["القرأن الكريم", "أوقات الصلاة "];
+    const words = ["القرآن الكريم", "أوقات الصلاة "];
 
     return (
         <div className="  px-4 w-full">
