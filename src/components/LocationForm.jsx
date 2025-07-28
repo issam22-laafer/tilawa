@@ -1149,7 +1149,7 @@ const LocationForm = ({ location, onLocationChange, onDetectLocation }) => {
             value={location.city}
             onChange={handleCityChange}
             disabled={!location.country}
-            className="w-full px-3 py-2 border text-white border-white  rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-white "
+            className="w-full px-3 py-2 border text-white border-white  rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-white disabled:text-gray-500 disabled:cursor-not-allowed"
           >
             <option className="text-black" value="">
               اختر مدينة
