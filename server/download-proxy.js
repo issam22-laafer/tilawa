@@ -9,6 +9,9 @@ app.use(
   cors({
     origin: [
       "https://tilawa-website.vercel.app",
+      "https://www.tilawa.net",
+      "https://tilawa.net", // Add your production domain here
+       // Add your production domain here
       "http://localhost:5173", // for local development
       "http://localhost:3000",
     ],
