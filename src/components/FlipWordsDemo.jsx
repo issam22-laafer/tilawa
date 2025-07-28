@@ -7,7 +7,7 @@ export function FlipWordsDemo() {
     return (
         <div className="  px-4 w-full">
             <div
-                className="text-2xl flex justify-center flex-row-reverse flex-wrap items-center  md:text-4xl mx-auto font-normal text-neutral-600 dark:text-neutral-400">
+                className="text-2xl flex justify-center flex-row-reverse flex-wrap items-center  md:text-4xl mx-auto font-normal text-neutral-300">
                 هنا ستجد إن شاء الله
                 <FlipWords className={"font-extrabold"} rtl={true} words={words} />
 
