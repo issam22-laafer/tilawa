@@ -4,7 +4,7 @@ const config = {
     API_BASE_URL: "http://localhost:3000",
   },
   production: {
-    API_BASE_URL: "https://your-backend-url.vercel.app", // Replace with your actual backend URL
+    API_BASE_URL: "https://tilawa-server.vercel.app", // Replace with your actual backend URL
   },
 };
 
