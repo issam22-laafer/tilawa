@@ -1051,9 +1051,7 @@ function App() {
           }
         },
         (error) => {
-          setError(
-            "Location detection failed. Please enter your location manually."
-          );
+          setError("فشل اكتشاف الموقع. يُرجى إدخال موقعك يدويًا.");
           setLoading(false);
         }
       );
@@ -1106,7 +1104,7 @@ function App() {
         setLocation((prev) => ({ ...prev, city: city || prev.city }));
       }
     } catch (error) {
-      setError("Failed to fetch prayer times. Please try again later.");
+      setError("فشل في جلب أوقات الصلاة. يُرجى المحاولة مرة أخرى لاحقًا.");
       setLoading(false);
     }
   };
