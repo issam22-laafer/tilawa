@@ -1,42 +1,50 @@
-# Tilawa Backend Deployment
+# Tilawa Backend API
 
-This is the backend API server for the Tilawa Islamic application.
+Backend API server for the Tilawa Islamic application.
 
-## Deployment Steps
+## Quick Deploy to Vercel
 
-### 1. Deploy to Vercel
+1. **One-click deploy:**
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
 
-1. Create a new Vercel project for the backend
-2. Connect your GitHub repository
-3. Set the root directory to `server/`
-4. Deploy the project
-
-### 2. Update Frontend Configuration
-
-After deploying the backend, update the `src/config/api.js` file in your frontend:
-
-```javascript
-const config = {
-  development: {
-    API_BASE_URL: "http://localhost:3000",
-  },
-  production: {
-    API_BASE_URL: "https://your-actual-backend-url.vercel.app", // Replace with your backend URL
-  },
-};
-```
-
-### 3. Redeploy Frontend
-
-After updating the API configuration, redeploy your frontend at https://tilawa-website.vercel.app/
+2. **Manual deploy steps:**
+   - Create a new repository for this backend code
+   - Copy all files from this `server/` directory to the new repo
+   - Connect the new repo to Vercel
+   - Deploy
 
 ## API Endpoints
 
-- `GET /` - Health check
-- `GET /api/tafseer/:tafsir/:surah/:ayah` - Get tafsir for specific ayah
-- `GET /api/tafasir` - Get list of available tafsir sources
+- `GET /` - Health check endpoint
+- `GET /api/tafseer/:tafsir/:surah/:ayah` - Get Quran interpretation for specific verse
+- `GET /api/tafasir` - Get list of available interpretation sources
 - `GET /download-image?id=:id&number=:number` - Download Quran verse image
 
-## Environment Variables
+## Environment
 
-No additional environment variables are required. The server automatically detects the PORT from the hosting environment.
+- **Node.js**: 18+
+- **Framework**: Express.js
+- **Deployment**: Vercel serverless functions
+
+## CORS Configuration
+
+Configured to accept requests from:
+
+- `https://tilawa-website.vercel.app` (production frontend)
+- `http://localhost:5173` (development frontend)
+- `http://localhost:3000` (local testing)
+
+## After Deployment
+
+1. Get your deployed backend URL (e.g., `https://tilawa-backend.vercel.app`)
+2. Update the frontend `src/config/api.js` file with the new URL
+3. Redeploy your frontend
+
+## Local Development
+
+```bash
+npm install
+npm start
+```
+
+Server will run on `http://localhost:3000`
