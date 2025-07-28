@@ -3,7 +3,27 @@ import cors from "cors";
 import fetch from "node-fetch";
 
 const app = express();
-app.use(cors());
+
+// Configure CORS for production
+app.use(
+  cors({
+    origin: [
+      "https://tilawa-website.vercel.app",
+      "http://localhost:5173", // for local development
+      "http://localhost:3000",
+    ],
+    credentials: true,
+  })
+);
+
+// Health check endpoint
+app.get("/", (req, res) => {
+  res.json({
+    message: "Tilawa API Server is running",
+    status: "healthy",
+    timestamp: new Date().toISOString(),
+  });
+});
 
 app.get("/api/tafseer/:tafsir/:surah/:ayah", async (req, res) => {
   const { tafsir, surah, ayah } = req.params;
@@ -16,7 +36,6 @@ app.get("/api/tafseer/:tafsir/:surah/:ayah", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch tafseer" });
   }
 });
-
 
 app.get("/api/tafasir", async (req, res) => {
   try {
@@ -48,7 +67,7 @@ app.get("/download-image", async (req, res) => {
   }
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Proxy server running at http://localhost:${PORT}`);
+  console.log(`Proxy server running on port ${PORT}`);
 });

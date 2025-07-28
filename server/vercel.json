@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "download-proxy.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/download-proxy.js"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  }
+}

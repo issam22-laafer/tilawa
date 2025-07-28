@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { API_BASE_URL } from "../config/api";
 
 import { IoCloseCircleSharp } from "react-icons/io5";
 
@@ -97,7 +98,7 @@ export default function Sorah() {
 
       try {
         const tafsirResponse = await fetch(
-          `http://localhost:3000/api/tafseer/${tafsirid}/${sorahid}/${ayah}`
+          `${API_BASE_URL}/api/tafseer/${tafsirid}/${sorahid}/${ayah}`
         );
         const response = await fetch(
           `https://api.alquran.cloud/v1/ayah/${id}:${ayah}/en.asad`
@@ -209,12 +210,13 @@ export default function Sorah() {
         setsorahenglishname(json2.data.englishName);
         console.log(json3.data);
         setreaders(json3.data);
+
         // ✅ fetch tafasir from proxy server
-        const tafsirResponse = await fetch("http://localhost:3000/api/tafasir");
+        const tafsirResponse = await fetch(`${API_BASE_URL}/api/tafasir`);
         const tafsirJson = await tafsirResponse.json();
         settafasir(tafsirJson);
-      } catch (e) {
-        console.error(e);
+      } catch (error) {
+        console.log("Error while fetching data from API:", error);
       } finally {
         setIsLoading(false);
       }
@@ -554,7 +556,7 @@ export default function Sorah() {
                 </button>
                 <a
                   className="mr-3 rounded-full "
-                  href={`http://localhost:3000/download-image?id=${id}&number=${
+                  href={`${API_BASE_URL}/download-image?id=${id}&number=${
                     i + 1
                   }`}
                 >
