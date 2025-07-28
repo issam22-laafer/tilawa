@@ -11,7 +11,7 @@ export function PlaceholdersAndVanishInputDemo({ onChange, onSubmit }) {
 
   return (
     <div className="h-fit mt-40 flex flex-col justify-center items-center px-4">
-      <h2 className="mb-8 text-xl text-center sm:text-5xl dark:text-white text-black">
+      <h2 className="mb-8 text-xl text-center sm:text-5xl   text-white">
         ابحث عن السور القرآنية
       </h2>
       <PlaceholdersAndVanishInput

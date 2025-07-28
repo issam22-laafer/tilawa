@@ -450,7 +450,7 @@ export default function Sorah() {
       {/* sorah name and change mode  */}
       <div
         id="quran"
-        className="md:mt-32 mt-24 mb-10 font-bold md:text-3xl max-w-7xl p-4 mx-auto  w-full text-2xl flex  border-b border-white  justify-between items-center"
+        className="md:mt-32  mt-24 mb-10 font-bold md:text-3xl max-w-7xl p-4 mx-auto  w-full text-2xl flex  border-b border-white  justify-between items-center"
       >
         <div className="flex flex-col h-full justify-center gap-2 items-end">
           <span> {sorahname}</span>
@@ -478,7 +478,7 @@ export default function Sorah() {
       {/* Quran section */}
 
       {/* ================================================== */}
-      <div className="w-full max-w-7xl mx-auto flex justify-end items-start">
+      <div className="w-full  max-w-7xl mx-auto flex justify-end items-start">
         <div
           dir="rtl"
           className="flex gap-2 w-full px-4 justify-center items-start flex-col"
@@ -525,7 +525,7 @@ export default function Sorah() {
       ) : viewMode == "List" ? (
         <div
           dir="rtl"
-          className="max-w-7xl mb-36 w-full gap-12 px-4 md:text-3xl text-xl flex flex-col justify-center "
+          className="max-w-7xl relative mb-36 w-full gap-12 px-4 md:text-3xl text-xl flex flex-col justify-center "
         >
           {sorah.map((ayah, i) => (
             <div
@@ -599,59 +599,66 @@ export default function Sorah() {
       )}
 
       {/* Bottom fixed player with timeline */}
-      <div className="sticky w-full max-w-7xl mx-auto rounded-lg bg-white bottom-0 left-0 right-0 text-black py-2 px-4 z-50">
-        {/* <div id="quran" dir="rtl" className="w-full text-center mb-2 ">
+      {isLoading ? (
+        ""
+      ) : (
+        <div className="fixed w-full max-w-7xl mx-auto rounded-lg bg-white bottom-0 left-0 right-0 text-black py-2 px-4  z-50">
+          {/* <div id="quran" dir="rtl" className="w-full text-center mb-2 ">
           {currentIndex !== null ? sorah[currentIndex]?.text : "-"}
         </div> */}
-        <div className="relative h-2 mb-2 mt-3 rounded-md bg-gray-800 ">
-          <div className="absolute inset-0  flex">
-            {timelineSegments.map((seg, i) => (
-              <div
-                key={i}
-                className={`h-full  ${
-                  seg.isActive ? "bg-black/90" : "bg-gray-200"
-                }`}
-                style={{ width: `${seg.widthPercent}%` }}
-              />
-            ))}
+          <div className="relative h-2 mb-2 mt-3 rounded-md bg-gray-800 ">
+            <div className="absolute inset-0  flex">
+              {timelineSegments.map((seg, i) => (
+                <div
+                  key={i}
+                  className={`h-full  ${
+                    seg.isActive ? "bg-black/90" : "bg-gray-200"
+                  }`}
+                  style={{ width: `${seg.widthPercent}%` }}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="flex justify-center items-center flex-col">
+            <div className="flex items-center gap-2 ml-2">
+              <button
+                onClick={handlePrevious}
+                disabled={currentIndex === null || currentIndex === 0}
+                className={`${
+                  currentIndex === null || currentIndex === 0
+                    ? "text-gray-400"
+                    : "text-black hover:text-gray-600"
+                } cursor-pointer`}
+              >
+                <PiSkipBackLight className="md:text-2xl text-xl" />
+              </button>
+              <button
+                className="cursor-pointer"
+                onClick={handleGlobalPlayPause}
+              >
+                {isPlaying ? (
+                  <CiPause1 className="md:text-3xl text-2xl" />
+                ) : (
+                  <CiPlay1 className="md:text-3xl text-2xl" />
+                )}
+              </button>
+              <button
+                onClick={handleNext}
+                disabled={
+                  currentIndex === null || currentIndex >= audios.length - 1
+                }
+                className={`${
+                  currentIndex === null || currentIndex >= audios.length - 1
+                    ? "text-gray-400"
+                    : "text-black hover:text-gray-600"
+                } cursor-pointer`}
+              >
+                <PiSkipForwardLight className="md:text-2xl text-xl" />
+              </button>
+            </div>
           </div>
         </div>
-        <div className="flex justify-center items-center flex-col">
-          <div className="flex items-center gap-2 ml-2">
-            <button
-              onClick={handlePrevious}
-              disabled={currentIndex === null || currentIndex === 0}
-              className={`${
-                currentIndex === null || currentIndex === 0
-                  ? "text-gray-400"
-                  : "text-black hover:text-gray-600"
-              } cursor-pointer`}
-            >
-              <PiSkipBackLight className="md:text-2xl text-xl" />
-            </button>
-            <button className="cursor-pointer" onClick={handleGlobalPlayPause}>
-              {isPlaying ? (
-                <CiPause1 className="md:text-3xl text-2xl" />
-              ) : (
-                <CiPlay1 className="md:text-3xl text-2xl" />
-              )}
-            </button>
-            <button
-              onClick={handleNext}
-              disabled={
-                currentIndex === null || currentIndex >= audios.length - 1
-              }
-              className={`${
-                currentIndex === null || currentIndex >= audios.length - 1
-                  ? "text-gray-400"
-                  : "text-black hover:text-gray-600"
-              } cursor-pointer`}
-            >
-              <PiSkipForwardLight className="md:text-2xl text-xl" />
-            </button>
-          </div>
-        </div>
-      </div>
+      )}
 
       <audio ref={audioRef} onEnded={handleEnded} />
     </div>
