@@ -18,7 +18,7 @@ export function SpotlightPreview() {
         fill="white"
       />
       <div className="relative z-10 mx-auto w-full max-w-7xl p-4">
-        <span className="bg-opacity-50  w-full tracking-tighter leading-tight z-50 bg-gradient-to-b flex text-center  justify-center items-center    from-neutral-50  to-neutral-400 bg-clip-text  text-4xl font-bold text-transparent md:text-7xl">
+        <span className="bg-opacity-50  min-h-32  w-full tracking-tighter leading-tight z-50 bg-gradient-to-b flex text-center  justify-center items-center    from-neutral-50  to-neutral-400 bg-clip-text  text-4xl font-bold text-transparent md:text-7xl">
           <span> مرحباً بكم في موقع تلاوة الإسلامي </span>{" "}
         </span>
         <div className="md:mt-10 mt-5 w-full text-center flex flex-wrap justify-center items-center ">

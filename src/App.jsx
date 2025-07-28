@@ -1,6 +1,4 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
+
 import "./App.css";
 import { SpotlightPreview } from "./components/SpotlightPreview";
 import { Routes, Router, Route, Link, Outlet } from "react-router-dom";
@@ -10,6 +8,7 @@ import Quran from "./components/Quran";
 import Sorah from "./components/Sorah";
 import PrayerTimesApp from "./components/PrayerTime";
 import NotFound from "./components/NotFound";
+import Footer from "./components/Footer";
 
 function App() {
   return (
@@ -22,6 +21,7 @@ function App() {
         <Route path="/PrayerTimes" element={<PrayerTimesApp />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <Footer />
       {/* <SpotlightPreview /> */}
     </div>
   );
