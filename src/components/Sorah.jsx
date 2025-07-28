@@ -339,7 +339,7 @@ export default function Sorah() {
   }));
 
   return (
-    <div className="min-h-screen text-white  bg-[#1f2125] flex flex-col items-center pb-24">
+    <div className="min-h-screen relative text-white  bg-[#1f2125] flex flex-col items-center pb-">
       {/* translation popup */}
       {translationopen && (
         <div className="fixed flex justify-center items-center top-0 left-0 w-screen h-screen p-6 bg-black/70 z-[9999]">
@@ -599,7 +599,7 @@ export default function Sorah() {
       )}
 
       {/* Bottom fixed player with timeline */}
-      <div className="fixed max-w-7xl mx-auto rounded-lg bg-white bottom-0 left-0 right-0 text-black py-2 px-4 z-50">
+      <div className="sticky w-full max-w-7xl mx-auto rounded-lg bg-white bottom-0 left-0 right-0 text-black py-2 px-4 z-50">
         {/* <div id="quran" dir="rtl" className="w-full text-center mb-2 ">
           {currentIndex !== null ? sorah[currentIndex]?.text : "-"}
         </div> */}
