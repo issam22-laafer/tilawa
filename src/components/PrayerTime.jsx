@@ -991,6 +991,11 @@ function App() {
     time: "",
     remaining: "",
   });
+  const [lastPrayer, setLastPrayer] = useState({
+    name: "",
+    time: "",
+    timePassed: "",
+  });
 
   // Initialize location detection
   useEffect(() => {
@@ -1117,23 +1122,24 @@ function App() {
     );
   };
 
-  // Calculate next prayer - fixed to work with method changes
+  // Calculate next prayer and last prayer - fixed to work with method changes
   const calculateNextPrayer = () => {
     if (!prayerTimes || !currentTime) return;
 
     const prayerOrder = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-    // const prayerOrder = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
 
     const now = new Date();
     const today = now.toLocaleDateString("en-CA");
     let nextPrayerFound = false;
+    let lastPrayerFound = false;
 
     // Find next prayer
-    for (const prayer of prayerOrder) {
+    for (let i = 0; i < prayerOrder.length; i++) {
+      const prayer = prayerOrder[i];
       const prayerTime = new Date(`${today} ${prayerTimes[prayer]}`);
 
       if (prayerTime > now) {
-        // Calculate remaining time
+        // Calculate remaining time for next prayer
         const diffMs = prayerTime - now;
         const diffMins = Math.floor(diffMs / 60000);
         const diffHours = Math.floor(diffMins / 60);
@@ -1145,21 +1151,70 @@ function App() {
           remaining: `${diffHours}h ${remainingMins}m`,
         });
         nextPrayerFound = true;
+
+        // Find last prayer (previous one)
+        if (i > 0) {
+          const lastPrayerName = prayerOrder[i - 1];
+          const lastPrayerTime = new Date(`${today} ${prayerTimes[lastPrayerName]}`);
+          
+          // Calculate time passed since last prayer
+          const passedMs = now - lastPrayerTime;
+          const passedMins = Math.floor(passedMs / 60000);
+          const passedHours = Math.floor(passedMins / 60);
+          const remainingPassedMins = passedMins % 60;
+
+          setLastPrayer({
+            name: lastPrayerName,
+            time: prayerTimes[lastPrayerName],
+            timePassed: `${passedHours}h ${remainingPassedMins}m`,
+          });
+          lastPrayerFound = true;
+        } else {
+          // If current prayer is Fajr, last prayer was Isha from yesterday
+          const yesterday = new Date(now);
+          yesterday.setDate(yesterday.getDate() - 1);
+          const yesterdayDate = yesterday.toLocaleDateString("en-CA");
+          const lastPrayerTime = new Date(`${yesterdayDate} ${prayerTimes.Isha}`);
+          
+          const passedMs = now - lastPrayerTime;
+          const passedMins = Math.floor(passedMs / 60000);
+          const passedHours = Math.floor(passedMins / 60);
+          const remainingPassedMins = passedMins % 60;
+
+          setLastPrayer({
+            name: "Isha",
+            time: prayerTimes.Isha,
+            timePassed: `${passedHours}h ${remainingPassedMins}m`,
+          });
+          lastPrayerFound = true;
+        }
         break;
       }
     }
 
-    // If all prayers passed, next is Fajr of next day
+    // If all prayers passed, next is Fajr of next day and last is Isha of today
     if (!nextPrayerFound) {
       const tomorrow = new Date(now);
       tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowDate = tomorrow.toLocaleDateString("en-CA");
 
       setNextPrayer({
         name: "Fajr",
         time: prayerTimes.Fajr,
         remaining: "Until tomorrow",
         isTomorrow: true,
+      });
+
+      // Last prayer is Isha of today
+      const lastPrayerTime = new Date(`${today} ${prayerTimes.Isha}`);
+      const passedMs = now - lastPrayerTime;
+      const passedMins = Math.floor(passedMs / 60000);
+      const passedHours = Math.floor(passedMins / 60);
+      const remainingPassedMins = passedMins % 60;
+
+      setLastPrayer({
+        name: "Isha",
+        time: prayerTimes.Isha,
+        timePassed: `${passedHours}h ${remainingPassedMins}m`,
       });
     }
   };
@@ -1280,6 +1335,38 @@ function App() {
                 </span>
                 <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full">
                   {nextPrayer.remaining}
+                </span>
+              </div>
+            </div>
+          )}
+          
+          {lastPrayer.name && (
+            <div
+              dir="rtl"
+              className="mb-6 p-4  rounded-lg  border-white border-2"
+            >
+              <h3 className="text-lg font-medium text-white mb-1">
+                آخر صلاة
+              </h3>
+              <div className="flex justify-between items-center">
+                <span className="text-xl flex gap-2 font-bold text-white">
+                  {lastPrayer.name === "Fajr"
+                    ? "الفجر"
+                    : lastPrayer.name === "Sunrise"
+                    ? "الشروق"
+                    : lastPrayer.name === "Dhuhr"
+                    ? "الظهر"
+                    : lastPrayer.name === "Asr"
+                    ? "العصر"
+                    : lastPrayer.name === "Maghrib"
+                    ? "المغرب"
+                    : lastPrayer.name === "Isha"
+                    ? "العشاء"
+                    : ""}
+                  : <span>{lastPrayer.time}</span>
+                </span>
+                <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full">
+                  مضى {lastPrayer.timePassed}
                 </span>
               </div>
             </div>
