@@ -1203,9 +1203,15 @@ function App() {
       <div className="max-w-4xl mt-24 mx-auto">
         <header className="text-center mb-10">
           <h1 className="text-4xl font-bold text-white mb-2">أوقات الصلاة</h1>
-          <p className="text-lg text-white">
-            أوقات الصلاة دقيقة بناءً على موقعك
-          </p>
+          <p className="text-lg text-white">أوقات الصلاة بناءً على موقعك</p>
+          <div
+            className="
+            relative border  border-red-300  
+             flex justify-center items-center gap-2  bg-red-100/90 text-red-700 text-sm p-1 rounded-md mt-4 mx-auto max-w-md shadow-lg 
+          ">
+            قد يوجد فرق يُقارب 5 دقائق بين وقت الصلاة والوقت الظاهر في الموقع
+            <span className="dot absolute -top-1 -right-3 w-2 h-2 bg-red-500 rounded-full inline-block mr-2"></span>
+          </div>
           {/* <div className="mt-4 flex items-center justify-center">
             <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16" />
             <div className="ml-4 text-left">
