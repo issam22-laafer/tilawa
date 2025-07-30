@@ -38,6 +38,7 @@ export default function Sorah() {
 
   const [readers, setreaders] = useState([]);
   const [reader, setreader] = useState("ar.alafasy");
+  const [additionalReaders, setAdditionalReaders] = useState([]);
 
   const [durations, setDurations] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(null);
@@ -147,16 +148,47 @@ export default function Sorah() {
 
   //   fetchData();
   // };
+  // ✅ fetch surah & audio using current reader or EveryAyah API
   const changereader = (reader__) => {
     const fetchData = async () => {
       setIsLoading(true);
 
       try {
-        const response = await fetch(
-          `https://api.alquran.cloud/v1/surah/${id}/${reader__}`
-        );
-        const result = await response.json();
-        const newAudios = result.data.ayahs;
+        let response;
+        let newAudios = [];
+
+        // Check if it's an EveryAyah reader (starts with 'everyayah-')
+        if (reader__.startsWith("everyayah-")) {
+          const readerId = reader__.replace("everyayah-", "");
+          // Get reader info
+          const readerInfo = additionalReaders.find(
+            (r) => r.identifier === reader__
+          );
+
+          if (readerInfo) {
+            // Fetch from EveryAyah API
+            const ayahPromises = [];
+            for (let i = 1; i <= sorah.length; i++) {
+              const ayahNumber = String(i).padStart(3, "0");
+              const audioUrl = `https://everyayah.com/data/${
+                readerInfo.subfolder
+              }/${String(id).padStart(3, "0")}${ayahNumber}.mp3`;
+              ayahPromises.push({
+                number: i,
+                audio: audioUrl,
+                text: sorah[i - 1]?.text || "",
+              });
+            }
+            newAudios = ayahPromises;
+          }
+        } else {
+          // Use AlQuran.cloud API
+          response = await fetch(
+            `https://api.alquran.cloud/v1/surah/${id}/${reader__}`
+          );
+          const result = await response.json();
+          newAudios = result.data.ayahs;
+        }
 
         setAudios(newAudios);
 
@@ -210,6 +242,138 @@ export default function Sorah() {
         setsorahenglishname(json2.data.englishName);
         console.log(json3.data);
         setreaders(json3.data);
+
+        // ✅ Add popular EveryAyah readers
+        const everyAyahReaders = [
+          {
+            identifier: "everyayah-67",
+            language: "ar",
+            name: "ياسر الدوسري",
+            englishName: "Yasser Al-Dosari",
+            subfolder: "Yasser_Ad-Dussary_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-68",
+            language: "ar",
+            name: "ناصر القطامي",
+            englishName: "Nasser Al-Qatami",
+            subfolder: "Nasser_Alqatami_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-51",
+            language: "ar",
+            name: "صلاح البخيتري",
+            englishName: "Salaah Bukhatir",
+            subfolder: "Salaah_AbdulRahman_Bukhatir_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-54",
+            language: "ar",
+            name: "صلاح البدير",
+            englishName: "Salah Al-Budair",
+            subfolder: "Salah_Al_Budair_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-52",
+            language: "ar",
+            name: "محسن القاسمي",
+            englishName: "Muhsin Al-Qasim",
+            subfolder: "Muhsin_Al_Qasim_192kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-55",
+            language: "ar",
+            name: "عبد الله معطرود",
+            englishName: "Abdullah Matroud",
+            subfolder: "Abdullah_Matroud_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-66",
+            language: "ar",
+            name: "خالد القحطاني",
+            englishName: "Khalid Al-Qahtanee",
+            subfolder: "Khaalid_Abdullaah_al-Qahtaanee_192kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-76",
+            language: "ar",
+            name: "علي جابر",
+            englishName: "Ali Jaber",
+            subfolder: "Ali_Jaber_64kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-74",
+            language: "ar",
+            name: "ياسر سلامة",
+            englishName: "Yaser Salamah",
+            subfolder: "Yaser_Salamah_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-75",
+            language: "ar",
+            name: "أكرم العلقمي",
+            englishName: "Akram Al-Alaqimy",
+            subfolder: "Akram_AlAlaqimy_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-73",
+            language: "ar",
+            name: "عزيز عليلي",
+            englishName: "Aziz Alili",
+            subfolder: "aziz_alili_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-42",
+            language: "ar",
+            name: "مصطفى إسماعيل",
+            englishName: "Mustafa Ismail",
+            subfolder: "Mustafa_Ismail_48kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-69",
+            language: "ar",
+            name: "علي حجاج السويسي",
+            englishName: "Ali Hajjaj Al-Suesy",
+            subfolder: "Ali_Hajjaj_AlSuesy_128kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+          {
+            identifier: "everyayah-77",
+            language: "ar",
+            name: "فارس عباد",
+            englishName: "Fares Abbad",
+            subfolder: "Fares_Abbad_64kbps",
+            format: "audio",
+            type: "versebyverse",
+          },
+        ];
+
+        setAdditionalReaders(everyAyahReaders);
 
         // ✅ fetch tafasir from proxy server
         const tafsirResponse = await fetch(`${API_BASE_URL}/api/tafasir`);
@@ -496,6 +660,7 @@ export default function Sorah() {
             name=""
             id=""
           >
+            {/* AlQuran.cloud readers */}
             {readers
               .filter((reader) => reader.language == "ar")
               .map((reader) =>
@@ -513,6 +678,23 @@ export default function Sorah() {
                   </option>
                 )
               )}
+
+            {/* Separator */}
+            {/* {additionalReaders.length > 0 && (
+              <option
+                disabled
+                style={{ backgroundColor: "#2d3748", color: "#a0aec0" }}
+              >
+                ─── قراء إضافيون ───
+              </option>
+            )} */}
+
+            {/* EveryAyah readers */}
+            {additionalReaders.map((reader) => (
+              <option key={reader.identifier} value={reader.identifier}>
+                {reader.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
