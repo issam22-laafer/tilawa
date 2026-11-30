@@ -668,8 +668,8 @@
     "display": "Display",
     "showTranslation": "Show translation",
     "showTranslationHint": "English or French, following the interface language",
-    "showIsnad": "Show the chain (isnad)",
-    "showIsnadHint": "When off, the chain of narrators is muted up to the Prophet's words; nothing is removed",
+    "showIsnad": "Highlight the chain (sanad)",
+    "showIsnadHint": "The chain of narrators is shown in a distinct colour from the hadith's text; when off it is dimmed. Nothing is removed",
     "textSize": "Text size",
     "prevSection": "Previous book",
     "nextSection": "Next book",
@@ -686,6 +686,7 @@
     "copyWithSource": "Copy with source",
     "share": "Share",
     "readInContext": "Read in context",
-    "image": "Hadith image"
+    "image": "Hadith image",
+    "sanad": "Chain of narrators (sanad)"
   }
 }

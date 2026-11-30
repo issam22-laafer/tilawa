@@ -10,7 +10,7 @@ import { gradeLabel, splitIsnad } from "./meta";
 const NASKH: TextStyle = { family: '"Noto Naskh Arabic"', max: 60, min: 24, lineHeight: 1.9 };
 
 /**
- * Hadith image: the whole text (the chain drawn muted, nothing removed), "book · رقم n", and the
+ * Hadith image: the whole text (the chain in the accent colour, nothing removed), "book · رقم n", and the
  * status from the data (Bukhari/Muslim: صحيح; otherwise up to two graders), plus the site mark.
  */
 export default function HadithImage({ h, book, open, onOpenChange }: { h: Hadith; book: HadithBook; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -22,7 +22,7 @@ export default function HadithImage({ h, book, open, onOpenChange }: { h: Hadith
   const tokens = useMemo<Token[]>(() => {
     const { isnad, matn } = splitIsnad(h.text.trim());
     const words = (s: string, tone: Token["tone"]) => s.split(/\s+/).filter(Boolean).map((text) => ({ text, tone }));
-    return [...words(isnad, "muted"), ...words(matn, "ink")];
+    return [...words(isnad, "accent"), ...words(matn, "ink")];
   }, [h.text]);
 
   const refLine = `${book.ar} · رقم ${formatNumber(h.number, digits)}`;

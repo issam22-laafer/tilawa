@@ -677,8 +677,8 @@
     "display": "Affichage",
     "showTranslation": "Afficher la traduction",
     "showTranslationHint": "En français si disponible, sinon en anglais",
-    "showIsnad": "Afficher la chaîne (isnad)",
-    "showIsnadHint": "Désactivé, la chaîne des narrateurs est atténuée jusqu’aux paroles du Prophète ; rien n’est supprimé",
+    "showIsnad": "Mettre en couleur la chaîne (sanad)",
+    "showIsnadHint": "La chaîne des narrateurs s’affiche dans une couleur distincte du texte ; désactivée, elle est atténuée. Rien n’est supprimé",
     "textSize": "Taille du texte",
     "prevSection": "Livre précédent",
     "nextSection": "Livre suivant",
@@ -695,6 +695,7 @@
     "copyWithSource": "Copier avec la source",
     "share": "Partager",
     "readInContext": "Lire dans son contexte",
-    "image": "Image du hadith"
+    "image": "Image du hadith",
+    "sanad": "Chaîne des narrateurs (sanad)"
   }
 }

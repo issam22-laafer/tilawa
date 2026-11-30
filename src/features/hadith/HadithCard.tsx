@@ -150,7 +150,8 @@ export const HadithCard = memo(function HadithCard({
   const [open, setOpen] = useState(false);
   const [imageOpen, setImageOpen] = useState(false);
   const id = `h-${book.key}-${String(h.number).replace(".", "-")}`;
-  const { isnad, matn } = showIsnad ? { isnad: "", matn: h.text } : splitIsnad(h.text);
+  // The chain (sanad) is always set apart in colour: accent when shown, muted when de-emphasised.
+  const { isnad, matn } = splitIsnad(h.text);
   const showArabicNo = h.arabicNumber != null && h.arabicNumber !== h.number;
   const numberBadge = (
     <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-rule px-2 text-[13px] tabular-nums text-muted">{n(h.number)}</span>
@@ -181,7 +182,11 @@ export const HadithCard = memo(function HadithCard({
 
       {h.text.trim() ? (
         <p className="mt-3 font-naskh leading-[2] text-ink" style={{ fontSize: size }} lang="ar" dir="rtl">
-          {isnad && <span className="text-muted">{isnad}</span>}
+          {isnad && (
+            <span className={showIsnad ? "text-accent" : "text-faint"} title={t("hadith.sanad")}>
+              {isnad}
+            </span>
+          )}
           {matn}
         </p>
       ) : (
