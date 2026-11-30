@@ -3,12 +3,11 @@ import { useTranslation } from "react-i18next";
 import * as Tabs from "@radix-ui/react-tabs";
 import { Fwd } from "@/components/ui/Fwd";
 import { useLibrary } from "@/features/library/store";
-import { JuzRows, ROWS_GRID, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
+import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
+import { SavedRows } from "@/features/quran/SavedRows";
+import { TAB } from "@/components/ui/tabStyle";
 import { useChapters, useJuzs } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
-
-const TAB =
-  "-mb-px border-b-2 border-transparent pb-3 font-display text-[24px] font-bold text-faint hover:text-ink data-[state=active]:border-accent data-[state=active]:text-ink";
 
 function LoadError({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
@@ -27,7 +26,7 @@ export function IndexSection() {
   const { n } = useNumber();
   const chapters = useChapters();
   const juzs = useJuzs();
-  const bookmarks = useLibrary((s) => s.bookmarks);
+  const progress = useLibrary((s) => s.progress);
 
   return (
     <section className="mt-[88px] sm:mt-[104px]">
@@ -52,7 +51,7 @@ export function IndexSection() {
           {chapters.isError && <LoadError onRetry={() => chapters.refetch()} />}
           {chapters.data && (
             <>
-              <SurahRows chapters={chapters.data.slice(0, 12)} />
+              <SurahRows chapters={chapters.data.slice(0, 12)} progress={progress} />
               <p className="mt-8 text-[15px]">
                 <Link to="/quran" className="link">
                   {t("index.showAll", { n: n(chapters.data.length) })}
@@ -70,29 +69,7 @@ export function IndexSection() {
         </Tabs.Content>
 
         <Tabs.Content value="saved" className="mt-2 outline-none">
-          {bookmarks.length === 0 ? (
-            <div className="py-10">
-              <p className="font-display text-[23px] font-bold">{t("index.savedEmpty")}</p>
-              <p className="mt-1 text-muted">{t("index.savedEmptyHint")}</p>
-            </div>
-          ) : (
-            <ul className={ROWS_GRID}>
-              {bookmarks.map((b) => {
-                const [s, a] = b.key.split(":").map(Number);
-                const ch = chapters.data?.[s - 1];
-                return (
-                  <li key={b.key}>
-                    <Link to={`/surah/${s}/${a}`} className="group flex items-baseline gap-4 border-b border-rule py-4">
-                      <span className="flex-1 font-display text-[23px] font-bold group-hover:text-accent">
-                        {ch?.name_arabic ?? s}
-                      </span>
-                      <span className="text-[13px] text-muted">{n(a)}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          <SavedRows />
         </Tabs.Content>
       </Tabs.Root>
     </section>

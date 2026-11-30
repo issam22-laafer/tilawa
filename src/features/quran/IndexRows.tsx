@@ -1,40 +1,81 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Bookmark } from "lucide-react";
 import type { Chapter, Juz } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 
 export const ROWS_GRID = "grid gap-x-12 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]";
 
-function Row({ to, num, title, sub, meta }: { to: string; num: string; title: string; sub: string; meta: string }) {
+function Row({
+  to,
+  num,
+  title,
+  sub,
+  meta,
+  metaAccent,
+  saved,
+  savedLabel,
+}: {
+  to: string;
+  num: string;
+  title: string;
+  sub: string;
+  meta: string;
+  metaAccent?: boolean;
+  saved?: boolean;
+  savedLabel?: string;
+}) {
   return (
     <li>
       <Link to={to} className="group flex items-baseline gap-4 border-b border-rule py-4">
         <span className="w-7 shrink-0 text-[14px] text-muted tabular-nums">{num}</span>
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-[23px] font-bold leading-snug group-hover:text-accent">{title}</span>
+          <span className="flex items-center gap-2 font-display text-[23px] font-bold leading-snug group-hover:text-accent">
+            {title}
+            {saved && <Bookmark size={14} strokeWidth={1.6} className="text-muted" aria-label={savedLabel} />}
+          </span>
           <span className="block truncate text-[13px] text-muted">{sub}</span>
         </span>
-        <span className="shrink-0 text-end text-[13px] text-muted">{meta}</span>
+        <span className={`shrink-0 text-end text-[13px] ${metaAccent ? "text-accent" : "text-muted"}`}>{meta}</span>
       </Link>
     </li>
   );
 }
 
-export function SurahRows({ chapters }: { chapters: Chapter[] }) {
+export function SurahRows({
+  chapters,
+  progress,
+  saved,
+}: {
+  chapters: Chapter[];
+  progress?: Record<number, number>;
+  saved?: Set<number>;
+}) {
   const { t } = useTranslation();
   const { n } = useNumber();
   return (
     <ul className={ROWS_GRID}>
-      {chapters.map((c) => (
-        <Row
-          key={c.id}
-          to={`/surah/${c.id}`}
-          num={n(c.id)}
-          title={c.name_arabic}
-          sub={c.name_simple}
-          meta={`${t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) })} · ${t(`index.${c.revelation_place}`)}`}
-        />
-      ))}
+      {chapters.map((c) => {
+        const read = progress?.[c.id];
+        const partial = read && read < c.verses_count;
+        return (
+          <Row
+            key={c.id}
+            to={partial ? `/surah/${c.id}/${read}` : `/surah/${c.id}`}
+            num={n(c.id)}
+            title={c.name_arabic}
+            sub={c.name_simple}
+            saved={saved?.has(c.id)}
+            savedLabel={t("index.saved")}
+            metaAccent={!!partial}
+            meta={
+              partial
+                ? `${n(read)} / ${n(c.verses_count)}`
+                : `${t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) })} · ${t(`index.${c.revelation_place}`)}`
+            }
+          />
+        );
+      })}
     </ul>
   );
 }

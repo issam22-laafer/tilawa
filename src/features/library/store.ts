@@ -12,29 +12,88 @@ export interface LastRead {
 export interface Bookmark {
   key: string; // "2:255"
   at: number;
+  collection: string;
+}
+
+export interface Note {
+  key: string;
+  text: string;
+  at: number;
 }
 
 interface LibraryState {
   lastRead: LastRead | null;
+  /** Furthest ayah reached per surah, for "45 / 110" in the index. */
+  progress: Record<number, number>;
+  /** Most recent first, one entry per surah. */
+  history: LastRead[];
   bookmarks: Bookmark[];
+  collections: string[];
+  notes: Record<string, Note>;
+  favoriteReciters: string[];
   setLastRead: (r: Omit<LastRead, "at">) => void;
   toggleBookmark: (key: string) => void;
+  setBookmarkCollection: (key: string, collection: string) => void;
+  addCollection: (name: string) => void;
+  setNote: (key: string, text: string) => void;
+  toggleFavoriteReciter: (id: string) => void;
 }
 
-// Extended in phases 2 and 5 (notes, history, khatma).
+export const DEFAULT_COLLECTION = "default";
+
 export const useLibrary = create<LibraryState>()(
   persist(
     (set) => ({
       lastRead: null,
+      progress: {},
+      history: [],
       bookmarks: [],
-      setLastRead: (r) => set({ lastRead: { ...r, at: Date.now() } }),
+      collections: [DEFAULT_COLLECTION],
+      notes: {},
+      favoriteReciters: [],
+      setLastRead: (r) =>
+        set((s) => {
+          const entry = { ...r, at: Date.now() };
+          return {
+            lastRead: entry,
+            progress: { ...s.progress, [r.surah]: Math.max(s.progress[r.surah] ?? 0, r.ayah) },
+            history: [entry, ...s.history.filter((h) => h.surah !== r.surah)].slice(0, 30),
+          };
+        }),
       toggleBookmark: (key) =>
         set((s) => ({
           bookmarks: s.bookmarks.some((b) => b.key === key)
             ? s.bookmarks.filter((b) => b.key !== key)
-            : [{ key, at: Date.now() }, ...s.bookmarks],
+            : [{ key, at: Date.now(), collection: DEFAULT_COLLECTION }, ...s.bookmarks],
+        })),
+      setBookmarkCollection: (key, collection) =>
+        set((s) => ({ bookmarks: s.bookmarks.map((b) => (b.key === key ? { ...b, collection } : b)) })),
+      addCollection: (name) =>
+        set((s) => (s.collections.includes(name) ? s : { collections: [...s.collections, name] })),
+      setNote: (key, text) =>
+        set((s) => {
+          const notes = { ...s.notes };
+          if (text.trim()) notes[key] = { key, text, at: Date.now() };
+          else delete notes[key];
+          return { notes };
+        }),
+      toggleFavoriteReciter: (id) =>
+        set((s) => ({
+          favoriteReciters: s.favoriteReciters.includes(id)
+            ? s.favoriteReciters.filter((x) => x !== id)
+            : [...s.favoriteReciters, id],
         })),
     }),
-    { name: "tilawa-library", version: 1 },
+    {
+      name: "tilawa-library",
+      version: 2,
+      migrate: (state) => {
+        const s = state as Partial<LibraryState>;
+        return {
+          ...s,
+          bookmarks: (s.bookmarks ?? []).map((b) => ({ ...b, collection: b.collection ?? DEFAULT_COLLECTION })),
+        } as LibraryState;
+      },
+    },
   ),
 );

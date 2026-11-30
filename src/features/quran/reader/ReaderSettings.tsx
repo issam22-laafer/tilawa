@@ -1,0 +1,165 @@
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Sheet } from "@/components/ui/Sheet";
+import { Field, Slider, Switch, TextToggle } from "@/components/ui/Controls";
+import { useSettings, type DigitPref, type QuranFont, type Theme } from "@/features/settings/store";
+import { useTranslationResources } from "@/lib/api/quran";
+import { normalizeArabic } from "@/lib/arabic-normalize";
+import { useNumber } from "@/lib/format";
+import { useReaderUi } from "./readerUi";
+
+export function TranslationPicker() {
+  const { t } = useTranslation();
+  const { lang } = useNumber();
+  const selected = useSettings((s) => s.translations);
+  const set = useSettings((s) => s.set);
+  const q = useTranslationResources();
+  const [filter, setFilter] = useState("");
+
+  const preferred = lang === "fr" ? "french" : lang === "en" ? "english" : "arabic";
+  const list = useMemo(() => {
+    const f = normalizeArabic(filter);
+    return (q.data ?? [])
+      .filter((r) => !f || normalizeArabic(`${r.name} ${r.author_name} ${r.language_name}`).includes(f))
+      .sort((a, b) => {
+        const rank = (x: string) => (x === preferred ? 0 : x === "english" ? 1 : x === "french" ? 2 : 3);
+        return rank(a.language_name) - rank(b.language_name) || a.language_name.localeCompare(b.language_name);
+      });
+  }, [q.data, filter, preferred]);
+
+  const toggle = (id: number) =>
+    set({
+      translations: selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id].slice(-2),
+      showTranslation: true,
+    });
+
+  return (
+    <div>
+      <input
+        className="field text-[15px]"
+        placeholder={t("reader.findTranslation")}
+        aria-label={t("reader.findTranslation")}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      <p className="mt-2 text-[13px] text-muted">{t("reader.translationLimit")}</p>
+      {q.isPending && <div className="skeleton mt-4 h-24" />}
+      {q.isError && (
+        <p className="mt-3 text-error">
+          {t("common.loadError")}{" "}
+          <button type="button" className="link" onClick={() => q.refetch()}>
+            {t("common.retry")}
+          </button>
+        </p>
+      )}
+      <ul className="mt-2 max-h-64 overflow-y-auto">
+        {list.map((r) => {
+          const on = selected.includes(r.id);
+          return (
+            <li key={r.id}>
+              <label className="flex cursor-pointer items-baseline gap-3 border-b border-rule py-2 text-[15px]">
+                <input type="checkbox" checked={on} onChange={() => toggle(r.id)} className="accent-[var(--accent)]" />
+                <span className={on ? "text-accent" : ""}>{r.name}</span>
+                <span className="ms-auto text-[12px] capitalize text-muted">{r.language_name}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export function ReaderSettings() {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const open = useReaderUi((s) => s.settingsOpen);
+  const setUi = useReaderUi((s) => s.set);
+  const s = useSettings();
+
+  return (
+    <Sheet open={open} onOpenChange={(o) => setUi({ settingsOpen: o })} title={t("reader.settings")}>
+      <Field label={t("settings.quranFont")}>
+        <TextToggle<QuranFont>
+          label={t("settings.quranFont")}
+          value={s.quranFont}
+          onChange={(v) => s.set({ quranFont: v })}
+          options={[
+            { value: "amiri-quran", label: "Amiri Quran" },
+            { value: "amiri", label: "Amiri" },
+          ]}
+        />
+      </Field>
+      <Field label={`${t("settings.quranSize")} · ${n(s.quranSize)}`}>
+        <Slider
+          label={t("settings.quranSize")}
+          value={s.quranSize}
+          min={24}
+          max={48}
+          step={2}
+          onChange={(v) => s.set({ quranSize: v })}
+          dir={document.documentElement.dir as "rtl" | "ltr"}
+        />
+      </Field>
+      <Field label={t("settings.theme")}>
+        <TextToggle<Theme>
+          label={t("settings.theme")}
+          value={s.theme}
+          onChange={s.setTheme}
+          options={[
+            { value: "light", label: t("settings.light") },
+            { value: "dark", label: t("settings.dark") },
+            { value: "system", label: t("settings.system") },
+          ]}
+        />
+      </Field>
+      <div className="border-b border-rule">
+        <Switch checked={s.showTranslation} onChange={(v) => s.set({ showTranslation: v })} label={t("reader.showTranslation")} />
+        {s.showTranslation && (
+          <div className="pb-4">
+            <TranslationPicker />
+          </div>
+        )}
+      </div>
+      <div className="border-b border-rule">
+        <Switch
+          checked={s.wordByWord}
+          onChange={(v) => s.set({ wordByWord: v })}
+          label={t("reader.wordByWord")}
+          hint={t("reader.wordByWordHint")}
+        />
+      </div>
+      <div className="border-b border-rule">
+        <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("reader.hideText")} hint={t("reader.hideTextHint")} />
+      </div>
+      <div className="border-b border-rule">
+        <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
+      </div>
+      <Field label={t("settings.digits")}>
+        <TextToggle<DigitPref>
+          label={t("settings.digits")}
+          value={s.digits}
+          onChange={s.setDigits}
+          options={[
+            { value: "auto", label: t("settings.digitsAuto") },
+            { value: "arab", label: "٠١٢٣" },
+            { value: "latn", label: "0123" },
+          ]}
+        />
+      </Field>
+      <Field label={t("reader.autoScroll")}>
+        <TextToggle<number>
+          label={t("reader.autoScroll")}
+          value={s.autoScrollSpeed}
+          onChange={(v) => s.set({ autoScrollSpeed: v })}
+          options={[
+            { value: 0, label: t("reader.off") },
+            { value: 15, label: t("reader.slow") },
+            { value: 30, label: t("reader.medium") },
+            { value: 60, label: t("reader.fast") },
+          ]}
+        />
+      </Field>
+    </Sheet>
+  );
+}
