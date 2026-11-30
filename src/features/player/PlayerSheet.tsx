@@ -1,8 +1,24 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronsLeft, ChevronsRight, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  ListMusic,
+  Loader,
+  Moon,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  UserRound,
+  Volume1,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
-import { Field, Slider, Switch, TextToggle } from "@/components/ui/Controls";
+import { Button } from "@/components/ui/Button";
+import { SegmentedControl, Slider, Switch } from "@/components/ui/Controls";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { useSettings } from "@/features/settings/store";
 import { useChapters } from "@/lib/api/quran";
@@ -55,53 +71,62 @@ export function PlayerSheet() {
   if (!p.surah) return null;
   const count = ch?.verses_count ?? 1;
   const sleepLeft = p.sleep.mode === "time" && p.sleep.until ? Math.max(0, Math.ceil((p.sleep.until - now) / 60000)) : 0;
-  const numberInput = "w-16 border-b border-ink bg-transparent py-1 text-center outline-none focus:border-accent";
+  const numberInput =
+    "h-9 w-16 rounded-[8px] border border-rule bg-transparent text-center tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
+  const playing = p.status === "playing";
+  const surahName = ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : "";
+  const row = "flex flex-col gap-2 border-b border-rule py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
+  const rowLabel = "text-[14px] text-muted";
 
   return (
-    <Sheet
-      open={p.expanded}
-      onOpenChange={(o) => p.set({ expanded: o })}
-      variant="bottom"
-      title={
-        <>
-          {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : `Surah ${ch.name_simple}`) : ""}
-          {p.ayah ? <span className="text-accent"> · {n(p.ayah)}</span> : null}
-        </>
-      }
-    >
-      <p className="text-[14px] text-muted">
-        {reciterName(reciter, lang)} ·{" "}
-        <button type="button" className="link" onClick={() => p.set({ pickerOpen: true })}>
-          {t("player.changeReciter")}
-        </button>
-      </p>
+    <Sheet open={p.expanded} onOpenChange={(o) => p.set({ expanded: o })} variant="center" title={t("player.label")}>
+      {/* Now playing */}
+      <div className="text-center">
+        <p className="font-display text-[30px] font-bold leading-tight">{ch ? (lang === "ar" ? `سورة ${surahName}` : `Surah ${surahName}`) : ""}</p>
+        {timed && p.ayah ? (
+          <p className="mt-1 text-[14px] text-muted tabular-nums">
+            {t("player.ayahOf", { n: n(p.ayah), total: n(count) })}
+          </p>
+        ) : null}
+        <div className="mt-3 flex items-center justify-center gap-2">
+          <span className="truncate text-[15px]">{reciterName(reciter, lang)}</span>
+          <Button size="sm" variant="ghost" icon={<UserRound size={16} strokeWidth={1.6} />} onClick={() => p.set({ pickerOpen: true })}>
+            {t("player.changeReciter")}
+          </Button>
+        </div>
+      </div>
 
+      {/* Seek */}
       <div className="mt-6">
-        <Slider
-          label={t("player.seek")}
-          value={p.position}
-          min={0}
-          max={p.duration || 1}
-          step={1}
-          onChange={seek}
-          dir={rtl ? "rtl" : "ltr"}
-        />
-        <div className="mt-1 flex justify-between text-[13px] text-muted tabular-nums">
+        <Slider label={t("player.seek")} value={p.position} min={0} max={p.duration || 1} step={1} onChange={seek} dir={rtl ? "rtl" : "ltr"} />
+        <div className="mt-1.5 flex justify-between text-[12px] text-muted tabular-nums">
           <span>{clock(p.position)}</span>
           <span>{clock(p.duration)}</span>
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2">
+      {/* Transport */}
+      <div className="mt-3 flex items-center justify-center gap-1 sm:gap-3">
         <IconButton label={t("player.prevSurah")} onClick={prevSurah}>
           {rtl ? <ChevronsRight {...ICON} /> : <ChevronsLeft {...ICON} />}
         </IconButton>
         <IconButton label={t("player.prevAyah")} onClick={() => void prevAyah()}>
           {rtl ? <SkipForward {...ICON} /> : <SkipBack {...ICON} />}
         </IconButton>
-        <IconButton label={p.status === "playing" ? t("player.pause") : t("player.play")} onClick={toggle} className="h-14 w-14 text-ink">
-          {p.status === "playing" ? <Pause size={28} strokeWidth={1.6} /> : <Play size={28} strokeWidth={1.6} />}
-        </IconButton>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? t("player.pause") : t("player.play")}
+          className="mx-2 inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent text-bg transition-transform hover:opacity-90 active:scale-95"
+        >
+          {p.status === "loading" ? (
+            <Loader size={26} strokeWidth={1.8} className="motion-safe:animate-spin" aria-hidden="true" />
+          ) : playing ? (
+            <Pause size={26} strokeWidth={1.8} fill="currentColor" aria-hidden="true" />
+          ) : (
+            <Play size={26} strokeWidth={1.8} fill="currentColor" className={rtl ? "" : "translate-x-0.5"} aria-hidden="true" />
+          )}
+        </button>
         <IconButton label={t("player.nextAyah")} onClick={() => void nextAyah()}>
           {rtl ? <SkipBack {...ICON} /> : <SkipForward {...ICON} />}
         </IconButton>
@@ -110,135 +135,158 @@ export function PlayerSheet() {
         </IconButton>
       </div>
 
-      <Field label={t("player.speed")}>
-        <TextToggle
-          label={t("player.speed")}
-          value={p.speed}
-          onChange={setSpeed}
-          options={[0.75, 1, 1.25, 1.5].map((v) => ({ value: v, label: `${n(v)}×` }))}
-        />
-      </Field>
-
-      {timed && (
-        <Field label={t("player.repeat")}>
-          <TextToggle
-            label={t("player.repeat")}
-            value={p.repeat.mode}
-            onChange={(mode) =>
-              setRepeat({
-                ...p.repeat,
-                mode,
-                from: mode === "range" ? (p.ayah ?? 1) : p.repeat.from,
-                to: mode === "range" ? Math.min(count, (p.ayah ?? 1) + 4) : p.repeat.to,
-              })
-            }
-            options={[
-              { value: "off", label: t("player.repeatOff") },
-              { value: "ayah", label: t("player.repeatAyah") },
-              { value: "range", label: t("player.repeatRange") },
-            ]}
-          />
-          {p.repeat.mode !== "off" && (
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-3 text-[15px]">
-              {p.repeat.mode === "range" && (
-                <>
-                  <label className="flex items-baseline gap-2">
-                    {t("player.from")}
-                    <input
-                      type="number"
-                      min={1}
-                      max={count}
-                      value={p.repeat.from}
-                      className={numberInput}
-                      onChange={(e) => {
-                        const from = Math.max(1, Math.min(count, Number(e.target.value) || 1));
-                        setRepeat({ ...p.repeat, from, to: Math.max(from, p.repeat.to) });
-                      }}
-                    />
-                  </label>
-                  <label className="flex items-baseline gap-2">
-                    {t("player.to")}
-                    <input
-                      type="number"
-                      min={p.repeat.from}
-                      max={count}
-                      value={p.repeat.to}
-                      className={numberInput}
-                      onChange={(e) =>
-                        setRepeat({ ...p.repeat, to: Math.max(p.repeat.from, Math.min(count, Number(e.target.value) || 1)) })
-                      }
-                    />
-                  </label>
-                </>
-              )}
-              <label className="flex items-baseline gap-2">
-                {t("player.times")}
-                <input
-                  type="number"
-                  min={2}
-                  max={50}
-                  value={p.repeat.times}
-                  className={numberInput}
-                  onChange={(e) => setRepeat({ ...p.repeat, times: Math.max(2, Math.min(50, Number(e.target.value) || 2)) })}
-                />
-              </label>
-            </div>
-          )}
-        </Field>
-      )}
-
-      <Field label={t("player.sleep")}>
-        <TextToggle<string>
-          label={t("player.sleep")}
-          value={p.sleep.mode === "time" ? "time" : p.sleep.mode}
-          onChange={(v) => setSleep(v === "off" || v === "surah" ? v : Number(v))}
-          options={[
-            { value: "off", label: t("player.repeatOff") },
-            { value: "15", label: t("player.minutesShort", { n: n(15) }) },
-            { value: "30", label: t("player.minutesShort", { n: n(30) }) },
-            { value: "60", label: t("player.minutesShort", { n: n(60) }) },
-            { value: "surah", label: t("player.endOfSurah") },
-          ]}
-        />
-        {p.sleep.mode === "time" && (
-          <p className="mt-2 text-[13px] text-accent">{t("player.sleepLeft", { n: n(sleepLeft) })}</p>
-        )}
-      </Field>
-
-      <Field label={t("player.volume")}>
-        <Slider label={t("player.volume")} value={p.volume} min={0} max={1} step={0.05} onChange={setVolume} dir={rtl ? "rtl" : "ltr"} />
-      </Field>
-
-      <div className="border-b border-rule">
-        <Switch checked={p.autoContinue} onChange={(v) => p.set({ autoContinue: v })} label={t("player.continue")} />
+      {/* Volume */}
+      <div className="mx-auto mt-4 flex max-w-[320px] items-center gap-3 text-muted">
+        <button type="button" className="shrink-0 hover:text-ink" onClick={() => setVolume(p.volume > 0 ? 0 : 1)} aria-label={t("player.volume")}>
+          {p.volume === 0 ? <VolumeX size={18} strokeWidth={1.6} aria-hidden="true" /> : <Volume1 size={18} strokeWidth={1.6} aria-hidden="true" />}
+        </button>
+        <div className="flex-1">
+          <Slider label={t("player.volume")} value={p.volume} min={0} max={1} step={0.05} onChange={setVolume} dir={rtl ? "rtl" : "ltr"} />
+        </div>
+        <Volume2 size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
       </div>
-      <div className="border-b border-rule">
-        <Switch checked={autoFollow} onChange={(v) => setSettings({ autoFollow: v })} label={t("reader.autoFollow")} />
+
+      {/* Options */}
+      <div className="mt-6 border-t border-rule">
+        <div className={row}>
+          <span className={rowLabel}>{t("player.speed")}</span>
+          <SegmentedControl
+            size="sm"
+            stretch
+            label={t("player.speed")}
+            value={p.speed}
+            onChange={setSpeed}
+            options={[0.75, 1, 1.25, 1.5].map((v) => ({ value: v, label: `${n(v)}×` }))}
+          />
+        </div>
+
+        {timed && (
+          <div className="border-b border-rule py-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <span className={rowLabel}>{t("player.repeat")}</span>
+              <SegmentedControl
+                size="sm"
+                stretch
+                label={t("player.repeat")}
+                value={p.repeat.mode}
+                onChange={(mode) =>
+                  setRepeat({
+                    ...p.repeat,
+                    mode,
+                    from: mode === "range" ? (p.ayah ?? 1) : p.repeat.from,
+                    to: mode === "range" ? Math.min(count, (p.ayah ?? 1) + 4) : p.repeat.to,
+                  })
+                }
+                options={[
+                  { value: "off", label: t("player.repeatOff") },
+                  { value: "ayah", label: t("player.repeatAyah") },
+                  { value: "range", label: t("player.repeatRange") },
+                ]}
+              />
+            </div>
+            {p.repeat.mode !== "off" && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-[14px] sm:justify-end">
+                {p.repeat.mode === "range" && (
+                  <>
+                    <label className="flex items-center gap-2">
+                      {t("player.from")}
+                      <input
+                        type="number"
+                        min={1}
+                        max={count}
+                        value={p.repeat.from}
+                        className={numberInput}
+                        onChange={(e) => {
+                          const from = Math.max(1, Math.min(count, Number(e.target.value) || 1));
+                          setRepeat({ ...p.repeat, from, to: Math.max(from, p.repeat.to) });
+                        }}
+                      />
+                    </label>
+                    <label className="flex items-center gap-2">
+                      {t("player.to")}
+                      <input
+                        type="number"
+                        min={p.repeat.from}
+                        max={count}
+                        value={p.repeat.to}
+                        className={numberInput}
+                        onChange={(e) => setRepeat({ ...p.repeat, to: Math.max(p.repeat.from, Math.min(count, Number(e.target.value) || 1)) })}
+                      />
+                    </label>
+                  </>
+                )}
+                <label className="flex items-center gap-2">
+                  {t("player.times")}
+                  <input
+                    type="number"
+                    min={2}
+                    max={50}
+                    value={p.repeat.times}
+                    className={numberInput}
+                    onChange={(e) => setRepeat({ ...p.repeat, times: Math.max(2, Math.min(50, Number(e.target.value) || 2)) })}
+                  />
+                </label>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="border-b border-rule py-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <span className={`${rowLabel} inline-flex items-center gap-1.5`}>
+              <Moon size={15} strokeWidth={1.6} aria-hidden="true" />
+              {t("player.sleep")}
+            </span>
+            <SegmentedControl<string>
+              size="sm"
+              stretch
+              label={t("player.sleep")}
+              value={p.sleep.mode === "time" ? String(p.sleep.minutes ?? "time") : p.sleep.mode}
+              onChange={(v) => setSleep(v === "off" || v === "surah" ? v : Number(v))}
+              options={[
+                { value: "off", label: t("player.repeatOff") },
+                { value: "15", label: t("player.minutesShort", { n: n(15) }) },
+                { value: "30", label: t("player.minutesShort", { n: n(30) }) },
+                { value: "60", label: t("player.minutesShort", { n: n(60) }) },
+                { value: "surah", label: t("player.endOfSurah") },
+              ]}
+            />
+          </div>
+          {p.sleep.mode === "time" && <p className="mt-2 text-[13px] text-accent sm:text-end">{t("player.sleepLeft", { n: n(sleepLeft) })}</p>}
+        </div>
+
+        <div className="border-b border-rule">
+          <Switch checked={p.autoContinue} onChange={(v) => p.set({ autoContinue: v })} label={t("player.continue")} />
+        </div>
+        <div className="border-b border-rule">
+          <Switch checked={autoFollow} onChange={(v) => setSettings({ autoFollow: v })} label={t("reader.autoFollow")} />
+        </div>
       </div>
 
       {p.queue.length > 0 && (
-        <Field label={t("player.queue")}>
-          <ul className="text-[15px]">
+        <div className="mt-6">
+          <h3 className="inline-flex items-center gap-1.5 text-[14px] text-muted">
+            <ListMusic size={15} strokeWidth={1.6} aria-hidden="true" />
+            {t("player.queue")}
+          </h3>
+          <ol className="mt-2 text-[15px]">
             {p.queue.map((q, i) => {
               const c = chapters?.[q.surah - 1];
               return (
-                <li key={i} className="flex items-baseline justify-between border-b border-rule py-2 last:border-0">
-                  <span>
+                <li key={i} className="flex items-center justify-between gap-3 border-b border-rule py-2 last:border-0">
+                  <span className="min-w-0 truncate">
+                    <span className="me-2 text-[13px] text-muted tabular-nums">{n(i + 1)}</span>
                     {c ? (lang === "ar" ? c.name_arabic : c.name_simple) : q.surah}
                     <span className="text-[13px] text-muted"> · {reciterName(getReciter(q.reciterId), lang)}</span>
                   </span>
-                  <button
-                    type="button"
-                    className="link text-[13px]"
-                    onClick={() => p.set({ queue: p.queue.filter((_, j) => j !== i) })}
-                  >
-                    {t("common.remove")}
-                  </button>
+                  <IconButton label={t("common.remove")} className="-me-2 shrink-0" onClick={() => p.set({ queue: p.queue.filter((_, j) => j !== i) })}>
+                    <X size={16} strokeWidth={1.6} />
+                  </IconButton>
                 </li>
               );
             })}
-          </ul>
-        </Field>
+          </ol>
+        </div>
       )}
     </Sheet>
   );

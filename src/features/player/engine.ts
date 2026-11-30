@@ -413,7 +413,7 @@ export function setSleep(mode: "off" | "surah" | number) {
   clearTimeout(sleepTimer);
   if (mode === "off" || mode === "surah") return set({ sleep: { mode } });
   const until = Date.now() + mode * 60_000;
-  set({ sleep: { mode: "time", until } });
+  set({ sleep: { mode: "time", until, minutes: mode } });
   sleepTimer = setTimeout(() => {
     audio.pause();
     set({ sleep: { mode: "off" } });

@@ -349,7 +349,8 @@
       "mujawwad": "Mujawwad",
       "muallim": "Teaching"
     },
-    "needsInternet": "This surah isn't downloaded for this reciter and needs an internet connection."
+    "needsInternet": "This surah isn't downloaded for this reciter and needs an internet connection.",
+    "ayahOf": "Ayah {{n}} of {{total}}"
   },
   "qibla": {
     "aria": "Qibla direction {{n}} degrees from north",

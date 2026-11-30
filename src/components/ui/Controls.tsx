@@ -16,6 +16,7 @@ export function SegmentedControl<T extends string | number>({
   label,
   className = "",
   size = "md",
+  stretch = false,
 }: {
   value: T;
   options: { value: T; label: ReactNode; disabled?: boolean }[];
@@ -23,6 +24,8 @@ export function SegmentedControl<T extends string | number>({
   label: string;
   className?: string;
   size?: "sm" | "md";
+  /** Fill the row on phones (<640px), equal-width items; natural width from sm up. */
+  stretch?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const enabled = options.filter((o) => !o.disabled);
@@ -46,7 +49,7 @@ export function SegmentedControl<T extends string | number>({
         role="radiogroup"
         aria-label={label}
         onKeyDown={onKey}
-        className="inline-flex min-w-max rounded-[8px] border border-rule p-0.5"
+        className={`min-w-max rounded-[8px] border border-rule p-0.5 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
       >
         {options.map((o) => {
           const active = o.value === value;
@@ -59,7 +62,7 @@ export function SegmentedControl<T extends string | number>({
               disabled={o.disabled}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(o.value)}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-[6px] px-3 transition-colors disabled:opacity-40 ${
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-[6px] px-3 transition-colors ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
                 size === "sm" ? "h-7 text-[13px]" : "h-8 text-[14px]"
               } pointer-coarse:h-10 ${active ? "bg-ink/[.07] font-medium text-ink" : "text-muted hover:text-ink"}`}
             >

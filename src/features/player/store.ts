@@ -31,7 +31,7 @@ export interface PlayerState {
   duration: number;
   repeat: Repeat;
   repeatLeft: number;
-  sleep: { mode: "off" | "time" | "surah"; until?: number };
+  sleep: { mode: "off" | "time" | "surah"; until?: number; minutes?: number };
   queue: QueueItem[];
   expanded: boolean;
   pickerOpen: boolean;

@@ -356,7 +356,8 @@
       "mujawwad": "Mujawwad",
       "muallim": "Enseignement"
     },
-    "needsInternet": "Cette sourate n'est pas téléchargée pour ce récitateur et nécessite une connexion Internet."
+    "needsInternet": "Cette sourate n'est pas téléchargée pour ce récitateur et nécessite une connexion Internet.",
+    "ayahOf": "Verset {{n}} sur {{total}}"
   },
   "qibla": {
     "aria": "Direction de la qibla : {{n}} degrés depuis le nord",
