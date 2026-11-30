@@ -134,14 +134,15 @@ export default function PrayerCalendar() {
       )}
 
       {place && (
-        <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-[14px] tabular-nums">
+        <div className="mt-8">
+          {/* Phones: Hijri date sits under the day so all six times fit without sideways scrolling. */}
+          <table className="w-full table-fixed border-collapse text-[12.5px] tabular-nums sm:table-auto sm:text-[14px]">
             <thead>
               <tr className="border-b border-ink text-start text-[13px] text-muted">
-                <th className="py-2 text-start font-normal">{t("prayer.day")}</th>
-                <th className="py-2 text-start font-normal">{t("prayer.hijri")}</th>
+                <th className="w-11 py-2 text-start font-normal sm:w-auto">{t("prayer.day")}</th>
+                <th className="hidden py-2 text-start font-normal sm:table-cell">{t("prayer.hijri")}</th>
                 {SIX.map((k) => (
-                  <th key={k} className="py-2 text-start font-normal">
+                  <th key={k} className="px-0.5 py-2 text-start align-bottom text-[11px] font-normal leading-tight sm:px-0 sm:text-[13px]">
                     {names[k]}
                   </th>
                 ))}
@@ -160,10 +161,15 @@ export default function PrayerCalendar() {
                 const isToday = d.date.gregorian.date === today;
                 return (
                   <tr key={d.date.gregorian.date} className={`border-b border-rule ${isToday ? "text-accent" : ""}`} aria-current={isToday ? "date" : undefined}>
-                    <td className="py-2.5">{n(Number(d.date.gregorian.day))}</td>
-                    <td className={`py-2.5 ${isToday ? "" : "text-muted"}`}>{hijriDate(d.date.gregorian.date, hijriOffset, lang, digits)}</td>
+                    <td className="py-2.5 align-top">
+                      {n(Number(d.date.gregorian.day))}
+                      <span className={`block text-[10.5px] leading-tight sm:hidden ${isToday ? "" : "text-muted"}`}>
+                        {hijriDate(d.date.gregorian.date, hijriOffset, lang, digits).split(" ").slice(0, 2).join(" ")}
+                      </span>
+                    </td>
+                    <td className={`hidden py-2.5 sm:table-cell ${isToday ? "" : "text-muted"}`}>{hijriDate(d.date.gregorian.date, hijriOffset, lang, digits)}</td>
                     {SIX.map((k) => (
-                      <td key={k} className="py-2.5">
+                      <td key={k} className="px-0.5 py-2.5 align-top sm:px-0">
                         {formatClock(d.timings[k], clock, digits, lang)}
                       </td>
                     ))}

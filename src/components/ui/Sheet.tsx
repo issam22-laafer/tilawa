@@ -49,7 +49,7 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
               </Dialog.Close>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

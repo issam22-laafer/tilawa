@@ -102,7 +102,7 @@ export default function ReciterPage() {
       )}
       <p className="mt-2 text-[13px] text-muted">{t("listen.available", { count: m.surahs.length, n: n(m.surahs.length) })}</p>
 
-      <ul className="mt-8 grid gap-x-12 [grid-template-columns:repeat(auto-fill,minmax(320px,1fr))]">
+      <ul className="mt-8 grid gap-x-12 [grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))]">
         {m.surahs.map((s) => {
           const ch = chapters?.[s - 1];
           const title = ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : String(s);

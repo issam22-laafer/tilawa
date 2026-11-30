@@ -6,30 +6,31 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
-/** Every icon-only action: a real <button>, an aria-label and a tooltip. No container styling. */
+/** Tooltips only where there is real hover; on touch they pop open on tap and swallow the first Escape. */
+const canHover = typeof window !== "undefined" && matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+/** Every icon-only action: a real <button>, an aria-label and (on hover devices) a tooltip. No container styling. */
 export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButton(
   { label, children, className = "", ...rest },
   ref,
 ) {
+  const button = (
+    <button
+      ref={ref}
+      type="button"
+      aria-label={label}
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center text-muted hover:text-ink disabled:opacity-40 ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+  if (!canHover) return button;
   return (
     <Tooltip.Root>
-      <Tooltip.Trigger asChild>
-        <button
-          ref={ref}
-          type="button"
-          aria-label={label}
-          className={`inline-flex h-10 w-10 items-center justify-center text-muted hover:text-ink ${className}`}
-          {...rest}
-        >
-          {children}
-        </button>
-      </Tooltip.Trigger>
+      <Tooltip.Trigger asChild>{button}</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content
-          sideOffset={4}
-          className="surface z-[60] px-2 py-1 text-[13px] text-ink"
-          style={{ boxShadow: "none" }}
-        >
+        <Tooltip.Content sideOffset={4} className="surface z-[60] px-2 py-1 text-[13px] text-ink" style={{ boxShadow: "none" }}>
           {label}
         </Tooltip.Content>
       </Tooltip.Portal>

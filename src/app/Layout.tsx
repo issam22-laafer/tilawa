@@ -97,7 +97,7 @@ export function Layout() {
   const { t } = useTranslation();
   const playerOn = usePlayer((s) => s.status !== "idle");
   return (
-    <div className={playerOn ? "pb-20" : undefined}>
+    <div className={playerOn ? "pb-[calc(5rem+env(safe-area-inset-bottom))]" : undefined}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:bg-bg focus:px-3 focus:py-2"

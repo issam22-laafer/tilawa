@@ -28,7 +28,7 @@ export function PlayerBar() {
   const forwardIcon = document.documentElement.dir === "rtl";
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 bg-bg" role="region" aria-label={t("player.label")}>
+    <div className="pb-safe fixed inset-x-0 bottom-0 z-40 bg-bg" role="region" aria-label={t("player.label")}>
       {/* The top rule doubles as the progress line. */}
       <div className="h-px w-full bg-rule">
         <div className="h-px bg-accent" style={{ width: `${pct}%`, marginInlineStart: 0 }} />

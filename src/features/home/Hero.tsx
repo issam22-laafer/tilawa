@@ -96,20 +96,20 @@ export function Hero() {
       </p>
 
       <div className="mx-auto mt-10 max-w-[520px]">
-        <input
-          type="search"
-          readOnly
-          className="field cursor-text text-center text-[16px]"
-          placeholder={t("hero.search")}
-          aria-label={t("hero.search")}
+        {/* A button, not a read-only input: tapping it on phones must not flash the keyboard twice. */}
+        <button
+          type="button"
+          className="field cursor-text text-center text-[16px] text-faint"
           onClick={() => openPalette()}
           onKeyDown={(e) => {
-            if (e.key.length === 1) {
+            if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) {
               e.preventDefault();
               openPalette(e.key);
-            } else if (e.key === "Enter") openPalette();
+            }
           }}
-        />
+        >
+          {t("hero.search")}
+        </button>
       </div>
     </section>
   );

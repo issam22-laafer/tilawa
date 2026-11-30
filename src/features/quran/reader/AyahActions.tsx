@@ -9,6 +9,9 @@ import { playSurah } from "@/features/player/engine";
 import { useNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
 
+/** Hover-capable pointer (mouse/trackpad): inline icons. Otherwise (phones, tablets): a "⋯" menu. */
+const HOVER = typeof window !== "undefined" ? matchMedia("(hover: hover) and (pointer: fine)") : ({ matches: true } as MediaQueryList);
+
 export interface AyahRef {
   surah: number;
   ayah: number;
@@ -82,9 +85,9 @@ export function AyahActionsPlaceholder({ onActivate }: { onActivate: (how: "menu
         type="button"
         aria-label={t("reader.actions")}
         title={t("reader.actions")}
-        className="inline-flex h-10 w-10 items-center justify-center text-muted hover:text-ink md:sr-only md:focus:not-sr-only"
+        className="inline-flex h-10 w-10 items-center justify-center text-muted hover:text-ink hoverable:sr-only hoverable:focus:not-sr-only"
         onClick={() => onActivate("menu")}
-        onFocus={() => matchMedia("(min-width: 768px)").matches && onActivate("focus")}
+        onFocus={() => HOVER.matches && onActivate("focus")}
       >
         <MoreHorizontal {...ICON} />
       </button>
@@ -100,10 +103,10 @@ export function AyahActions({ ayah, initial }: { ayah: AyahRef; initial?: "menu"
   useEffect(() => {
     if (initial === "focus") rowRef.current?.querySelector<HTMLElement>("button")?.focus();
   }, [initial]);
-  const isMobile = typeof window !== "undefined" && !matchMedia("(min-width: 768px)").matches;
+  const isMobile = !HOVER.matches;
   return (
     <div className="mt-3 flex h-10 items-center justify-end">
-      <div ref={rowRef} className="hidden items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 md:flex">
+      <div ref={rowRef} className="hidden items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 hoverable:flex">
         {actions.map((a) => (
           <IconButton key={a.id} label={a.label} onClick={a.run} aria-pressed={a.active} className={a.active ? "text-accent" : ""}>
             <a.icon {...ICON} size={18} fill={a.id === "bookmark" && a.active ? "currentColor" : "none"} />
@@ -112,12 +115,17 @@ export function AyahActions({ ayah, initial }: { ayah: AyahRef; initial?: "menu"
       </div>
       <Dropdown.Root defaultOpen={initial === "menu" && isMobile}>
         <Dropdown.Trigger asChild>
-          <IconButton label={t("reader.actions")} className="md:hidden">
+          <IconButton label={t("reader.actions")} className="hoverable:hidden">
             <MoreHorizontal {...ICON} />
           </IconButton>
         </Dropdown.Trigger>
         <Dropdown.Portal>
-          <Dropdown.Content align="end" sideOffset={4} className="surface z-50 min-w-48 py-1">
+          <Dropdown.Content
+            align="end"
+            sideOffset={4}
+            collisionPadding={12}
+            className="surface z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-48 overflow-y-auto py-1"
+          >
             {actions.map((a) => (
               <Dropdown.Item
                 key={a.id}

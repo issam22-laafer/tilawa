@@ -2,10 +2,17 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import * as Dropdown from "@radix-ui/react-dropdown-menu";
+import { Check, Languages, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { useUi } from "@/components/ui/uiStore";
-import { isDarkTheme, useSettings } from "@/features/settings/store";
+import { isDarkTheme, useSettings, type Lang } from "@/features/settings/store";
+
+export const LANGS: { code: Lang; label: string }[] = [
+  { code: "ar", label: "العربية" },
+  { code: "en", label: "English" },
+  { code: "fr", label: "Français" },
+];
 
 export const NAV = [
   { to: "/quran", key: "nav.quran" },
@@ -27,10 +34,52 @@ function ThemeToggle() {
   );
 }
 
+/** Header language menu: icon + current language code, opening a plain list. */
+function LanguageMenu() {
+  const { t } = useTranslation();
+  const lang = useSettings((s) => s.lang);
+  const setLang = useSettings((s) => s.setLang);
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger asChild>
+        <button
+          type="button"
+          aria-label={t("footer.language")}
+          className="inline-flex h-10 items-center gap-1.5 px-2 text-[13px] uppercase text-muted hover:text-ink"
+        >
+          <Languages size={20} strokeWidth={1.6} aria-hidden="true" />
+          <span aria-hidden="true">{lang}</span>
+        </button>
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-40 py-1">
+          <Dropdown.RadioGroup value={lang} onValueChange={(v) => setLang(v as Lang)}>
+            {LANGS.map((l) => (
+              <Dropdown.RadioItem
+                key={l.code}
+                value={l.code}
+                lang={l.code}
+                className="flex cursor-pointer items-center justify-between gap-6 px-4 py-2.5 text-[15px] outline-none data-[highlighted]:text-accent data-[state=checked]:text-ink data-[state=unchecked]:text-muted"
+              >
+                {l.label}
+                <Dropdown.ItemIndicator>
+                  <Check size={16} strokeWidth={1.6} className="text-accent" />
+                </Dropdown.ItemIndicator>
+              </Dropdown.RadioItem>
+            ))}
+          </Dropdown.RadioGroup>
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
+
 export function Header() {
   const { t } = useTranslation();
   const openPalette = useUi((s) => s.openPalette);
   const [menuOpen, setMenuOpen] = useState(false);
+  const lang = useSettings((s) => s.lang);
+  const setLang = useSettings((s) => s.setLang);
 
   return (
     <header className="container-page flex h-20 items-center justify-between gap-6">
@@ -54,6 +103,7 @@ export function Header() {
         <IconButton label={t("nav.search")} onClick={() => openPalette()}>
           <Search {...ICON} />
         </IconButton>
+        <LanguageMenu />
         <span className="hidden md:inline-flex">
           <ThemeToggle />
         </span>
@@ -97,6 +147,24 @@ export function Header() {
                   ),
                 )}
               </nav>
+              <div className="container-page mt-8 pb-10">
+                <p className="mb-2 text-[13px] text-muted">{t("footer.language")}</p>
+                <div className="flex gap-6" role="radiogroup" aria-label={t("footer.language")}>
+                  {LANGS.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      role="radio"
+                      aria-checked={lang === l.code}
+                      lang={l.code}
+                      onClick={() => setLang(l.code)}
+                      className={`min-h-11 border-b text-[17px] ${lang === l.code ? "border-accent text-ink" : "border-transparent text-muted"}`}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>

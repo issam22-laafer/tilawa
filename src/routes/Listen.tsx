@@ -57,8 +57,8 @@ export default function Listen() {
         />
       </div>
 
-      <nav className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-[15px]" aria-label={t("listen.letters")}>
-        <button type="button" onClick={() => setLetter("")} className={!letter ? "text-accent" : "text-muted hover:text-ink"} aria-pressed={!letter}>
+      <nav className="mt-6 flex flex-wrap gap-1 text-[15px]" aria-label={t("listen.letters")}>
+        <button type="button" onClick={() => setLetter("")} className={`min-h-9 px-2 ${!letter ? "text-accent" : "text-muted hover:text-ink"}`} aria-pressed={!letter}>
           {t("quran.all")}
         </button>
         {letters.map((l) => (
@@ -66,7 +66,7 @@ export default function Listen() {
             key={l}
             type="button"
             onClick={() => setLetter(l === letter ? "" : l)}
-            className={l === letter ? "text-accent" : "text-muted hover:text-ink"}
+            className={`inline-flex min-h-9 min-w-9 items-center justify-center ${l === letter ? "text-accent" : "text-muted hover:text-ink"}`}
             aria-pressed={l === letter}
           >
             {l}

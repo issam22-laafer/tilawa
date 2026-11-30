@@ -49,6 +49,13 @@ export function CityDialog() {
             className="field mt-4 text-[17px]"
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              const r = rows[0];
+              if (e.key !== "Enter" || !r) return;
+              e.preventDefault();
+              choose({ name: r.name, country: r.country, countryCode: r.country_code, lat: r.latitude, lng: r.longitude, timezone: r.timezone, source: "manual" });
+            }}
+            enterKeyHint="search"
             placeholder={t("prayer.cityPlaceholder")}
             aria-label={t("prayer.cityPlaceholder")}
           />

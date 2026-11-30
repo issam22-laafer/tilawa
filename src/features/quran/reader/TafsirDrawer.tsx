@@ -75,7 +75,7 @@ export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; ve
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap justify-between gap-4 border-t border-rule pt-4 text-[15px]">
+      <div className="sticky bottom-0 -mx-6 mt-4 flex flex-wrap justify-between gap-4 border-t border-rule bg-bg px-6 py-3 text-[15px] [&_button]:min-h-9">
         <button type="button" className="link disabled:opacity-40" disabled={ayah <= 1} onClick={() => go(ayah - 1)}>
           {t("reader.prevAyah")}
         </button>

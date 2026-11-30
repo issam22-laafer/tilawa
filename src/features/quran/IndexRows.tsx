@@ -4,7 +4,7 @@ import { Bookmark } from "lucide-react";
 import type { Chapter, Juz } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 
-export const ROWS_GRID = "grid gap-x-12 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]";
+export const ROWS_GRID = "grid gap-x-12 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]";
 
 function Row({
   to,

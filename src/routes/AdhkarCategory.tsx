@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
@@ -11,9 +12,10 @@ function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number 
   const { n } = useNumber();
   const tap = useAdhkar((s) => s.tap);
   const done = count >= d.count;
+  const ref = useRef<HTMLElement>(null);
 
   return (
-    <article className="border-b border-rule py-8">
+    <article ref={ref} className="scroll-mt-6 border-b border-rule py-8">
       <p className="font-naskh text-[20px] leading-[2.1] text-ink" lang="ar" dir="rtl">
         {d.text}
       </p>
@@ -29,10 +31,19 @@ function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number 
             if (done) return;
             const next = tap(`${slug}:${d.id}`, d.count);
             navigator.vibrate?.(next >= d.count ? [30, 40, 30] : 15);
+            // Finished this one: bring the next dhikr into view.
+            if (next >= d.count) {
+              const following = ref.current?.nextElementSibling;
+              if (following?.tagName === "ARTICLE") {
+                const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                setTimeout(() => following.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }), 350);
+              }
+            }
           }}
           aria-label={t("adhkar.count", { done: n(count), total: n(d.count) })}
           aria-pressed={done}
-          className={`inline-flex min-h-11 min-w-24 items-center gap-2 text-[18px] tabular-nums ${done ? "text-accent" : "text-ink hover:text-accent"}`}
+          className={`-ms-3 inline-flex min-h-12 min-w-28 select-none items-center gap-2 px-3 text-[18px] tabular-nums ${done ? "text-accent" : "text-ink hover:text-accent"}`}
+          style={{ touchAction: "manipulation" }}
         >
           {done && <Check size={18} strokeWidth={1.6} aria-hidden="true" />}
           {n(count)} / {n(d.count)}

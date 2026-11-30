@@ -271,7 +271,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       <header className="pt-10 text-center sm:pt-14">
         <nav className="flex items-baseline justify-between text-[14px]" aria-label={t("reader.surahNav")}>
           {prev ? (
-            <Link to={`/surah/${surah - 1}`} className="link text-muted" rel="prev">
+            <Link to={`/surah/${surah - 1}`} className="link inline-block py-2 text-muted" rel="prev">
               {dir === "rtl" ? "→ " : "← "}
               {chName(prev)}
             </Link>
@@ -279,7 +279,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             <span />
           )}
           {next ? (
-            <Link to={`/surah/${surah + 1}`} className="link text-muted" rel="next">
+            <Link to={`/surah/${surah + 1}`} className="link inline-block py-2 text-muted" rel="next">
               {chName(next)}
               <Fwd />
             </Link>
@@ -389,7 +389,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {verses.data && (
         <nav className="mt-16 flex items-baseline justify-between border-t border-rule pt-8 text-[15px]" aria-label={t("reader.surahNav")}>
           {prev ? (
-            <Link to={`/surah/${surah - 1}`} className="link" rel="prev">
+            <Link to={`/surah/${surah - 1}`} className="link inline-block py-2" rel="prev">
               {dir === "rtl" ? "→ " : "← "}
               {chName(prev)}
             </Link>
@@ -397,7 +397,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             <span />
           )}
           {next ? (
-            <Link to={`/surah/${surah + 1}`} className="link" rel="next">
+            <Link to={`/surah/${surah + 1}`} className="link inline-block py-2" rel="next">
               {chName(next)}
               <Fwd />
             </Link>

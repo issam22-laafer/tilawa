@@ -52,13 +52,13 @@ function Bookmarks() {
           }}
         >
           <input
-            className="field w-40 py-1 text-[14px]"
+            className="field w-40 py-2 text-[14px]"
             placeholder={t("library.newCollection")}
             aria-label={t("library.newCollection")}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
           />
-          <button type="submit" className="link text-[14px]">
+          <button type="submit" className="link min-h-9 px-1 text-[14px]">
             {t("library.add")}
           </button>
         </form>
@@ -80,7 +80,7 @@ function Bookmarks() {
                 </Link>
                 <select
                   aria-label={t("library.collections")}
-                  className="max-w-28 border-b border-rule bg-transparent text-[13px] text-muted"
+                  className="min-h-9 max-w-28 border-b border-rule bg-transparent text-[13px] text-muted"
                   value={b.collection}
                   onChange={(e) => lib.setBookmarkCollection(b.key, e.target.value)}
                 >
@@ -90,7 +90,7 @@ function Bookmarks() {
                     </option>
                   ))}
                 </select>
-                <button type="button" className="link text-[13px] text-muted" onClick={() => lib.toggleBookmark(b.key)}>
+                <button type="button" className="link min-h-9 px-1 text-[13px] text-muted" onClick={() => lib.toggleBookmark(b.key)}>
                   {t("common.remove")}
                 </button>
               </li>

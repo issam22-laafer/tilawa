@@ -1,12 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useSettings, type Lang } from "@/features/settings/store";
-
-const LANGS: { code: Lang; label: string }[] = [
-  { code: "ar", label: "العربية" },
-  { code: "en", label: "English" },
-  { code: "fr", label: "Français" },
-];
+import { useSettings } from "@/features/settings/store";
+import { LANGS } from "./Header";
 
 export function Footer() {
   const { t } = useTranslation();
@@ -21,7 +16,7 @@ export function Footer() {
           <span aria-hidden="true"> · </span>
           {t("footer.tagline")}
         </p>
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 [&_a]:inline-block [&_a]:py-2 [&_button]:py-2">
           <Link to="/about" className="link">
             {t("footer.about")}
           </Link>

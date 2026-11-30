@@ -1,5 +1,5 @@
-import { lazy, useEffect } from "react";
-import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { lazy, useEffect, useLayoutEffect, useRef } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { Layout } from "./Layout";
 import Home from "@/routes/Home";
@@ -50,17 +50,60 @@ function useThemeAndLang() {
   }, [lang]);
 }
 
-/** Scroll to top on navigation (except in-page hashes and deep links that scroll themselves). */
-function useScrollReset() {
-  const { pathname, hash } = useLocation();
+/**
+ * Scroll memory: new pages start at the top; Back/Forward return to where you were.
+ * Positions are saved continuously per history entry (content loads async, so restore waits
+ * until the page is tall enough).
+ */
+function useScrollMemory() {
+  const { key, hash } = useLocation();
+  const navType = useNavigationType();
+
   useEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
-  }, [pathname, hash]);
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  }, []);
+
+  // History entry already positioned (guards StrictMode's double effect run and the first load).
+  const handled = useRef<string | null>(null);
+
+  // Layout effect: the listener is removed during the commit, before the browser clamps the
+  // scroll position for the (shorter) next page — otherwise that clamped value would be saved.
+  useLayoutEffect(() => {
+    let raf = 0;
+    let pending = 0;
+    const save = () => {
+      pending = Math.round(scrollY); // read now, not in the frame callback
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => sessionStorage.setItem(`scroll:${key}`, String(pending)));
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // A fresh page load always has key "default"; never restore a stale offset into it.
+    const isInitial = handled.current === null;
+    const already = handled.current === `${key}${hash}`;
+    handled.current = `${key}${hash}`;
+    if (already) {
+      /* same entry re-run: only re-attach the listener */
+    } else if (navType === "POP" && !isInitial) {
+      const y = Number(sessionStorage.getItem(`scroll:${key}`) || 0);
+      let tries = 0;
+      const restore = () => {
+        if (document.documentElement.scrollHeight - innerHeight >= y || tries++ > 60) window.scrollTo(0, y);
+        else timer = setTimeout(restore, 50);
+      };
+      restore();
+    } else if (!hash && !isInitial) window.scrollTo(0, 0);
+    window.addEventListener("scroll", save, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", save);
+    };
+  }, [key, hash, navType]);
 }
 
 export default function App() {
   useThemeAndLang();
-  useScrollReset();
+  useScrollMemory();
   const lang = useSettings((s) => s.lang);
   // Radix primitives (tabs, menus, sliders) default to LTR unless told otherwise.
   return (
