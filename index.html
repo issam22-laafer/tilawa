@@ -31,6 +31,14 @@
     <meta name="apple-mobile-web-app-title" content="__APP_NAME_AR__" />
     <title>__APP_NAME_AR__</title>
     <script>
+      // Catch Chrome's one-time install offer as early as possible; the app's install button replays it.
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__installEvent = e;
+        window.dispatchEvent(new Event("installprompt-ready"));
+      });
+    </script>
+    <script>
       // Apply saved theme + language before first paint (no flash).
       (function () {
         try {
