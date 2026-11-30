@@ -11,7 +11,7 @@ import { getReciter } from "@/features/player/engine";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
 import { TAFSIRS } from "@/lib/api/quran";
-import { formatBytes, removeDownload, useDownloads } from "@/lib/offline";
+import { formatBytes, useDownloads } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 import { Fwd } from "@/components/ui/Fwd";
 import { APP_SLUG } from "@/config/app";
@@ -137,32 +137,14 @@ export default function Settings() {
               </button>
             </p>
           </Field>
-          <Field label={t("settings.downloads")}>
-            {Object.keys(downloads).length === 0 ? (
-              <p className="text-[14px] text-muted">
-                {t("settings.noDownloads")}{" "}
-                <Link to="/listen" className="link">
-                  {t("nav.listen")}
-                </Link>
-              </p>
-            ) : (
-              <>
-                <p className="text-[13px] text-muted">{t("settings.downloadsTotal", { size: formatBytes(total, n) })}</p>
-                <ul className="mt-2">
-                  {Object.values(downloads).map((d) => (
-                    <li key={d.url} className="flex items-baseline justify-between gap-3 border-b border-rule py-2 text-[14px] last:border-0">
-                      <span className="min-w-0 truncate">{d.title}</span>
-                      <span className="flex shrink-0 gap-3 text-muted">
-                        {formatBytes(d.size, n)}
-                        <button type="button" className="link" onClick={() => void removeDownload(d.url)}>
-                          {t("common.remove")}
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+          <Field label={t("offline.title")}>
+            <p className="text-[14px] text-muted">
+              {Object.keys(downloads).length ? t("settings.downloadsTotal", { size: formatBytes(total, n) }) : t("offline.summaryEmpty")}
+            </p>
+            <Link to="/settings/offline" className="link mt-2 inline-block text-[15px]">
+              {t("offline.manage")}
+              <Fwd />
+            </Link>
           </Field>
         </Section>
 

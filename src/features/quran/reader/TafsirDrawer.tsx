@@ -6,6 +6,7 @@ import { defaultTafsir, useSettings, type TafsirId } from "@/features/settings/s
 import { TAFSIRS, useTafsir, type Chapter, type Verse } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
+import { Link } from "react-router-dom";
 
 export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; verses: Verse[] }) {
   const { t } = useTranslation();
@@ -51,7 +52,19 @@ export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; ve
             ))}
           </div>
         )}
-        {q.isError && (
+        {q.isError && !navigator.onLine && (
+          <p className="text-muted">
+            {t("offline.tafsirMissing")}{" "}
+            {tafsirId === 16 ? (
+              <Link to="/settings/offline" className="link" onClick={() => setUi({ tafsirKey: null })}>
+                {t("offline.downloadForOffline")}
+              </Link>
+            ) : (
+              t("offline.tafsirOnline")
+            )}
+          </p>
+        )}
+        {q.isError && navigator.onLine && (
           <p className="text-error">
             {t("common.loadError")}{" "}
             <button type="button" className="link" onClick={() => q.refetch()}>

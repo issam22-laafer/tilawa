@@ -325,7 +325,8 @@
       "murattal": "Murattal",
       "mujawwad": "Mujawwad",
       "muallim": "Teaching"
-    }
+    },
+    "needsInternet": "This surah isn't downloaded for this reciter and needs an internet connection."
   },
   "qibla": {
     "aria": "Qibla direction {{n}} degrees from north",
@@ -456,5 +457,42 @@
     "iosHowTo": "On iPhone and iPad: open the site in Safari, then Share → “Add to Home Screen”.",
     "otherHowTo": "Open your browser menu and choose “Install app” or “Add to Home screen”.",
     "section": "App"
+  },
+  "offline": {
+    "title": "Offline",
+    "intro": "The Quran, prayer times and adhkar work offline automatically. Download tafsir, translations and recitations here to use them without a connection.",
+    "storage": "Storage",
+    "usage": "{{used}} used of {{quota}} available",
+    "persisted": "Storage is protected from automatic clearing.",
+    "notPersisted": "The browser may clear downloads when the device runs low on space.",
+    "clearDownloads": "Delete all downloaded data",
+    "clearConfirm": "Only downloaded recitations, tafsir and translations are deleted. Saved ayahs, notes and settings stay.",
+    "texts": "Tafsir and translations",
+    "textsHint": "Other tafsirs stay available offline for ayahs you've already opened.",
+    "muyassar": "Tafsir al-Muyassar (Arabic)",
+    "moreTranslations": "More translations…",
+    "audio": "Recitations",
+    "downloadMushaf": "Download the whole mushaf",
+    "notDownloadable": "This reciter's server doesn't allow downloads; listening works online only.",
+    "perSurahHint": "To download one surah, use the download button on the surah or reciter page.",
+    "adhan": "Adhan sound",
+    "adhanHint": "The short adhan is already included. The full adhan is optional.",
+    "mushafWarning": "This downloads the whole mushaf recited by {{reciter}} ({{size}}). It's large; Wi-Fi is recommended.",
+    "sizeUnknown": "size not known in advance",
+    "ready": "Available offline",
+    "starting": "Starting…",
+    "failed": "Download failed",
+    "needsInternet": "Needs internet",
+    "hasDownloads": "downloaded",
+    "summaryEmpty": "No downloads yet.",
+    "manage": "Manage downloads",
+    "surahReady": "This surah is downloaded and available offline",
+    "downloadSurah": "Download this surah ({{reciter}})",
+    "translationMissing": "The selected translation isn't downloaded.",
+    "downloadForOffline": "Download it for offline use",
+    "downloadedTranslations": "Downloaded translations (offline)",
+    "onlineTranslations": "Translations that need a connection",
+    "tafsirMissing": "This tafsir isn't downloaded.",
+    "tafsirOnline": "It's available when you're online."
   }
 }

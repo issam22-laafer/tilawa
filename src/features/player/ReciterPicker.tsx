@@ -10,6 +10,7 @@ import { useNumber } from "@/lib/format";
 import { usePlayer } from "./store";
 import { setReciter } from "./engine";
 import { CURATED, reciterName, type Reciter } from "./reciters";
+import { useDownloads } from "@/lib/offline";
 
 /** Short names for the featured row, as people call them. */
 const SHORT: Record<string, [string, string]> = {
@@ -40,14 +41,19 @@ function Row({ r, active, onPick }: { r: Reciter; active: boolean; onPick: () =>
   const { lang } = useNumber();
   const styleLabel = useStyleLabel();
   const fav = useLibrary((s) => s.favoriteReciters.includes(r.id));
+  // Offline, only reciters with downloaded surahs can play.
+  const hasDownloads = useDownloads((s) => Object.keys(s.items).some((k) => k.startsWith(`audio:${r.id}:`)));
+  const needsNet = !navigator.onLine && !hasDownloads;
   const toggleFav = useLibrary((s) => s.toggleFavoriteReciter);
   return (
     <li className="flex items-center gap-2 border-b border-rule">
       <button type="button" onClick={onPick} className="min-w-0 flex-1 py-3 text-start" aria-current={active || undefined}>
-        <span className={`block ${active ? "text-accent" : "text-ink"}`}>{reciterName(r, lang)}</span>
+        <span className={`block ${active ? "text-accent" : needsNet ? "text-muted" : "text-ink"}`}>{reciterName(r, lang)}</span>
         <span className="block text-[13px] text-muted">
           {styleLabel(r)}
           {r.engine === "segments" && <span> · {t("player.wordSync")}</span>}
+          {needsNet && <span> · {t("offline.needsInternet")}</span>}
+          {hasDownloads && <span className="text-accent"> · {t("offline.hasDownloads")}</span>}
         </span>
       </button>
       <IconButton

@@ -19,6 +19,8 @@ import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopove
 import { NoteDialog } from "@/features/quran/reader/NoteDialog";
 import { ReaderSettings } from "@/features/quran/reader/ReaderSettings";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
+import { SurahDownload } from "@/features/quran/reader/SurahDownload";
+import { useDownloads } from "@/lib/offline";
 
 const TafsirDrawer = lazy(() => import("@/features/quran/reader/TafsirDrawer"));
 const ImageDialog = lazy(() => import("@/features/image/ImageDialog"));
@@ -89,14 +91,21 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const isThisPlaying = playerSurah === surah && playerStatus !== "idle";
   const dir = document.documentElement.dir;
 
+  const dlItems = useDownloads((x) => x.items);
   const translations = useMemo(
     () =>
       trIds.map((tid, i) => {
+        if (typeof tid === "string") {
+          // Downloaded alquran.cloud edition ("aq:ur.jalandhry" → language prefix).
+          const edition = tid.replace(/^aq:/, "");
+          return { name: dlItems[`text:${edition}`]?.title ?? edition, rtl: /^(ar|ur|fa|ps|ku|dv|sd|ug)\./.test(edition), texts: trQueries[i]?.data };
+        }
         const res = trResources.data?.find((r) => r.id === tid);
         return { name: res?.name ?? "", rtl: RTL_LANGS.has(res?.language_name ?? ""), texts: trQueries[i]?.data };
       }),
-    [trIds, trResources.data, trQueries],
+    [trIds, trResources.data, trQueries, dlItems],
   );
+  const translationOffline = trQueries.some((q) => q.isError) && !navigator.onLine;
 
   // Reset UI overlays when switching surah; honour ?tafsir=1 from deep links.
   useEffect(() => {
@@ -345,6 +354,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             >
               {isThisPlaying && playerStatus === "playing" ? <Pause {...ICON} /> : <Play {...ICON} />}
             </IconButton>
+            {chapter && <SurahDownload surah={surah} surahName={name} />}
             <IconButton label={t("reader.settings")} onClick={() => ui.set({ settingsOpen: true })} className="-me-2">
               <Settings2 {...ICON} />
             </IconButton>
@@ -356,6 +366,15 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {chapter?.bismillah_pre && (
         <p className="quran-text pt-10 text-center text-ink" style={{ fontFamily, fontSize: s.quranSize }} lang="ar" dir="rtl">
           {basmala.data?.text_uthmani ?? " "}
+        </p>
+      )}
+
+      {translationOffline && (
+        <p className="mt-6 text-[14px] text-muted" role="status">
+          {t("offline.translationMissing")}{" "}
+          <Link to="/settings/offline" className="link">
+            {t("offline.downloadForOffline")}
+          </Link>
         </p>
       )}
 

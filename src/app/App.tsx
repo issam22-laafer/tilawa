@@ -22,6 +22,7 @@ const Listen = lazy(() => import("@/routes/Listen"));
 const ReciterPage = lazy(() => import("@/routes/ReciterPage"));
 const Settings = lazy(() => import("@/routes/Settings"));
 const About = lazy(() => import("@/routes/About"));
+const OfflineDownloads = lazy(() => import("@/routes/OfflineDownloads"));
 
 /** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
 function ContinueRedirect() {
@@ -131,6 +132,7 @@ export default function App() {
         <Route path="listen" element={<Listen />} />
         <Route path="listen/:id" element={<ReciterPage />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="settings/offline" element={<OfflineDownloads />} />
         <Route path="about" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Route>

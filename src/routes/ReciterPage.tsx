@@ -13,7 +13,8 @@ import { enqueue, playSurah, toggle } from "@/features/player/engine";
 import { surahFileUrl, type SurahReciter } from "@/features/player/reciters";
 import { useMp3Reciters } from "@/lib/api/mp3quran";
 import { useChapters } from "@/lib/api/quran";
-import { downloadAudio, formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
+import { formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
+import { audioItemId, downloadSurah } from "@/features/player/downloads";
 import { useNumber } from "@/lib/format";
 
 const I = { size: 18, strokeWidth: 1.6 };
@@ -32,7 +33,7 @@ export default function ReciterPage() {
   const { data: chapters } = useChapters();
   const [moshafIdx, setMoshafIdx] = useState(0);
   const downloads = useDownloads((s) => s.items);
-  const progress = useDownloads((s) => s.progress);
+  const active = useDownloads((s) => s.active);
   const favs = useLibrary((s) => s.favoriteReciters);
   const toggleFav = useLibrary((s) => s.toggleFavoriteReciter);
   const playing = usePlayer((s) => (s.status !== "idle" ? `${s.reciterId}|${s.surah}|${s.status}` : ""));
@@ -60,12 +61,13 @@ export default function ReciterPage() {
   const fav = favs.includes(m.id);
 
   async function download(surah: number, title: string) {
-    const url = surahFileUrl(m, surah);
-    const size = await remoteSize(url);
+    const size = await remoteSize(surahFileUrl(m, surah));
     if (size && !confirm(t("listen.confirmDownload", { title, size: formatBytes(size, n) }))) return;
-    const ok = await downloadAudio(url, `${name} — ${title}`);
+    ensure(m);
+    const ok = await downloadSurah(m, surah, `${name} — ${title}`);
     toast(ok ? t("listen.downloaded") : t("listen.downloadFailed"));
   }
+
 
   return (
     <section className="pt-14 sm:pt-[72px]">
@@ -106,11 +108,12 @@ export default function ReciterPage() {
         {m.surahs.map((s) => {
           const ch = chapters?.[s - 1];
           const title = ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : String(s);
-          const url = surahFileUrl(m, s);
           const isCurrent = playing.startsWith(`${m.id}|${s}|`);
           const isPlaying = isCurrent && playing.endsWith("|playing");
-          const dl = downloads[url];
-          const pr = progress[url];
+          const itemId = audioItemId(m.id, s);
+          const dl = downloads[itemId];
+          const act = active[itemId];
+          const pr = act?.status === "running" ? (act.total ? act.received / act.total : 0) : null;
           return (
             <li key={s} className="flex items-center gap-3 border-b border-rule py-2">
               <span className="w-7 shrink-0 text-[13px] text-muted tabular-nums">{n(s)}</span>
@@ -139,7 +142,7 @@ export default function ReciterPage() {
                   <ListPlus {...I} />
                 </IconButton>
                 {dl ? (
-                  <IconButton label={t("listen.removeDownload", { size: formatBytes(dl.size, n) })} onClick={() => void removeDownload(url)} className="text-accent">
+                  <IconButton label={t("listen.removeDownload", { size: formatBytes(dl.size, n) })} onClick={() => void removeDownload(itemId)} className="text-accent">
                     <span className="group relative inline-flex">
                       <Check {...I} className="group-hover:hidden" />
                       <Trash2 {...I} className="hidden group-hover:block" />

@@ -332,7 +332,8 @@
       "murattal": "Murattal",
       "mujawwad": "Mujawwad",
       "muallim": "Enseignement"
-    }
+    },
+    "needsInternet": "Cette sourate n'est pas téléchargée pour ce récitateur et nécessite une connexion Internet."
   },
   "qibla": {
     "aria": "Direction de la qibla : {{n}} degrés depuis le nord",
@@ -465,5 +466,42 @@
     "iosHowTo": "Sur iPhone et iPad : ouvrez le site dans Safari, puis Partager → « Sur l'écran d'accueil ».",
     "otherHowTo": "Ouvrez le menu du navigateur et choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
     "section": "Application"
+  },
+  "offline": {
+    "title": "Hors ligne",
+    "intro": "Le Coran, les horaires de prière et les adhkar fonctionnent hors ligne automatiquement. Téléchargez ici tafsir, traductions et récitations pour les utiliser sans connexion.",
+    "storage": "Stockage",
+    "usage": "{{used}} utilisés sur {{quota}} disponibles",
+    "persisted": "Le stockage est protégé contre l'effacement automatique.",
+    "notPersisted": "Le navigateur peut effacer les téléchargements si l'appareil manque d'espace.",
+    "clearDownloads": "Supprimer toutes les données téléchargées",
+    "clearConfirm": "Seuls les récitations, tafsirs et traductions téléchargés sont supprimés. Versets enregistrés, notes et réglages restent.",
+    "texts": "Tafsir et traductions",
+    "textsHint": "Les autres tafsirs restent disponibles hors ligne pour les versets déjà ouverts.",
+    "muyassar": "Tafsir al-Muyassar (arabe)",
+    "moreTranslations": "Autres traductions…",
+    "audio": "Récitations",
+    "downloadMushaf": "Télécharger tout le mushaf",
+    "notDownloadable": "Le serveur de ce récitateur n'autorise pas le téléchargement ; l'écoute fonctionne en ligne uniquement.",
+    "perSurahHint": "Pour une seule sourate, utilisez le bouton de téléchargement sur la page de la sourate ou du récitateur.",
+    "adhan": "Son de l'adhan",
+    "adhanHint": "L'adhan court est déjà inclus. L'adhan complet est facultatif.",
+    "mushafWarning": "Le mushaf complet récité par {{reciter}} sera téléchargé ({{size}}). C'est volumineux ; le Wi-Fi est conseillé.",
+    "sizeUnknown": "taille inconnue à l'avance",
+    "ready": "Disponible hors ligne",
+    "starting": "Démarrage…",
+    "failed": "Échec du téléchargement",
+    "needsInternet": "Nécessite Internet",
+    "hasDownloads": "téléchargé",
+    "summaryEmpty": "Aucun téléchargement pour l'instant.",
+    "manage": "Gérer les téléchargements",
+    "surahReady": "Cette sourate est téléchargée et disponible hors ligne",
+    "downloadSurah": "Télécharger cette sourate ({{reciter}})",
+    "translationMissing": "La traduction choisie n'est pas téléchargée.",
+    "downloadForOffline": "Téléchargez-la pour l'utiliser hors ligne",
+    "downloadedTranslations": "Traductions téléchargées (hors ligne)",
+    "onlineTranslations": "Traductions nécessitant une connexion",
+    "tafsirMissing": "Ce tafsir n'est pas téléchargé.",
+    "tafsirOnline": "Il est disponible en ligne."
   }
 }

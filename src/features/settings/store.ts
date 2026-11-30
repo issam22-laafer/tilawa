@@ -16,7 +16,7 @@ interface SettingsState {
   clock: "24h" | "12h";
   quranFont: QuranFont;
   quranSize: number; // px, 24–48
-  translations: number[]; // 0–2 quran.com translation ids
+  translations: (number | string)[]; // 0–2: quran.com ids (online) or "aq:<edition>" (downloaded, offline)
   showTranslation: boolean;
   wordByWord: boolean;
   hideText: boolean; // hifz self-test

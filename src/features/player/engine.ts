@@ -2,6 +2,8 @@ import { queryClient } from "@/lib/queryClient";
 import { getJson } from "@/lib/api/http";
 import { QURAN_COM, type Chapter } from "@/lib/api/quran";
 import { loadChapters } from "@/lib/quran-local";
+import { isDownloaded } from "@/lib/offline";
+import { audioItemId, savedTimestamps } from "./downloads";
 import i18n from "@/lib/i18n";
 import { toast } from "@/components/ui/Toast";
 import { usePlayer, type QueueItem } from "./store";
@@ -57,15 +59,24 @@ async function versesCount(surah: number) {
   return (await chapters())[surah - 1].verses_count;
 }
 
+type AudioFile = { audio_url: string; timestamps: Timestamp[] };
+
 function fetchTimestamps(qdcId: number, surah: number) {
   return queryClient.fetchQuery({
     queryKey: ["recitation", qdcId, surah],
     staleTime: Infinity,
-    queryFn: () =>
-      getJson<{ audio_file: { audio_url: string; timestamps: Timestamp[] } }>(
-        `${QURAN_COM}/chapter_recitations/${qdcId}/${surah}?segments=true`,
-      ).then((d) => d.audio_file),
+    queryFn: async () => {
+      // Downloaded surahs carry their timings in IndexedDB, so highlighting works offline.
+      const saved = await savedTimestamps<AudioFile>(qdcId, surah);
+      if (saved) return saved;
+      return getJson<{ audio_file: AudioFile }>(`${QURAN_COM}/chapter_recitations/${qdcId}/${surah}?segments=true`).then((d) => d.audio_file);
+    },
   });
+}
+
+/** Offline, only downloaded surahs can play. */
+export function playableOffline(reciterId: string, surah: number) {
+  return isDownloaded(audioItemId(reciterId, surah));
 }
 
 /* ---------------- Media Session ---------------- */
@@ -207,6 +218,11 @@ export async function playSurah(surah: number, fromAyah = 1, opts: { reciterId?:
   preloader.removeAttribute("src");
 
   try {
+    if (!navigator.onLine && !playableOffline(reciterId, surah)) {
+      set({ status: "idle", surah: null, ayah: null });
+      toast(i18n.t("player.needsInternet"));
+      return;
+    }
     if (reciter.engine === "surah" && !reciter.surahs.includes(surah)) {
       set({ status: "error" });
       toast(i18n.t("player.missingSurah"));
@@ -286,12 +302,14 @@ async function onEnded() {
 
 async function onSurahEnd() {
   const s = get();
+  // Offline: don't drop the player into a surah that isn't downloaded; stay on the finished one.
+  const canPlay = (reciterId: string, surah: number) => navigator.onLine || playableOffline(reciterId, surah);
   if (s.sleep.mode === "surah") {
     set({ status: "paused", sleep: { mode: "off" } });
     return;
   }
   const [next, ...rest] = s.queue;
-  if (next) {
+  if (next && canPlay(next.reciterId, next.surah)) {
     set({ queue: rest });
     return void playSurah(next.surah, 1, { reciterId: next.reciterId });
   }
@@ -299,7 +317,8 @@ async function onSurahEnd() {
     const r = getReciter(s.reciterId);
     let n = s.surah + 1;
     if (r.engine === "surah") while (n <= 114 && !r.surahs.includes(n)) n++;
-    if (n <= 114) return void playSurah(n, 1);
+    if (n <= 114 && canPlay(s.reciterId, n)) return void playSurah(n, 1);
+    if (n <= 114) toast(i18n.t("player.needsInternet"));
   }
   set({ status: "paused" });
 }

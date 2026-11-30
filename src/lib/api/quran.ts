@@ -1,5 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { loadChapters, loadJuzs, loadSurah, loadVerse, pageStartKey } from "@/lib/quran-local";
+import { getTextPack } from "@/lib/offline";
 import { getJson } from "./http";
 import type { TafsirId } from "@/features/settings/store";
 
@@ -135,16 +136,27 @@ export function cleanTranslation(html: string): string {
     .trim();
 }
 
-export function useChapterTranslations(chapter: number | null, ids: number[]) {
+/** Translations: numeric ids from quran.com (online, cached), "aq:<edition>" from a downloaded pack (offline). */
+export function useChapterTranslations(chapter: number | null, ids: (number | string)[]) {
   return useQueries({
     queries: ids.map((id) => ({
       queryKey: ["chapter-translation", chapter, id],
       enabled: !!chapter,
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        getJson<{ translations: { text: string }[] }>(
+      networkMode: typeof id === "string" ? ("always" as const) : ("offlineFirst" as const),
+      queryFn: async ({ signal }: { signal: AbortSignal }) => {
+        if (typeof id === "string") {
+          const pack = await getTextPack(id.replace(/^aq:/, ""));
+          if (!pack) throw new Error("not downloaded");
+          const chapters = await loadChapters();
+          let start = 0;
+          for (let i = 0; i < chapter! - 1; i++) start += chapters[i].verses_count;
+          return pack.slice(start, start + chapters[chapter! - 1].verses_count);
+        }
+        return getJson<{ translations: { text: string }[] }>(
           `${QURAN_COM}/quran/translations/${id}?chapter_number=${chapter}`,
           signal,
-        ).then((d) => d.translations.map((t) => cleanTranslation(t.text))),
+        ).then((d) => d.translations.map((t) => cleanTranslation(t.text)));
+      },
       staleTime: FOREVER,
       gcTime: FOREVER,
     })),
@@ -200,6 +212,12 @@ export function useTafsir(id: TafsirId, key: string | null) {
       if (id === "jalalayn") {
         const d = await getJson<{ data: { text: string } }>(`${ALQURAN}/ayah/${key}/ar.jalalayn`, signal);
         return tafsirToParagraphs(d.data.text);
+      }
+      // Al-Muyassar can be downloaded in full (Settings → Offline); use it when present.
+      if (id === 16) {
+        const pack = await getTextPack("ar.muyassar");
+        const v = pack && (await loadVerse(key!));
+        if (pack && v) return tafsirToParagraphs(pack[v.id - 1]);
       }
       const d = await getJson<{ tafsir: { text: string } }>(`${QURAN_COM}/tafsirs/${id}/by_ayah/${key}`, signal);
       return tafsirToParagraphs(d.tafsir.text);

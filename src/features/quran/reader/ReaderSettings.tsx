@@ -7,6 +7,8 @@ import { useTranslationResources } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
+import { useDownloads } from "@/lib/offline";
+import { Link } from "react-router-dom";
 
 export function TranslationPicker() {
   const { t } = useTranslation();
@@ -27,7 +29,8 @@ export function TranslationPicker() {
       });
   }, [q.data, filter, preferred]);
 
-  const toggle = (id: number) =>
+  const downloaded = useDownloads((x) => Object.values(x.items).filter((i) => i.kind === "text" && i.id !== "text:ar.muyassar"));
+  const toggle = (id: number | string) =>
     set({
       translations: selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id].slice(-2),
       showTranslation: true,
@@ -43,6 +46,33 @@ export function TranslationPicker() {
         onChange={(e) => setFilter(e.target.value)}
       />
       <p className="mt-2 text-[13px] text-muted">{t("reader.translationLimit")}</p>
+      <div className="mt-3">
+        <p className="text-[13px] text-muted">{t("offline.downloadedTranslations")}</p>
+        {downloaded.length === 0 ? (
+          <p className="text-[13px] text-muted">
+            <Link to="/settings/offline" className="link">
+              {t("offline.downloadForOffline")}
+            </Link>
+          </p>
+        ) : (
+          <ul>
+            {downloaded.map((d) => {
+              const id = `aq:${d.id.replace(/^text:/, "")}`;
+              const on = selected.includes(id);
+              return (
+                <li key={d.id}>
+                  <label className="flex cursor-pointer items-baseline gap-3 border-b border-rule py-2 text-[15px]">
+                    <input type="checkbox" checked={on} onChange={() => toggle(id)} className="h-4 w-4 shrink-0 accent-[var(--accent)]" />
+                    <span className={on ? "text-accent" : ""}>{d.title}</span>
+                    <span className="ms-auto text-[12px] text-muted">{t("offline.ready")}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      <p className="mt-3 text-[13px] text-muted">{t("offline.onlineTranslations")}</p>
       {q.isPending && <div className="skeleton mt-4 h-24" />}
       {q.isError && (
         <p className="mt-3 text-error">
