@@ -8,6 +8,7 @@ import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { usePlayer } from "@/features/player/store";
 import { useUi } from "@/components/ui/uiStore";
+import { IosInstallHint, UpdateLine } from "@/features/pwa/PwaLines";
 
 // Overlays load on first open, keeping them out of the initial bundle.
 const CommandPalette = lazy(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
@@ -105,6 +106,7 @@ export function Layout() {
         {t("nav.skip")}
       </a>
       <OfflineBanner />
+      <IosInstallHint />
       <Header />
       <main id="main" className="container-page" tabIndex={-1}>
         <Suspense fallback={<RouteFallback />}>
@@ -114,6 +116,7 @@ export function Layout() {
       <Footer />
       <PlayerBar />
       <Overlays />
+      <UpdateLine />
       <Toaster />
       <AdhanScheduler />
     </div>

@@ -7,6 +7,7 @@ import { usePrayerSettings } from "@/features/prayer/prayerStore";
 import { LocationPrompt } from "@/features/home/PrayerRow";
 import { dateInZone, hijriDate, SIX, useCalendar, type CalendarDay } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
+import { APP_NAME, APP_SLUG } from "@/config/app";
 
 function download(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -22,7 +23,7 @@ function toIcs(days: CalendarDay[], tz: string, place: string, names: Record<str
   const five = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const esc = (s: string) => s.replace(/[\\,;]/g, (m) => `\\${m}`);
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tilawa//Prayer times//AR", "CALSCALE:GREGORIAN"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${APP_NAME.latin}//Prayer times//AR`, "CALSCALE:GREGORIAN"];
   for (const d of days) {
     const [dd, mm, yyyy] = d.date.gregorian.date.split("-");
     for (const k of five) {
@@ -32,7 +33,7 @@ function toIcs(days: CalendarDay[], tz: string, place: string, names: Record<str
       const end = `${yyyy}${mm}${dd}T${String(Math.floor(endMin / 60) % 24).padStart(2, "0")}${String(endMin % 60).padStart(2, "0")}00`;
       lines.push(
         "BEGIN:VEVENT",
-        `UID:${yyyy}${mm}${dd}-${k}@tilawa`,
+        `UID:${yyyy}${mm}${dd}-${k}@${APP_SLUG}`,
         `DTSTAMP:${stamp}`,
         `DTSTART;TZID=${tz}:${start}`,
         `DTEND;TZID=${tz}:${end}`,
@@ -104,7 +105,7 @@ export default function PrayerCalendar() {
             className="link"
             disabled={!q.data}
             onClick={() =>
-              download(`tilawa-${ym.y}-${String(ym.m).padStart(2, "0")}.ics`, toIcs(q.data!, place.timezone, place.name, names), "text/calendar")
+              download(`${APP_SLUG}-${ym.y}-${String(ym.m).padStart(2, "0")}.ics`, toIcs(q.data!, place.timezone, place.name, names), "text/calendar")
             }
           >
             {t("prayer.exportIcs")}
@@ -116,7 +117,7 @@ export default function PrayerCalendar() {
             onClick={() => {
               const head = ["date", ...SIX].join(",");
               const rows = q.data!.map((d) => [d.date.gregorian.date, ...SIX.map((k) => d.timings[k])].join(","));
-              download(`tilawa-${ym.y}-${String(ym.m).padStart(2, "0")}.csv`, [head, ...rows].join("\n"), "text/csv");
+              download(`${APP_SLUG}-${ym.y}-${String(ym.m).padStart(2, "0")}.csv`, [head, ...rows].join("\n"), "text/csv");
             }}
           >
             {t("prayer.exportCsv")}

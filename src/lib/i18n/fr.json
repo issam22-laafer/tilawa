@@ -1,6 +1,5 @@
 {
   "site": {
-    "name": "Tilawa",
     "description": "Lire et écouter le Coran, horaires de prière et adhkar. Sans inscription, sans publicité."
   },
   "nav": {
@@ -141,7 +140,7 @@
   "common": {
     "loadError": "Échec du chargement.",
     "retry": "Réessayer",
-    "offline": "Vous êtes hors ligne. Affichage des données enregistrées sur cet appareil.",
+    "offline": "Vous êtes hors ligne · le contenu enregistré reste disponible",
     "back": "Retour à l'accueil",
     "soon": "Cette page est en cours de refonte.",
     "soonHint": "Elle arrive dans la prochaine étape.",
@@ -155,7 +154,7 @@
     "body": "La page demandée n'existe pas ou a été déplacée."
   },
   "about": {
-    "body": "Tilawa est un site simple pour lire et écouter le Coran, consulter les horaires de prière et lire les adhkar. Sans inscription, sans publicité.",
+    "body": "{{name}} est un site simple pour lire et écouter le Coran, consulter les horaires de prière et lire les adhkar. Sans inscription, sans publicité.",
     "privacy": "Toutes vos données (versets enregistrés, notes, réglages, plan de khatma) restent sur cet appareil. Vous pouvez les exporter ou les effacer dans Réglages.",
     "sources": "Sources des données",
     "srcQuran": "Texte du mushaf, traductions, tafsir et récitations synchronisées",
@@ -445,5 +444,15 @@
     "reset": "Remettre à zéro",
     "history": "Totaux quotidiens",
     "noHistory": "Aucun décompte pour l'instant."
+  },
+  "pwa": {
+    "updateReady": "Une nouvelle version est disponible",
+    "update": "Mettre à jour",
+    "install": "Installer l'application",
+    "installed": "L'application est installée sur cet appareil.",
+    "iosHint": "Pour installer : bouton Partager → Sur l'écran d'accueil",
+    "iosHowTo": "Sur iPhone et iPad : ouvrez le site dans Safari, puis Partager → « Sur l'écran d'accueil ».",
+    "otherHowTo": "Ouvrez le menu du navigateur et choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+    "section": "Application"
   }
 }

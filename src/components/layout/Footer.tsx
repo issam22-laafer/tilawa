@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { LANGS } from "./Header";
+import { InstallLink } from "@/features/pwa/PwaLines";
 
 export function Footer() {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export function Footer() {
           {t("footer.tagline")}
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 [&_a]:inline-block [&_a]:py-2 [&_button]:py-2">
+          <InstallLink />
           <Link to="/about" className="link">
             {t("footer.about")}
           </Link>

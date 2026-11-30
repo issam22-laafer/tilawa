@@ -6,6 +6,7 @@ import Home from "@/routes/Home";
 import NotFound from "@/routes/NotFound";
 import { isDarkTheme, useSettings } from "@/features/settings/store";
 import { applyLang } from "@/lib/i18n";
+import { useLibrary } from "@/features/library/store";
 
 // Route-level code splitting.
 const QuranIndex = lazy(() => import("@/routes/QuranIndex"));
@@ -21,6 +22,12 @@ const Listen = lazy(() => import("@/routes/Listen"));
 const ReciterPage = lazy(() => import("@/routes/ReciterPage"));
 const Settings = lazy(() => import("@/routes/Settings"));
 const About = lazy(() => import("@/routes/About"));
+
+/** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
+function ContinueRedirect() {
+  const last = useLibrary((s) => s.lastRead);
+  return <Navigate to={last ? `/surah/${last.surah}/${last.ayah}` : "/surah/1"} replace />;
+}
 
 function SorahRedirect() {
   const { id } = useParams();
@@ -127,6 +134,7 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Route>
+      <Route path="continue" element={<ContinueRedirect />} />
       <Route path="sorah/:id" element={<SorahRedirect />} />
       <Route path="PrayerTimes" element={<Navigate to="/prayer-times" replace />} />
     </Routes>

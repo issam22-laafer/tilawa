@@ -14,6 +14,9 @@ import { TAFSIRS } from "@/lib/api/quran";
 import { formatBytes, removeDownload, useDownloads } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 import { Fwd } from "@/components/ui/Fwd";
+import { APP_SLUG } from "@/config/app";
+import { InstallLink } from "@/features/pwa/PwaLines";
+import { isIosSafari, usePwa } from "@/features/pwa/pwa";
 import { useDigitOptions } from "@/components/layout/QuickSettings";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -38,6 +41,8 @@ export default function Settings() {
   const [confirmClear, setConfirmClear] = useState(false);
   const total = Object.values(downloads).reduce((a, d) => a + d.size, 0);
   const digitOptions = useDigitOptions();
+  const installed = usePwa((p) => p.installed);
+  const canPrompt = usePwa((p) => !!p.installEvent);
 
   return (
     <section className="pt-14 sm:pt-[72px]">
@@ -176,6 +181,18 @@ export default function Settings() {
           </p>
         </Section>
 
+        <Section id="app" title={t("pwa.section")}>
+          <div className="py-4 text-[15px] leading-[1.8]">
+            {installed ? (
+              <p className="text-muted">{t("pwa.installed")}</p>
+            ) : canPrompt ? (
+              <InstallLink />
+            ) : (
+              <p className="text-muted">{isIosSafari() ? t("pwa.iosHowTo") : t("pwa.otherHowTo")}</p>
+            )}
+          </div>
+        </Section>
+
         <Section id="data" title={t("settings.data")}>
           <p className="py-4 text-[14px] leading-[1.8] text-muted">{t("settings.dataHint")}</p>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
@@ -186,7 +203,7 @@ export default function Settings() {
                 const url = URL.createObjectURL(new Blob([exportBackup()], { type: "application/json" }));
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = `tilawa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.download = `${APP_SLUG}-backup-${new Date().toISOString().slice(0, 10)}.json`;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
               }}

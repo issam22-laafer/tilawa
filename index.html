@@ -10,17 +10,26 @@
     <link rel="preconnect" href="https://api.quran.com" crossorigin />
     <meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)" />
-    <meta name="description" data-static content="تلاوة: قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات." />
+    <meta name="description" data-static content="__APP_NAME_AR__: قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات." />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="تلاوة" />
-    <meta property="og:title" content="تلاوة · القرآن الكريم ومواقيت الصلاة" />
+    <meta property="og:site_name" content="__APP_NAME_AR__" />
+    <meta property="og:title" content="__APP_NAME_AR__ · القرآن الكريم ومواقيت الصلاة" />
     <meta property="og:description" content="قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات." />
-    <meta property="og:image" content="https://tilawa-website.vercel.app/og-image.png" />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <link rel="canonical" href="__SITE_URL__/" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="ar_AR" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>تلاوة</title>
+    <meta name="twitter:title" content="__APP_NAME_AR__ · القرآن الكريم ومواقيت الصلاة" />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
+    <!-- iOS home-screen app -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="__APP_NAME_AR__" />
+    <title>__APP_NAME_AR__</title>
     <script>
       // Apply saved theme + language before first paint (no flash).
       (function () {
@@ -42,13 +51,13 @@
       <!-- Static shell: paints the header as soon as CSS arrives; React replaces it on first render. -->
       <div class="container-page" style="min-height: 100vh">
         <header style="display: flex; height: 80px; align-items: center">
-          <span id="shell-logo" class="font-display" style="font-size: 30px; font-weight: 700; line-height: 1">تلاوة</span>
+          <span id="shell-logo" class="font-display" style="font-size: 30px; font-weight: 700; line-height: 1">__APP_NAME_AR__</span>
         </header>
       </div>
       <script>
         try {
           if ((JSON.parse(localStorage.getItem("tilawa-settings") || "{}").state || {}).lang in { en: 1, fr: 1 })
-            document.getElementById("shell-logo").textContent = "Tilawa";
+            document.getElementById("shell-logo").textContent = "__APP_NAME_LATIN__";
         } catch (e) {}
       </script>
     </div>

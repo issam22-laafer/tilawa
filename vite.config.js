@@ -1,61 +1,104 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
+import app from "./src/config/app.json";
 
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    VitePWA({
-      strategies: "injectManifest",
-      srcDir: "src",
-      filename: "sw.ts",
-      registerType: "autoUpdate",
-      injectRegister: false,
-      injectManifest: {
-        globPatterns: ["**/*.{js,css,html,woff2,png,svg,ico,webmanifest}", "audio/*.mp3"],
-        // Only the Arabic + Latin font subsets the UI actually uses.
-        globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*"],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-      },
-      manifest: {
-        name: "تلاوة",
-        short_name: "تلاوة",
-        description: "قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.",
-        lang: "ar",
-        dir: "rtl",
-        start_url: "/",
-        scope: "/",
-        display: "standalone",
-        background_color: "#F6F2EA",
-        theme_color: "#F6F2EA",
-        categories: ["books", "education", "lifestyle"],
-        icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-        ],
-        shortcuts: [
-          { name: "القرآن", url: "/quran" },
-          { name: "مواقيت الصلاة", url: "/prayer-times" },
-          { name: "الأذكار", url: "/adhkar" },
-        ],
-      },
-    }),
-  ],
-  resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          react: ["react", "react-dom", "react-router-dom"],
-          query: ["@tanstack/react-query", "@tanstack/react-query-persist-client", "@tanstack/query-async-storage-persister", "idb-keyval"],
+const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.";
+
+/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ in index.html and emits sitemap + robots. */
+function brand(siteUrl) {
+  const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
+    "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about"];
+  return {
+    name: "brand",
+    transformIndexHtml: (html) =>
+      html.replaceAll("__APP_NAME_AR__", app.nameAr).replaceAll("__APP_NAME_LATIN__", app.nameLatin).replaceAll("__SITE_URL__", siteUrl),
+    generateBundle() {
+      const urls = [
+        ...pages.map((p) => `  <url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : "0.8"}</priority></url>`),
+        ...Array.from({ length: 114 }, (_, i) => `  <url><loc>${siteUrl}/surah/${i + 1}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>`),
+      ];
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n` });
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n` });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const siteUrl = env.VITE_SITE_URL || app.siteUrl;
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      brand(siteUrl),
+      VitePWA({
+        strategies: "injectManifest",
+        srcDir: "src",
+        filename: "sw.ts",
+        // Never reload under a reader: the new version waits until the user taps "update".
+        registerType: "prompt",
+        injectRegister: false,
+        injectManifest: {
+          globPatterns: [
+            "**/*.{js,css,html,woff2,png,svg,ico,webmanifest}",
+            "data/chapters.json",
+            "data/juz.json",
+            "data/quran/*.json",
+            "data/search/*.json",
+            "audio/adhan-1.mp3",
+          ],
+          // Only the Arabic + Latin font subsets; screenshots and large optional files load on demand.
+          globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*", "screenshots/**", "legacy/**"],
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        },
+        manifest: {
+          id: "/",
+          name: app.nameAr,
+          short_name: app.nameAr,
+          description: DESCRIPTION_AR,
+          lang: "ar",
+          dir: "rtl",
+          start_url: "/",
+          scope: "/",
+          display: "standalone",
+          background_color: "#F6F2EA",
+          theme_color: "#F6F2EA",
+          categories: ["books", "education", "lifestyle"],
+          icons: [
+            { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+            { src: "/icons/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+            { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          ],
+          screenshots: [
+            { src: "/screenshots/mobile.png", sizes: "780x1688", type: "image/png", form_factor: "narrow", label: app.nameAr },
+            { src: "/screenshots/desktop.png", sizes: "1440x900", type: "image/png", form_factor: "wide", label: app.nameAr },
+          ],
+          shortcuts: [
+            { name: "القرآن الكريم", short_name: "القرآن", url: "/quran", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: "مواقيت الصلاة", short_name: "المواقيت", url: "/prayer-times", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: "الأذكار", url: "/adhkar", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: "متابعة القراءة", short_name: "متابعة", url: "/continue", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+          ],
+        },
+      }),
+    ],
+    resolve: {
+      alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    },
+    worker: { format: "es" },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            react: ["react", "react-dom", "react-router-dom"],
+            query: ["@tanstack/react-query", "@tanstack/react-query-persist-client", "@tanstack/query-async-storage-persister", "idb-keyval"],
+          },
         },
       },
     },
-  },
+  };
 });

@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://tilawa-website.vercel.app/sitemap.xml

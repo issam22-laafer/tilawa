@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { useSettings, type Lang } from "@/features/settings/store";
 import ar from "./ar.json";
+import { appName } from "@/config/app";
 
 // Arabic (the default) ships with the app so first paint never waits; en/fr load on demand.
 const loaders: Record<Lang, () => Promise<{ default: Record<string, unknown> }>> = {
@@ -14,6 +15,8 @@ async function ensure(lang: Lang) {
   if (i18n.hasResourceBundle(lang, "translation")) return;
   const mod = await loaders[lang]();
   i18n.addResourceBundle(lang, "translation", mod.default, true, true);
+  // The product name comes from src/config/app.json, never from translation files.
+  i18n.addResource(lang, "translation", "site.name", appName(lang));
 }
 
 /** Resolves once the saved language's strings are ready — call before the first render. */

@@ -9,9 +9,10 @@ import "@/styles/index.css";
 import { initI18n } from "@/lib/i18n";
 import App from "@/app/App";
 import { queryClient } from "@/lib/queryClient";
-import { registerSW } from "virtual:pwa-register";
 
-if (import.meta.env.PROD) registerSW({ immediate: true });
+import { listenForInstall } from "@/features/pwa/pwa";
+
+listenForInstall();
 // Routes render their own <meta name="description">; drop the static fallback used by non-JS crawlers.
 document.querySelector('meta[name="description"][data-static]')?.remove();
 

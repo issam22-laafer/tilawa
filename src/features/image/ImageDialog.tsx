@@ -9,6 +9,7 @@ import { useSettings } from "@/features/settings/store";
 import { getJson } from "@/lib/api/http";
 import { cleanTranslation, QURAN_COM, type Chapter, type Verse } from "@/lib/api/quran";
 import { formatNumber } from "@/lib/format";
+import { APP_NAME, APP_SLUG } from "@/config/app";
 
 type Template = "paper" | "night" | "white";
 type Size = "square" | "portrait" | "story";
@@ -186,13 +187,13 @@ export default function ImageDialog({ chapter, verses }: { chapter: Chapter; ver
       ayah,
       ref: `سورة ${chapter.name_arabic} · ${formatNumber(ayah, digits)}`,
       translation: withTr ? tr.data : undefined,
-      mark: "تلاوة",
+      mark: APP_NAME.ar,
       digits,
     });
   }, [ready, verse, template, size, withTr, tr.data, ayah, chapter, digits]);
 
   const blob = () => new Promise<Blob>((res) => canvasRef.current!.toBlob((b) => res(b!), "image/png"));
-  const fileName = `tilawa-${chapter.id}-${ayah}.png`;
+  const fileName = `${APP_SLUG}-${chapter.id}-${ayah}.png`;
 
   async function download() {
     const url = URL.createObjectURL(await blob());

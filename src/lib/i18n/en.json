@@ -1,6 +1,5 @@
 {
   "site": {
-    "name": "Tilawa",
     "description": "Read and listen to the Quran, prayer times and adhkar. No sign-up, no ads."
   },
   "nav": {
@@ -139,7 +138,7 @@
   "common": {
     "loadError": "Couldn't load.",
     "retry": "Try again",
-    "offline": "You're offline. Showing data saved on this device.",
+    "offline": "You're offline · saved content is available",
     "back": "Back to home",
     "soon": "This page is being rebuilt.",
     "soonHint": "It's coming in the next phase.",
@@ -153,7 +152,7 @@
     "body": "The page you're looking for doesn't exist or has moved."
   },
   "about": {
-    "body": "Tilawa is a simple site to read and listen to the Quran, check prayer times and read adhkar. No sign-up, no ads.",
+    "body": "{{name}} is a simple site to read and listen to the Quran, check prayer times and read adhkar. No sign-up, no ads.",
     "privacy": "All your data (saved ayahs, notes, settings, khatma plan) stays on this device. You can export or delete it in Settings.",
     "sources": "Data sources",
     "srcQuran": "Mushaf text, translations, tafsir and synced recitations",
@@ -436,5 +435,15 @@
     "reset": "Reset",
     "history": "Daily totals",
     "noHistory": "No counts yet."
+  },
+  "pwa": {
+    "updateReady": "A new version is available",
+    "update": "Update",
+    "install": "Install the app",
+    "installed": "The app is installed on this device.",
+    "iosHint": "To install: Share button → Add to Home Screen",
+    "iosHowTo": "On iPhone and iPad: open the site in Safari, then Share → “Add to Home Screen”.",
+    "otherHowTo": "Open your browser menu and choose “Install app” or “Add to Home screen”.",
+    "section": "App"
   }
 }
