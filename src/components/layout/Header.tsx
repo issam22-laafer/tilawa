@@ -249,7 +249,7 @@ export function TabBar() {
   const current = activeSection(pathname);
   return (
     <nav aria-label={t("nav.sections")} className="border-t border-rule bg-surface md:hidden">
-      <ul className="grid h-14 grid-cols-5">
+      <ul className="grid h-14 grid-cols-6">
         {SECTIONS.filter((s) => s.tab).map((s) => {
           const active = current === s.key;
           return (

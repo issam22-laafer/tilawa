@@ -8,7 +8,7 @@ export interface Section {
   short: string; // i18n key (tab bar)
   icon: LucideIcon;
   match: string[]; // route prefixes that belong to this section
-  /** In the mobile tab bar (5 items max); the others live in the "More" menu. */
+  /** In the mobile tab bar; sections without it live in the "More" menu. */
   tab: boolean;
 }
 
@@ -16,7 +16,7 @@ export interface Section {
 export const SECTIONS: Section[] = [
   { key: "quran", to: "/quran", label: "nav.quran", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/page", "/search"], tab: true },
   { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"], tab: true },
-  { key: "hadith", to: "/hadith", label: "nav.hadith", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"], tab: false },
+  { key: "hadith", to: "/hadith", label: "nav.hadith", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"], tab: true },
   { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"], tab: true },
   { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"], tab: true },
   { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"], tab: true },
