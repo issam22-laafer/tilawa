@@ -1,4 +1,4 @@
-import { BookOpen, Bookmark, Clock, HandHeart, Headphones, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, Bookmark, Clock, HandHeart, Headphones, type LucideIcon } from "lucide-react";
 import { create } from "zustand";
 
 export interface Section {
@@ -8,15 +8,18 @@ export interface Section {
   short: string; // i18n key (tab bar)
   icon: LucideIcon;
   match: string[]; // route prefixes that belong to this section
+  /** In the mobile tab bar (5 items max); the others live in the "More" menu. */
+  tab: boolean;
 }
 
-/** The five sections, shared by the desktop header and the mobile tab bar. */
+/** Sections, shared by the desktop header and (where `tab`) the mobile tab bar. */
 export const SECTIONS: Section[] = [
-  { key: "quran", to: "/quran", label: "nav.quran", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/page", "/search"] },
-  { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"] },
-  { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"] },
-  { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"] },
-  { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"] },
+  { key: "quran", to: "/quran", label: "nav.quran", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/page", "/search"], tab: true },
+  { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"], tab: true },
+  { key: "hadith", to: "/hadith", label: "nav.hadith", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"], tab: false },
+  { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"], tab: true },
+  { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"], tab: true },
+  { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"], tab: true },
 ];
 
 /** Section owning a path, by prefix ("/surah/2/255" → Quran). Home has none. */

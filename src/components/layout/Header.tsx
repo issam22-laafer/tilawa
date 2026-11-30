@@ -43,7 +43,7 @@ function SearchPill() {
     <button
       type="button"
       onClick={() => openPalette()}
-      className="flex h-9 w-44 items-center gap-2 rounded-[8px] border border-rule px-3 text-[14px] text-faint transition-colors hover:border-ink/30 hover:text-muted lg:w-60"
+      className="flex h-9 w-44 items-center gap-2 rounded-[8px] border border-rule px-3 text-[14px] text-faint transition-colors hover:border-ink/30 hover:text-muted xl:w-60"
     >
       <Search size={16} strokeWidth={1.6} aria-hidden="true" />
       <span className="flex-1 text-start">{t("nav.search")}</span>
@@ -89,6 +89,12 @@ function MoreMenu({ open, onOpenChange, onSettings }: { open: boolean; onOpenCha
               <span className="font-display text-[19px] font-bold">{t("site.name")}</span>
               <span className="text-[14px] text-muted">{t("nav.home")}</span>
             </Link>
+            {SECTIONS.filter((x) => !x.tab).map((x) => (
+              <Link key={x.key} to={x.to} onClick={() => onOpenChange(false)} className={row}>
+                <x.icon {...ICON} className="text-muted" aria-hidden="true" />
+                {t(x.label)}
+              </Link>
+            ))}
             <button
               type="button"
               className={row}
@@ -186,7 +192,7 @@ export function Header() {
           {t("site.name")}
         </Link>
 
-        <nav aria-label={t("nav.menu")} className="hidden flex-1 items-center gap-1 text-[15px] md:flex lg:gap-3">
+        <nav aria-label={t("nav.menu")} className="hidden min-w-0 flex-1 items-center gap-0.5 text-[14px] md:flex lg:gap-1 lg:text-[15px] xl:gap-3">
           {SECTIONS.map((s) => {
             const active = current === s.key;
             return (
@@ -194,9 +200,11 @@ export function Header() {
                 key={s.key}
                 to={s.to}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-14 items-center whitespace-nowrap px-2 ${active ? "font-medium text-ink" : "text-muted hover:text-ink"}`}
+                className={`relative flex h-14 items-center whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-medium text-ink" : "text-muted hover:text-ink"}`}
               >
-                {t(s.label)}
+                {/* Short labels until there's room for the full ones. */}
+                <span className="xl:hidden">{t(s.short)}</span>
+                <span className="hidden xl:inline">{t(s.label)}</span>
                 {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
               </NavLink>
             );
@@ -204,10 +212,10 @@ export function Header() {
         </nav>
 
         <div className="-me-2 flex items-center gap-1">
-          <span className="hidden md:block">
+          <span className="hidden lg:block">
             <SearchPill />
           </span>
-          <IconButton label={t("nav.search")} onClick={() => openPalette()} className="md:hidden">
+          <IconButton label={t("nav.search")} onClick={() => openPalette()} className="lg:hidden">
             <Search {...ICON} />
           </IconButton>
           <span className="hidden md:inline-flex">
@@ -242,7 +250,7 @@ export function TabBar() {
   return (
     <nav aria-label={t("nav.sections")} className="border-t border-rule bg-bg md:hidden">
       <ul className="grid h-14 grid-cols-5">
-        {SECTIONS.map((s) => {
+        {SECTIONS.filter((s) => s.tab).map((s) => {
           const active = current === s.key;
           return (
             <li key={s.key}>

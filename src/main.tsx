@@ -19,6 +19,9 @@ document.querySelector('meta[name="description"][data-static]')?.remove();
 // Bundled Quran data is already precached by the service worker; don't duplicate it in IndexedDB.
 const LOCAL_OR_CHEAP = new Set(["chapters", "juzs", "chapter-verses", "verse", "page-start", "quran-search", "geocode"]);
 
+// Bundled hadith files (precached): books, kitab lists, daily pool, 40-hadith books.
+const LOCAL_HADITH = new Set(["books", "sections", "daily", "forty"]);
+
 // Query cache lives in IndexedDB so repeat visits are instant and work offline.
 const persister = createAsyncStoragePersister({
   storage: { getItem: get, setItem: set, removeItem: del },
@@ -37,7 +40,10 @@ void initI18n().then(() =>
         buster: "v4",
         // Search results and geocoding are cheap to refetch; keep the persisted cache for Quran data.
         dehydrateOptions: {
-          shouldDehydrateQuery: (q) => q.state.status === "success" && !LOCAL_OR_CHEAP.has(q.queryKey[0] as string),
+          shouldDehydrateQuery: (q) =>
+            q.state.status === "success" &&
+            !LOCAL_OR_CHEAP.has(q.queryKey[0] as string) &&
+            !(q.queryKey[0] === "hadith" && LOCAL_HADITH.has(q.queryKey[1] as string)),
         },
       }}
     >

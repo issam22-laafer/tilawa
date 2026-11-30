@@ -10,7 +10,9 @@ const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع 
 /** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ in index.html and emits sitemap + robots. */
 function brand(siteUrl) {
   const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
-    "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about"];
+    "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about",
+    "/hadith", "/hadith/nawawi", "/hadith/qudsi", "/hadith/bukhari", "/hadith/muslim", "/hadith/abudawud", "/hadith/tirmidhi",
+    "/hadith/nasai", "/hadith/ibnmajah", "/hadith/malik", "/hadith/dehlawi"];
   return {
     name: "brand",
     transformIndexHtml: (html) =>
@@ -48,6 +50,13 @@ export default defineConfig(({ mode }) => {
             "data/juz.json",
             "data/quran/*.json",
             "data/search/*.json",
+            "data/hadith/books.json",
+            "data/hadith/daily-pool.json",
+            "data/hadith/40/nawawi.json",
+            "data/hadith/40/qudsi.json",
+            "data/hadith/40/dehlawi.json",
+            "data/hadith/search/index-small.json",
+            "data/hadith/*/sections.json",
             "audio/adhan-1.mp3",
           ],
           // Only the Arabic + Latin font subsets; screenshots and large optional files load on demand.

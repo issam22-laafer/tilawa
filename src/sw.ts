@@ -16,8 +16,9 @@ declare const self: ServiceWorkerGlobalScope;
  *  api-v1    SWR         tafsir, translations, word meanings, recitation timings, reciter/adhkar catalogues
  *  NetworkOnly           Open-Meteo, BigDataCloud, Aladhan (the UI shows an offline fallback)
  *  audio-v1  CacheFirst  downloaded audio only, with range support so seeking works offline
+ *  hadith-v1 CacheFirst  hadith-api files on jsDelivr (pinned @1, never change); LRU of 300 entries
  */
-const CACHES = { data: "data-v1", api: "api-v1", audio: "audio-v1" };
+const CACHES = { data: "data-v1", api: "api-v1", audio: "audio-v1", hadith: "hadith-v1" };
 const KEEP = new Set(Object.values(CACHES));
 
 precacheAndRoute(self.__WB_MANIFEST);
@@ -67,6 +68,15 @@ registerRoute(
       new CacheableResponsePlugin({ statuses: [200] }),
       new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60, purgeOnQuotaError: true }),
     ],
+  }),
+);
+
+// Hadith texts (fawazahmed0/hadith-api@1 on jsDelivr): versioned and immutable, so cache-first.
+registerRoute(
+  ({ url }) => url.hostname === "cdn.jsdelivr.net" && url.pathname.startsWith("/gh/fawazahmed0/hadith-api@1/"),
+  new CacheFirst({
+    cacheName: CACHES.hadith,
+    plugins: [new CacheableResponsePlugin({ statuses: [200] }), new ExpirationPlugin({ maxEntries: 300, purgeOnQuotaError: true })],
   }),
 );
 

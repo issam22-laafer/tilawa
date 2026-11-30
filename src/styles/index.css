@@ -295,3 +295,8 @@
     mask-image: none;
   }
 }
+
+/* Hadith translations: the UI font lacks ﷺ (U+FDFA); fall back to the Arabic text fonts for it. */
+.hadith-tr {
+  font-family: var(--font-ui), "Noto Naskh Arabic", "Amiri", serif;
+}

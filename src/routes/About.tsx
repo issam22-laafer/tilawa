@@ -5,6 +5,7 @@ const SOURCES = [
   { name: "AlQuran Cloud", url: "https://alquran.cloud", key: "about.srcAlquran" },
   { name: "mp3quran.net", url: "https://mp3quran.net", key: "about.srcMp3" },
   { name: "EveryAyah", url: "https://everyayah.com", key: "about.srcEveryayah" },
+  { name: "fawazahmed0/hadith-api (The Unlicense)", url: "https://github.com/fawazahmed0/hadith-api", key: "about.srcHadith" },
   { name: "adhan-js (MIT)", url: "https://github.com/batoulapps/adhan-js", key: "about.srcAdhanJs" },
   { name: "Aladhan", url: "https://aladhan.com", key: "about.srcAladhan" },
   { name: "GeoNames (CC BY 4.0)", url: "https://www.geonames.org", key: "about.srcCities" },
