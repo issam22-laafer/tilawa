@@ -16,7 +16,7 @@ export const SECTIONS: Section[] = [
   { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"] },
   { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"] },
   { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"] },
-  { key: "library", to: "/library", label: "nav.library", short: "nav.library", icon: Bookmark, match: ["/library"] },
+  { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"] },
 ];
 
 /** Section owning a path, by prefix ("/surah/2/255" → Quran). Home has none. */

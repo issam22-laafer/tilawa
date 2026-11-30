@@ -271,3 +271,27 @@
     padding-inline-end: max(16px, calc(440px - (100vw - 1080px) / 2 + 32px));
   }
 }
+
+/* Horizontally scrolling tab rows: no scrollbar, a soft fade at the far edge while more tabs are off-screen. */
+.tab-scroller {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to var(--fade-to, left), #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to var(--fade-to, left), #000 calc(100% - 28px), transparent);
+}
+.tab-scroller::-webkit-scrollbar {
+  display: none;
+}
+[dir="ltr"] .tab-scroller {
+  --fade-to: right;
+}
+.tab-scroller[data-end="true"] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (min-width: 640px) {
+  .tab-scroller {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

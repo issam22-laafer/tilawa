@@ -547,13 +547,13 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                   </IconButton>
                 </Dropdown.Trigger>
                 <Dropdown.Portal>
-                  <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-52 rounded-[8px] py-1">
+                  <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-52 rounded-[8px] p-1">
                     {[
                       { label: t("reader.display"), icon: SlidersHorizontal, run: () => ui.set({ settingsOpen: true }) },
                       { label: jumpLabel, icon: Navigation, run: () => setJumpOpen(true) },
                       ...(s.autoScrollSpeed > 0 ? [{ label: autoScrolling ? t("reader.stopScroll") : t("reader.startScroll"), icon: CornerDownLeft, run: () => setAutoScrolling((x) => !x) }] : []),
                     ].map((x) => (
-                      <Dropdown.Item key={x.label} onSelect={x.run} className="flex min-h-11 cursor-pointer items-center gap-3 px-4 outline-none data-[highlighted]:bg-ink/[.05]">
+                      <Dropdown.Item key={x.label} onSelect={x.run} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[14px] outline-none data-[highlighted]:bg-ink/[.06] pointer-coarse:min-h-11">
                         <x.icon size={18} strokeWidth={1.6} aria-hidden="true" />
                         {x.label}
                       </Dropdown.Item>

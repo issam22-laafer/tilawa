@@ -249,10 +249,10 @@ export function TabBar() {
               <Link
                 to={s.to}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "font-medium text-accent" : "text-muted"}`}
+                className={`flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "font-medium text-accent" : "text-muted"}`}
               >
                 <s.icon size={21} strokeWidth={active ? 1.9 : 1.6} aria-hidden="true" />
-                {t(s.short)}
+                <span className="max-w-full truncate px-0.5">{t(s.short)}</span>
               </Link>
             </li>
           );

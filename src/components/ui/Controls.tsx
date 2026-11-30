@@ -1,6 +1,9 @@
 import * as RSlider from "@radix-ui/react-slider";
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import * as Popover from "@radix-ui/react-popover";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { normalizeArabic } from "@/lib/arabic-normalize";
 
 /**
  * SegmentedControl (role="radiogroup"): one outlined group, the selected item tinted ink.
@@ -158,37 +161,193 @@ export function Field({ label, children, id }: { label: ReactNode; children: Rea
   );
 }
 
+const DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const norm = (x: string) => normalizeArabic(x.replace(/[٠-٩]/g, (d) => String(DIGITS.indexOf(d))));
+
+/**
+ * Select: a styled listbox in place of the native <select>, whose open list the OS draws and we can't style.
+ * Trigger matches the site's bordered fields; the list is a `.surface` popover with the selected item in accent.
+ * Keyboard: ↑/↓/Home/End move, Enter/Space choose, Esc closes, typing jumps (or filters, for long lists).
+ */
 export function Select<T extends string | number>({
   value,
   onChange,
   options,
   label,
   className = "",
+  size = "md",
+  searchable,
+  searchLabel,
 }: {
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
   label: string;
   className?: string;
+  size?: "sm" | "md";
+  /** Show a filter field in the list; defaults to on for lists longer than 12. */
+  searchable?: boolean;
+  searchLabel?: string;
 }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const typed = useRef({ text: "", at: 0 });
+  const id = useId();
+  const current = options.find((o) => o.value === value);
+  const canSearch = searchable ?? options.length > 12;
+  const nq = norm(q);
+  const list = nq ? options.filter((o) => norm(o.label).includes(nq)) : options;
+  const idx = Math.min(active, Math.max(0, list.length - 1));
+
+  const show = (o: boolean) => {
+    setOpen(o);
+    if (o) {
+      setQ("");
+      setActive(Math.max(0, options.findIndex((x) => x.value === value)));
+    }
+  };
+  const choose = (o: { value: T } | undefined) => {
+    if (!o) return;
+    onChange(o.value);
+    setOpen(false);
+  };
+  const move = (i: number) => {
+    const next = Math.max(0, Math.min(list.length - 1, i));
+    setActive(next);
+    listRef.current?.querySelector<HTMLElement>(`[data-i="${next}"]`)?.scrollIntoView({ block: "nearest" });
+  };
+  // Bring the selected item into view when the list opens.
+  useEffect(() => {
+    if (!open) return;
+    const r = requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>(`[data-i="${idx}"]`)?.scrollIntoView({ block: "center" }));
+    return () => cancelAnimationFrame(r);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const onListKey = (e: KeyboardEvent) => {
+    const page = 8;
+    if (e.key === "ArrowDown") move(idx + 1);
+    else if (e.key === "ArrowUp") move(idx - 1);
+    else if (e.key === "Home") move(0);
+    else if (e.key === "End") move(list.length - 1);
+    else if (e.key === "PageDown") move(idx + page);
+    else if (e.key === "PageUp") move(idx - page);
+    else if (e.key === "Enter" || (e.key === " " && !canSearch)) choose(list[idx]);
+    else if (e.key === "Tab") setOpen(false);
+    else if (!canSearch && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Type-ahead: jump to the first item starting with what was typed in the last second.
+      const now = Date.now();
+      typed.current = { text: (now - typed.current.at < 1000 ? typed.current.text : "") + e.key, at: now };
+      const t = norm(typed.current.text);
+      const hit = list.findIndex((o) => norm(o.label).startsWith(t));
+      if (hit >= 0) move(hit);
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const h = size === "sm" ? "h-8 text-[13px] ps-2.5 pe-8" : "h-10 text-[15px] ps-3 pe-9 pointer-coarse:h-11";
+
   return (
-    <div className={`relative ${className}`}>
-      <select
-        aria-label={label}
-        className="h-10 w-full cursor-pointer appearance-none rounded-[8px] border border-rule bg-transparent ps-3 pe-9 text-[15px] text-ink pointer-coarse:h-11"
-        value={String(value)}
-        onChange={(e) => {
-          const o = options.find((x) => String(x.value) === e.target.value);
-          if (o) onChange(o.value);
-        }}
-      >
-        {options.map((o) => (
-          <option key={String(o.value)} value={String(o.value)} className="bg-bg text-ink">
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown size={16} strokeWidth={1.6} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-    </div>
+    <Popover.Root open={open} onOpenChange={show}>
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          role="combobox"
+          aria-label={label}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? `${id}-list` : undefined}
+          onKeyDown={(e) => {
+            if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+              e.preventDefault();
+              show(true);
+            }
+          }}
+          className={`relative inline-flex w-full min-w-0 cursor-pointer items-center rounded-[8px] border bg-transparent text-start text-ink transition-colors hover:border-ink/40 focus-visible:border-accent data-[state=open]:border-accent ${open ? "border-accent" : "border-rule"} ${h} ${className}`}
+        >
+          <span className="truncate">{current?.label ?? "—"}</span>
+          <ChevronDown
+            size={16}
+            strokeWidth={1.6}
+            className={`pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-muted transition-transform ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={4}
+          collisionPadding={12}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (canSearch ? searchRef.current : listRef.current)?.focus();
+          }}
+          className="surface z-[60] flex max-h-[min(360px,var(--radix-popover-content-available-height))] min-w-[12rem] flex-col overflow-hidden rounded-[8px] p-1"
+          style={{ width: "var(--radix-popover-trigger-width)" }}
+        >
+          {canSearch && (
+            <div className="relative mb-1 shrink-0">
+              <Search size={15} strokeWidth={1.6} className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <input
+                ref={searchRef}
+                type="text"
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setActive(0);
+                }}
+                onKeyDown={onListKey}
+                role="combobox"
+                aria-label={searchLabel ?? label}
+                aria-controls={`${id}-list`}
+                aria-expanded="true"
+                aria-activedescendant={list.length ? `${id}-${idx}` : undefined}
+                autoComplete="off"
+                placeholder={t("nav.search")}
+                className="h-9 w-full rounded-[6px] border border-rule bg-transparent ps-8 pe-2 text-[14px] text-ink outline-none placeholder:text-muted focus:border-accent"
+              />
+            </div>
+          )}
+          <ul
+            ref={listRef}
+            id={`${id}-list`}
+            role="listbox"
+            aria-label={label}
+            tabIndex={canSearch ? -1 : 0}
+            aria-activedescendant={!canSearch && list.length ? `${id}-${idx}` : undefined}
+            onKeyDown={canSearch ? undefined : onListKey}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+          >
+            {list.map((o, i) => {
+              const selected = o.value === value;
+              return (
+                <li
+                  key={String(o.value)}
+                  id={`${id}-${i}`}
+                  data-i={i}
+                  role="option"
+                  aria-selected={selected}
+                  onPointerMove={() => i !== idx && setActive(i)}
+                  onClick={() => choose(o)}
+                  className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[14px] pointer-coarse:min-h-11 ${
+                    i === idx ? "bg-ink/[.06]" : ""
+                  } ${selected ? "text-accent" : "text-ink"}`}
+                >
+                  <span className="min-w-0 flex-1">{o.label}</span>
+                  {selected && <Check size={15} strokeWidth={2} className="shrink-0" aria-hidden="true" />}
+                </li>
+              );
+            })}
+            {list.length === 0 && <li className="px-2.5 py-3 text-[14px] text-muted">—</li>}
+          </ul>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

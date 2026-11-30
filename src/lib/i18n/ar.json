@@ -18,7 +18,8 @@
     "skip": "تخطَّ إلى المحتوى",
     "more": "المزيد",
     "sections": "الأقسام",
-    "prayerShort": "المواقيت"
+    "prayerShort": "المواقيت",
+    "libraryShort": "مكتبتي"
   },
   "hero": {
     "label": "آية اليوم",

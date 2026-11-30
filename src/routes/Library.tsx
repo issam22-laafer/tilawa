@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import * as Tabs from "@radix-ui/react-tabs";
 import { TAB } from "@/components/ui/tabStyle";
-import { TextToggle } from "@/components/ui/Controls";
+import { Select, TextToggle } from "@/components/ui/Controls";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { DEFAULT_COLLECTION, useLibrary } from "@/features/library/store";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
@@ -74,23 +74,19 @@ function Bookmarks() {
           {list.map((b) => {
             const [s, a] = b.key.split(":").map(Number);
             return (
-              <li key={b.key} className="flex items-baseline gap-3 border-b border-rule py-4">
-                <Link to={`/surah/${s}/${a}`} className="min-w-0 flex-1 hover:text-accent">
-                  <span className="font-display text-[22px] font-bold">{name(s)}</span>
-                  <span className="text-[13px] text-muted"> · {n(a)}</span>
+              <li key={b.key} className="flex items-center gap-3 border-b border-rule py-4">
+                <Link to={`/surah/${s}/${a}`} className="min-w-0 flex-1 truncate hover:text-accent">
+                  <span className="whitespace-nowrap font-display text-[22px] font-bold">{name(s)}</span>
+                  <span className="whitespace-nowrap text-[13px] text-muted"> · {n(a)}</span>
                 </Link>
-                <select
-                  aria-label={t("library.collections")}
-                  className="min-h-9 max-w-28 border-b border-rule bg-transparent text-[13px] text-muted"
+                <Select<string>
+                  size="sm"
+                  className="!w-32 shrink-0"
+                  label={t("library.collections")}
                   value={b.collection}
-                  onChange={(e) => lib.setBookmarkCollection(b.key, e.target.value)}
-                >
-                  {lib.collections.map((c) => (
-                    <option key={c} value={c} className="bg-bg">
-                      {label(c)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => lib.setBookmarkCollection(b.key, v)}
+                  options={lib.collections.map((c) => ({ value: c, label: label(c) }))}
+                />
                 <button type="button" className="link min-h-9 px-1 text-[13px] text-muted" onClick={() => lib.toggleBookmark(b.key)}>
                   {t("common.remove")}
                 </button>
@@ -207,6 +203,16 @@ export default function Library() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") ?? "saved";
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // Keep the selected tab visible when the row scrolls on narrow screens.
+  const updateFade = () => {
+    const el = tabsRef.current;
+    if (el) el.dataset.end = String(Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 2);
+  };
+  useEffect(() => {
+    tabsRef.current?.querySelector<HTMLElement>("[data-state=active]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    updateFade();
+  }, [tab]);
 
   return (
     <section className="pt-14 sm:pt-[72px]">
@@ -215,9 +221,9 @@ export default function Library() {
       <p className="mt-1 text-[14px] text-muted">{t("library.localOnly")}</p>
 
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="mt-10">
-        <Tabs.List className="flex gap-x-8 gap-y-2 overflow-x-auto border-b border-rule" aria-label={t("nav.library")}>
+        <Tabs.List ref={tabsRef} onScroll={updateFade} className="tab-scroller flex gap-x-6 overflow-x-auto border-b border-rule sm:gap-x-8" aria-label={t("nav.library")}>
           {(["saved", "notes", "history", "reciters", "khatma"] as const).map((v) => (
-            <Tabs.Trigger key={v} value={v} className={`${TAB} shrink-0 text-[22px]`}>
+            <Tabs.Trigger key={v} value={v} className={`${TAB} shrink-0 whitespace-nowrap !text-[18px] sm:!text-[22px]`}>
               {t(`library.${v}`)}
             </Tabs.Trigger>
           ))}

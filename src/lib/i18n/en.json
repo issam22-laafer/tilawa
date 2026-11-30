@@ -18,7 +18,8 @@
     "skip": "Skip to content",
     "more": "More",
     "sections": "Sections",
-    "prayerShort": "Prayer"
+    "prayerShort": "Prayer",
+    "libraryShort": "Library"
   },
   "hero": {
     "label": "Ayah of the day",
