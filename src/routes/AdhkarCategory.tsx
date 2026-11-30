@@ -21,11 +21,11 @@ function CounterRing({ count, total, done, onTap, label }: { count: number; tota
       onClick={onTap}
       aria-label={label}
       aria-pressed={done}
-      className={`relative inline-flex h-16 w-16 shrink-0 select-none items-center justify-center rounded-full tabular-nums transition-transform active:scale-95 ${done ? "text-accent" : "text-ink hover:text-accent"}`}
+      className={`relative inline-flex h-16 w-16 shrink-0 select-none items-center justify-center rounded-full tabular-nums transition-transform active:scale-95 ${done ? "bg-accent text-on-accent" : "text-ink hover:bg-ink/[.04]"}`}
       style={{ touchAction: "manipulation" }}
     >
       <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="32" cy="32" r={r} fill="none" stroke="var(--rule)" strokeWidth="2.5" />
+        <circle cx="32" cy="32" r={r} fill="none" stroke={done ? "var(--accent)" : "var(--line)"} strokeWidth="2.5" />
         <circle
           cx="32"
           cy="32"
@@ -44,7 +44,7 @@ function CounterRing({ count, total, done, onTap, label }: { count: number; tota
       ) : (
         <span className="text-[15px] leading-none">
           {n(count)}
-          {total > 1 && <span className="block text-[11px] text-muted">/ {n(total)}</span>}
+          {total > 1 && <span className="block text-[12px] text-muted">/ {n(total)}</span>}
         </span>
       )}
     </button>
@@ -73,8 +73,8 @@ function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number 
   };
 
   return (
-    <article ref={ref} className={`border-b border-rule py-8 transition-opacity ${done ? "opacity-60" : ""}`} style={{ scrollMarginTop: "calc(var(--header-h, 0px) + 56px)" }}>
-      <p className="font-naskh text-[20px] leading-[2.1] text-ink" lang="ar" dir="rtl">
+    <article ref={ref} className={`border-b border-rule py-8 ${done ? "[&_.dhikr-text]:text-muted" : ""}`} style={{ scrollMarginTop: "calc(var(--header-h, 0px) + 56px)" }}>
+      <p className="dhikr-text font-naskh text-[20px] leading-[2.1] text-ink" lang="ar" dir="rtl">
         {d.text}
       </p>
       {d.translation && (
@@ -92,7 +92,7 @@ function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number 
             <ChevronDown size={16} strokeWidth={1.6} className="transition-transform group-open:rotate-180" aria-hidden="true" />
             {d.fadl ? t("adhkar.virtueAndSource") : t("adhkar.sourceOnly")}
           </summary>
-          <div className="mt-2 space-y-2">
+          <div className="mt-2 space-y-2 text-faint">
             {d.fadl && <p>{d.fadl}</p>}
             {d.source && <p className="text-[13px]">{d.source}</p>}
           </div>
@@ -145,7 +145,7 @@ export default function AdhkarCategory() {
           <span className={`tabular-nums ${done === cat.items.length ? "text-accent" : "text-muted"}`} aria-live="polite">
             {t("adhkar.progress", { done: n(done), total: n(cat.items.length) })}
           </span>
-          <span className="h-1 min-w-16 flex-1 overflow-hidden rounded-full bg-rule" aria-hidden="true">
+          <span className="h-1 min-w-16 flex-1 overflow-hidden rounded-full bg-line/50" aria-hidden="true">
             <span className="block h-full bg-accent transition-[width]" style={{ width: `${(done / Math.max(1, cat.items.length)) * 100}%` }} />
           </span>
           {done > 0 && (

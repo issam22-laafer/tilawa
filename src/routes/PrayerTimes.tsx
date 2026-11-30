@@ -38,7 +38,7 @@ function EmptyLocation() {
         </Button>
       </div>
       {msg && (
-        <p className={`mt-3 text-[14px] ${geo.status === "locating" ? "text-muted" : "text-error"}`} role="status">
+        <p className={`mt-3 text-[14px] ${geo.status === "locating" ? "text-muted" : "text-warn"}`} role="status">
           {msg}
         </p>
       )}
@@ -93,7 +93,7 @@ export default function PrayerTimes() {
               {t("prayer.useMyLocation")}
             </button>
             {geo.status === "locating" && <span className="text-[13px] text-muted">{t("prayer.locating")}</span>}
-            {geo.status === "denied" && <span className="text-[13px] text-error">{t("prayer.geoDenied")}</span>}
+            {geo.status === "denied" && <span className="text-[13px] text-warn">{t("prayer.geoDenied")}</span>}
           </div>
           {others.length > 0 && (
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">

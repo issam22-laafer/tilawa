@@ -9,7 +9,7 @@ export default function NotFound() {
     <section className="flex flex-col items-center pt-[88px] text-center">
       <title>{`${t("notFound.title")} | ${t("site.name")}`}</title>
       <meta name="robots" content="noindex" />
-      <img src={illustration} alt="" className="h-40 opacity-80 dark:opacity-60" />
+      <img src={illustration} alt="" className="h-40 dark:brightness-90" />
       <p className="mt-8 text-[14px] text-muted tabular-nums">404</p>
       <h1 className="mt-1 font-display text-[26px] font-bold">{t("notFound.title")}</h1>
       <p className="mt-2 max-w-md text-muted">{t("notFound.body")}</p>

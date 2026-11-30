@@ -37,6 +37,8 @@ export const AyahBlock = memo(function AyahBlock({
   const { t } = useTranslation();
   const { n } = useNumber();
   const playing = usePlayingWord(surah, verse.verse_number);
+  // The ayah open in the tafsir drawer stays tinted in the text.
+  const explained = useReaderUi((u) => u.tafsirKey === verse.verse_key);
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
   const hasNote = useLibrary((s) => !!s.notes[verse.verse_key]);
   const [revealed, setRevealed] = useState(false);
@@ -103,7 +105,7 @@ export const AyahBlock = memo(function AyahBlock({
     <article
       data-key={verse.verse_key}
       id={`ayah-${verse.verse_number}`}
-      className={`ayah border-b border-rule py-5 ${flash ? "ayah-flash" : ""}`}
+      className={`ayah -mx-3 rounded-[6px] border-b border-rule px-3 py-5 ${playing >= 0 ? "ayah-playing" : explained ? "bg-accent-tint" : ""} ${flash ? "ayah-flash" : ""}`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={playing >= 0 ? "true" : undefined}
     >
@@ -152,7 +154,7 @@ export const AyahBlock = memo(function AyahBlock({
           tr.text && (
             <p key={i} className={`mt-2 text-[16px] leading-[1.7] text-muted ${hidden ? "blur-sm" : ""}`} dir={tr.rtl ? "rtl" : "ltr"}>
               {tr.text}
-              {translations.length > 1 && <span className="ms-2 text-[12px] text-faint">— {tr.name}</span>}
+              {translations.length > 1 && <span className="ms-2 text-[13px] text-faint">— {tr.name}</span>}
             </p>
           ),
       )}

@@ -49,7 +49,7 @@ export function SegmentedControl<T extends string | number>({
         role="radiogroup"
         aria-label={label}
         onKeyDown={onKey}
-        className={`min-w-max rounded-[8px] border border-rule p-0.5 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
+        className={`min-w-max rounded-[8px] border border-line p-0.5 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
       >
         {options.map((o) => {
           const active = o.value === value;
@@ -64,7 +64,7 @@ export function SegmentedControl<T extends string | number>({
               onClick={() => onChange(o.value)}
               className={`inline-flex items-center justify-center whitespace-nowrap rounded-[6px] px-3 transition-colors ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
                 size === "sm" ? "h-7 text-[13px]" : "h-8 text-[14px]"
-              } pointer-coarse:h-10 ${active ? "bg-ink/[.07] font-medium text-ink" : "text-muted hover:text-ink"}`}
+              } pointer-coarse:h-10 ${active ? "bg-accent-tint font-semibold text-ink" : "text-muted hover:bg-ink/[.06] hover:text-ink"}`}
             >
               {o.label}
             </button>
@@ -99,7 +99,7 @@ export function Switch({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex min-h-12 w-full items-center justify-between gap-6 py-2.5 text-start disabled:opacity-40"
+      className="flex min-h-12 w-full items-center justify-between gap-6 py-2.5 text-start"
     >
       <span className="min-w-0">
         <span className="block">{label}</span>
@@ -107,11 +107,11 @@ export function Switch({
       </span>
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${checked ? "bg-accent" : "bg-rule"}`}
+        className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border transition-colors ${checked ? "border-accent bg-accent" : "border-line bg-transparent"}`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-bg shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-[inset-inline-start] ${
-            checked ? "start-[18px]" : "start-0.5"
+          className={`absolute top-[1px] h-5 w-5 rounded-full transition-[inset-inline-start] ${
+            checked ? "start-[17px] bg-on-accent" : "start-[1px] bg-muted"
           }`}
         />
       </span>
@@ -147,10 +147,10 @@ export function Slider({
       onValueChange={([v]) => onChange(v)}
       aria-label={label}
     >
-      <RSlider.Track className="relative h-[3px] grow rounded-full bg-rule">
-        <RSlider.Range className="absolute h-full rounded-full bg-ink" />
+      <RSlider.Track className="relative h-[3px] grow rounded-full bg-line">
+        <RSlider.Range className="absolute h-full rounded-full bg-accent" />
       </RSlider.Track>
-      <RSlider.Thumb aria-label={label} className="block h-4 w-4 rounded-full border border-ink bg-bg pointer-coarse:h-5 pointer-coarse:w-5" />
+      <RSlider.Thumb aria-label={label} className="block h-4 w-4 rounded-full bg-accent ring-2 ring-bg pointer-coarse:h-5 pointer-coarse:w-5" />
     </RSlider.Root>
   );
 }
@@ -271,7 +271,7 @@ export function Select<T extends string | number>({
               show(true);
             }
           }}
-          className={`relative inline-flex w-full min-w-0 cursor-pointer items-center rounded-[8px] border bg-transparent text-start text-ink transition-colors hover:border-ink/40 focus-visible:border-accent data-[state=open]:border-accent ${open ? "border-accent" : "border-rule"} ${h} ${className}`}
+          className={`relative inline-flex w-full min-w-0 cursor-pointer items-center rounded-[8px] border bg-transparent text-start text-ink transition-colors hover:border-ink/40 focus-visible:border-accent data-[state=open]:border-accent ${open ? "border-accent" : "border-line"} ${h} ${className}`}
         >
           <span className="truncate">{current?.label ?? "—"}</span>
           <ChevronDown
@@ -313,7 +313,7 @@ export function Select<T extends string | number>({
                 aria-activedescendant={list.length ? `${id}-${idx}` : undefined}
                 autoComplete="off"
                 placeholder={t("nav.search")}
-                className="h-9 w-full rounded-[6px] border border-rule bg-transparent ps-8 pe-2 text-[14px] text-ink outline-none placeholder:text-muted focus:border-accent"
+                className="h-9 w-full rounded-[6px] border border-line bg-transparent ps-8 pe-2 text-[14px] text-ink outline-none placeholder:text-faint focus:border-accent"
               />
             </div>
           )}
@@ -340,7 +340,7 @@ export function Select<T extends string | number>({
                   onClick={() => choose(o)}
                   className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[14px] pointer-coarse:min-h-11 ${
                     i === idx ? "bg-ink/[.06]" : ""
-                  } ${selected ? "text-accent" : "text-ink"}`}
+                  } ${selected ? "bg-accent-tint font-semibold text-ink" : "text-ink"}`}
                 >
                   <span className="min-w-0 flex-1">{o.label}</span>
                   {selected && <Check size={15} strokeWidth={2} className="shrink-0" aria-hidden="true" />}

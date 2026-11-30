@@ -28,10 +28,10 @@ export function PlayerBar() {
   const forwardIcon = document.documentElement.dir === "rtl";
 
   return (
-    <div className="bg-bg" role="region" aria-label={t("player.label")}>
+    <div className="border-t border-rule bg-surface" role="region" aria-label={t("player.label")}>
       {/* The top rule doubles as the progress line. */}
-      <div className="h-px w-full bg-rule">
-        <div className="h-px bg-accent" style={{ width: `${pct}%`, marginInlineStart: 0 }} />
+      <div className="-mt-px h-[2px] w-full bg-line/40">
+        <div className="h-[2px] bg-accent" style={{ width: `${pct}%`, marginInlineStart: 0 }} />
       </div>
       <div className="container-page flex h-16 items-center gap-3">
         <button
@@ -50,15 +50,20 @@ export function PlayerBar() {
           <IconButton label={t("player.prevAyah")} onClick={() => void prevAyah()}>
             {forwardIcon ? <SkipForward {...ICON} /> : <SkipBack {...ICON} />}
           </IconButton>
-          <IconButton label={playing ? t("player.pause") : t("player.play")} onClick={toggle} className="text-ink">
+          <button
+            type="button"
+            aria-label={playing ? t("player.pause") : t("player.play")}
+            onClick={toggle}
+            className="mx-1 inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-on-accent hover:bg-accent-hover pointer-coarse:h-11 pointer-coarse:w-11"
+          >
             {status === "loading" ? (
-              <Loader {...ICON} className="motion-safe:animate-spin" />
+              <Loader size={20} strokeWidth={1.8} className="motion-safe:animate-spin" aria-hidden="true" />
             ) : playing ? (
-              <Pause {...ICON} />
+              <Pause size={18} strokeWidth={2} fill="currentColor" aria-hidden="true" />
             ) : (
-              <Play {...ICON} />
+              <Play size={18} strokeWidth={2} fill="currentColor" aria-hidden="true" />
             )}
-          </IconButton>
+          </button>
           <IconButton label={t("player.nextAyah")} onClick={() => void nextAyah()}>
             {forwardIcon ? <SkipBack {...ICON} /> : <SkipForward {...ICON} />}
           </IconButton>

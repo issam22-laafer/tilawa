@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Bell, BellOff } from "lucide-react";
+import { Bell } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toast";
 import { usePrayerSettings, type Prayer5 } from "./prayerStore";
@@ -45,36 +45,42 @@ export function PrayerCells({
         const time = timings?.[k];
         const isNext = next?.key === k;
         const past = time ? toMinutes(time) <= nowMin && !isNext : false;
-        const tone = isNext ? "text-accent" : past ? "text-muted" : "text-ink";
+        // Next: tint + 3px accent top bar + accent text. Passed today: faint time. Others: muted name, ink time.
+        const nameTone = isNext ? "font-semibold text-accent" : "text-muted";
+        const timeTone = isNext ? "text-accent" : past ? "text-faint" : "text-ink";
+        const on = k !== "Sunrise" && adhan.enabled[k as Prayer5];
+        const blocked = on && typeof Notification !== "undefined" && Notification.permission === "denied";
         return (
           <li
             key={k}
-            className={`bg-bg px-3 sm:px-4 ${large ? "py-7" : "py-5"} ${tone}`}
+            className={`px-3 sm:px-4 ${large ? "py-7" : "py-5"} ${isNext ? "bg-accent-tint shadow-[inset_0_3px_0_var(--accent)]" : "bg-bg"}`}
             aria-current={isNext ? "time" : undefined}
           >
-            <div className={`flex items-center justify-between gap-1 ${large ? "text-[15px]" : "text-[14px]"}`}>
+            <div className={`flex items-center justify-between gap-1 ${nameTone} ${large ? "text-[15px]" : "text-[14px]"}`}>
               {t(`prayer.${k.toLowerCase()}`)}
               {bells && k !== "Sunrise" && (
                 <IconButton
                   label={t(adhan.enabled[k as Prayer5] ? "adhan.bellOffLabel" : "adhan.bellOnLabel", { name: t(`prayer.${k.toLowerCase()}`) })}
                   aria-pressed={adhan.enabled[k as Prayer5]}
-                  className={`-me-2 h-8 w-8 ${adhan.enabled[k as Prayer5] ? "text-accent" : "text-muted"}`}
+                  className={`relative -me-2 h-8 w-8 ${blocked ? "!text-warn" : on ? "!text-accent" : "text-muted"}`}
+                  title={blocked ? t("adhan.notificationsBlocked") : undefined}
                   onClick={() => void toggleBell(k as Prayer5)}
                 >
-                  {adhan.enabled[k as Prayer5] ? <Bell size={16} strokeWidth={1.8} /> : <BellOff size={16} strokeWidth={1.6} />}
+                  <Bell size={16} strokeWidth={on ? 2 : 1.6} fill={on ? "currentColor" : "none"} aria-hidden="true" />
+                  {blocked && <span className="absolute end-0.5 top-0.5 text-[11px] font-bold leading-none" aria-hidden="true">!</span>}
                 </IconButton>
               )}
             </div>
             {time ? (
               <div
-                className={`mt-1 font-medium leading-tight tabular-nums ${large ? "text-[28px] sm:text-[34px]" : "text-[24px] sm:text-[28px]"}`}
+                className={`mt-1 font-medium leading-tight tabular-nums ${timeTone} ${large ? "text-[28px] sm:text-[34px]" : "text-[24px] sm:text-[28px]"}`}
               >
                 {formatClock(time, clock, digits, lang)}
               </div>
             ) : (
               <div className="skeleton mt-2 h-7 w-20" aria-hidden="true" />
             )}
-            {!bells && <div className="mt-1 min-h-[1.4em] text-[13px]">{isNext && next ? remaining(next.minutesLeft) : null}</div>}
+            {!bells && <div className={`mt-1 min-h-[1.4em] text-[13px] ${isNext ? "text-ink" : ""}`}>{isNext && next ? remaining(next.minutesLeft) : null}</div>}
           </li>
         );
       })}

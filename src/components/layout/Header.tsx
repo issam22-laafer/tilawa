@@ -43,11 +43,11 @@ function SearchPill() {
     <button
       type="button"
       onClick={() => openPalette()}
-      className="flex h-9 w-44 items-center gap-2 rounded-[8px] border border-rule px-3 text-[14px] text-faint transition-colors hover:border-ink/30 hover:text-muted xl:w-60"
+      className="flex h-9 w-44 items-center gap-2 rounded-[8px] border border-line px-3 text-[14px] text-muted transition-colors hover:bg-ink/[.06] hover:text-ink xl:w-60"
     >
       <Search size={16} strokeWidth={1.6} aria-hidden="true" />
       <span className="flex-1 text-start">{t("nav.search")}</span>
-      <kbd className="rounded-[4px] border border-rule px-1.5 font-ui text-[11px] text-muted" dir="ltr">
+      <kbd className="rounded-[4px] border border-rule px-1.5 font-ui text-[12px] text-muted" dir="ltr">
         {mac ? "⌘K" : "Ctrl K"}
       </kbd>
     </button>
@@ -200,11 +200,11 @@ export function Header() {
                 key={s.key}
                 to={s.to}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-14 items-center whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-medium text-ink" : "text-muted hover:text-ink"}`}
+                className={`relative flex h-14 items-center whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
               >
                 {/* Short labels until there's room for the full ones. */}
-                <span className="xl:hidden">{t(s.short)}</span>
-                <span className="hidden xl:inline">{t(s.label)}</span>
+                <span className="xl:hidden [.tafsir-split_&]:inline">{t(s.short)}</span>
+                <span className="hidden xl:inline [.tafsir-split_&]:hidden">{t(s.label)}</span>
                 {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
               </NavLink>
             );
@@ -212,10 +212,10 @@ export function Header() {
         </nav>
 
         <div className="-me-2 flex items-center gap-1">
-          <span className="hidden lg:block">
+          <span className="hidden lg:block [.tafsir-split_&]:hidden">
             <SearchPill />
           </span>
-          <IconButton label={t("nav.search")} onClick={() => openPalette()} className="lg:hidden">
+          <IconButton label={t("nav.search")} onClick={() => openPalette()} className="lg:hidden [.tafsir-split_&]:inline-flex">
             <Search {...ICON} />
           </IconButton>
           <span className="hidden md:inline-flex">
@@ -248,7 +248,7 @@ export function TabBar() {
   const { pathname } = useRouterLocation();
   const current = activeSection(pathname);
   return (
-    <nav aria-label={t("nav.sections")} className="border-t border-rule bg-bg md:hidden">
+    <nav aria-label={t("nav.sections")} className="border-t border-rule bg-surface md:hidden">
       <ul className="grid h-14 grid-cols-5">
         {SECTIONS.filter((s) => s.tab).map((s) => {
           const active = current === s.key;
@@ -257,9 +257,11 @@ export function TabBar() {
               <Link
                 to={s.to}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "font-medium text-accent" : "text-muted"}`}
+                className={`relative flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
               >
-                <s.icon size={21} strokeWidth={active ? 1.9 : 1.6} aria-hidden="true" />
+                {/* Current section: a 24×3 accent bar above the icon, the icon in accent, the label in ink. */}
+                {active && <span className="absolute top-0 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-b-full bg-accent" aria-hidden="true" />}
+                <s.icon size={21} strokeWidth={active ? 2 : 1.6} className={active ? "text-accent" : ""} aria-hidden="true" />
                 <span className="max-w-full truncate px-0.5">{t(s.short)}</span>
               </Link>
             </li>

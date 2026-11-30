@@ -72,7 +72,7 @@ export function PlayerSheet() {
   const count = ch?.verses_count ?? 1;
   const sleepLeft = p.sleep.mode === "time" && p.sleep.until ? Math.max(0, Math.ceil((p.sleep.until - now) / 60000)) : 0;
   const numberInput =
-    "h-9 w-16 rounded-[8px] border border-rule bg-transparent text-center tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
+    "h-9 w-16 rounded-[8px] border border-line bg-transparent text-center tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
   const playing = p.status === "playing";
   const surahName = ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : "";
   const row = "flex flex-col gap-2 border-b border-rule py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
@@ -117,7 +117,7 @@ export function PlayerSheet() {
           type="button"
           onClick={toggle}
           aria-label={playing ? t("player.pause") : t("player.play")}
-          className="mx-2 inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent text-bg transition-transform hover:opacity-90 active:scale-95"
+          className="mx-2 inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent transition-transform hover:bg-accent-hover active:scale-95"
         >
           {p.status === "loading" ? (
             <Loader size={26} strokeWidth={1.8} className="motion-safe:animate-spin" aria-hidden="true" />

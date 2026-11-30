@@ -52,12 +52,12 @@ export function Toaster() {
       style={{ bottom: "calc(var(--dock-h, 0px) + 16px)" }}
     >
       {t && (
-        <div className="surface pointer-events-auto flex max-w-[560px] items-center gap-3 rounded-[8px] py-2 ps-4 pe-2 text-[14px] text-ink">
+        <div className="pointer-events-auto flex max-w-[560px] items-center gap-3 rounded-[8px] bg-ink py-2 ps-4 pe-2 text-[14px] text-bg shadow-[0_12px_40px_-16px_rgb(0_0_0/0.35)]">
           <span className="min-w-0 flex-1 py-1.5">{t.message}</span>
           {t.secondary && (
             <button
               type="button"
-              className="h-9 shrink-0 rounded-[6px] px-3 text-muted hover:bg-ink/[.06] hover:text-ink pointer-coarse:h-11"
+              className="h-9 shrink-0 rounded-[6px] px-3 text-bg hover:bg-bg/10 pointer-coarse:h-11"
               onClick={() => {
                 dismiss(t.id);
                 t.secondary!.run();
@@ -69,7 +69,7 @@ export function Toaster() {
           {t.action && (
             <button
               type="button"
-              className="h-9 shrink-0 rounded-[6px] px-3 font-medium text-accent hover:bg-accent/10 pointer-coarse:h-11"
+              className="h-9 shrink-0 rounded-[6px] px-3 font-semibold text-toast-accent hover:bg-bg/10 pointer-coarse:h-11"
               onClick={() => {
                 dismiss(t.id);
                 t.action!.run();
@@ -79,7 +79,7 @@ export function Toaster() {
             </button>
           )}
           {!t.action && !t.secondary && (
-            <button type="button" aria-label="×" className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted hover:text-ink" onClick={() => dismiss(t.id)}>
+            <button type="button" aria-label="×" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-bg hover:bg-bg/10" onClick={() => dismiss(t.id)}>
               <X size={16} strokeWidth={1.6} />
             </button>
           )}

@@ -31,7 +31,7 @@ export function LocationPrompt() {
         </button>
       </p>
       {geoMessage && (
-        <p className={`mt-2 text-[14px] ${geo.status === "locating" ? "text-muted" : "text-error"}`} role="status">
+        <p className={`mt-2 text-[14px] ${geo.status === "locating" ? "text-muted" : "text-warn"}`} role="status">
           {geoMessage}
         </p>
       )}

@@ -83,7 +83,7 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
           </>
         )}
         {!item && !active && (
-          <button type="button" className="link disabled:opacity-40" disabled={!online} onClick={onDownload} title={online ? undefined : t("offline.needsInternet")}>
+          <button type="button" className="link" disabled={!online} onClick={onDownload} title={online ? undefined : t("offline.needsInternet")}>
             {t("listen.download")}
           </button>
         )}
@@ -203,7 +203,7 @@ export default function OfflineDownloads() {
         {downloadable ? (
           <button
             type="button"
-            className="link mt-2 disabled:opacity-40"
+            className="link mt-2"
             disabled={!online}
             onClick={async () => setConfirmAll({ size: await fullMushafSize(reciter).catch(() => null) })}
           >

@@ -32,7 +32,7 @@ function Body({ target, surahName }: { target: WordTarget; surahName: string }) 
           )}
           {word.translation?.text ? (
             <>
-              {glossLabel && <p className="mt-2 text-[12px] text-faint">{glossLabel}</p>}
+              {glossLabel && <p className="mt-2 text-[13px] text-faint">{glossLabel}</p>}
               <p className="text-[17px]" dir="ltr" lang="en">
                 {word.translation.text}
               </p>

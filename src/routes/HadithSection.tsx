@@ -158,7 +158,7 @@ export default function HadithSection() {
             inputMode="decimal"
             aria-label={t("hadith.jumpTo")}
             placeholder={t("hadith.jumpTo")}
-            className="h-8 w-32 rounded-[8px] border border-rule bg-transparent px-2.5 text-[13px] outline-none placeholder:text-muted focus:border-accent pointer-coarse:h-10"
+            className="h-8 w-32 rounded-[8px] border border-line bg-transparent px-2.5 text-[13px] outline-none placeholder:text-faint focus:border-accent pointer-coarse:h-10"
           />
         </form>
         <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
@@ -184,7 +184,7 @@ export default function HadithSection() {
       {sec && q.data && (
         <nav className="mt-10 grid gap-3 sm:grid-cols-2" aria-label={t("hadith.sectionNav")}>
           {prev ? (
-            <Link to={`/hadith/${key}/section/${prev.n}`} className="rounded-[8px] border border-rule p-4 hover:border-ink/30">
+            <Link to={`/hadith/${key}/section/${prev.n}`} className="rounded-[8px] border border-line p-4 hover:bg-ink/[.04]">
               <span className="block text-[13px] text-muted">
                 <BackArrow />
                 {t("hadith.prevSection")}
@@ -195,7 +195,7 @@ export default function HadithSection() {
             <span />
           )}
           {next && (
-            <Link to={`/hadith/${key}/section/${next.n}`} className="rounded-[8px] border border-rule p-4 text-end hover:border-ink/30">
+            <Link to={`/hadith/${key}/section/${next.n}`} className="rounded-[8px] border border-line p-4 text-end hover:bg-ink/[.04]">
               <span className="block text-[13px] text-muted">
                 {t("hadith.nextSection")}
                 <Fwd />

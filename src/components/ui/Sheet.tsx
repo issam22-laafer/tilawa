@@ -59,7 +59,7 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange} modal={blocking}>
       <Dialog.Portal>
-        {blocking && <Dialog.Overlay className="fixed inset-0 z-50 bg-black/25" />}
+        {blocking && <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--backdrop)]" />}
         <Dialog.Content
           ref={panel}
           aria-describedby={undefined}

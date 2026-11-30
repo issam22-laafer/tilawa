@@ -74,7 +74,7 @@ export function InstallDialog() {
       {canPrompt ? (
         <>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button type="button" className="rounded-[4px] bg-ink px-6 py-2.5 text-bg disabled:opacity-60" disabled={busy} onClick={() => void install()}>
+            <button type="button" className="rounded-[8px] bg-accent px-6 py-2.5 font-medium text-on-accent hover:bg-accent-hover" disabled={busy} onClick={() => void install()}>
               {t("install.confirm")}
             </button>
             <button type="button" className="rounded-[4px] px-4 py-2.5 text-muted hover:text-ink" onClick={() => set(false)}>
@@ -94,7 +94,7 @@ export function InstallDialog() {
               </li>
             ))}
           </ol>
-          <button type="button" className="mt-6 rounded-[4px] border border-rule px-5 py-2" onClick={() => set(false)}>
+          <button type="button" className="mt-6 rounded-[8px] border border-line px-5 py-2 hover:bg-ink/[.06]" onClick={() => set(false)}>
             {t("install.ok")}
           </button>
         </>

@@ -20,39 +20,77 @@
 /* Devices with a real hover pointer (mouse/trackpad). Touch tablets don't get hover-only UI. */
 @custom-variant hoverable (@media (hover: hover) and (pointer: fine));
 
-/* ---- Design tokens (section 5). Nothing else defines colour. ---- */
+/* ---- Design tokens. Nothing else defines colour; ratios are against --bg (scripts/check-contrast.ts). ---- */
 :root {
   --bg: #f6f2ea;
-  --ink: #1e1c18;
-  --muted: #6e675d;
-  --faint: #8a8377;
-  --rule: #e2dacb;
-  --underline: #cfc6b4;
-  --accent: #2b5d4a;
+  --surface: #fbf8f2; /* sheets, popovers, sticky bars: a subtle lift */
+  --ink: #1e1c18; /* 15.2 primary text, active nav, selected options */
+  --muted: #6e675d; /* 5.0 secondary text, inactive nav, labels, icons */
+  --faint: #756e62; /* 4.5 meta text (≥13px) */
+  --rule: #e2dacb; /* decorative dividers only */
+  --line: #8f8571; /* 3.3 input borders, control outlines, link underlines */
+  --accent: #2b5d4a; /* 6.8 primary action, now/next/current, progress */
+  --accent-hover: #234d3d;
+  --on-accent: #f6f2ea;
+  --accent-tint: #e4ece6; /* selected / current backgrounds */
+  --highlight: #ece3cf; /* deep-linked ayah, search matches */
   --error: #9c3d2e;
+  --warn: #8a5a00;
+  --toast-accent: #86bfa2; /* action colour on the inverted (ink) toast */
+  --backdrop: rgb(0 0 0 / 0.35);
   color-scheme: light;
 }
 .dark {
   --bg: #141412;
+  --surface: #1c1b18;
   --ink: #ece6d9;
   --muted: #a49d8f;
-  --faint: #8f897d;
+  --faint: #9a9386;
   --rule: #2b2925;
-  --underline: #4d483f;
+  --line: #736c60;
   --accent: #86bfa2;
+  --accent-hover: #9acbb1;
+  --on-accent: #141412;
+  --accent-tint: #1b2a23;
+  --highlight: #26231d;
   --error: #e08a7a;
+  --warn: #e0b060;
+  --toast-accent: #2b5d4a;
+  --backdrop: rgb(0 0 0 / 0.55);
   color-scheme: dark;
+}
+/* More contrast on request: secondary text becomes ink, meta becomes muted, control lines become ink. */
+@media (prefers-contrast: more) {
+  :root,
+  .dark {
+    --line: var(--ink);
+  }
+  :root {
+    --muted: #1e1c18;
+    --faint: #6e675d;
+  }
+  .dark {
+    --muted: #ece6d9;
+    --faint: #a49d8f;
+  }
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-rule: var(--rule);
-  --color-underline: var(--underline);
+  --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-highlight: var(--highlight);
   --color-error: var(--error);
+  --color-warn: var(--warn);
+  --color-toast-accent: var(--toast-accent);
 
   --font-display: "Amiri", "Noto Naskh Arabic", serif;
   --font-quran: "Amiri Quran", "Amiri", serif;
@@ -94,7 +132,7 @@
     }
   }
   ::selection {
-    background: var(--rule);
+    background: var(--accent-tint);
     color: var(--ink);
   }
 
@@ -102,7 +140,7 @@
      Standard properties (Firefox, Chrome 121+) plus WebKit pseudo-elements for Safari. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--underline) transparent;
+    scrollbar-color: var(--line) transparent;
   }
   ::-webkit-scrollbar {
     width: 10px;
@@ -112,7 +150,7 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background-color: var(--underline);
+    background-color: var(--line);
     border: 3px solid transparent;
     border-radius: 4px;
     background-clip: padding-box;
@@ -125,8 +163,29 @@
   }
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline-offset: 2px;
     border-radius: 2px;
+  }
+  /* Disabled is the one place opacity quiets a control. */
+  :disabled,
+  [aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* Windows High Contrast: keep control outlines, focus in the system highlight. */
+  @media (forced-colors: active) {
+    button,
+    input,
+    select,
+    textarea,
+    [role="switch"],
+    [role="radiogroup"],
+    [role="combobox"] {
+      border: 1px solid CanvasText;
+    }
+    :focus-visible {
+      outline: 2px solid Highlight;
+    }
   }
   input::placeholder {
     color: var(--faint);
@@ -156,7 +215,7 @@
   .link {
     color: inherit;
     text-decoration-line: underline;
-    text-decoration-color: var(--underline);
+    text-decoration-color: var(--line);
     text-decoration-thickness: 1px;
     text-underline-offset: 6px;
   }
@@ -168,12 +227,19 @@
     color: var(--accent);
     text-decoration-color: var(--accent);
   }
+  /* Links inside running text (tafsir, about): accent, so they read as links within prose. */
+  .prose-link {
+    color: var(--accent);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, var(--accent) 50%, transparent);
+    text-underline-offset: 4px;
+  }
 
   .field {
     width: 100%;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1.5px solid var(--line);
     border-radius: 0;
     padding-block: 10px;
     color: var(--ink);
@@ -182,6 +248,9 @@
   .field:focus-visible {
     outline: none;
     border-bottom-color: var(--accent);
+  }
+  .field::placeholder {
+    color: var(--faint);
   }
 
   /* Search inputs use our own icon and clear button (SearchField); hide the browser's versions. */
@@ -206,15 +275,15 @@
   [data-key] {
     scroll-margin-top: calc(var(--toolbar-h, 56px) + 12px);
   }
-  /* Deep-link / tafsir highlight: a 2 s accent tint that fades out. */
+  /* Deep-link / tafsir highlight: the warm highlight, fading out over 2.5 s. */
   .ayah-flash {
-    animation: ayah-flash 2.2s ease-out;
+    animation: ayah-flash 2.5s ease-out;
     border-radius: 6px;
   }
   @keyframes ayah-flash {
     0%,
     40% {
-      background-color: color-mix(in oklab, var(--accent) 14%, transparent);
+      background-color: var(--highlight);
     }
     100% {
       background-color: transparent;
@@ -223,8 +292,16 @@
   @media (prefers-reduced-motion: reduce) {
     .ayah-flash {
       animation: none;
-      background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+      background-color: var(--highlight);
     }
+  }
+  /* Ayah being recited (ayah-by-ayah view): tint + a 3px accent bar on the inline-start edge. */
+  .ayah-playing {
+    background-color: var(--accent-tint);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  [dir="rtl"] .ayah-playing {
+    box-shadow: inset -3px 0 0 var(--accent);
   }
 
   .quran-text {
@@ -239,20 +316,21 @@
   }
 
   .surface {
-    background: var(--bg);
+    background: var(--surface);
     border: 1px solid var(--rule);
     border-radius: 4px;
     box-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.18);
   }
 
+  /* Skeletons: rule-coloured blocks with a soft shimmer (still under reduced motion). */
   .skeleton {
-    background: var(--rule);
+    background: linear-gradient(90deg, var(--rule) 0%, color-mix(in oklab, var(--rule) 55%, var(--bg)) 50%, var(--rule) 100%) 0 0 / 200% 100%;
     border-radius: 2px;
-    animation: pulse-soft 1.6s ease-in-out infinite;
+    animation: shimmer 1.6s ease-in-out infinite;
   }
-  @keyframes pulse-soft {
-    50% {
-      opacity: 0.5;
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
     }
   }
 }

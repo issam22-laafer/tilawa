@@ -112,7 +112,7 @@ export default function PrayerCalendar() {
           {/* Phones: Hijri date sits under the day so all six times fit without sideways scrolling. */}
           <table className="w-full table-fixed border-collapse text-[12.5px] tabular-nums sm:table-auto sm:text-[14px]">
             <thead>
-              <tr className="border-b border-ink text-start text-[13px] text-muted">
+              <tr className="border-b border-ink text-start text-[13px] text-muted [&>th]:sticky [&>th]:top-[var(--header-h,0px)] [&>th]:z-10 [&>th]:bg-surface">
                 <th className="w-11 py-2 text-start font-normal sm:w-auto">{t("prayer.day")}</th>
                 <th className="hidden py-2 text-start font-normal sm:table-cell">{t("prayer.hijri")}</th>
                 {SIX.map((k) => (
@@ -133,8 +133,14 @@ export default function PrayerCalendar() {
                 ))}
               {q.data?.map((d) => {
                 const isToday = d.date.gregorian.date === today;
+                const [dd, mm, yy] = d.date.gregorian.date.split("-").map(Number);
+                const friday = new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay() === 5;
                 return (
-                  <tr key={d.date.gregorian.date} className={`border-b border-rule ${isToday ? "text-accent" : ""}`} aria-current={isToday ? "date" : undefined}>
+                  <tr
+                    key={d.date.gregorian.date}
+                    className={`border-b border-rule ${isToday ? "bg-accent-tint font-semibold text-ink shadow-[inset_3px_0_0_var(--accent)] rtl:shadow-[inset_-3px_0_0_var(--accent)]" : friday ? "bg-rule/50" : ""}`}
+                    aria-current={isToday ? "date" : undefined}
+                  >
                     <td className="py-2.5 align-top">
                       {n(Number(d.date.gregorian.day))}
                       <span className={`block text-[10.5px] leading-tight sm:hidden ${isToday ? "" : "text-muted"}`}>

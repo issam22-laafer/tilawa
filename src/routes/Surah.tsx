@@ -518,7 +518,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       </header>
 
       {/* Sticky reading toolbar */}
-      <div ref={toolbarRef} className="sticky top-0 z-30 -mx-5 mt-6 border-b border-rule bg-bg px-5 sm:-mx-8 sm:px-8">
+      <div ref={toolbarRef} className="sticky top-0 z-30 -mx-5 mt-6 border-b border-rule bg-surface px-5 sm:-mx-8 sm:px-8">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <SegmentedControl
@@ -530,7 +530,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                 { value: "mushaf", label: modeLabel(BookOpenText, t("reader.mushafMode"), t("reader.mushafModeShort")) },
               ]}
             />
-            <button type="button" onClick={() => setJumpOpen(true)} className={buttonClass("ghost", "sm", "text-[13px] text-muted max-lg:hidden")} aria-label={`${t("jump.title")} — ${jumpLabel}`}>
+            <button type="button" onClick={() => setJumpOpen(true)} className={buttonClass("ghost", "sm", "text-[13px] !text-muted underline decoration-line underline-offset-4 hover:!text-ink max-lg:hidden")} aria-label={`${t("jump.title")} — ${jumpLabel}`}>
               <Navigation size={14} strokeWidth={1.6} aria-hidden="true" />
               {jumpLabel}
             </button>
@@ -648,7 +648,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {verses.data && (
         <nav className="mt-12 grid gap-3 border-t border-rule pt-8 sm:grid-cols-2" aria-label={t("reader.surahNav")}>
           {prev ? (
-            <Link to={`/surah/${surah - 1}`} rel="prev" className="group flex min-h-16 flex-col justify-center rounded-[8px] border border-rule px-4 py-3 hover:bg-ink/[.04]">
+            <Link to={`/surah/${surah - 1}`} rel="prev" className="group flex min-h-16 flex-col justify-center rounded-[8px] border border-line px-4 py-3 hover:bg-ink/[.04]">
               <span className="text-[13px] text-muted">
                 <BackArrow /> {t("reader.prevSurah")}
               </span>
@@ -658,7 +658,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             <span className="hidden sm:block" />
           )}
           {next && (
-            <Link to={`/surah/${surah + 1}`} rel="next" className="group flex min-h-16 flex-col items-end justify-center rounded-[8px] border border-rule px-4 py-3 text-end hover:bg-ink/[.04]">
+            <Link to={`/surah/${surah + 1}`} rel="next" className="group flex min-h-16 flex-col items-end justify-center rounded-[8px] border border-line px-4 py-3 text-end hover:bg-ink/[.04]">
               <span className="text-[13px] text-muted">
                 {t("reader.nextSurah")} <Fwd />
               </span>

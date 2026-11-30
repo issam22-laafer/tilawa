@@ -121,7 +121,7 @@ export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
       <div className="py-4 text-[14px]">
         {!supported && <p className="text-muted">{t("adhan.noNotifications")}</p>}
         {supported && perm === "granted" && <p className="text-muted">{t("adhan.notificationsOn")}</p>}
-        {supported && perm === "denied" && <p className="text-error">{t("adhan.notificationsBlocked")}</p>}
+        {supported && perm === "denied" && <p className="text-warn">{t("adhan.notificationsBlocked")}</p>}
         {supported && perm === "default" && (anyOn || p.adhan.remindBefore > 0) && (
           <button type="button" className="link" onClick={async () => setPerm(await Notification.requestPermission())}>
             {t("adhan.allowNotifications")}

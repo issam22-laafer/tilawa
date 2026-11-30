@@ -136,18 +136,36 @@ export default function Tasbih() {
         type="button"
         data-tap
         onClick={tap}
-        className="mt-6 flex min-h-[60vh] w-full select-none flex-col items-center justify-center rounded-[12px] border border-rule transition-colors active:bg-ink/[.03]"
+        className="mt-6 flex min-h-[60vh] w-full select-none flex-col items-center justify-center rounded-[12px] border-2 border-line transition-colors active:bg-ink/[.04]"
         aria-label={t("tasbih.tap", { label, n: n(s.count) })}
         style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
       >
-        <span className="font-display text-[22px] font-bold text-muted">{label}</span>
-        <span className={`font-display text-[120px] font-bold leading-none tabular-nums ${reached ? "text-accent" : "text-ink"}`} aria-live="polite">
-          {n(s.count)}
+        <span className="font-display text-[22px] font-bold text-ink">{label}</span>
+        {/* Ring fills with accent toward the target; full accent once reached. */}
+        <span className="relative mt-4 flex h-[min(62vw,280px)] w-[min(62vw,280px)] flex-col items-center justify-center">
+          <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
+            <circle cx="50" cy="50" r="47" fill={reached ? "var(--accent-tint)" : "none"} stroke="var(--line)" strokeWidth="1.2" />
+            <circle
+              cx="50"
+              cy="50"
+              r="47"
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeDasharray={2 * Math.PI * 47}
+              strokeDashoffset={2 * Math.PI * 47 * (1 - Math.min(1, s.count / Math.max(1, target)))}
+              className="transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
+            />
+          </svg>
+          <span className={`relative font-display text-[96px] font-bold leading-none tabular-nums sm:text-[120px] ${reached ? "text-accent" : "text-ink"}`} aria-live="polite">
+            {n(s.count)}
+          </span>
+          <span className={`relative mt-2 text-[15px] ${reached ? "font-semibold text-accent" : "text-muted"}`}>
+            {reached ? t("tasbih.reached") : `/ ${n(target)}`}
+          </span>
         </span>
-        <span className={`mt-2 text-[15px] ${reached ? "text-accent" : "text-muted"}`}>
-          {reached ? t("tasbih.reached") : `/ ${n(target)}`}
-        </span>
-        <span className="mt-6 hidden text-[13px] text-faint pointer-fine:block">{t("tasbih.keysHint")}</span>
+        <span className="mt-6 hidden text-[13px] text-muted pointer-fine:block">{t("tasbih.keysHint")}</span>
       </button>
       <div className="mt-4">
         <Button variant="danger" size="sm" icon={<RotateCcw size={16} strokeWidth={1.6} />} disabled={!s.count} onClick={resetWithUndo}>

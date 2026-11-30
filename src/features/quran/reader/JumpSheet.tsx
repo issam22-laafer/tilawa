@@ -30,7 +30,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; 
     onOpenChange(false);
     navigate(to);
   };
-  const input = "h-10 w-full rounded-[8px] border border-rule bg-transparent px-3 text-[16px] tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
+  const input = "h-10 w-full rounded-[8px] border border-line bg-transparent px-3 text-[16px] tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} variant="center" title={t("jump.title")}>
@@ -125,7 +125,7 @@ export function ShortcutsSheet({ open, onOpenChange }: { open: boolean; onOpenCh
           <div key={k} className="flex items-center justify-between border-b border-rule py-2.5">
             <dt>{v}</dt>
             <dd>
-              <kbd className="rounded-[4px] border border-rule px-2 py-0.5 font-ui text-[13px]" dir="ltr">
+              <kbd className="rounded-[4px] border border-line px-2 py-0.5 font-ui text-[13px]" dir="ltr">
                 {k}
               </kbd>
             </dd>

@@ -27,7 +27,7 @@ function Row({
 }) {
   return (
     <li>
-      <Link to={to} className="group flex items-baseline gap-4 border-b border-rule py-4">
+      <Link to={to} className="group -mx-2 flex items-baseline gap-4 rounded-[6px] border-b border-rule px-2 py-4 hover:bg-ink/[.04]">
         <span className="w-7 shrink-0 text-[14px] text-muted tabular-nums">{num}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 font-display text-[23px] font-bold leading-snug group-hover:text-accent">

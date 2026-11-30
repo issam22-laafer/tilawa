@@ -20,7 +20,7 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
   const lang = i18n.language;
   if (book.collectionStatus === "sahih")
     return (
-      <span className="inline-flex items-center rounded-full border border-accent/40 px-2.5 py-0.5 text-[12px] text-accent" title={t("hadith.sahihCollectionHint")}>
+      <span className="inline-flex items-center rounded-full border border-accent px-2.5 py-0.5 text-[13px] font-medium text-accent" title={t("hadith.sahihCollectionHint")}>
         {t("hadith.sahih")}
       </span>
     );
@@ -33,12 +33,12 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
         return (
           <li
             key={i}
-            className={`inline-flex items-baseline gap-1 rounded-full border px-2.5 py-0.5 text-[12px] ${
-              tone === "good" ? "border-accent/40 text-accent" : tone === "weak" ? "border-rule text-muted" : "border-rule text-ink"
+            className={`inline-flex items-baseline gap-1 rounded-full border px-2.5 py-0.5 text-[13px] ${
+              tone === "good" ? "border-accent text-accent" : tone === "weak" ? "border-warn text-warn" : "border-line text-muted"
             }`}
           >
             <span>{l.grade}</span>
-            <span className="text-muted">· {l.name}</span>
+            <span className="text-faint">· {l.name}</span>
           </li>
         );
       })}
@@ -154,7 +154,7 @@ export const HadithCard = memo(function HadithCard({
   const { isnad, matn } = splitIsnad(h.text);
   const showArabicNo = h.arabicNumber != null && h.arabicNumber !== h.number;
   const numberBadge = (
-    <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-rule px-2 text-[13px] tabular-nums text-muted">{n(h.number)}</span>
+    <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-line px-2 text-[13px] tabular-nums text-ink">{n(h.number)}</span>
   );
 
   return (
@@ -173,7 +173,7 @@ export const HadithCard = memo(function HadithCard({
           ) : (
             numberBadge
           )}
-          {showArabicNo && <span className="text-[12px] text-muted">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
+          {showArabicNo && <span className="text-[13px] text-faint">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
         </div>
         <IconButton label={t("hadith.actionsN", { n: n(h.number) })} className="-me-2" onClick={() => setOpen(true)}>
           <MoreHorizontal {...ICON} />
@@ -183,7 +183,7 @@ export const HadithCard = memo(function HadithCard({
       {h.text.trim() ? (
         <p className="mt-3 font-naskh leading-[2] text-ink" style={{ fontSize: size }} lang="ar" dir="rtl">
           {isnad && (
-            <span className={showIsnad ? "text-accent" : "text-faint"} title={t("hadith.sanad")}>
+            <span className={showIsnad ? "text-accent" : "text-muted"} title={t("hadith.sanad")}>
               {isnad}
             </span>
           )}
@@ -192,7 +192,7 @@ export const HadithCard = memo(function HadithCard({
       ) : (
         <p className="mt-3 text-[15px] text-muted">{t("hadith.textMissing")}</p>
       )}
-      {h.plain && <p className="mt-1 text-[12px] text-faint">{t("hadith.plainEdition")}</p>}
+      {h.plain && <p className="mt-1 text-[13px] text-faint">{t("hadith.plainEdition")}</p>}
 
       {h.translation && (
         <p className="hadith-tr mt-3 text-[15px] leading-[1.8] text-muted" dir="ltr" lang={lang === "fr" ? "fr" : "en"}>
@@ -201,7 +201,7 @@ export const HadithCard = memo(function HadithCard({
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p id={`${id}-src`} className="text-[13px] text-muted">
+        <p id={`${id}-src`} className="text-[13px] font-medium text-muted">
           {bookName(book, lang)} · {t("hadith.numberN", { n: n(h.number) })}
         </p>
         <GradeBadges h={h} book={book} />
