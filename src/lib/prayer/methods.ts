@@ -40,3 +40,59 @@ export function methodForCountry(cc?: string | null): number {
 export function schoolForCountry(cc?: string | null): 0 | 1 {
   return cc && HANAFI_COUNTRIES.has(cc.toUpperCase()) ? 1 : 0;
 }
+
+/** Aladhan method ids → display names (static, so labels work offline). */
+export const METHOD_NAMES_AR: Record<number, string> = {
+  0: "الشيعة الاثنا عشرية، معهد ليفا، قم",
+  1: "جامعة العلوم الإسلامية، كراتشي",
+  2: "الجمعية الإسلامية لأمريكا الشمالية",
+  3: "رابطة العالم الإسلامي",
+  4: "جامعة أم القرى، مكة المكرمة",
+  5: "الهيئة المصرية العامة للمساحة",
+  7: "معهد الجيوفيزياء، جامعة طهران",
+  8: "منطقة الخليج",
+  9: "الكويت",
+  10: "قطر",
+  11: "المجلس الإسلامي، سنغافورة",
+  12: "اتحاد المنظمات الإسلامية في فرنسا",
+  13: "رئاسة الشؤون الدينية، تركيا",
+  14: "الإدارة الدينية لمسلمي روسيا",
+  15: "لجنة رؤية الهلال العالمية",
+  16: "دبي",
+  17: "إدارة التنمية الإسلامية الماليزية",
+  18: "تونس",
+  19: "الجزائر",
+  20: "وزارة الشؤون الدينية الإندونيسية",
+  21: "وزارة الأوقاف والشؤون الإسلامية المغربية",
+  22: "الجالية الإسلامية في لشبونة",
+  23: "وزارة الأوقاف والشؤون والمقدسات الإسلامية، الأردن",
+};
+
+export const METHOD_NAMES_EN: Record<number, string> = {
+  0: "Shia Ithna-Ashari, Leva Institute, Qum",
+  1: "University of Islamic Sciences, Karachi",
+  2: "Islamic Society of North America (ISNA)",
+  3: "Muslim World League",
+  4: "Umm Al-Qura University, Makkah",
+  5: "Egyptian General Authority of Survey",
+  7: "Institute of Geophysics, University of Tehran",
+  8: "Gulf Region",
+  9: "Kuwait",
+  10: "Qatar",
+  11: "Majlis Ugama Islam Singapura, Singapore",
+  12: "Union des Organisations Islamiques de France",
+  13: "Diyanet İşleri Başkanlığı, Turkey",
+  14: "Spiritual Administration of Muslims of Russia",
+  15: "Moonsighting Committee Worldwide",
+  16: "Dubai",
+  17: "Jabatan Kemajuan Islam Malaysia (JAKIM)",
+  18: "Tunisia",
+  19: "Algeria",
+  20: "Kementerian Agama Republik Indonesia",
+  21: "Morocco, Ministry of Habous and Islamic Affairs",
+  22: "Comunidade Islâmica de Lisboa",
+  23: "Ministry of Awqaf, Jordan",
+};
+
+export const methodName = (id: number, lang: string) =>
+  (lang === "ar" ? METHOD_NAMES_AR[id] : METHOD_NAMES_EN[id]) ?? String(id);

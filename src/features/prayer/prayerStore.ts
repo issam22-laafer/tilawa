@@ -1,0 +1,41 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type Prayer5 = "Fajr" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
+export const FIVE: Prayer5[] = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+interface PrayerSettings {
+  method: number | null; // null = automatic from country
+  school: 0 | 1 | null; // null = automatic
+  latitudeRule: 1 | 2 | 3 | null; // Aladhan latitudeAdjustmentMethod; null = API default
+  tune: Record<Prayer5 | "Sunrise", number>; // minutes
+  hijriOffset: number; // -2..2 days
+  adhan: {
+    enabled: Record<Prayer5, boolean>;
+    sound: "adhan-1" | "adhan-2" | "none";
+    remindBefore: number; // minutes, 0 = off
+  };
+  /** Keys like "2026-11-30|Dhuhr|adhan" already fired, so a reload doesn't repeat them. */
+  fired: string[];
+  set: (p: Partial<Omit<PrayerSettings, "set">>) => void;
+}
+
+export const usePrayerSettings = create<PrayerSettings>()(
+  persist(
+    (set) => ({
+      method: null,
+      school: null,
+      latitudeRule: null,
+      tune: { Fajr: 0, Sunrise: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
+      hijriOffset: 0,
+      adhan: {
+        enabled: { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false },
+        sound: "adhan-1",
+        remindBefore: 0,
+      },
+      fired: [],
+      set: (p) => set(p),
+    }),
+    { name: "tilawa-prayer", version: 1 },
+  ),
+);
