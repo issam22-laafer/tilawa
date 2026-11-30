@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { X } from "lucide-react";
 import { usePlayer } from "@/features/player/store";
-import { isIosSafari, promptInstall, usePwa } from "./pwa";
+import { isIosSafari, usePwa } from "./pwa";
+import { startInstall } from "./InstallDialog";
 
 /** Quiet bottom line when a new version is waiting. Nothing reloads until the user taps it. */
 export function UpdateLine() {
@@ -34,13 +35,13 @@ export function UpdateLine() {
   );
 }
 
-/** Text-link install action (footer, settings). Hidden when installed or unsupported. */
+/** Text-link install action (footer, settings, menu). Shown until the app is installed, in every browser. */
 export function InstallLink({ className = "link" }: { className?: string }) {
   const { t } = useTranslation();
-  const canInstall = usePwa((s) => !!s.installEvent && !s.installed);
-  if (!canInstall) return null;
+  const installed = usePwa((s) => s.installed);
+  if (installed) return null;
   return (
-    <button type="button" className={className} onClick={() => void promptInstall()}>
+    <button type="button" className={className} onClick={startInstall}>
       {t("pwa.install")}
     </button>
   );

@@ -509,5 +509,47 @@
     "notSaved": "Ce contenu n'est pas encore enregistré sur votre appareil. Ouvrez-le une fois en ligne pour le garder disponible.",
     "hisnNotSaved": "Ce chapitre n'est pas encore enregistré. Ouvrez-le une fois en ligne pour le garder hors ligne. Les adhkar du matin et du soir restent toujours disponibles.",
     "listenNotSaved": "La bibliothèque des récitateurs nécessite une connexion la première fois. Les récitations téléchargées sont dans Réglages → Hors ligne."
+  },
+  "install": {
+    "why": "Installez l'application pour l'ouvrir à part et l'utiliser hors ligne : le Coran entier, les horaires de prière et les adhkar.",
+    "ios": [
+      "Ouvrez le site dans Safari.",
+      "Touchez le bouton Partager (un carré avec une flèche) en bas.",
+      "Choisissez « Sur l'écran d'accueil », puis « Ajouter »."
+    ],
+    "ios-other": [
+      "Sur iPhone et iPad, l'installation passe par le bouton Partager.",
+      "Touchez Partager dans votre navigateur, puis « Sur l'écran d'accueil ».",
+      "Si l'option manque, ouvrez le site dans Safari et recommencez."
+    ],
+    "android": [
+      "Touchez le menu du navigateur (⋮) en haut.",
+      "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+      "Confirmez avec « Installer »."
+    ],
+    "android-firefox": [
+      "Touchez le menu de Firefox (⋮).",
+      "Choisissez « Installer » ou « Ajouter à l'écran d'accueil ».",
+      "Confirmez."
+    ],
+    "android-samsung": [
+      "Touchez le menu (☰) en bas.",
+      "Choisissez « Ajouter la page à », puis « Écran d'accueil ».",
+      "Confirmez."
+    ],
+    "mac-safari": [
+      "Dans la barre des menus, ouvrez « Fichier ».",
+      "Choisissez « Ajouter au Dock ».",
+      "Cliquez sur « Ajouter »."
+    ],
+    "desktop-firefox": [
+      "Firefox sur ordinateur ne peut pas installer d'applications web.",
+      "Ouvrez le site dans Chrome ou Edge et cliquez sur l'icône d'installation dans la barre d'adresse."
+    ],
+    "desktop": [
+      "Cliquez sur l'icône d'installation à droite de la barre d'adresse (un petit écran avec une flèche).",
+      "Ou ouvrez le menu du navigateur (⋮) et choisissez « Installer l'application ».",
+      "Confirmez avec « Installer »."
+    ]
   }
 }

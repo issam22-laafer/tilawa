@@ -9,6 +9,7 @@ import { PlayerBar } from "@/features/player/PlayerBar";
 import { usePlayer } from "@/features/player/store";
 import { useUi } from "@/components/ui/uiStore";
 import { IosInstallHint, UpdateLine } from "@/features/pwa/PwaLines";
+import { InstallDialog } from "@/features/pwa/InstallDialog";
 
 // Overlays load on first open, keeping them out of the initial bundle.
 const CommandPalette = lazy(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
@@ -119,6 +120,7 @@ export function Layout() {
       <PlayerBar />
       <Overlays />
       <UpdateLine />
+      <InstallDialog />
       <Toaster />
       <AdhanScheduler />
     </div>

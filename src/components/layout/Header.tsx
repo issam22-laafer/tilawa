@@ -3,7 +3,10 @@ import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Check, Languages, Menu, Moon, Search, Settings2, Sun, X } from "lucide-react";
+import { Check, Download, Languages, Menu, Moon, Search, Settings2, Sun, X } from "lucide-react";
+import { startInstall } from "@/features/pwa/InstallDialog";
+import { InstallLink } from "@/features/pwa/PwaLines";
+import { usePwa } from "@/features/pwa/pwa";
 import { lazy, Suspense } from "react";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { useUi } from "@/components/ui/uiStore";
@@ -46,10 +49,10 @@ function LanguageMenu() {
         <button
           type="button"
           aria-label={t("footer.language")}
-          className="inline-flex h-10 items-center gap-1.5 px-2 text-[13px] uppercase text-muted hover:text-ink"
+          className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 text-[13px] uppercase text-muted hover:text-ink sm:px-2"
         >
           <Languages size={20} strokeWidth={1.6} aria-hidden="true" />
-          <span aria-hidden="true">{lang}</span>
+          <span aria-hidden="true" className="hidden sm:inline">{lang}</span>
         </button>
       </Dropdown.Trigger>
       <Dropdown.Portal>
@@ -84,9 +87,10 @@ export function Header() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const lang = useSettings((s) => s.lang);
   const setLang = useSettings((s) => s.setLang);
+  const installed = usePwa((s) => s.installed);
 
   return (
-    <header className="container-page flex h-20 items-center justify-between gap-6">
+    <header className="container-page flex h-20 items-center justify-between gap-3 sm:gap-6">
       <Link to="/" className="font-display text-[30px] font-bold leading-none text-ink">
         {t("site.name")}
       </Link>
@@ -107,6 +111,11 @@ export function Header() {
         <IconButton label={t("nav.search")} onClick={() => openPalette()}>
           <Search {...ICON} />
         </IconButton>
+        {!installed && (
+          <IconButton label={t("pwa.install")} onClick={startInstall}>
+            <Download {...ICON} />
+          </IconButton>
+        )}
         <LanguageMenu />
         <span className="hidden md:inline-flex">
           <ThemeToggle />
@@ -159,6 +168,9 @@ export function Header() {
                   ),
                 )}
               </nav>
+              <div className="container-page mt-6">
+                <InstallLink className="link text-[17px]" />
+              </div>
               <div className="container-page mt-8 pb-10">
                 <p className="mb-2 text-[13px] text-muted">{t("footer.language")}</p>
                 <div className="flex gap-6" role="radiogroup" aria-label={t("footer.language")}>

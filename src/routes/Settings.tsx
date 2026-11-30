@@ -16,7 +16,7 @@ import { useNumber } from "@/lib/format";
 import { Fwd } from "@/components/ui/Fwd";
 import { APP_SLUG } from "@/config/app";
 import { InstallLink } from "@/features/pwa/PwaLines";
-import { isIosSafari, usePwa } from "@/features/pwa/pwa";
+import { usePwa } from "@/features/pwa/pwa";
 import { useDigitOptions } from "@/components/layout/QuickSettings";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -42,7 +42,6 @@ export default function Settings() {
   const total = Object.values(downloads).reduce((a, d) => a + d.size, 0);
   const digitOptions = useDigitOptions();
   const installed = usePwa((p) => p.installed);
-  const canPrompt = usePwa((p) => !!p.installEvent);
 
   return (
     <section className="pt-14 sm:pt-[72px]">
@@ -165,13 +164,8 @@ export default function Settings() {
 
         <Section id="app" title={t("pwa.section")}>
           <div className="py-4 text-[15px] leading-[1.8]">
-            {installed ? (
-              <p className="text-muted">{t("pwa.installed")}</p>
-            ) : canPrompt ? (
-              <InstallLink />
-            ) : (
-              <p className="text-muted">{isIosSafari() ? t("pwa.iosHowTo") : t("pwa.otherHowTo")}</p>
-            )}
+            {installed ? <p className="text-muted">{t("pwa.installed")}</p> : <InstallLink />}
+            {!installed && <p className="mt-1 text-[13px] text-muted">{t("install.why")}</p>}
           </div>
         </Section>
 

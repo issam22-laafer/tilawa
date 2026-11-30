@@ -500,5 +500,47 @@
     "notSaved": "This isn't saved on your device yet. Open it once while online to keep it available.",
     "hisnNotSaved": "This chapter isn't saved yet. Open it once while online to keep it offline. Morning and evening adhkar are always available.",
     "listenNotSaved": "The reciter library needs a connection the first time. Downloaded recitations are in Settings → Offline."
+  },
+  "install": {
+    "why": "Install the app to open it on its own and use it offline: the whole Quran, prayer times and adhkar.",
+    "ios": [
+      "Open the site in Safari.",
+      "Tap the Share button (a square with an arrow) at the bottom.",
+      "Choose “Add to Home Screen”, then “Add”."
+    ],
+    "ios-other": [
+      "On iPhone and iPad, installing goes through the Share button.",
+      "Tap your browser's Share button, then “Add to Home Screen”.",
+      "If the option is missing, open the site in Safari and repeat."
+    ],
+    "android": [
+      "Tap the browser menu (⋮) at the top.",
+      "Choose “Install app” or “Add to Home screen”.",
+      "Confirm with “Install”."
+    ],
+    "android-firefox": [
+      "Tap the Firefox menu (⋮).",
+      "Choose “Install” or “Add to Home screen”.",
+      "Confirm."
+    ],
+    "android-samsung": [
+      "Tap the menu (☰) at the bottom.",
+      "Choose “Add page to”, then “Home screen”.",
+      "Confirm."
+    ],
+    "mac-safari": [
+      "In the menu bar, open “File”.",
+      "Choose “Add to Dock”.",
+      "Click “Add”."
+    ],
+    "desktop-firefox": [
+      "Firefox on desktop can't install web apps.",
+      "Open the site in Chrome or Edge and click the install icon in the address bar."
+    ],
+    "desktop": [
+      "Click the install icon at the right of the address bar (a small screen with an arrow).",
+      "Or open the browser menu (⋮) and choose “Install app”.",
+      "Confirm with “Install”."
+    ]
   }
 }
