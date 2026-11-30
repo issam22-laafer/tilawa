@@ -7,6 +7,8 @@ No backend, no account: everything personal is stored on the device.
 
 Live: https://tilawa-website.vercel.app
 
+Full guide to the app and how it works: [docs/GUIDE.md](docs/GUIDE.md).
+
 ## Develop
 
 ```bash
