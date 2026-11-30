@@ -1,0 +1,161 @@
+@import "@fontsource/amiri/700.css";
+@import "@fontsource/amiri-quran/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/noto-naskh-arabic/400.css";
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- Design tokens (section 5). Nothing else defines colour. ---- */
+:root {
+  --bg: #f6f2ea;
+  --ink: #1e1c18;
+  --muted: #6e675d;
+  --faint: #8a8377;
+  --rule: #e2dacb;
+  --underline: #cfc6b4;
+  --accent: #2b5d4a;
+  --error: #9c3d2e;
+  color-scheme: light;
+}
+.dark {
+  --bg: #141412;
+  --ink: #ece6d9;
+  --muted: #a49d8f;
+  --faint: #8f897d;
+  --rule: #2b2925;
+  --underline: #4d483f;
+  --accent: #86bfa2;
+  --error: #e08a7a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-underline: var(--underline);
+  --color-accent: var(--accent);
+  --color-error: var(--error);
+
+  --font-display: "Amiri", "Noto Naskh Arabic", serif;
+  --font-quran: "Amiri Quran", "Amiri", serif;
+  --font-ui: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-naskh: "Noto Naskh Arabic", "Amiri", serif;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100vh;
+  }
+  /* Colour-only transitions, 250ms. */
+  *,
+  *::before,
+  *::after {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity;
+    transition-duration: 250ms;
+    transition-timing-function: ease;
+  }
+  ::selection {
+    background: var(--rule);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  input::placeholder {
+    color: var(--faint);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 32px;
+    }
+  }
+
+  .link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  .link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    padding-block: 10px;
+    color: var(--ink);
+    outline: none;
+  }
+  .field:focus-visible {
+    outline: none;
+    border-bottom-color: var(--accent);
+  }
+
+  .quran-text {
+    font-family: var(--font-quran);
+    line-height: 2.1;
+    font-feature-settings: "calt", "liga";
+  }
+
+  .surface {
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.18);
+  }
+
+  .skeleton {
+    background: var(--rule);
+    border-radius: 2px;
+    animation: pulse-soft 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse-soft {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+/* Legacy pages (rebuilt in later phases) still rely on these. */
+#quran {
+  font-family: var(--font-quran) !important;
+}

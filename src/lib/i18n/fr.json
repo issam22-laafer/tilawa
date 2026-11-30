@@ -1,0 +1,119 @@
+{
+  "site": {
+    "name": "Tilawa",
+    "description": "Lire et écouter le Coran, horaires de prière et adhkar. Sans inscription, sans publicité."
+  },
+  "nav": {
+    "home": "Accueil",
+    "quran": "Coran",
+    "listen": "Écouter",
+    "prayer": "Horaires de prière",
+    "adhkar": "Adhkar",
+    "library": "Ma bibliothèque",
+    "settings": "Réglages",
+    "search": "Rechercher",
+    "menu": "Menu",
+    "close": "Fermer",
+    "toDark": "Mode sombre",
+    "toLight": "Mode clair",
+    "skip": "Aller au contenu"
+  },
+  "hero": {
+    "label": "Verset du jour",
+    "listen": "Écouter",
+    "pause": "Pause",
+    "tafsir": "Tafsir",
+    "share": "Partager",
+    "copied": "Lien copié",
+    "search": "Rechercher une sourate ou un verset"
+  },
+  "prayer": {
+    "heading": "Horaires de prière",
+    "fajr": "Fajr",
+    "sunrise": "Lever du soleil",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "in": "dans {{d}}",
+    "minutes_zero": "moins d'une minute",
+    "minutes_one": "{{n}} minute",
+    "minutes_many": "{{n}} minutes",
+    "minutes_other": "{{n}} minutes",
+    "hoursMinutes": "{{h}} h {{m}} min",
+    "monthly": "Tableau mensuel",
+    "qibla": "Direction de la qibla",
+    "adhan": "Alertes d'adhan",
+    "noLocation": "Indiquez votre position pour voir les horaires",
+    "useMyLocation": "Utiliser ma position",
+    "chooseCity": "Choisir une ville",
+    "change": "Changer",
+    "locating": "Localisation en cours…",
+    "geoDenied": "Position indisponible. Choisissez plutôt une ville.",
+    "geoUnsupported": "Votre navigateur ne partage pas la position. Choisissez une ville.",
+    "error": "Impossible de charger les horaires.",
+    "cityTitle": "Choisir une ville",
+    "cityPlaceholder": "Nom de la ville",
+    "recent": "Lieux récents",
+    "noCity": "Aucune ville de ce nom.",
+    "searching": "Recherche…"
+  },
+  "home": {
+    "continueLabel": "Reprendre la lecture",
+    "continue": "Continuer la lecture",
+    "start": "Commencer par Al-Fatiha",
+    "startHint": "Vous n'avez pas encore commencé.",
+    "juz": "Juz {{n}}",
+    "khatma": "Khatma {{p}} %",
+    "adhkarLabel": "Adhkar",
+    "morning": "Adhkar du matin",
+    "evening": "Adhkar du soir",
+    "morningHint": "À dire après Fajr",
+    "eveningHint": "À dire après Asr",
+    "startAdhkar": "Commencer les adhkar"
+  },
+  "index": {
+    "surahs": "Sourates",
+    "juzs": "Juz",
+    "saved": "Enregistrés",
+    "mushafOrder": "Ordre du mushaf",
+    "ayahs_one": "{{n}} verset",
+    "ayahs_many": "{{n}} versets",
+    "ayahs_other": "{{n}} versets",
+    "makkah": "Mecquoise",
+    "madinah": "Médinoise",
+    "showAll": "Voir toutes les sourates ({{n}})",
+    "juzName": "Juz {{n}}",
+    "juzFrom": "depuis {{surah}} {{ayah}}",
+    "savedEmpty": "Aucun verset enregistré",
+    "savedEmptyHint": "Touchez le signet à côté d'un verset dans le lecteur pour le retrouver ici."
+  },
+  "palette": {
+    "placeholder": "Nom de sourate, numéro de juz ou référence comme 2:255",
+    "surahs": "Sourates",
+    "juzs": "Juz",
+    "pages": "Pages",
+    "goAyah": "Aller à {{surah}}, verset {{ayah}}",
+    "noResults": "Aucun résultat",
+    "hint": "Raccourci : Ctrl + K"
+  },
+  "footer": {
+    "tagline": "Lecture du Coran et horaires de prière. Sans inscription, sans publicité.",
+    "about": "À propos",
+    "contact": "Contact",
+    "github": "GitHub",
+    "language": "Langue"
+  },
+  "common": {
+    "loadError": "Échec du chargement.",
+    "retry": "Réessayer",
+    "offline": "Vous êtes hors ligne. Affichage des données enregistrées sur cet appareil.",
+    "back": "Retour à l'accueil",
+    "soon": "Cette page est en cours de refonte.",
+    "soonHint": "Elle arrive dans la prochaine étape."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "La page demandée n'existe pas ou a été déplacée."
+  }
+}

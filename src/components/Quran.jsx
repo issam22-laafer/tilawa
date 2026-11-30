@@ -89,7 +89,7 @@ export default function Quran() {
         <div className="w-full max-w-7xl mx-auto my-10 flex-row-reverse justify-center items-center flex flex-wrap">
           {filteredSowar.map((sorah) => (
             <Link
-              to={`/sorah/${sorah.number}`}
+              to={`/surah/${sorah.number}`}
               key={sorah.number}
               dir="rtl"
               className=" group m-3 sm:w-80 w-full border border-white p-4 rounded-md outline-1 hover:text-blue-400 text-white outline-amber-50 flex items-center justify-between"

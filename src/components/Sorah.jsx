@@ -648,7 +648,7 @@ export default function Sorah() {
           className="flex gap-2 w-full px-4 justify-center items-start flex-col"
         >
           <span className="text-xl text-blue-400 md:text-2xl">
-            إختر قارئك المفضل
+            اختر قارئك المفضل
           </span>
 
           <select

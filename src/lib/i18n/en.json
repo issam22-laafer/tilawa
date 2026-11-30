@@ -1,0 +1,117 @@
+{
+  "site": {
+    "name": "Tilawa",
+    "description": "Read and listen to the Quran, prayer times and adhkar. No sign-up, no ads."
+  },
+  "nav": {
+    "home": "Home",
+    "quran": "Quran",
+    "listen": "Listen",
+    "prayer": "Prayer times",
+    "adhkar": "Adhkar",
+    "library": "Library",
+    "settings": "Settings",
+    "search": "Search",
+    "menu": "Menu",
+    "close": "Close",
+    "toDark": "Dark mode",
+    "toLight": "Light mode",
+    "skip": "Skip to content"
+  },
+  "hero": {
+    "label": "Ayah of the day",
+    "listen": "Listen",
+    "pause": "Pause",
+    "tafsir": "Tafsir",
+    "share": "Share",
+    "copied": "Link copied",
+    "search": "Search a surah or ayah"
+  },
+  "prayer": {
+    "heading": "Prayer times",
+    "fajr": "Fajr",
+    "sunrise": "Sunrise",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "in": "in {{d}}",
+    "minutes_zero": "less than a minute",
+    "minutes_one": "{{n}} minute",
+    "minutes_other": "{{n}} minutes",
+    "hoursMinutes": "{{h}} h {{m}} min",
+    "monthly": "Monthly table",
+    "qibla": "Qibla direction",
+    "adhan": "Adhan alerts",
+    "noLocation": "Set your location to see prayer times",
+    "useMyLocation": "Use my location",
+    "chooseCity": "Choose a city",
+    "change": "Change",
+    "locating": "Finding your location…",
+    "geoDenied": "Couldn't get your location. Choose a city instead.",
+    "geoUnsupported": "Your browser can't share location. Choose a city.",
+    "error": "Couldn't load prayer times.",
+    "cityTitle": "Choose a city",
+    "cityPlaceholder": "Type a city name",
+    "recent": "Recent places",
+    "noCity": "No city with that name.",
+    "searching": "Searching…"
+  },
+  "home": {
+    "continueLabel": "Continue where you left off",
+    "continue": "Continue reading",
+    "start": "Start with Al-Fatiha",
+    "startHint": "You haven't started reading yet.",
+    "juz": "Juz {{n}}",
+    "khatma": "Khatma {{p}}%",
+    "adhkarLabel": "Adhkar",
+    "morning": "Morning adhkar",
+    "evening": "Evening adhkar",
+    "morningHint": "Said after Fajr",
+    "eveningHint": "Said after Asr",
+    "startAdhkar": "Start adhkar"
+  },
+  "index": {
+    "surahs": "Surahs",
+    "juzs": "Juz",
+    "saved": "Saved",
+    "mushafOrder": "Mushaf order",
+    "ayahs_one": "{{n}} ayah",
+    "ayahs_other": "{{n}} ayahs",
+    "makkah": "Meccan",
+    "madinah": "Medinan",
+    "showAll": "Show all surahs ({{n}})",
+    "juzName": "Juz {{n}}",
+    "juzFrom": "from {{surah}} {{ayah}}",
+    "savedEmpty": "No saved ayahs yet",
+    "savedEmptyHint": "Tap the bookmark next to any ayah in the reader to find it here."
+  },
+  "palette": {
+    "placeholder": "Surah name, juz number, or a reference like 2:255",
+    "surahs": "Surahs",
+    "juzs": "Juz",
+    "pages": "Pages",
+    "goAyah": "Go to {{surah}}, ayah {{ayah}}",
+    "noResults": "No results",
+    "hint": "Shortcut: Ctrl + K"
+  },
+  "footer": {
+    "tagline": "Quran reading and prayer times. No sign-up, no ads.",
+    "about": "About",
+    "contact": "Contact",
+    "github": "GitHub",
+    "language": "Language"
+  },
+  "common": {
+    "loadError": "Couldn't load.",
+    "retry": "Try again",
+    "offline": "You're offline. Showing data saved on this device.",
+    "back": "Back to home",
+    "soon": "This page is being rebuilt.",
+    "soonHint": "It's coming in the next phase."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist or has moved."
+  }
+}
