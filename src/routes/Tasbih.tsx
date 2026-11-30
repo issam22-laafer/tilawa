@@ -142,9 +142,9 @@ export default function Tasbih() {
       >
         <span className="font-display text-[22px] font-bold text-ink">{label}</span>
         {/* Ring fills with accent toward the target; full accent once reached. */}
-        <span className="relative mt-4 flex h-[min(62vw,280px)] w-[min(62vw,280px)] flex-col items-center justify-center">
+        <span className={`relative mt-4 flex h-[min(62vw,280px)] w-[min(62vw,280px)] flex-col items-center justify-center rounded-full ${reached ? "tint" : ""}`}>
           <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
-            <circle cx="50" cy="50" r="47" fill={reached ? "var(--accent-tint)" : "none"} stroke="var(--line)" strokeWidth="1.2" />
+            <circle cx="50" cy="50" r="47" fill="none" stroke="var(--line)" strokeWidth="1.2" />
             <circle
               cx="50"
               cy="50"

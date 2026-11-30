@@ -32,7 +32,10 @@
   --accent: #2b5d4a; /* 6.8 primary action, now/next/current, progress */
   --accent-hover: #234d3d;
   --on-accent: #f6f2ea;
-  --accent-tint: #e4ece6; /* selected / current backgrounds */
+  --accent-tint: #2b5d4a; /* selected / current backgrounds: solid dark green, as in dark mode */
+  --on-tint: #f6f2ea; /* 6.8 text on the tint */
+  --tint-accent: #b9e2cb; /* 5.35 accent text and bars on the tint */
+  --tint-muted: #cfddd3; /* 5.4 secondary text on the tint */
   --highlight: #ece3cf; /* deep-linked ayah, search matches */
   --error: #9c3d2e;
   --warn: #8a5a00;
@@ -52,6 +55,9 @@
   --accent-hover: #9acbb1;
   --on-accent: #141412;
   --accent-tint: #1b2a23;
+  --on-tint: #ece6d9;
+  --tint-accent: #86bfa2;
+  --tint-muted: #a49d8f;
   --highlight: #26231d;
   --error: #e08a7a;
   --warn: #e0b060;
@@ -87,6 +93,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
   --color-accent-tint: var(--accent-tint);
+  --color-on-tint: var(--on-tint);
   --color-highlight: var(--highlight);
   --color-error: var(--error);
   --color-warn: var(--warn);
@@ -133,7 +140,7 @@
   }
   ::selection {
     background: var(--accent-tint);
-    color: var(--ink);
+    color: var(--on-tint);
   }
 
   /* Scrollbars: a quiet thumb in the underline tone on a transparent track, following the theme.
@@ -295,9 +302,19 @@
       background-color: var(--highlight);
     }
   }
-  /* Ayah being recited (ayah-by-ayah view): tint + a 3px accent bar on the inline-start edge. */
+  /* Selected / current surfaces. The tokens are re-pointed inside, so ink, accent, muted and faint
+     utilities (and accent bars) stay readable on the solid tint in both themes. */
+  .tint,
   .ayah-playing {
     background-color: var(--accent-tint);
+    color: var(--on-tint);
+    --ink: var(--on-tint);
+    --accent: var(--tint-accent);
+    --muted: var(--tint-muted);
+    --faint: var(--tint-muted);
+  }
+  /* Ayah being recited (ayah-by-ayah view): tint + a 3px accent bar on the inline-start edge. */
+  .ayah-playing {
     box-shadow: inset 3px 0 0 var(--accent);
   }
   [dir="rtl"] .ayah-playing {

@@ -105,7 +105,7 @@ export const AyahBlock = memo(function AyahBlock({
     <article
       data-key={verse.verse_key}
       id={`ayah-${verse.verse_number}`}
-      className={`ayah -mx-3 rounded-[6px] border-b border-rule px-3 py-5 ${playing >= 0 ? "ayah-playing" : explained ? "bg-accent-tint" : ""} ${flash ? "ayah-flash" : ""}`}
+      className={`ayah -mx-3 rounded-[6px] border-b border-rule px-3 py-5 ${playing >= 0 ? "ayah-playing" : explained ? "tint" : ""} ${flash ? "ayah-flash" : ""}`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={playing >= 0 ? "true" : undefined}
     >

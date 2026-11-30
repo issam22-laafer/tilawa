@@ -64,7 +64,7 @@ export function SegmentedControl<T extends string | number>({
               onClick={() => onChange(o.value)}
               className={`inline-flex items-center justify-center whitespace-nowrap rounded-[6px] px-3 transition-colors ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
                 size === "sm" ? "h-7 text-[13px]" : "h-8 text-[14px]"
-              } pointer-coarse:h-10 ${active ? "bg-accent-tint font-semibold text-ink" : "text-muted hover:bg-ink/[.06] hover:text-ink"}`}
+              } pointer-coarse:h-10 ${active ? "tint font-semibold" : "text-muted hover:bg-ink/[.06] hover:text-ink"}`}
             >
               {o.label}
             </button>
@@ -340,7 +340,7 @@ export function Select<T extends string | number>({
                   onClick={() => choose(o)}
                   className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[14px] pointer-coarse:min-h-11 ${
                     i === idx ? "bg-ink/[.06]" : ""
-                  } ${selected ? "bg-accent-tint font-semibold text-ink" : "text-ink"}`}
+                  } ${selected ? "tint font-semibold" : "text-ink"}`}
                 >
                   <span className="min-w-0 flex-1">{o.label}</span>
                   {selected && <Check size={15} strokeWidth={2} className="shrink-0" aria-hidden="true" />}

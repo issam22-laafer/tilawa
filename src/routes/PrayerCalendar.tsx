@@ -138,7 +138,7 @@ export default function PrayerCalendar() {
                 return (
                   <tr
                     key={d.date.gregorian.date}
-                    className={`border-b border-rule ${isToday ? "bg-accent-tint font-semibold text-ink shadow-[inset_3px_0_0_var(--accent)] rtl:shadow-[inset_-3px_0_0_var(--accent)]" : friday ? "bg-rule/50" : ""}`}
+                    className={`border-b border-rule ${isToday ? "tint font-semibold shadow-[inset_3px_0_0_var(--accent)] rtl:shadow-[inset_-3px_0_0_var(--accent)]" : friday ? "bg-rule/50" : ""}`}
                     aria-current={isToday ? "date" : undefined}
                   >
                     <td className="py-2.5 align-top">

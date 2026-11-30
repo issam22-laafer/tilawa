@@ -53,7 +53,7 @@ export function PrayerCells({
         return (
           <li
             key={k}
-            className={`px-3 sm:px-4 ${large ? "py-7" : "py-5"} ${isNext ? "bg-accent-tint shadow-[inset_0_3px_0_var(--accent)]" : "bg-bg"}`}
+            className={`px-3 sm:px-4 ${large ? "py-7" : "py-5"} ${isNext ? "tint shadow-[inset_0_3px_0_var(--accent)]" : "bg-bg"}`}
             aria-current={isNext ? "time" : undefined}
           >
             <div className={`flex items-center justify-between gap-1 ${nameTone} ${large ? "text-[15px]" : "text-[14px]"}`}>
