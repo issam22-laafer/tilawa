@@ -1,57 +1,96 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconButton, ICON } from "./IconButton";
 import { keepOpenWhileClearing } from "./SearchField";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   title: ReactNode;
   children: ReactNode;
-  /** "side": drawer at the inline end on desktop, bottom sheet on mobile. "center": dialog. */
+  /**
+   * Desktop placement: "side" = drawer on the inline end, "center" = dialog, "bottom" = panel.
+   * On phones (<768px) every variant is a bottom sheet with a drag handle (swipe down to close).
+   */
   variant?: "side" | "center" | "bottom";
   headerExtra?: ReactNode;
+  footer?: ReactNode;
   widthClass?: string;
+  /** Non-blocking (no backdrop, page stays usable) — desktop split views. */
+  modal?: boolean;
 }
 
-const VARIANT = {
-  side: "fixed inset-x-0 bottom-0 max-h-[88vh] rounded-b-none md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[480px] md:rounded-none md:rounded-s-[4px]",
-  bottom: "fixed inset-x-0 bottom-0 max-h-[88vh] rounded-b-none mx-auto md:max-w-[640px]",
-  center: "fixed inset-x-4 top-[8vh] mx-auto max-h-[84vh] md:max-w-[560px]",
+const DESKTOP = {
+  side: "md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[440px] md:rounded-none md:border-y-0 md:border-e-0",
+  bottom: "md:mx-auto md:max-w-[640px]",
+  center: "md:inset-x-4 md:top-[8vh] md:bottom-auto md:mx-auto md:max-h-[84vh] md:max-w-[560px] md:rounded-[8px]",
 };
 
-export function Sheet({ open, onOpenChange, title, children, variant = "side", headerExtra, widthClass }: Props) {
+export function Sheet({ open, onOpenChange, title, children, variant = "side", headerExtra, footer, widthClass, modal = true }: Props) {
   const { t } = useTranslation();
+  const phone = useMediaQuery("(max-width: 767px)");
+  const panel = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; dy: number } | null>(null);
+
+  // Swipe down on the handle/header to close (phones).
+  const onDown = (e: PointerEvent) => {
+    if (!phone || (e.target as HTMLElement).closest("button")) return;
+    drag.current = { y: e.clientY, dy: 0 };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!drag.current || !panel.current) return;
+    drag.current.dy = Math.max(0, e.clientY - drag.current.y);
+    panel.current.style.transform = `translateY(${drag.current.dy}px)`;
+  };
+  const onUp = () => {
+    if (!drag.current || !panel.current) return;
+    const close = drag.current.dy > 90;
+    panel.current.style.transform = "";
+    drag.current = null;
+    if (close) onOpenChange(false);
+  };
+
+  const blocking = modal || phone;
+
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root open={open} onOpenChange={onOpenChange} modal={blocking}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/20" />
+        {blocking && <Dialog.Overlay className="fixed inset-0 z-50 bg-black/25" />}
         <Dialog.Content
+          ref={panel}
           aria-describedby={undefined}
+          aria-modal={blocking ? true : undefined}
           tabIndex={-1}
           onEscapeKeyDown={keepOpenWhileClearing}
+          onInteractOutside={(e) => !blocking && e.preventDefault()}
           // Focus a marked field, else the sheet itself — never the close button (its tooltip would pop open).
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             const el = e.currentTarget as HTMLElement;
             (el.querySelector<HTMLElement>("[data-autofocus]") ?? el).focus();
           }}
-          className={`surface z-50 flex flex-col outline-none ${VARIANT[variant]} ${widthClass ?? ""}`}
+          className={`surface fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-[12px] rounded-b-none outline-none ${DESKTOP[variant]} ${widthClass ?? ""}`}
         >
-          <div className="flex items-center justify-between gap-4 border-b border-rule px-6 py-3">
-            <Dialog.Title className="font-display text-[22px] font-bold">{title}</Dialog.Title>
-            <div className="-me-2 flex items-center">
-              {headerExtra}
-              <Dialog.Close asChild>
-                <IconButton label={t("nav.close")}>
-                  <X {...ICON} />
-                </IconButton>
-              </Dialog.Close>
+          <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="shrink-0 touch-none border-b border-rule md:touch-auto">
+            {phone && <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-rule" aria-hidden="true" />}
+            <div className="flex items-center justify-between gap-4 px-5 py-2 md:px-6 md:py-3">
+              <Dialog.Title className="min-w-0 truncate font-display text-[21px] font-bold md:text-[22px]">{title}</Dialog.Title>
+              <div className="-me-2 flex shrink-0 items-center">
+                {headerExtra}
+                <Dialog.Close asChild>
+                  <IconButton label={t("nav.close")}>
+                    <X {...ICON} />
+                  </IconButton>
+                </Dialog.Close>
+              </div>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:px-6 md:pt-5">{children}</div>
+          {footer && <div className="shrink-0 border-t border-rule px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6">{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

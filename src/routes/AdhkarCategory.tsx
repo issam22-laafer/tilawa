@@ -2,11 +2,54 @@ import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import NotFound from "./NotFound";
 import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/adhkar/data";
 import { useAdhkar, useTodayCounts } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
+
+/** Round tap counter with a progress ring. */
+function CounterRing({ count, total, done, onTap, label }: { count: number; total: number; done: boolean; onTap: () => void; label: string }) {
+  const { n } = useNumber();
+  const r = 29;
+  const c = 2 * Math.PI * r;
+  return (
+    <button
+      type="button"
+      onClick={onTap}
+      aria-label={label}
+      aria-pressed={done}
+      className={`relative inline-flex h-16 w-16 shrink-0 select-none items-center justify-center rounded-full tabular-nums transition-transform active:scale-95 ${done ? "text-accent" : "text-ink hover:text-accent"}`}
+      style={{ touchAction: "manipulation" }}
+    >
+      <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="var(--rule)" strokeWidth="2.5" />
+        <circle
+          cx="32"
+          cy="32"
+          r={r}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - Math.min(1, count / total))}
+          className="transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
+        />
+      </svg>
+      {done ? (
+        <Check size={22} strokeWidth={2} aria-hidden="true" />
+      ) : (
+        <span className="text-[15px] leading-none">
+          {n(count)}
+          {total > 1 && <span className="block text-[11px] text-muted">/ {n(total)}</span>}
+        </span>
+      )}
+    </button>
+  );
+}
 
 function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number }) {
   const { t } = useTranslation();
@@ -15,8 +58,22 @@ function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number 
   const done = count >= d.count;
   const ref = useRef<HTMLElement>(null);
 
+  const onTap = () => {
+    if (done) return;
+    const next = tap(`${slug}:${d.id}`, d.count);
+    navigator.vibrate?.(next >= d.count ? [30, 40, 30] : 10);
+    // Finished this one: bring the next unfinished dhikr into view.
+    if (next >= d.count) {
+      const following = ref.current?.nextElementSibling;
+      if (following?.tagName === "ARTICLE") {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(() => following.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }), 350);
+      }
+    }
+  };
+
   return (
-    <article ref={ref} className="scroll-mt-6 border-b border-rule py-8">
+    <article ref={ref} className={`border-b border-rule py-8 transition-opacity ${done ? "opacity-60" : ""}`} style={{ scrollMarginTop: "calc(var(--header-h, 0px) + 56px)" }}>
       <p className="font-naskh text-[20px] leading-[2.1] text-ink" lang="ar" dir="rtl">
         {d.text}
       </p>
@@ -25,37 +82,21 @@ function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number 
           {d.translation}
         </p>
       )}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => {
-            if (done) return;
-            const next = tap(`${slug}:${d.id}`, d.count);
-            navigator.vibrate?.(next >= d.count ? [30, 40, 30] : 15);
-            // Finished this one: bring the next dhikr into view.
-            if (next >= d.count) {
-              const following = ref.current?.nextElementSibling;
-              if (following?.tagName === "ARTICLE") {
-                const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-                setTimeout(() => following.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }), 350);
-              }
-            }
-          }}
-          aria-label={t("adhkar.count", { done: n(count), total: n(d.count) })}
-          aria-pressed={done}
-          className={`-ms-3 inline-flex min-h-12 min-w-28 select-none items-center gap-2 px-3 text-[18px] tabular-nums ${done ? "text-accent" : "text-ink hover:text-accent"}`}
-          style={{ touchAction: "manipulation" }}
-        >
-          {done && <Check size={18} strokeWidth={1.6} aria-hidden="true" />}
-          {n(count)} / {n(d.count)}
-        </button>
+      <div className="mt-4 flex items-center gap-4">
+        <CounterRing count={count} total={d.count} done={done} onTap={onTap} label={t("adhkar.count", { done: n(count), total: n(d.count) })} />
         {d.countLabel && <span className="text-[13px] text-muted">{d.countLabel}</span>}
       </div>
       {(d.fadl || d.source) && (
-        <div className="mt-3 space-y-2 text-[14px] leading-[1.8] text-muted">
-          {d.fadl && <p>{d.fadl}</p>}
-          {d.source && <p className="text-[13px]">{d.source}</p>}
-        </div>
+        <details className="group mt-4 text-[14px] leading-[1.8] text-muted">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 hover:text-ink [&::-webkit-details-marker]:hidden">
+            <ChevronDown size={16} strokeWidth={1.6} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+            {d.fadl ? t("adhkar.virtueAndSource") : t("adhkar.sourceOnly")}
+          </summary>
+          <div className="mt-2 space-y-2">
+            {d.fadl && <p>{d.fadl}</p>}
+            {d.source && <p className="text-[13px]">{d.source}</p>}
+          </div>
+        </details>
       )}
     </article>
   );
@@ -67,6 +108,11 @@ export default function AdhkarCategory() {
   const { n, lang } = useNumber();
   const counts = useTodayCounts();
   const reset = useAdhkar((s) => s.resetCategory);
+  const resetWithUndo = () => {
+    const before = useAdhkar.getState().counts;
+    reset(slug);
+    toast(t("adhkar.resetDone"), { action: { label: t("common.undo"), run: () => useAdhkar.setState({ counts: before }) } });
+  };
   const core = CORE.find((c) => c.slug === slug);
   const hisnId = core?.hisn ?? (slug.startsWith("hisn-") ? Number(slug.slice(5)) : null);
   const hisn = useHisnChapter(hisnId && Number.isFinite(hisnId) ? hisnId : null, lang);
@@ -92,16 +138,22 @@ export default function AdhkarCategory() {
       </p>
       <h1 className="mt-4 font-display text-[30px] font-bold">{cat?.title ?? <span className="skeleton inline-block h-9 w-48" />}</h1>
       {cat && (
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-5 text-[14px]">
-          <span className={done === cat.items.length ? "text-accent" : "text-muted"} aria-live="polite">
+        <div
+          className="sticky z-10 -mx-4 mt-2 flex flex-wrap items-center gap-x-5 border-b border-rule bg-bg/95 px-4 py-2 text-[14px] backdrop-blur"
+          style={{ top: "var(--header-h, 0px)" }}
+        >
+          <span className={`tabular-nums ${done === cat.items.length ? "text-accent" : "text-muted"}`} aria-live="polite">
             {t("adhkar.progress", { done: n(done), total: n(cat.items.length) })}
           </span>
+          <span className="h-1 min-w-16 flex-1 overflow-hidden rounded-full bg-rule" aria-hidden="true">
+            <span className="block h-full bg-accent transition-[width]" style={{ width: `${(done / Math.max(1, cat.items.length)) * 100}%` }} />
+          </span>
           {done > 0 && (
-            <button type="button" className="link text-muted" onClick={() => reset(slug)}>
+            <button type="button" className="link text-muted" onClick={resetWithUndo}>
               {t("adhkar.reset")}
             </button>
           )}
-        </p>
+        </div>
       )}
 
       {!cat && hisn.isPending && (
@@ -121,6 +173,20 @@ export default function AdhkarCategory() {
           {cat.items.map((d) => (
             <DhikrBlock key={d.id} d={d} slug={slug} count={counts[`${slug}:${d.id}`] ?? 0} />
           ))}
+          {done === cat.items.length && cat.items.length > 0 && (
+            <div className="mt-10 border-y border-rule py-8 text-center" role="status">
+              <Check size={28} strokeWidth={1.8} className="mx-auto text-accent" aria-hidden="true" />
+              <p className="mt-3 font-display text-[22px] font-bold">{t("adhkar.completeTitle", { title: cat.title })}</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <Link to="/adhkar" className={buttonClass("secondary", "sm")}>
+                  {t("adhkar.backToAll")}
+                </Link>
+                <Button size="sm" variant="ghost" onClick={resetWithUndo}>
+                  {t("adhkar.reset")}
+                </Button>
+              </div>
+            </div>
+          )}
           <p className="mt-6 text-[13px] text-faint">{cat.attribution}</p>
         </div>
       )}

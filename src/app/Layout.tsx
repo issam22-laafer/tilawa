@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/layout/Header";
@@ -8,7 +8,9 @@ import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { usePlayer } from "@/features/player/store";
 import { useUi } from "@/components/ui/uiStore";
-import { IosInstallHint, UpdateLine } from "@/features/pwa/PwaLines";
+import { IosInstallHint, SmartInstallPrompt, UpdatePrompt } from "@/features/pwa/PwaLines";
+import { TabBar } from "@/components/layout/Header";
+import { useChrome } from "@/components/layout/nav";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
 
 // Overlays load on first open, keeping them out of the initial bundle.
@@ -97,11 +99,34 @@ function RouteFallback() {
   );
 }
 
+/**
+ * The one fixed bottom container: mini player (when active) above the mobile tab bar, then the
+ * safe area. Its height goes to --dock-h so content and toasts never hide behind it.
+ */
+function BottomDock() {
+  const ref = useRef<HTMLDivElement>(null);
+  const hidden = useChrome((s) => s.hidden);
+  useEffect(() => {
+    const el = ref.current!;
+    const apply = () => document.documentElement.style.setProperty("--dock-h", `${el.offsetHeight}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="fixed inset-x-0 bottom-0 z-40 bg-bg">
+      <PlayerBar />
+      {!hidden && <TabBar />}
+      <div className="pb-safe" />
+    </div>
+  );
+}
+
 export function Layout() {
   const { t } = useTranslation();
-  const playerOn = usePlayer((s) => s.status !== "idle");
   return (
-    <div className={playerOn ? "pb-[calc(5rem+env(safe-area-inset-bottom))]" : undefined}>
+    <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:bg-bg focus:px-3 focus:py-2"
@@ -117,9 +142,10 @@ export function Layout() {
         </Suspense>
       </main>
       <Footer />
-      <PlayerBar />
+      <BottomDock />
       <Overlays />
-      <UpdateLine />
+      <UpdatePrompt />
+      <SmartInstallPrompt />
       <InstallDialog />
       <Toaster />
       <AdhanScheduler />

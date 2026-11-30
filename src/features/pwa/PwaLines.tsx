@@ -1,14 +1,20 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { toast, useToast } from "@/components/ui/Toast";
+import { useLibrary } from "@/features/library/store";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { X } from "lucide-react";
 import { usePlayer } from "@/features/player/store";
 import { isIosSafari, usePwa } from "./pwa";
 import { startInstall } from "./InstallDialog";
 
-/** Quiet bottom line when a new version is waiting. Nothing reloads until the user taps it. */
-export function UpdateLine() {
+/**
+ * New version waiting → a toast with "تحديث" / "لاحقاً". Never while audio plays; "later" holds it
+ * until the next app start. Nothing reloads unless the user taps update.
+ */
+export function UpdatePrompt() {
   const { t } = useTranslation();
-  const playerOn = usePlayer((s) => s.status !== "idle");
+  const playing = usePlayer((s) => s.status === "playing");
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
@@ -18,21 +24,38 @@ export function UpdateLine() {
       if (reg) setInterval(() => void reg.update(), 60 * 60 * 1000);
     },
   });
-  if (!needRefresh) return null;
-  return (
-    <div
-      role="status"
-      className={`pb-safe fixed inset-x-0 z-40 border-t border-rule bg-bg ${playerOn ? "bottom-[calc(4rem+1px+env(safe-area-inset-bottom))]" : "bottom-0"}`}
-    >
-      <p className="container-page flex h-11 items-center justify-center gap-2 text-[14px] text-muted">
-        {t("pwa.updateReady")}
-        <span aria-hidden="true">·</span>
-        <button type="button" className="link text-ink" onClick={() => void updateServiceWorker(true)}>
-          {t("pwa.update")}
-        </button>
-      </p>
-    </div>
-  );
+  useEffect(() => {
+    if (!needRefresh || playing || sessionStorage.getItem("update-later")) return;
+    const id = toast(t("pwa.updateReady"), {
+      sticky: true,
+      action: { label: t("pwa.update"), run: () => void updateServiceWorker(true) },
+      secondary: { label: t("install.later"), run: () => sessionStorage.setItem("update-later", "1") },
+    });
+    return () => useToast.getState().dismiss(id);
+  }, [needRefresh, playing, t, updateServiceWorker]);
+  return null;
+}
+
+/** Smart install prompt: once, after the 2nd visit or the first bookmark; "لاحقاً" dismisses it for good. */
+export function SmartInstallPrompt() {
+  const { t } = useTranslation();
+  const ready = usePwa((s) => s.visits >= 2);
+  const bookmarked = useLibrary((s) => s.bookmarks.length > 0);
+  const dismissed = usePwa((s) => s.installPromptDismissed || s.installed);
+  const show = !dismissed && (ready || bookmarked);
+  useEffect(() => {
+    if (!show) return;
+    const timer = setTimeout(() => {
+      if (useToast.getState().current) return; // never on top of another message
+      toast(t("pwa.smartPrompt"), {
+        sticky: true,
+        action: { label: t("pwa.installShort"), run: () => { usePwa.getState().set({ installPromptDismissed: true }); startInstall(); } },
+        secondary: { label: t("install.later"), run: () => usePwa.getState().set({ installPromptDismissed: true }) },
+      });
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [show, t]);
+  return null;
 }
 
 /** Text-link install action (footer, settings, menu). Shown until the app is installed, in every browser. */

@@ -10,6 +10,8 @@ interface PwaState {
   installEvent: BeforeInstallPromptEvent | null;
   installed: boolean;
   iosHintDismissed: boolean;
+  visits: number;
+  installPromptDismissed: boolean;
   set: (p: Partial<Omit<PwaState, "set">>) => void;
 }
 
@@ -19,13 +21,22 @@ const standalone = () =>
 
 export const usePwa = create<PwaState>()(
   persist(
-    (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, set: (p) => set(p) }),
-    { name: "tilawa-pwa", version: 1, partialize: (s) => ({ iosHintDismissed: s.iosHintDismissed }) },
+    (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptDismissed: false, set: (p) => set(p) }),
+    {
+      name: "tilawa-pwa",
+      version: 1,
+      partialize: (s) => ({ iosHintDismissed: s.iosHintDismissed, visits: s.visits, installPromptDismissed: s.installPromptDismissed }),
+    },
   ),
 );
 
 /** Called once from main.tsx, before React, so the early beforeinstallprompt event is never missed. */
 export function listenForInstall() {
+  // Count app starts (once per browser session) for the smart install prompt.
+  if (!sessionStorage.getItem("visit-counted")) {
+    sessionStorage.setItem("visit-counted", "1");
+    queueMicrotask(() => usePwa.getState().set({ visits: usePwa.getState().visits + 1 }));
+  }
   // index.html captures the event before any module loads (it can fire very early on repeat visits).
   const w = window as Window & { __installEvent?: BeforeInstallPromptEvent };
   const take = () => w.__installEvent && usePwa.getState().set({ installEvent: w.__installEvent });

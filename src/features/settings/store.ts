@@ -23,12 +23,29 @@ interface SettingsState {
   autoScrollSpeed: number; // px per second, 0 = off
   tafsirId: TafsirId | null; // null = default for language
   readerMode: "ayah" | "mushaf";
+  /** Tap a word to see its meaning. Off by default on touch screens (scrolling/selection shouldn't open popovers). */
+  wordTap: boolean;
+  /** Play button when scrolled into a surah: ask, or always from the visible ayah / from the start. */
+  playStart: "ask" | "visible" | "start";
   autoFollow: boolean; // scroll the reader to the ayah being recited
   set: (patch: Partial<Omit<SettingsState, "set" | "setTheme" | "setLang" | "setDigits">>) => void;
   setTheme: (t: Theme) => void;
   setLang: (l: Lang) => void;
   setDigits: (d: DigitPref) => void;
 }
+
+/** Reader display preferences — what "Reset to defaults" in the reader sheet restores. */
+export const READER_DEFAULTS = {
+  quranFont: "amiri-quran" as QuranFont,
+  quranSize: 32,
+  showTranslation: true,
+  wordByWord: false,
+  hideText: false,
+  autoScrollSpeed: 0,
+  wordTap: typeof window !== "undefined" ? matchMedia("(pointer: fine)").matches : true,
+  playStart: "ask" as "ask" | "visible" | "start",
+  autoFollow: true,
+};
 
 // Key name is read by the inline script in index.html — keep in sync.
 export const useSettings = create<SettingsState>()(
@@ -38,16 +55,10 @@ export const useSettings = create<SettingsState>()(
       lang: "ar",
       digits: "auto",
       clock: "24h",
-      quranFont: "amiri-quran",
-      quranSize: 32,
+      ...READER_DEFAULTS,
       translations: [],
-      showTranslation: true,
-      wordByWord: false,
-      hideText: false,
-      autoScrollSpeed: 0,
       tafsirId: null,
       readerMode: "ayah",
-      autoFollow: true,
       set: (patch) => set(patch),
       setTheme: (theme) => set({ theme }),
       setLang: (lang) => set({ lang }),

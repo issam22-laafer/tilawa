@@ -15,7 +15,10 @@
     "close": "Close",
     "toDark": "Dark mode",
     "toLight": "Light mode",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "more": "More",
+    "sections": "Sections",
+    "prayerShort": "Prayer"
   },
   "hero": {
     "label": "Ayah of the day",
@@ -87,7 +90,11 @@
     "day": "Day",
     "hijri": "Hijri",
     "asrMethod": "Asr method",
-    "offlineCities": "Offline: searching the saved city list only."
+    "offlineCities": "Offline: searching the saved city list only.",
+    "privacyNote": "Everything is calculated on your device; your location is never sent to a server.",
+    "remaining": "Time left",
+    "exportIcsShort": "Add to calendar",
+    "popular": "Popular cities"
   },
   "home": {
     "continueLabel": "Continue where you left off",
@@ -147,7 +154,8 @@
     "delete": "Delete",
     "remove": "Remove",
     "save": "Save",
-    "clear": "Clear"
+    "clear": "Clear",
+    "undo": "Undo"
   },
   "notFound": {
     "title": "Page not found",
@@ -193,7 +201,12 @@
     "minutesBefore": "{{n}} min before",
     "calendarExport": "Download calendar file (30 days)",
     "refreshTitle": "Update next month's prayer times",
-    "refreshBody": "Open the app and add the next 30 days of prayer times to your calendar."
+    "refreshBody": "Open the app and add the next 30 days of prayer times to your calendar.",
+    "bellOn": "{{name}} alert on",
+    "bellOff": "{{name}} alert off",
+    "bellOnLabel": "Turn on {{name}} alert",
+    "bellOffLabel": "Turn off {{name}} alert",
+    "bellHint": "Turn each prayer's alert on with the bell next to it."
   },
   "adhkar": {
     "morning": "Morning adhkar",
@@ -208,7 +221,12 @@
     "progress": "{{done}} of {{total}}",
     "count": "Count {{done}} of {{total}}",
     "reset": "Start over",
-    "metaDescription": "Morning, evening, after-prayer, sleep and waking adhkar plus all Hisn al-Muslim chapters, with a daily counter."
+    "metaDescription": "Morning, evening, after-prayer, sleep and waking adhkar plus all Hisn al-Muslim chapters, with a daily counter.",
+    "virtueAndSource": "Virtue and source",
+    "sourceOnly": "Source",
+    "resetDone": "Progress reset",
+    "completeTitle": "You completed {{title}}",
+    "backToAll": "All adhkar"
   },
   "image": {
     "template": "Template",
@@ -365,8 +383,8 @@
     "metaDescription_other": "Surah {{name}}: {{n}} ayahs, with tafsir and recitation",
     "surahNav": "Surah navigation",
     "mode": "View",
-    "ayahMode": "Study",
-    "mushafMode": "Read",
+    "ayahMode": "Ayah by ayah",
+    "mushafMode": "Continuous reading",
     "juzPage": "Juz {{juz}} · Page {{page}}",
     "playSurah": "Play surah",
     "settings": "Reading settings",
@@ -406,7 +424,32 @@
     "startScroll": "Start scrolling",
     "stopScroll": "Stop scrolling",
     "loadingMeaning": "Loading meaning…",
-    "meaningOffline": "Word meanings need an internet connection."
+    "meaningOffline": "Word meanings need an internet connection.",
+    "viewSaved": "View saved",
+    "translationAction": "Show translation",
+    "editNote": "Edit note",
+    "copiedAyah": "Ayah copied",
+    "copyText": "Copy text",
+    "copyWithRef": "Copy with reference",
+    "copyWithTranslation": "Copy with translation",
+    "ayahActionsN": "Ayah {{n}} options",
+    "tafsirSourceLabel": "Source",
+    "meaningEnglish": "Meaning in English",
+    "wordMeaning": "Word meaning",
+    "noSuchAyah": "No ayah with that number — showing the start of the surah",
+    "listen": "Listen",
+    "playFromWhere": "Where should playback start?",
+    "fromVisible": "From the visible ayah",
+    "fromStart": "From the start of the surah",
+    "remember": "Remember my choice",
+    "display": "Display",
+    "more": "More",
+    "prevSurah": "Previous surah",
+    "nextSurah": "Next surah",
+    "backToCurrent": "Back to current ayah",
+    "wordTap": "Word meaning on tap",
+    "wordTapHint": "Tap any word to see its meaning",
+    "resetDefaults": "Reset to defaults"
   },
   "settings": {
     "general": "General",
@@ -450,7 +493,11 @@
     "reached": "Target reached",
     "reset": "Reset",
     "history": "Daily totals",
-    "noHistory": "No counts yet."
+    "noHistory": "No counts yet.",
+    "autoAdvance": "Auto-advance",
+    "autoAdvanceHint": "After 33, move on to the next phrase of the after-prayer set",
+    "keysHint": "Space, Enter or ↑ to count",
+    "resetDone": "Counter reset"
   },
   "pwa": {
     "updateReady": "A new version is available",
@@ -460,7 +507,9 @@
     "iosHint": "To install: Share button → Add to Home Screen",
     "iosHowTo": "On iPhone and iPad: open the site in Safari, then Share → “Add to Home Screen”.",
     "otherHowTo": "Open your browser menu and choose “Install app” or “Add to Home screen”.",
-    "section": "App"
+    "section": "App",
+    "smartPrompt": "Install the app for quick access and offline reading",
+    "installShort": "Install"
   },
   "offline": {
     "title": "Offline",
@@ -500,7 +549,13 @@
     "tafsirOnline": "It's available when you're online.",
     "notSaved": "This isn't saved on your device yet. Open it once while online to keep it available.",
     "hisnNotSaved": "This chapter isn't saved yet. Open it once while online to keep it offline. Morning and evening adhkar are always available.",
-    "listenNotSaved": "The reciter library needs a connection the first time. Downloaded recitations are in Settings → Offline."
+    "listenNotSaved": "The reciter library needs a connection the first time. Downloaded recitations are in Settings → Offline.",
+    "removeSurah": "Remove download",
+    "removeSurahConfirm": "Remove the recitation of {{surah}} from this device?",
+    "removed": "Download removed",
+    "downloaded": "Downloaded",
+    "download": "Download",
+    "downloadStarted": "Download started"
   },
   "install": {
     "ios": [
@@ -553,5 +608,26 @@
     "done": "App installed",
     "howTo": "Your browser doesn't offer one-tap install. Here's how:",
     "ok": "OK"
+  },
+  "jump": {
+    "title": "Go to",
+    "surahAyah": "Surah and ayah",
+    "surah": "Surah",
+    "ayah": "Ayah",
+    "go": "Go",
+    "juz": "Juz",
+    "page": "Page"
+  },
+  "keys": {
+    "title": "Keyboard shortcuts",
+    "play": "Play / pause",
+    "ayah": "Previous / next ayah",
+    "tafsir": "Tafsir of current ayah",
+    "bookmark": "Save current ayah",
+    "copy": "Copy current ayah",
+    "search": "Search",
+    "jump": "Go to",
+    "close": "Close dialog",
+    "help": "Show shortcuts"
   }
 }

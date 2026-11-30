@@ -8,31 +8,38 @@ import { useCalcParams } from "@/lib/api/prayer";
 import { computeTimings, dayInZone } from "@/lib/prayer/calc";
 import { buildIcs, downloadFile } from "@/lib/prayer/ics";
 import { APP_SLUG } from "@/config/app";
+import { Button } from "@/components/ui/Button";
 import { playAdhan, stopAdhan } from "./AdhanScheduler";
 
 /** Export the next 30 days with alarms: the phone's calendar then reminds even when the app is closed. */
-function CalendarReminders() {
+export function useIcsExport() {
   const { t } = useTranslation();
-  const { n } = useNumber();
   const place = useLocation((s) => s.current);
   const c = useCalcParams(place);
-  const [before, setBefore] = useState(0);
   if (!place) return null;
-  const names = Object.fromEntries(FIVE.map((k) => [k, t(`prayer.${k.toLowerCase()}`)]));
-  function exportIcs() {
-    const start = dayInZone(place!.timezone);
+  return (before = 0) => {
+    const names = Object.fromEntries(FIVE.map((k) => [k, t(`prayer.${k.toLowerCase()}`)]));
+    const start = dayInZone(place.timezone);
     const base = Date.UTC(start.y, start.m - 1, start.d);
     const days = Array.from({ length: 30 }, (_, i) => {
       const d = new Date(base + i * 86_400_000);
       const date = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
-      return { date, timings: computeTimings(place!.lat, place!.lng, place!.timezone, date, { method: c.method, school: c.school, latitudeRule: c.latitudeRule, tune: c.tuneMap }) };
+      return { date, timings: computeTimings(place.lat, place.lng, place.timezone, date, { method: c.method, school: c.school, latitudeRule: c.latitudeRule, tune: c.tuneMap }) };
     });
     downloadFile(
       `${APP_SLUG}-prayer-times-30d.ics`,
-      buildIcs(days, { tz: place!.timezone, place: place!.name, names, alarmMinutes: before, refreshReminder: { title: t("adhan.refreshTitle"), body: t("adhan.refreshBody") } }),
+      buildIcs(days, { tz: place.timezone, place: place.name, names, alarmMinutes: before, refreshReminder: { title: t("adhan.refreshTitle"), body: t("adhan.refreshBody") } }),
       "text/calendar",
     );
-  }
+  };
+}
+
+function CalendarReminders() {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const exportIcs = useIcsExport();
+  const [before, setBefore] = useState(0);
+  if (!exportIcs) return null;
   return (
     <Field label={t("adhan.calendarTitle")}>
       <p className="text-[14px] leading-[1.8] text-muted">{t("adhan.calendarHint")}</p>
@@ -43,14 +50,15 @@ function CalendarReminders() {
         onChange={setBefore}
         options={[0, 5, 10, 15].map((v) => ({ value: v, label: v ? t("adhan.minutesBefore", { n: n(v) }) : t("adhan.atTime") }))}
       />
-      <button type="button" className="link mt-3 text-[15px]" onClick={exportIcs}>
+      <Button size="sm" className="mt-3" onClick={() => exportIcs(before)}>
         {t("adhan.calendarExport")}
-      </button>
+      </Button>
     </Field>
   );
 }
 
-export function AdhanSettings() {
+/** `perPrayer` false on the prayer page, where each prayer row has its own bell. */
+export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
   const { t } = useTranslation();
   const { n } = useNumber();
   const p = usePrayerSettings();
@@ -62,7 +70,8 @@ export function AdhanSettings() {
   return (
     <div>
       <p className="border-b border-rule pb-4 text-[14px] text-muted">{t("adhan.onlyWhileOpen")}</p>
-      {FIVE.map((k) => (
+      {!perPrayer && <p className="border-b border-rule py-4 text-[14px] text-muted">{t("adhan.bellHint")}</p>}
+      {perPrayer && FIVE.map((k) => (
         <div key={k} className="border-b border-rule">
           <Switch
             checked={p.adhan.enabled[k]}

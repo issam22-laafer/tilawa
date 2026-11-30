@@ -1,6 +1,10 @@
+import { useCallback, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { TextToggle } from "@/components/ui/Controls";
+import { RotateCcw } from "lucide-react";
+import { Switch, TextToggle } from "@/components/ui/Controls";
+import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import { localDay, useTasbih } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
 
@@ -20,6 +24,58 @@ export default function Tasbih() {
   const label = preset ? preset.ar : s.customLabel || t("tasbih.custom");
   const target = preset ? preset.target : s.customTarget;
   const reached = s.count >= target;
+  const setIdx = PRESETS.findIndex((p) => p.id === s.preset);
+  const inSet = setIdx >= 0 && setIdx < 3; // the 33/33/34 after-prayer set
+  const advanceTimer = useRef<number | undefined>(undefined);
+
+  const tap = useCallback(() => {
+    const st = useTasbih.getState();
+    st.tap();
+    const now = st.count + 1;
+    navigator.vibrate?.(now === target ? [40, 50, 40] : 10);
+    if (now === target && st.autoAdvance && inSet && setIdx < 2) {
+      window.clearTimeout(advanceTimer.current);
+      advanceTimer.current = window.setTimeout(() => useTasbih.getState().set({ preset: PRESETS[setIdx + 1].id, count: 0 }), 900);
+    }
+  }, [target, inSet, setIdx]);
+  useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
+
+  // Space / Enter / ↑ count from anywhere on the page (except while typing).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, select, [contenteditable], [role=dialog]") || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === " " || e.key === "Enter" || e.key === "ArrowUp") {
+        if (el.tagName === "BUTTON" && !el.hasAttribute("data-tap") && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        if (!e.repeat) tap();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tap]);
+
+  // Keep the screen on while counting.
+  useEffect(() => {
+    let lock: WakeLockSentinel | null = null;
+    const get = () => {
+      if (document.visibilityState === "visible" && "wakeLock" in navigator)
+        navigator.wakeLock.request("screen").then((l) => (lock = l)).catch(() => {});
+    };
+    get();
+    document.addEventListener("visibilitychange", get);
+    return () => {
+      document.removeEventListener("visibilitychange", get);
+      void lock?.release().catch(() => {});
+    };
+  }, []);
+
+  const resetWithUndo = () => {
+    const before = s.count;
+    if (!before) return;
+    s.reset();
+    toast(t("tasbih.resetDone"), { action: { label: t("common.undo"), run: () => useTasbih.getState().set({ count: before }) } });
+  };
 
   const days = Object.entries(s.history)
     .sort(([a], [b]) => b.localeCompare(a))
@@ -70,15 +126,19 @@ export default function Tasbih() {
         </div>
       )}
 
+      {inSet && (
+        <div className="mt-4 max-w-[420px] border-y border-rule">
+          <Switch checked={s.autoAdvance} onChange={(v) => s.set({ autoAdvance: v })} label={t("tasbih.autoAdvance")} hint={t("tasbih.autoAdvanceHint")} />
+        </div>
+      )}
+
       <button
         type="button"
-        onClick={() => {
-          s.tap();
-          navigator.vibrate?.(s.count + 1 === target ? [40, 50, 40] : 10);
-        }}
-        className="mt-8 flex min-h-[50vh] w-full select-none flex-col items-center justify-center border-y border-rule md:min-h-[420px]"
+        data-tap
+        onClick={tap}
+        className="mt-6 flex min-h-[60vh] w-full select-none flex-col items-center justify-center rounded-[12px] border border-rule transition-colors active:bg-ink/[.03]"
         aria-label={t("tasbih.tap", { label, n: n(s.count) })}
-        style={{ touchAction: "manipulation" }}
+        style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
       >
         <span className="font-display text-[22px] font-bold text-muted">{label}</span>
         <span className={`font-display text-[120px] font-bold leading-none tabular-nums ${reached ? "text-accent" : "text-ink"}`} aria-live="polite">
@@ -87,12 +147,13 @@ export default function Tasbih() {
         <span className={`mt-2 text-[15px] ${reached ? "text-accent" : "text-muted"}`}>
           {reached ? t("tasbih.reached") : `/ ${n(target)}`}
         </span>
+        <span className="mt-6 hidden text-[13px] text-faint pointer-fine:block">{t("tasbih.keysHint")}</span>
       </button>
-      <p className="mt-4 flex gap-6 text-[15px]">
-        <button type="button" className="link" onClick={s.reset}>
+      <div className="mt-4">
+        <Button variant="danger" size="sm" icon={<RotateCcw size={16} strokeWidth={1.6} />} disabled={!s.count} onClick={resetWithUndo}>
           {t("tasbih.reset")}
-        </button>
-      </p>
+        </Button>
+      </div>
 
       <h2 className="mt-[72px] font-display text-[24px] font-bold">{t("tasbih.history")}</h2>
       {days.length === 0 ? (

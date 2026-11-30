@@ -1,16 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { Check, Download } from "lucide-react";
+import { Check, Download, Loader2 } from "lucide-react";
+import { buttonClass } from "@/components/ui/Button";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toast";
 import { getReciter } from "@/features/player/engine";
 import { audioItemId, downloadSurah, reciterDownloadable } from "@/features/player/downloads";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
-import { cancelDownload, useDownloads } from "@/lib/offline";
+import { cancelDownload, removeDownload, useDownloads } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 
-/** Reading-bar control: download this surah's recitation (current reciter) for offline listening. */
-export function SurahDownload({ surah, surahName }: { surah: number; surahName: string }) {
+/**
+ * Download this surah's recitation (current reciter) for offline listening.
+ * States: not downloaded → downloading n% (tap to cancel) → downloaded ✓ (tap to remove, with confirm).
+ */
+export function SurahDownload({ surah, surahName, labeled = false }: { surah: number; surahName: string; labeled?: boolean }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const reciterId = usePlayer((s) => s.reciterId);
@@ -19,31 +23,50 @@ export function SurahDownload({ surah, surahName }: { surah: number; surahName: 
   const done = useDownloads((s) => !!s.items[id]);
   const active = useDownloads((s) => s.active[id]);
   if (!reciterDownloadable(reciter)) return null;
+  const cls = buttonClass("ghost", "sm", labeled ? "" : "w-10 px-0");
 
   if (done)
     return (
-      <span className="inline-flex h-10 w-10 items-center justify-center text-accent" title={t("offline.surahReady")} aria-label={t("offline.surahReady")}>
-        <Check {...ICON} />
-      </span>
+      <button
+        type="button"
+        className={`${cls} text-accent`}
+        title={t("offline.surahReady")}
+        aria-label={`${t("offline.surahReady")} — ${t("offline.removeSurah")}`}
+        onClick={() => {
+          if (confirm(t("offline.removeSurahConfirm", { surah: surahName }))) void removeDownload(id).then(() => toast(t("offline.removed")));
+        }}
+      >
+        <Check size={18} strokeWidth={1.8} aria-hidden="true" />
+        {labeled && t("offline.downloaded")}
+      </button>
     );
   if (active?.status === "running") {
     const pct = active.total ? Math.round((active.received / active.total) * 100) : null;
     return (
-      <button type="button" className="h-10 min-w-10 px-1 text-[12px] text-accent tabular-nums" onClick={() => cancelDownload(id)} aria-label={t("common.cancel")} title={t("common.cancel")}>
+      <button type="button" className={`${cls} text-accent tabular-nums`} onClick={() => cancelDownload(id)} aria-label={t("common.cancel")} title={t("common.cancel")}>
+        <Loader2 size={16} strokeWidth={1.8} className="motion-safe:animate-spin" aria-hidden="true" />
         {pct != null ? t("khatma.percent", { n: n(pct) }) : "…"}
       </button>
     );
   }
+  const label = t("offline.downloadSurah", { reciter: reciterName(reciter, lang) });
+  const start = async () => {
+    toast(t("offline.downloadStarted"));
+    const ok = await downloadSurah(reciter, surah, `${reciterName(reciter, lang)} — ${surahName}`);
+    if (ok) toast(t("listen.downloaded"));
+    else if (useDownloads.getState().active[id]?.status === "error")
+      toast(t("listen.downloadFailed"), { action: { label: t("common.retry"), run: () => void start() } });
+  };
+  if (!labeled)
+    return (
+      <IconButton label={label} disabled={!navigator.onLine} onClick={() => void start()}>
+        <Download {...ICON} />
+      </IconButton>
+    );
   return (
-    <IconButton
-      label={t("offline.downloadSurah", { reciter: reciterName(reciter, lang) })}
-      disabled={!navigator.onLine}
-      onClick={async () => {
-        const ok = await downloadSurah(reciter, surah, `${reciterName(reciter, lang)} — ${surahName}`);
-        if (!ok && useDownloads.getState().active[id]?.status === "error") toast(t("listen.downloadFailed"));
-      }}
-    >
-      <Download {...ICON} />
-    </IconButton>
+    <button type="button" className={cls} disabled={!navigator.onLine} onClick={() => void start()} title={label}>
+      <Download size={18} strokeWidth={1.6} aria-hidden="true" />
+      {t("offline.download")}
+    </button>
   );
 }

@@ -2,6 +2,8 @@ import { Fragment, memo, useMemo } from "react";
 import type { Verse, Word } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { useNumber } from "@/lib/format";
+import { useTranslation } from "react-i18next";
+import { openAyahSheet } from "./readerUi";
 
 interface PageChunk {
   page: number;
@@ -41,6 +43,7 @@ const Page = memo(function Page({
   hideText: boolean;
 }) {
   const { n } = useNumber();
+  const { t } = useTranslation();
   // Re-render only the page that contains the ayah being recited.
   const playing = usePlayer((s) =>
     s.surah === surah && s.status !== "idle" && s.ayah && s.ayah >= chunk.firstAyah && s.ayah <= chunk.lastAyah
@@ -64,9 +67,15 @@ const Page = memo(function Page({
           if (word.char_type_name === "end")
             return (
               <Fragment key={`${ayah}-${word.position}`}>
-                <span data-key={verse.verse_key} className="cursor-pointer text-accent">
+                <button
+                  type="button"
+                  data-key={verse.verse_key}
+                  onClick={(e) => openAyahSheet(verse.verse_key, e.currentTarget)}
+                  aria-label={t("reader.ayahActionsN", { n: n(ayah) })}
+                  className={`rounded-[6px] text-accent hover:bg-accent/10 ${flashKey === verse.verse_key ? "ayah-flash" : ""}`}
+                >
                   ﴿{n(ayah)}﴾
-                </span>{" "}
+                </button>{" "}
               </Fragment>
             );
           return (
@@ -74,7 +83,7 @@ const Page = memo(function Page({
               <span
                 data-key={verse.verse_key}
                 data-w={word.position}
-                className={`cursor-pointer ${active ? "text-accent" : ""}`}
+                className={`${active ? "text-accent" : ""} ${flashKey === verse.verse_key ? "ayah-flash" : ""}`}
               >
                 {word.text_uthmani}
               </span>{" "}

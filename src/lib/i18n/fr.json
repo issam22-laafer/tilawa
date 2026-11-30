@@ -15,7 +15,10 @@
     "close": "Fermer",
     "toDark": "Mode sombre",
     "toLight": "Mode clair",
-    "skip": "Aller au contenu"
+    "skip": "Aller au contenu",
+    "more": "Plus",
+    "sections": "Sections",
+    "prayerShort": "Prière"
   },
   "hero": {
     "label": "Verset du jour",
@@ -88,7 +91,11 @@
     "day": "Jour",
     "hijri": "Hégire",
     "asrMethod": "Méthode pour Asr",
-    "offlineCities": "Hors ligne : recherche dans la liste des villes enregistrée uniquement."
+    "offlineCities": "Hors ligne : recherche dans la liste des villes enregistrée uniquement.",
+    "privacyNote": "Tout est calculé sur votre appareil ; votre position n’est jamais envoyée à un serveur.",
+    "remaining": "Temps restant",
+    "exportIcsShort": "Ajouter au calendrier",
+    "popular": "Villes populaires"
   },
   "home": {
     "continueLabel": "Reprendre la lecture",
@@ -149,7 +156,8 @@
     "delete": "Supprimer",
     "remove": "Retirer",
     "save": "Enregistrer",
-    "clear": "Effacer"
+    "clear": "Effacer",
+    "undo": "Annuler"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -195,7 +203,12 @@
     "minutesBefore": "{{n}} min avant",
     "calendarExport": "Télécharger le fichier calendrier (30 jours)",
     "refreshTitle": "Mettre à jour les horaires du mois prochain",
-    "refreshBody": "Ouvrez l'application et ajoutez les 30 prochains jours au calendrier."
+    "refreshBody": "Ouvrez l'application et ajoutez les 30 prochains jours au calendrier.",
+    "bellOn": "Alerte {{name}} activée",
+    "bellOff": "Alerte {{name}} désactivée",
+    "bellOnLabel": "Activer l’alerte {{name}}",
+    "bellOffLabel": "Désactiver l’alerte {{name}}",
+    "bellHint": "Activez l’alerte de chaque prière avec la cloche à côté."
   },
   "adhkar": {
     "morning": "Adhkar du matin",
@@ -210,7 +223,12 @@
     "progress": "{{done}} sur {{total}}",
     "count": "Compteur {{done}} sur {{total}}",
     "reset": "Recommencer",
-    "metaDescription": "Adhkar du matin, du soir, après la prière, du coucher et du réveil, et tous les chapitres de Hisn al-Muslim, avec un compteur quotidien."
+    "metaDescription": "Adhkar du matin, du soir, après la prière, du coucher et du réveil, et tous les chapitres de Hisn al-Muslim, avec un compteur quotidien.",
+    "virtueAndSource": "Mérite et source",
+    "sourceOnly": "Source",
+    "resetDone": "Progression réinitialisée",
+    "completeTitle": "Vous avez terminé {{title}}",
+    "backToAll": "Tous les adhkar"
   },
   "image": {
     "template": "Modèle",
@@ -374,8 +392,8 @@
     "metaDescription_other": "Sourate {{name}} : {{n}} versets, avec tafsir et récitation",
     "surahNav": "Navigation entre sourates",
     "mode": "Affichage",
-    "ayahMode": "Étude",
-    "mushafMode": "Lecture",
+    "ayahMode": "Verset par verset",
+    "mushafMode": "Lecture continue",
     "juzPage": "Juz {{juz}} · Page {{page}}",
     "playSurah": "Écouter la sourate",
     "settings": "Réglages de lecture",
@@ -415,7 +433,32 @@
     "startScroll": "Lancer le défilement",
     "stopScroll": "Arrêter le défilement",
     "loadingMeaning": "Chargement du sens…",
-    "meaningOffline": "Le sens des mots nécessite une connexion Internet."
+    "meaningOffline": "Le sens des mots nécessite une connexion Internet.",
+    "viewSaved": "Voir les favoris",
+    "translationAction": "Afficher la traduction",
+    "editNote": "Modifier la note",
+    "copiedAyah": "Verset copié",
+    "copyText": "Copier le texte",
+    "copyWithRef": "Copier avec la référence",
+    "copyWithTranslation": "Copier avec la traduction",
+    "ayahActionsN": "Options du verset {{n}}",
+    "tafsirSourceLabel": "Source",
+    "meaningEnglish": "Sens en anglais",
+    "wordMeaning": "Sens du mot",
+    "noSuchAyah": "Ce verset n’existe pas — affichage du début de la sourate",
+    "listen": "Écouter",
+    "playFromWhere": "Où commencer la lecture ?",
+    "fromVisible": "Depuis le verset affiché",
+    "fromStart": "Depuis le début de la sourate",
+    "remember": "Mémoriser mon choix",
+    "display": "Affichage",
+    "more": "Plus",
+    "prevSurah": "Sourate précédente",
+    "nextSurah": "Sourate suivante",
+    "backToCurrent": "Revenir au verset en cours",
+    "wordTap": "Sens du mot au toucher",
+    "wordTapHint": "Touchez un mot pour voir son sens",
+    "resetDefaults": "Rétablir les valeurs par défaut"
   },
   "settings": {
     "general": "Général",
@@ -459,7 +502,11 @@
     "reached": "Objectif atteint",
     "reset": "Remettre à zéro",
     "history": "Totaux quotidiens",
-    "noHistory": "Aucun décompte pour l'instant."
+    "noHistory": "Aucun décompte pour l'instant.",
+    "autoAdvance": "Enchaînement automatique",
+    "autoAdvanceHint": "Après 33, passer à la formule suivante de la série d’après-prière",
+    "keysHint": "Espace, Entrée ou ↑ pour compter",
+    "resetDone": "Compteur réinitialisé"
   },
   "pwa": {
     "updateReady": "Une nouvelle version est disponible",
@@ -469,7 +516,9 @@
     "iosHint": "Pour installer : bouton Partager → Sur l'écran d'accueil",
     "iosHowTo": "Sur iPhone et iPad : ouvrez le site dans Safari, puis Partager → « Sur l'écran d'accueil ».",
     "otherHowTo": "Ouvrez le menu du navigateur et choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
-    "section": "Application"
+    "section": "Application",
+    "smartPrompt": "Installez l’application pour un accès rapide et la lecture hors ligne",
+    "installShort": "Installer"
   },
   "offline": {
     "title": "Hors ligne",
@@ -509,7 +558,13 @@
     "tafsirOnline": "Il est disponible en ligne.",
     "notSaved": "Ce contenu n'est pas encore enregistré sur votre appareil. Ouvrez-le une fois en ligne pour le garder disponible.",
     "hisnNotSaved": "Ce chapitre n'est pas encore enregistré. Ouvrez-le une fois en ligne pour le garder hors ligne. Les adhkar du matin et du soir restent toujours disponibles.",
-    "listenNotSaved": "La bibliothèque des récitateurs nécessite une connexion la première fois. Les récitations téléchargées sont dans Réglages → Hors ligne."
+    "listenNotSaved": "La bibliothèque des récitateurs nécessite une connexion la première fois. Les récitations téléchargées sont dans Réglages → Hors ligne.",
+    "removeSurah": "Supprimer le téléchargement",
+    "removeSurahConfirm": "Supprimer la récitation de {{surah}} de cet appareil ?",
+    "removed": "Téléchargement supprimé",
+    "downloaded": "Téléchargée",
+    "download": "Télécharger",
+    "downloadStarted": "Téléchargement lancé"
   },
   "install": {
     "ios": [
@@ -562,5 +617,26 @@
     "done": "Application installée",
     "howTo": "Votre navigateur ne propose pas l'installation en un geste. Voici comment :",
     "ok": "D'accord"
+  },
+  "jump": {
+    "title": "Aller à",
+    "surahAyah": "Sourate et verset",
+    "surah": "Sourate",
+    "ayah": "Verset",
+    "go": "Aller",
+    "juz": "Juz",
+    "page": "Page"
+  },
+  "keys": {
+    "title": "Raccourcis clavier",
+    "play": "Lecture / pause",
+    "ayah": "Verset précédent / suivant",
+    "tafsir": "Tafsir du verset en cours",
+    "bookmark": "Enregistrer le verset en cours",
+    "copy": "Copier le verset en cours",
+    "search": "Rechercher",
+    "jump": "Aller à",
+    "close": "Fermer la fenêtre",
+    "help": "Afficher les raccourcis"
   }
 }

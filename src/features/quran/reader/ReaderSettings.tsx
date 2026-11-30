@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { Sheet } from "@/components/ui/Sheet";
 import { Field, Slider, Switch, TextToggle } from "@/components/ui/Controls";
-import { useSettings, type DigitPref, type QuranFont, type Theme } from "@/features/settings/store";
+import { READER_DEFAULTS, useSettings, type DigitPref, type QuranFont } from "@/features/settings/store";
+import { Button } from "@/components/ui/Button";
 import { useTranslationResources } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
@@ -128,18 +129,6 @@ export function ReaderSettings() {
           dir={document.documentElement.dir as "rtl" | "ltr"}
         />
       </Field>
-      <Field label={t("settings.theme")}>
-        <TextToggle<Theme>
-          label={t("settings.theme")}
-          value={s.theme}
-          onChange={s.setTheme}
-          options={[
-            { value: "light", label: t("settings.light") },
-            { value: "dark", label: t("settings.dark") },
-            { value: "system", label: t("settings.system") },
-          ]}
-        />
-      </Field>
       <div className="border-b border-rule">
         <Switch checked={s.showTranslation} onChange={(v) => s.set({ showTranslation: v })} label={t("reader.showTranslation")} />
         {s.showTranslation && (
@@ -155,6 +144,9 @@ export function ReaderSettings() {
           label={t("reader.wordByWord")}
           hint={t("reader.wordByWordHint")}
         />
+      </div>
+      <div className="border-b border-rule">
+        <Switch checked={s.wordTap} onChange={(v) => s.set({ wordTap: v })} label={t("reader.wordTap")} hint={t("reader.wordTapHint")} />
       </div>
       <div className="border-b border-rule">
         <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("reader.hideText")} hint={t("reader.hideTextHint")} />
@@ -187,6 +179,9 @@ export function ReaderSettings() {
           ]}
         />
       </Field>
+      <Button variant="ghost" size="sm" className="mt-6" onClick={() => s.set(READER_DEFAULTS)}>
+        {t("reader.resetDefaults")}
+      </Button>
     </Sheet>
   );
 }

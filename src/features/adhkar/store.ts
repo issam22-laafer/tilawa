@@ -45,6 +45,8 @@ interface TasbihState {
   customLabel: string;
   customTarget: number;
   count: number;
+  /** After-prayer set: 33 → 33 → 34 moves to the next phrase automatically. */
+  autoAdvance: boolean;
   history: Record<string, number>; // day → total taps
   tap: () => void;
   reset: () => void;
@@ -58,6 +60,7 @@ export const useTasbih = create<TasbihState>()(
       customLabel: "",
       customTarget: 100,
       count: 0,
+      autoAdvance: true,
       history: {},
       tap: () =>
         set((s) => {

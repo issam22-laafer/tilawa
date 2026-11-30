@@ -197,6 +197,36 @@
     display: none;
   }
 
+  /* Anchors and ayahs land below the sticky header/toolbar. */
+  [id] {
+    scroll-margin-top: calc(var(--header-h, 0px) + 16px);
+  }
+  .ayah,
+  [data-page] [data-key],
+  [data-key] {
+    scroll-margin-top: calc(var(--toolbar-h, 56px) + 12px);
+  }
+  /* Deep-link / tafsir highlight: a 2 s accent tint that fades out. */
+  .ayah-flash {
+    animation: ayah-flash 2.2s ease-out;
+    border-radius: 6px;
+  }
+  @keyframes ayah-flash {
+    0%,
+    40% {
+      background-color: color-mix(in oklab, var(--accent) 14%, transparent);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ayah-flash {
+      animation: none;
+      background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+    }
+  }
+
   .quran-text {
     font-family: var(--font-quran);
     line-height: 2.1;
@@ -230,4 +260,14 @@
 /* Legacy pages (rebuilt in later phases) still rely on these. */
 #quran {
   font-family: var(--font-quran) !important;
+}
+
+/* Tafsir split view (≥1280px): the reader column and the header make room for the 440px panel. */
+@media (min-width: 1280px) {
+  html.tafsir-split .split-shift {
+    margin-inline-end: max(0px, calc(440px - (100vw - 1080px) / 2 + 16px));
+  }
+  html.tafsir-split header > .container-page {
+    padding-inline-end: max(16px, calc(440px - (100vw - 1080px) / 2 + 32px));
+  }
 }

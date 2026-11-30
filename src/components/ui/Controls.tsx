@@ -1,73 +1,115 @@
 import * as RSlider from "@radix-ui/react-slider";
-import type { ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 
-/** Text toggles: "الكل · مكية · مدنية". Active = ink + accent underline; others muted. */
-export function TextToggle<T extends string | number>({
+/**
+ * SegmentedControl (role="radiogroup"): one outlined group, the selected item tinted ink.
+ * Arrow keys move the selection (RTL-aware); only the selected item is in the tab order.
+ */
+export function SegmentedControl<T extends string | number>({
   value,
   options,
   onChange,
   label,
   className = "",
+  size = "md",
 }: {
   value: T;
-  options: { value: T; label: ReactNode }[];
+  options: { value: T; label: ReactNode; disabled?: boolean }[];
   onChange: (v: T) => void;
   label: string;
   className?: string;
+  size?: "sm" | "md";
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const enabled = options.filter((o) => !o.disabled);
+
+  function onKey(e: KeyboardEvent) {
+    const rtl = getComputedStyle(ref.current!).direction === "rtl";
+    const next = e.key === (rtl ? "ArrowLeft" : "ArrowRight") || e.key === "ArrowDown";
+    const prev = e.key === (rtl ? "ArrowRight" : "ArrowLeft") || e.key === "ArrowUp";
+    if (!next && !prev && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const i = enabled.findIndex((o) => o.value === value);
+    const j = e.key === "Home" ? 0 : e.key === "End" ? enabled.length - 1 : (i + (next ? 1 : -1) + enabled.length) % enabled.length;
+    onChange(enabled[j].value);
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
+  }
+
   return (
-    <div role="radiogroup" aria-label={label} className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 ${className}`}>
-      {options.map((o) => {
-        const active = o.value === value;
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o.value)}
-            className={`min-h-6 min-w-6 border-b py-0.5 text-center ${active ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+    <div className={`max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] ${className}`}>
+      <div
+        ref={ref}
+        role="radiogroup"
+        aria-label={label}
+        onKeyDown={onKey}
+        className="inline-flex min-w-max rounded-[8px] border border-rule p-0.5"
+      >
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <button
+              key={String(o.value)}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={o.disabled}
+              tabIndex={active ? 0 : -1}
+              onClick={() => onChange(o.value)}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-[6px] px-3 transition-colors disabled:opacity-40 ${
+                size === "sm" ? "h-7 text-[13px]" : "h-8 text-[14px]"
+              } pointer-coarse:h-10 ${active ? "bg-ink/[.07] font-medium text-ink" : "text-muted hover:text-ink"}`}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
+/** Kept for existing call sites: same props, now rendered as a SegmentedControl. */
+export const TextToggle = SegmentedControl;
+
+/** Switch row: the whole row toggles; label (and hint) at the start, the switch at the end. */
 export function Switch({
   checked,
   onChange,
   label,
   hint,
+  disabled,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: ReactNode;
   hint?: ReactNode;
+  disabled?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-baseline justify-between gap-6 py-3">
-      <span>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-12 w-full items-center justify-between gap-6 py-2.5 text-start disabled:opacity-40"
+    >
+      <span className="min-w-0">
         <span className="block">{label}</span>
         {hint && <span className="block text-[13px] text-muted">{hint}</span>}
       </span>
-      <span className="relative inline-flex shrink-0 items-center">
-        <input
-          type="checkbox"
-          className="peer sr-only"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-        />
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${checked ? "bg-accent" : "bg-rule"}`}
+      >
         <span
-          aria-hidden="true"
-          className={`text-[14px] ${checked ? "text-accent" : "text-muted"} peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[var(--accent)]`}
-        >
-          {checked ? "●" : "○"}
-        </span>
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-bg shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-[inset-inline-start] ${
+            checked ? "start-[18px]" : "start-0.5"
+          }`}
+        />
       </span>
-    </label>
+    </button>
   );
 }
 
@@ -90,7 +132,7 @@ export function Slider({
 }) {
   return (
     <RSlider.Root
-      className="relative flex h-6 w-full touch-none select-none items-center"
+      className="relative flex h-8 w-full touch-none select-none items-center pointer-coarse:h-11"
       value={[value]}
       min={min}
       max={max}
@@ -99,20 +141,17 @@ export function Slider({
       onValueChange={([v]) => onChange(v)}
       aria-label={label}
     >
-      <RSlider.Track className="relative h-px grow bg-rule">
-        <RSlider.Range className="absolute h-px bg-ink" />
+      <RSlider.Track className="relative h-[3px] grow rounded-full bg-rule">
+        <RSlider.Range className="absolute h-full rounded-full bg-ink" />
       </RSlider.Track>
-      <RSlider.Thumb
-        aria-label={label}
-        className="block h-3.5 w-3.5 rounded-full border border-ink bg-bg focus-visible:outline-2"
-      />
+      <RSlider.Thumb aria-label={label} className="block h-4 w-4 rounded-full border border-ink bg-bg pointer-coarse:h-5 pointer-coarse:w-5" />
     </RSlider.Root>
   );
 }
 
-export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
+export function Field({ label, children, id }: { label: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <div className="border-b border-rule py-4">
+    <div className="border-b border-rule py-4" id={id}>
       <div className="mb-2 text-[13px] text-muted">{label}</div>
       {children}
     </div>
@@ -124,27 +163,32 @@ export function Select<T extends string | number>({
   onChange,
   options,
   label,
+  className = "",
 }: {
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
   label: string;
+  className?: string;
 }) {
   return (
-    <select
-      aria-label={label}
-      className="field cursor-pointer appearance-none bg-transparent pe-6"
-      value={String(value)}
-      onChange={(e) => {
-        const o = options.find((x) => String(x.value) === e.target.value);
-        if (o) onChange(o.value);
-      }}
-    >
-      {options.map((o) => (
-        <option key={String(o.value)} value={String(o.value)} className="bg-bg text-ink">
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <div className={`relative ${className}`}>
+      <select
+        aria-label={label}
+        className="h-10 w-full cursor-pointer appearance-none rounded-[8px] border border-rule bg-transparent ps-3 pe-9 text-[15px] text-ink pointer-coarse:h-11"
+        value={String(value)}
+        onChange={(e) => {
+          const o = options.find((x) => String(x.value) === e.target.value);
+          if (o) onChange(o.value);
+        }}
+      >
+        {options.map((o) => (
+          <option key={String(o.value)} value={String(o.value)} className="bg-bg text-ink">
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={16} strokeWidth={1.6} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+    </div>
   );
 }

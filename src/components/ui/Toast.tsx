@@ -1,33 +1,90 @@
 import { create } from "zustand";
+import { X } from "lucide-react";
+
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
+interface ToastItem {
+  id: number;
+  message: string;
+  action?: ToastAction;
+  secondary?: ToastAction;
+  sticky?: boolean;
+}
 
 interface ToastState {
-  message: string | null;
-  show: (m: string) => void;
+  current: ToastItem | null;
+  show: (m: string, opts?: { action?: ToastAction; secondary?: ToastAction; sticky?: boolean; id?: number }) => number;
+  dismiss: (id?: number) => void;
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
+let seq = 0;
 
-export const useToast = create<ToastState>()((set) => ({
-  message: null,
-  show: (message) => {
+export const useToast = create<ToastState>()((set, get) => ({
+  current: null,
+  show: (message, opts = {}) => {
     clearTimeout(timer);
-    set({ message });
-    timer = setTimeout(() => set({ message: null }), 2200);
+    const id = opts.id ?? ++seq;
+    set({ current: { id, message, action: opts.action, secondary: opts.secondary, sticky: opts.sticky } });
+    // 4 s, 6 s with an action, sticky stays until acted on.
+    if (!opts.sticky) timer = setTimeout(() => get().dismiss(id), opts.action ? 6000 : 4000);
+    return id;
+  },
+  dismiss: (id) => {
+    if (id === undefined || get().current?.id === id) set({ current: null });
   },
 }));
 
-export const toast = (m: string) => useToast.getState().show(m);
+export const toast = (m: string, opts?: Parameters<ToastState["show"]>[1]) => useToast.getState().show(m, opts);
 
-/** One quiet line, bottom-centre, above the player bar. */
+/** Bottom-centre, above the BottomDock (reads --dock-h). */
 export function Toaster() {
-  const message = useToast((s) => s.message);
+  const t = useToast((s) => s.current);
+  const dismiss = useToast((s) => s.dismiss);
   return (
     <div
-      role="status"
       aria-live="polite"
-      className={`pointer-events-none fixed inset-x-0 bottom-24 z-[65] flex justify-center transition-opacity ${message ? "opacity-100" : "opacity-0"}`}
+      role="status"
+      className="pointer-events-none fixed inset-x-0 z-[65] flex justify-center px-4"
+      style={{ bottom: "calc(var(--dock-h, 0px) + 16px)" }}
     >
-      {message && <span className="surface px-4 py-2 text-[14px] text-ink">{message}</span>}
+      {t && (
+        <div className="surface pointer-events-auto flex max-w-[560px] items-center gap-3 rounded-[8px] py-2 ps-4 pe-2 text-[14px] text-ink">
+          <span className="min-w-0 flex-1 py-1.5">{t.message}</span>
+          {t.secondary && (
+            <button
+              type="button"
+              className="h-9 shrink-0 rounded-[6px] px-3 text-muted hover:bg-ink/[.06] hover:text-ink pointer-coarse:h-11"
+              onClick={() => {
+                dismiss(t.id);
+                t.secondary!.run();
+              }}
+            >
+              {t.secondary.label}
+            </button>
+          )}
+          {t.action && (
+            <button
+              type="button"
+              className="h-9 shrink-0 rounded-[6px] px-3 font-medium text-accent hover:bg-accent/10 pointer-coarse:h-11"
+              onClick={() => {
+                dismiss(t.id);
+                t.action!.run();
+              }}
+            >
+              {t.action.label}
+            </button>
+          )}
+          {!t.action && !t.secondary && (
+            <button type="button" aria-label="×" className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted hover:text-ink" onClick={() => dismiss(t.id)}>
+              <X size={16} strokeWidth={1.6} />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

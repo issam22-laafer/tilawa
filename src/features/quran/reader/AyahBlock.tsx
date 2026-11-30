@@ -1,9 +1,11 @@
 import { memo, useState, Fragment } from "react";
 import { useTranslation } from "react-i18next";
+import { Bookmark, MoreHorizontal } from "lucide-react";
 import type { Verse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
+import { useLibrary } from "@/features/library/store";
 import { useNumber } from "@/lib/format";
-import { AyahActions, AyahActionsPlaceholder } from "./AyahActions";
+import { openAyahSheet, useReaderUi } from "./readerUi";
 
 interface Props {
   verse: Verse;
@@ -25,7 +27,6 @@ function usePlayingWord(surah: number, ayah: number) {
 export const AyahBlock = memo(function AyahBlock({
   verse,
   surah,
-  surahName,
   translations,
   fontFamily,
   fontSize,
@@ -36,22 +37,65 @@ export const AyahBlock = memo(function AyahBlock({
   const { t } = useTranslation();
   const { n } = useNumber();
   const playing = usePlayingWord(surah, verse.verse_number);
+  const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
+  const hasNote = useLibrary((s) => !!s.notes[verse.verse_key]);
   const [revealed, setRevealed] = useState(false);
-  const [actions, setActions] = useState<null | "hover" | "menu" | "focus">(null);
   const words = verse.words.filter((w) => w.char_type_name === "word");
   const hidden = hideText && !revealed;
+  const ayahLabel = t("reader.ayahActionsN", { n: n(verse.verse_number) });
 
   // Current ayah reads in accent; with word timing, words already recited are accent and the rest ink.
   const wordTone = (pos: number) => {
-    if (flash) return "text-accent";
     if (playing < 0) return "";
     if (playing === 0) return "text-accent";
     return pos <= playing ? "text-accent" : "";
   };
 
+  // The ayah-number marker is a button: tapping it opens the ayah's actions, like "⋯".
   const marker = (
-    <span className="text-accent" aria-label={t("reader.ayahN", { n: n(verse.verse_number) })}>
+    <button
+      type="button"
+      data-marker={verse.verse_key}
+      onClick={(e) => {
+        e.stopPropagation();
+        openAyahSheet(verse.verse_key, e.currentTarget);
+      }}
+      aria-label={ayahLabel}
+      className="whitespace-nowrap rounded-[6px] text-accent hover:bg-accent/10"
+    >
       ﴿{n(verse.verse_number)}﴾
+    </button>
+  );
+
+  const tail = (
+    <span className="ms-1 inline-flex items-center gap-0.5 align-middle font-ui">
+      {bookmarked && <Bookmark size={16} strokeWidth={1.6} fill="currentColor" className="text-accent" aria-label={t("reader.bookmarked")} />}
+      {hasNote && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            useReaderUi.getState().set({ noteKey: verse.verse_key });
+          }}
+          aria-label={t("reader.editNote")}
+          title={t("reader.editNote")}
+          className="inline-flex h-8 w-8 items-center justify-center pointer-coarse:h-10 pointer-coarse:w-10"
+        >
+          <span className="h-2 w-2 rounded-full bg-accent" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          openAyahSheet(verse.verse_key, e.currentTarget);
+        }}
+        aria-label={ayahLabel}
+        title={ayahLabel}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted hover:bg-ink/[.06] hover:text-ink pointer-coarse:h-10 pointer-coarse:w-10"
+      >
+        <MoreHorizontal size={18} strokeWidth={1.6} aria-hidden="true" />
+      </button>
     </span>
   );
 
@@ -59,10 +103,9 @@ export const AyahBlock = memo(function AyahBlock({
     <article
       data-key={verse.verse_key}
       id={`ayah-${verse.verse_number}`}
-      className="group scroll-mt-28 border-b border-rule py-8"
-      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 220px" }}
+      className={`ayah border-b border-rule py-5 ${flash ? "ayah-flash" : ""}`}
+      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={playing >= 0 ? "true" : undefined}
-      onPointerEnter={(e) => e.pointerType === "mouse" && !actions && setActions("hover")}
     >
       <div
         className={`quran-text text-ink ${hidden ? "cursor-pointer select-none blur-md" : ""}`}
@@ -75,29 +118,31 @@ export const AyahBlock = memo(function AyahBlock({
         {wordByWord ? (
           <div className="flex flex-wrap items-start gap-x-3 gap-y-4">
             {words.map((w) => (
-              <span key={w.position} data-w={w.position} className="inline-flex cursor-pointer flex-col items-center">
+              <span key={w.position} data-w={w.position} className="inline-flex flex-col items-center">
                 <span className={wordTone(w.position)}>{w.text_uthmani}</span>
                 <span className="font-ui text-[12px] leading-snug text-muted" dir="ltr">
                   {w.translation?.text}
                 </span>
               </span>
             ))}
-            <span className="self-start">{marker}</span>
+            <span className="self-start">
+              {marker}
+              {tail}
+            </span>
           </div>
         ) : (
           <p>
             {words.map((w, i) => (
               <Fragment key={w.position}>
-                <span data-w={w.position} className={`cursor-pointer ${wordTone(w.position)}`}>
+                <span data-w={w.position} className={wordTone(w.position)}>
                   {w.text_uthmani}
                 </span>
                 {i < words.length - 1 ? " " : " "}
               </Fragment>
             ))}
             {marker}
-            {verse.sajdah_number && (
-              <span className="ms-3 align-middle font-ui text-[13px] text-accent">{t("reader.sajda")}</span>
-            )}
+            {verse.sajdah_number && <span className="ms-2 align-middle font-ui text-[13px] text-accent">{t("reader.sajda")}</span>}
+            {tail}
           </p>
         )}
       </div>
@@ -105,30 +150,11 @@ export const AyahBlock = memo(function AyahBlock({
       {translations.map(
         (tr, i) =>
           tr.text && (
-            <p
-              key={i}
-              className={`mt-3 text-[16px] leading-[1.7] text-muted ${hidden ? "blur-sm" : ""}`}
-              dir={tr.rtl ? "rtl" : "ltr"}
-            >
+            <p key={i} className={`mt-2 text-[16px] leading-[1.7] text-muted ${hidden ? "blur-sm" : ""}`} dir={tr.rtl ? "rtl" : "ltr"}>
               {tr.text}
               {translations.length > 1 && <span className="ms-2 text-[12px] text-faint">— {tr.name}</span>}
             </p>
           ),
-      )}
-
-      {actions ? (
-        <AyahActions
-          initial={actions === "hover" ? null : actions}
-          ayah={{
-            surah,
-            ayah: verse.verse_number,
-            key: verse.verse_key,
-            text: verse.text_uthmani,
-            surahName,
-          }}
-        />
-      ) : (
-        <AyahActionsPlaceholder onActivate={setActions} />
       )}
     </article>
   );

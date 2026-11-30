@@ -1,18 +1,26 @@
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Copy, Link2 } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
+import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
+import { BackArrow, Fwd } from "@/components/ui/Fwd";
 import { defaultTafsir, useSettings, type TafsirId } from "@/features/settings/store";
 import { TAFSIRS, useTafsir, type Chapter, type Verse } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
-import { Link } from "react-router-dom";
 
-export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; verses: Verse[] }) {
+/**
+ * Tafsir drawer, driven by the URL (/surah/:n/:ayah?tafsir=…): Back closes it, links reopen it.
+ * ≥1280px it is a non-blocking split view; below, a drawer; on phones a bottom sheet.
+ */
+export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapter: Chapter; verses: Verse[]; pushed: boolean; split: boolean }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
+  const navigate = useNavigate();
   const key = useReaderUi((s) => s.tafsirKey);
-  const setUi = useReaderUi((s) => s.set);
   const saved = useSettings((s) => s.tafsirId);
   const setSettings = useSettings((s) => s.set);
   const tafsirId: TafsirId = saved ?? defaultTafsir(lang);
@@ -22,32 +30,98 @@ export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; ve
   const meta = TAFSIRS.find((x) => x.id === tafsirId);
   const rtl = meta?.lang !== "en";
   const name = lang === "ar" ? chapter.name_arabic : chapter.name_simple;
+  const dir = document.documentElement.dir;
 
-  const go = (a: number) => setUi({ tafsirKey: `${chapter.id}:${a}` });
+  const close = () => {
+    if (pushed) navigate(-1);
+    else navigate(`/surah/${chapter.id}/${ayah}`, { replace: true, state: { keepScroll: true } });
+  };
+  const go = (a: number) => {
+    if (a < 1 || a > chapter.verses_count) return;
+    navigate(`/surah/${chapter.id}/${a}?tafsir=1`, { replace: true, state: { tafsirPushed: pushed, keepScroll: true } });
+  };
+
+  // ←/→ move between ayahs inside the drawer (RTL: → previous, ← next).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === "SELECT") return;
+      const prevKey = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
+      const nextKey = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+      if (e.key === prevKey) go(ayah - 1);
+      else if (e.key === nextKey) go(ayah + 1);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(`${(q.data ?? []).join("\n\n")}\n\n[${name}: ${n(ayah)}] — ${meta ? (lang === "ar" ? meta.ar : meta.en) : ""}`);
+    toast(t("reader.copied"));
+  };
+  const share = async () => {
+    const url = `${location.origin}/surah/${chapter.id}/${ayah}?tafsir=${typeof tafsirId === "number" ? tafsirId : 1}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${t("hero.tafsir")} · ${name} ${n(ayah)}`, url });
+      } catch {
+        /* cancelled */
+      }
+    } else {
+      await navigator.clipboard.writeText(url);
+      toast(t("hero.copied"));
+    }
+  };
 
   return (
     <Sheet
       open={!!key}
-      onOpenChange={(o) => !o && setUi({ tafsirKey: null })}
+      modal={!split}
+      onOpenChange={(o) => !o && close()}
       title={`${t("hero.tafsir")} · ${name} ${n(ayah)}`}
+      footer={
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <Button size="sm" className="justify-self-start" disabled={ayah <= 1} onClick={() => go(ayah - 1)}>
+            <BackArrow />
+            <span className="max-[400px]:sr-only">{t("reader.prevAyah")}</span>
+          </Button>
+          <div className="flex gap-1">
+            <Button size="sm" variant="ghost" icon={<Copy size={16} strokeWidth={1.6} />} disabled={!q.data} onClick={() => void copy()} aria-label={t("reader.copy")}>
+              <span className="max-sm:sr-only">{t("reader.copy")}</span>
+            </Button>
+            <Button size="sm" variant="ghost" icon={<Link2 size={16} strokeWidth={1.6} />} onClick={() => void share()} aria-label={t("reader.share")}>
+              <span className="max-sm:sr-only">{t("reader.share")}</span>
+            </Button>
+          </div>
+          <Button size="sm" className="justify-self-end" disabled={ayah >= chapter.verses_count} onClick={() => go(ayah + 1)}>
+            <span className="max-[400px]:sr-only">{t("reader.nextAyah")}</span>
+            <Fwd />
+          </Button>
+        </div>
+      }
     >
-      <Select
-        label={t("reader.tafsirSource")}
-        value={tafsirId}
-        onChange={(v) => setSettings({ tafsirId: v })}
-        options={TAFSIRS.map((x) => ({ value: x.id, label: lang === "ar" ? x.ar : x.en }))}
-      />
+      <label className="block">
+        <span className="mb-1.5 block text-[13px] text-muted">{t("reader.tafsirSourceLabel")}</span>
+        <Select
+          label={t("reader.tafsirSourceLabel")}
+          value={tafsirId}
+          onChange={(v) => setSettings({ tafsirId: v })}
+          options={TAFSIRS.map((x) => ({ value: x.id, label: lang === "ar" ? x.ar : x.en }))}
+        />
+      </label>
 
       {verse && (
-        <p className="quran-text mt-6 text-[24px] leading-[2]" lang="ar" dir="rtl">
+        <p className="quran-text mt-5 text-[24px] leading-[2]" lang="ar" dir="rtl">
           {verse.text_uthmani} <span className="text-accent">﴿{n(ayah)}﴾</span>
         </p>
       )}
 
-      <div className="mt-6 border-t border-rule pt-6" aria-live="polite" aria-busy={q.isPending}>
+      <div className="mt-5 border-t border-rule pt-5" aria-live="polite" aria-busy={q.isPending}>
         {q.isPending && (
           <div className="space-y-3" aria-hidden="true">
-            {[100, 92, 96, 70].map((w, i) => (
+            {[100, 92, 96, 70, 88].map((w, i) => (
               <div key={i} className="skeleton h-4" style={{ width: `${w}%` }} />
             ))}
           </div>
@@ -56,7 +130,7 @@ export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; ve
           <p className="text-muted">
             {t("offline.tafsirMissing")}{" "}
             {tafsirId === 16 ? (
-              <Link to="/settings/offline" className="link" onClick={() => setUi({ tafsirKey: null })}>
+              <Link to="/settings/offline" className="link">
                 {t("offline.downloadForOffline")}
               </Link>
             ) : (
@@ -67,18 +141,14 @@ export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; ve
         {q.isError && navigator.onLine && (
           <p className="text-error">
             {t("common.loadError")}{" "}
-            <button type="button" className="link" onClick={() => q.refetch()}>
+            <Button size="sm" className="ms-2" onClick={() => q.refetch()}>
               {t("common.retry")}
-            </button>
+            </Button>
           </p>
         )}
         {q.data?.length === 0 && <p className="text-muted">{t("reader.noTafsir")}</p>}
         {q.data && (
-          <div
-            dir={rtl ? "rtl" : "ltr"}
-            lang={rtl ? "ar" : "en"}
-            className={rtl ? "font-naskh text-[18px] leading-[1.9]" : "text-[16px] leading-[1.8]"}
-          >
+          <div dir={rtl ? "rtl" : "ltr"} lang={rtl ? "ar" : "en"} className={rtl ? "font-naskh text-[18px] leading-[1.9]" : "text-[16px] leading-[1.8]"}>
             {q.data.map((p, i) => (
               <p key={i} className="mb-4">
                 {p}
@@ -86,31 +156,6 @@ export default function TafsirDrawer({ chapter, verses }: { chapter: Chapter; ve
             ))}
           </div>
         )}
-      </div>
-
-      <div className="sticky bottom-0 -mx-6 mt-4 flex flex-wrap justify-between gap-4 border-t border-rule bg-bg px-6 py-3 text-[15px] [&_button]:min-h-9">
-        <button type="button" className="link disabled:opacity-40" disabled={ayah <= 1} onClick={() => go(ayah - 1)}>
-          {t("reader.prevAyah")}
-        </button>
-        <button
-          type="button"
-          className="link"
-          disabled={!q.data}
-          onClick={async () => {
-            await navigator.clipboard.writeText(`${(q.data ?? []).join("\n\n")}\n\n[${name}: ${ayah}] — ${meta ? (lang === "ar" ? meta.ar : meta.en) : ""}`);
-            toast(t("reader.copied"));
-          }}
-        >
-          {t("reader.copy")}
-        </button>
-        <button
-          type="button"
-          className="link disabled:opacity-40"
-          disabled={ayah >= chapter.verses_count}
-          onClick={() => go(ayah + 1)}
-        >
-          {t("reader.nextAyah")}
-        </button>
       </div>
     </Sheet>
   );

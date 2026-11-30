@@ -64,8 +64,9 @@ function useThemeAndLang() {
  * until the page is tall enough).
  */
 function useScrollMemory() {
-  const { key, hash } = useLocation();
+  const { key, hash, state } = useLocation();
   const navType = useNavigationType();
+  const keepScroll = !!(state as { keepScroll?: boolean } | null)?.keepScroll;
 
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -99,14 +100,14 @@ function useScrollMemory() {
         else timer = setTimeout(restore, 50);
       };
       restore();
-    } else if (!hash && !isInitial) window.scrollTo(0, 0);
+    } else if (!hash && !isInitial && !keepScroll) window.scrollTo(0, 0);
     window.addEventListener("scroll", save, { passive: true });
     return () => {
       clearTimeout(timer);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", save);
     };
-  }, [key, hash, navType]);
+  }, [key, hash, navType, keepScroll]);
 }
 
 export default function App() {

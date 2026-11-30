@@ -1,16 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Bookmark, BookOpen, Copy, Image, Link2, MoreHorizontal, NotebookPen, Play } from "lucide-react";
-import { IconButton, ICON } from "@/components/ui/IconButton";
+import * as Popover from "@radix-ui/react-popover";
+import { Bookmark, BookOpen, ChevronDown, Copy, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
+import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
 import { playSurah } from "@/features/player/engine";
+import { useSettings } from "@/features/settings/store";
 import { useNumber } from "@/lib/format";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useReaderUi } from "./readerUi";
-
-/** Hover-capable pointer (mouse/trackpad): inline icons. Otherwise (phones, tablets): a "⋯" menu. */
-const HOVER = typeof window !== "undefined" ? matchMedia("(hover: hover) and (pointer: fine)") : ({ matches: true } as MediaQueryList);
 
 export interface AyahRef {
   surah: number;
@@ -18,18 +17,30 @@ export interface AyahRef {
   key: string;
   text: string;
   surahName: string;
+  /** First translation shown for this ayah, if any (for "copy with translation"). */
+  translation?: string;
 }
 
-export function useAyahActions(a: AyahRef) {
+interface Action {
+  id: string;
+  label: string;
+  icon: ComponentType<{ size?: number; strokeWidth?: number; className?: string; fill?: string; "aria-hidden"?: boolean }>;
+  active?: boolean;
+  run: () => void | Promise<void>;
+}
+
+/** The ayah actions, shared by the action sheet and the mushaf/word popovers. */
+export function useAyahActions(a: AyahRef): Action[] {
   const { t } = useTranslation();
   const { n } = useNumber();
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === a.key));
   const hasNote = useLibrary((s) => !!s.notes[a.key]);
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
+  const showTranslation = useSettings((s) => s.showTranslation && s.translations.length > 0);
   const ui = useReaderUi((s) => s.set);
   const url = `${location.origin}/surah/${a.surah}/${a.ayah}`;
 
-  return [
+  const actions: Action[] = [
     { id: "play", label: t("reader.playFrom"), icon: Play, run: () => void playSurah(a.surah, a.ayah) },
     {
       id: "bookmark",
@@ -38,107 +49,137 @@ export function useAyahActions(a: AyahRef) {
       active: bookmarked,
       run: () => {
         toggleBookmark(a.key);
-        toast(bookmarked ? t("reader.unbookmarked") : t("reader.bookmarked"));
+        // Saved → offer the list; removed → offer undo.
+        if (bookmarked) toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(a.key) } });
+        else toast(t("reader.bookmarked"), { action: { label: t("reader.viewSaved"), run: () => (location.href = "/library?tab=saved") } });
       },
     },
-    { id: "note", label: t("reader.note"), icon: NotebookPen, active: hasNote, run: () => ui({ noteKey: a.key }) },
-    {
-      id: "copy",
-      label: t("reader.copy"),
-      icon: Copy,
-      run: async () => {
-        await navigator.clipboard.writeText(`${a.text} [${a.surahName}: ${n(a.ayah)}]`);
-        toast(t("reader.copied"));
-      },
-    },
-    {
-      id: "share",
-      label: t("reader.share"),
-      icon: Link2,
-      run: async () => {
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: `${a.surahName}: ${a.ayah}`, url });
-          } catch {
-            /* cancelled */
-          }
-        } else {
-          await navigator.clipboard.writeText(url);
-          toast(t("hero.copied"));
-        }
-      },
-    },
-    { id: "image", label: t("reader.image"), icon: Image, run: () => ui({ imageKey: a.key }) },
-    { id: "tafsir", label: t("hero.tafsir"), icon: BookOpen, run: () => ui({ tafsirKey: a.key }) },
+    { id: "tafsir", label: t("hero.tafsir"), icon: BookOpen, run: () => ui({ tafsirRequest: a.key }) },
   ];
+  if (!showTranslation) actions.push({ id: "translation", label: t("reader.translationAction"), icon: Languages, run: () => ui({ settingsOpen: true }) });
+  actions.push(
+    { id: "share", label: t("reader.share"), icon: Link2, run: () => shareLink(url, `${a.surahName}: ${n(a.ayah)}`, t("hero.copied")) },
+    { id: "image", label: t("reader.image"), icon: Image, run: () => ui({ imageKey: a.key }) },
+    { id: "note", label: hasNote ? t("reader.editNote") : t("reader.note"), icon: NotebookPen, active: hasNote, run: () => ui({ noteKey: a.key }) },
+  );
+  return actions;
 }
 
-/**
- * Light placeholder rendered for every ayah: the full action set (8 buttons with tooltips)
- * mounts only for the ayah being hovered, focused or tapped. Keeps long surahs fast.
- */
-export function AyahActionsPlaceholder({ onActivate }: { onActivate: (how: "menu" | "focus") => void }) {
+async function shareLink(url: string, title: string, copiedLabel: string) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url });
+      return;
+    } catch {
+      return; // cancelled
+    }
+  }
+  await navigator.clipboard.writeText(url);
+  toast(copiedLabel);
+}
+
+/** "نسخ" with its three forms. */
+function CopyRow({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowClass: string }) {
   const { t } = useTranslation();
+  const { n } = useNumber();
+  const [open, setOpen] = useState(false);
+  const ref = `[${a.surahName}: ${n(a.ayah)}]`;
+  const copy = async (text: string) => {
+    await navigator.clipboard.writeText(text);
+    onDone();
+    toast(t("reader.copiedAyah"));
+  };
+  const sub = "flex min-h-11 w-full items-center ps-9 text-start text-[15px] text-muted hover:text-ink";
   return (
-    <div className="mt-3 flex h-10 items-center justify-end">
-      <button
-        type="button"
-        aria-label={t("reader.actions")}
-        title={t("reader.actions")}
-        className="inline-flex h-10 w-10 items-center justify-center text-muted hover:text-ink hoverable:sr-only hoverable:focus:not-sr-only"
-        onClick={() => onActivate("menu")}
-        onFocus={() => HOVER.matches && onActivate("focus")}
-      >
-        <MoreHorizontal {...ICON} />
+    <li>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={rowClass}>
+        <Copy size={20} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+        <span className="flex-1">{t("reader.copy")}</span>
+        <ChevronDown size={16} strokeWidth={1.6} className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
-    </div>
+      {open && (
+        <div className="border-b border-rule pb-1">
+          <button type="button" className={sub} onClick={() => void copy(a.text)}>
+            {t("reader.copyText")}
+          </button>
+          <button type="button" className={sub} onClick={() => void copy(`${a.text} ${ref}`)}>
+            {t("reader.copyWithRef")}
+          </button>
+          {a.translation && (
+            <button type="button" className={sub} onClick={() => void copy(`${a.text} ${ref}\n\n${a.translation}`)}>
+              {t("reader.copyWithTranslation")}
+            </button>
+          )}
+        </div>
+      )}
+    </li>
   );
 }
 
-/** Desktop: icons revealed on hover/focus. Mobile: one "more" menu. */
-export function AyahActions({ ayah, initial }: { ayah: AyahRef; initial?: "menu" | "focus" | null }) {
-  const { t } = useTranslation();
-  const actions = useAyahActions(ayah);
-  const rowRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (initial === "focus") rowRef.current?.querySelector<HTMLElement>("button")?.focus();
-  }, [initial]);
-  const isMobile = !HOVER.matches;
+export function AyahActionList({ a, onDone }: { a: AyahRef; onDone: () => void }) {
+  const actions = useAyahActions(a);
+  const row = "flex min-h-12 w-full items-center gap-3 border-b border-rule text-start text-[16px] hover:text-accent";
+  // Order: listen · save · tafsir · (translation) · copy · share · image · note
+  const first = ["play", "bookmark", "tafsir", "translation"];
+  const item = (x: Action) => (
+    <li key={x.id}>
+      <button
+        type="button"
+        onClick={() => {
+          onDone();
+          void x.run();
+        }}
+        className={`${row} ${x.active ? "text-accent" : ""}`}
+      >
+        <x.icon size={20} strokeWidth={1.6} aria-hidden={true} className="shrink-0" fill={x.id === "bookmark" && x.active ? "currentColor" : "none"} />
+        {x.label}
+      </button>
+    </li>
+  );
   return (
-    <div className="mt-3 flex h-10 items-center justify-end">
-      <div ref={rowRef} className="hidden items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 hoverable:flex">
-        {actions.map((a) => (
-          <IconButton key={a.id} label={a.label} onClick={a.run} aria-pressed={a.active} className={a.active ? "text-accent" : ""}>
-            <a.icon {...ICON} size={18} fill={a.id === "bookmark" && a.active ? "currentColor" : "none"} />
-          </IconButton>
-        ))}
-      </div>
-      <Dropdown.Root defaultOpen={initial === "menu" && isMobile}>
-        <Dropdown.Trigger asChild>
-          <IconButton label={t("reader.actions")} className="hoverable:hidden">
-            <MoreHorizontal {...ICON} />
-          </IconButton>
-        </Dropdown.Trigger>
-        <Dropdown.Portal>
-          <Dropdown.Content
-            align="end"
-            sideOffset={4}
-            collisionPadding={12}
-            className="surface z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-48 overflow-y-auto py-1"
-          >
-            {actions.map((a) => (
-              <Dropdown.Item
-                key={a.id}
-                onSelect={a.run}
-                className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 outline-none data-[highlighted]:text-accent ${a.active ? "text-accent" : "text-ink"}`}
-              >
-                <a.icon {...ICON} size={18} aria-hidden="true" />
-                {a.label}
-              </Dropdown.Item>
-            ))}
-          </Dropdown.Content>
-        </Dropdown.Portal>
-      </Dropdown.Root>
-    </div>
+    <ul>
+      {actions.filter((x) => first.includes(x.id)).map(item)}
+      <CopyRow a={a} onDone={onDone} rowClass={row} />
+      {actions.filter((x) => !first.includes(x.id)).map(item)}
+    </ul>
+  );
+}
+
+/** Ayah action sheet: bottom sheet on phones/touch/short screens, a popover anchored to the button on desktop. */
+export function AyahSheet({ resolve }: { resolve: (key: string) => AyahRef | null }) {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const sheet = useReaderUi((s) => s.sheet);
+  const set = useReaderUi((s) => s.set);
+  const asSheet = useMediaQuery("(max-width: 767px), (max-height: 520px), (pointer: coarse)");
+  const a = sheet ? resolve(sheet.key) : null;
+  const close = () => set({ sheet: null });
+  const title = a ? `${a.surahName} · ${t("reader.ayahN", { n: n(a.ayah) })}` : "";
+
+  if (asSheet || !sheet?.rect)
+    return (
+      <Sheet open={!!a} onOpenChange={(o) => !o && close()} variant="center" title={title}>
+        {a && <AyahActionList a={a} onDone={close} />}
+      </Sheet>
+    );
+
+  const virtualRef = { current: { getBoundingClientRect: () => sheet.rect! } };
+  return (
+    <Popover.Root open={!!a} onOpenChange={(o) => !o && close()}>
+      <Popover.Anchor virtualRef={virtualRef} />
+      <Popover.Portal>
+        <Popover.Content
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          collisionPadding={12}
+          aria-label={title}
+          className="surface z-50 max-h-[var(--radix-popover-content-available-height)] w-72 overflow-y-auto rounded-[8px] px-4 pt-3 pb-1"
+        >
+          <p className="pb-1 text-[13px] text-muted">{title}</p>
+          {a && <AyahActionList a={a} onDone={close} />}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

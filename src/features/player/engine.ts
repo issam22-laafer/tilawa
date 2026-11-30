@@ -166,6 +166,8 @@ function stopLoop() {
 
 function trackSegments() {
   if (!timestamps || getReciter(get().reciterId).engine !== "segments") return;
+  // Until the seek to the chosen ayah lands, currentTime is 0 and would read as ayah 1.
+  if (pendingSeekMs != null || audio.readyState < 1) return;
   const ms = audio.currentTime * 1000;
   const { repeat, repeatLeft, ayah: curAyah } = get();
 
