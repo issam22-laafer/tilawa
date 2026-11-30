@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchField } from "@/components/ui/SearchField";
 import { Sheet } from "@/components/ui/Sheet";
 import { Field, Slider, Switch, TextToggle } from "@/components/ui/Controls";
 import { useSettings, type DigitPref, type QuranFont, type Theme } from "@/features/settings/store";
@@ -40,13 +41,7 @@ export function TranslationPicker() {
 
   return (
     <div>
-      <input
-        className="field text-[15px]"
-        placeholder={t("reader.findTranslation")}
-        aria-label={t("reader.findTranslation")}
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-      />
+      <SearchField label={t("reader.findTranslation")} value={filter} onValueChange={setFilter} />
       <p className="mt-2 text-[13px] text-muted">{t("reader.translationLimit")}</p>
       <div className="mt-3">
         <p className="text-[13px] text-muted">{t("offline.downloadedTranslations")}</p>

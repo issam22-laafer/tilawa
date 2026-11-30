@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { SearchField } from "@/components/ui/SearchField";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
@@ -117,7 +118,7 @@ function MoreTranslations() {
         {t("offline.moreTranslations")}
       </button>
       <Sheet open={open} onOpenChange={setOpen} title={t("offline.moreTranslations")}>
-        <input className="field" data-autofocus placeholder={t("reader.findTranslation")} aria-label={t("reader.findTranslation")} value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <SearchField data-autofocus label={t("reader.findTranslation")} value={filter} onValueChange={setFilter} />
         {q.isPending && <div className="skeleton mt-4 h-24" />}
         {q.isError && <p className="mt-3 text-error">{t("common.loadError")}</p>}
         <ul className="mt-2">

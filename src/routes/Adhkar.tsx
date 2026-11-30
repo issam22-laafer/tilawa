@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { SearchField } from "@/components/ui/SearchField";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Fwd } from "@/components/ui/Fwd";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
@@ -54,14 +55,7 @@ export default function Adhkar() {
 
       <h2 className="mt-[88px] font-display text-[24px] font-bold">{t("adhkar.hisn")}</h2>
       <p className="mt-1 text-[14px] text-muted">{t("adhkar.hisnHint")}</p>
-      <input
-        type="search"
-        className="field mt-6 max-w-[520px] text-[16px]"
-        placeholder={t("adhkar.searchChapters")}
-        aria-label={t("adhkar.searchChapters")}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
+      <SearchField className="mt-6 max-w-[520px]" label={t("adhkar.searchChapters")} value={q} onValueChange={setQ} />
       <div className="mt-4">
         {hisn.isPending && <RowsSkeleton count={9} />}
         {hisn.isError && <LoadErrorOrOffline onRetry={() => hisn.refetch()} offlineKey="offline.hisnNotSaved" />}

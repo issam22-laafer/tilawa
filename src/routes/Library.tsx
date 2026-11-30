@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { SearchField } from "@/components/ui/SearchField";
 import * as Tabs from "@radix-ui/react-tabs";
 import { TAB } from "@/components/ui/tabStyle";
 import { TextToggle } from "@/components/ui/Controls";
@@ -117,14 +118,7 @@ function Notes() {
 
   return (
     <div className="py-4">
-      <input
-        type="search"
-        className="field max-w-[520px]"
-        placeholder={t("library.searchNotes")}
-        aria-label={t("library.searchNotes")}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
+      <SearchField className="max-w-[520px]" label={t("library.searchNotes")} value={q} onValueChange={setQ} />
       {list.length === 0 ? (
         <p className="py-8 text-muted">{t("library.noNotes")}</p>
       ) : (

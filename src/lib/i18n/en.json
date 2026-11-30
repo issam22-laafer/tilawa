@@ -146,7 +146,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "remove": "Remove",
-    "save": "Save"
+    "save": "Save",
+    "clear": "Clear"
   },
   "notFound": {
     "title": "Page not found",
@@ -502,7 +503,6 @@
     "listenNotSaved": "The reciter library needs a connection the first time. Downloaded recitations are in Settings → Offline."
   },
   "install": {
-    "why": "Install the app to open it on its own and use it offline: the whole Quran, prayer times and adhkar.",
     "ios": [
       "Open the site in Safari.",
       "Tap the Share button (a square with an arrow) at the bottom.",
@@ -541,6 +541,17 @@
       "Click the install icon at the right of the address bar (a small screen with an arrow).",
       "Or open the browser menu (⋮) and choose “Install app”.",
       "Confirm with “Install”."
-    ]
+    ],
+    "benefits": [
+      "Works offline: the whole Quran, prayer times and adhkar",
+      "Opens as its own app from your home screen, without the browser bar",
+      "No ads, no sign-up, about 5 MB"
+    ],
+    "confirm": "Install",
+    "later": "Not now",
+    "browserConfirms": "Your browser will ask you to confirm once more.",
+    "done": "App installed",
+    "howTo": "Your browser doesn't offer one-tap install. Here's how:",
+    "ok": "OK"
   }
 }

@@ -148,7 +148,8 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "remove": "Retirer",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "clear": "Effacer"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -511,7 +512,6 @@
     "listenNotSaved": "La bibliothèque des récitateurs nécessite une connexion la première fois. Les récitations téléchargées sont dans Réglages → Hors ligne."
   },
   "install": {
-    "why": "Installez l'application pour l'ouvrir à part et l'utiliser hors ligne : le Coran entier, les horaires de prière et les adhkar.",
     "ios": [
       "Ouvrez le site dans Safari.",
       "Touchez le bouton Partager (un carré avec une flèche) en bas.",
@@ -550,6 +550,17 @@
       "Cliquez sur l'icône d'installation à droite de la barre d'adresse (un petit écran avec une flèche).",
       "Ou ouvrez le menu du navigateur (⋮) et choisissez « Installer l'application ».",
       "Confirmez avec « Installer »."
-    ]
+    ],
+    "benefits": [
+      "Fonctionne hors ligne : le Coran entier, les horaires de prière et les adhkar",
+      "S'ouvre comme une application depuis l'écran d'accueil, sans barre du navigateur",
+      "Sans publicité ni inscription, environ 5 Mo"
+    ],
+    "confirm": "Installer",
+    "later": "Plus tard",
+    "browserConfirms": "Votre navigateur vous demandera une dernière confirmation.",
+    "done": "Application installée",
+    "howTo": "Votre navigateur ne propose pas l'installation en un geste. Voici comment :",
+    "ok": "D'accord"
   }
 }

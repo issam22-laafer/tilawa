@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchField, keepOpenWhileClearing } from "@/components/ui/SearchField";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useUi } from "@/components/ui/uiStore";
@@ -73,6 +74,7 @@ export function CityDialog() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/20" />
         <Dialog.Content
+          onEscapeKeyDown={keepOpenWhileClearing}
           aria-describedby={undefined}
           className="surface fixed inset-x-4 top-[10vh] z-50 mx-auto max-h-[75vh] max-w-[480px] overflow-y-auto p-6"
         >
@@ -84,20 +86,19 @@ export function CityDialog() {
               </IconButton>
             </Dialog.Close>
           </div>
-          <input
+          <SearchField
             autoFocus
-            className="field mt-4 text-[17px]"
+            size="lg"
+            className="mt-4"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onValueChange={setQ}
             onKeyDown={(e) => {
               if (e.key === "Enter" && rows[0]) {
                 e.preventDefault();
                 choose(rows[0].place);
               }
             }}
-            enterKeyHint="search"
-            placeholder={t("prayer.cityPlaceholder")}
-            aria-label={t("prayer.cityPlaceholder")}
+            label={t("prayer.cityPlaceholder")}
           />
           <div className="mt-2 min-h-6 text-[13px] text-muted" aria-live="polite">
             {searching && online && remote.isFetching && t("prayer.searching")}

@@ -165,7 +165,7 @@ export default function Settings() {
         <Section id="app" title={t("pwa.section")}>
           <div className="py-4 text-[15px] leading-[1.8]">
             {installed ? <p className="text-muted">{t("pwa.installed")}</p> : <InstallLink />}
-            {!installed && <p className="mt-1 text-[13px] text-muted">{t("install.why")}</p>}
+            {!installed && <p className="mt-1 text-[13px] text-muted">{(t("install.benefits", { returnObjects: true }) as string[])[0]}</p>}
           </div>
         </Section>
 

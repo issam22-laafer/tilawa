@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { SearchField } from "@/components/ui/SearchField";
 import * as Tabs from "@radix-ui/react-tabs";
 import { TextToggle } from "@/components/ui/Controls";
 import { TAB } from "@/components/ui/tabStyle";
@@ -113,14 +114,7 @@ export default function QuranIndex() {
       <h1 className="font-display text-[26px] font-bold">{t("quran.title")}</h1>
 
       <div className="mt-8 max-w-[560px]">
-        <input
-          type="search"
-          className="field text-[17px]"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={mode === "text" ? t("quran.searchText") : t("quran.searchSurah")}
-          aria-label={mode === "text" ? t("quran.searchText") : t("quran.searchSurah")}
-        />
+        <SearchField size="lg" value={q} onValueChange={setQ} label={mode === "text" ? t("quran.searchText") : t("quran.searchSurah")} />
         <TextToggle
           className="mt-3 text-[14px]"
           label={t("quran.searchMode")}

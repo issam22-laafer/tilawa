@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { SearchField } from "@/components/ui/SearchField";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Select } from "@/components/ui/Controls";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
@@ -42,14 +43,7 @@ export default function Listen() {
       <p className="mt-1 text-[14px] text-muted">{t("listen.intro")}</p>
 
       <div className="mt-8 grid max-w-[760px] gap-6 sm:grid-cols-[1fr_240px]">
-        <input
-          type="search"
-          className="field text-[16px]"
-          placeholder={t("player.searchReciter")}
-          aria-label={t("player.searchReciter")}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
+        <SearchField label={t("player.searchReciter")} value={q} onValueChange={setQ} />
         <Select<number>
           label={t("listen.rewaya")}
           value={rewaya}

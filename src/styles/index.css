@@ -184,6 +184,19 @@
     border-bottom-color: var(--accent);
   }
 
+  /* Search inputs use our own icon and clear button (SearchField); hide the browser's versions. */
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration,
+  .search-input::-webkit-search-results-button,
+  .search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+  .search-input::-ms-clear {
+    display: none;
+  }
+
   .quran-text {
     font-family: var(--font-quran);
     line-height: 2.1;

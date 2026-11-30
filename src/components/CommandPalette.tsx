@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { SearchField, keepOpenWhileClearing } from "@/components/ui/SearchField";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Search } from "lucide-react";
 import { useUi } from "@/components/ui/uiStore";
-import { ICON } from "@/components/ui/IconButton";
 import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
 import { useDebounced } from "@/lib/useDebounced";
 import { normalizeArabic } from "@/lib/arabic-normalize";
@@ -155,29 +154,27 @@ export function CommandPalette() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/20" />
         <Dialog.Content
+          onEscapeKeyDown={keepOpenWhileClearing}
           aria-describedby={undefined}
           className="surface fixed inset-x-4 top-[10vh] z-50 mx-auto flex max-h-[75vh] max-w-[560px] flex-col p-6"
         >
           <Dialog.Title className="sr-only">{t("nav.search")}</Dialog.Title>
-          <label className="flex items-center gap-3 border-b border-ink">
-            <Search {...ICON} className="shrink-0 text-muted" aria-hidden="true" />
-            <input
-              autoFocus
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setActive(0);
-              }}
-              onKeyDown={onKeyDown}
-              placeholder={t("palette.placeholder")}
-              aria-label={t("nav.search")}
-              role="combobox"
-              aria-expanded="true"
-              aria-controls="palette-list"
-              aria-activedescendant={items[active] ? `pi-${items[active].id}` : undefined}
-              className="w-full bg-transparent py-3 text-[17px] text-ink outline-none"
-            />
-          </label>
+          <SearchField
+            autoFocus
+            size="lg"
+            value={q}
+            onValueChange={(v) => {
+              setQ(v);
+              setActive(0);
+            }}
+            onKeyDown={onKeyDown}
+            label={t("nav.search")}
+            placeholder={t("palette.placeholder")}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+            aria-activedescendant={items[active] ? `pi-${items[active].id}` : undefined}
+          />
           <ul id="palette-list" role="listbox" className="-mx-2 mt-3 overflow-y-auto">
             {items.length === 0 && <li className="px-2 py-4 text-muted">{t("palette.noResults")}</li>}
             {items.map((it, i) => {

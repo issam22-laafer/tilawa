@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
+import { Check } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
+import { toast } from "@/components/ui/Toast";
 import { promptInstall, usePwa } from "./pwa";
 import { useNumber } from "@/lib/format";
 
@@ -23,14 +26,9 @@ function detectPlatform(): Platform {
 
 const useInstallDialog = create<{ open: boolean; set: (o: boolean) => void }>()((set) => ({ open: false, set: (open) => set({ open }) }));
 
-/** One action everywhere: the native prompt when the browser offers it, otherwise clear steps. */
+/** Every install button opens the site's own dialog first; the browser's confirmation comes after "Install". */
 export function startInstall() {
-  if (usePwa.getState().installEvent) void promptInstall();
-  else useInstallDialog.getState().set(true);
-}
-
-export function useCanShowInstall() {
-  return usePwa((s) => !s.installed);
+  useInstallDialog.getState().set(true);
 }
 
 export function InstallDialog() {
@@ -39,25 +37,67 @@ export function InstallDialog() {
   const open = useInstallDialog((s) => s.open);
   const set = useInstallDialog((s) => s.set);
   const canPrompt = usePwa((s) => !!s.installEvent);
+  const [busy, setBusy] = useState(false);
   if (!open) return null;
-  const platform = detectPlatform();
-  const steps = (t(`install.${platform}`, { returnObjects: true }) as string[]) ?? [];
+  const steps = canPrompt ? [] : ((t(`install.${detectPlatform()}`, { returnObjects: true }) as string[]) ?? []);
+  const benefits = t("install.benefits", { returnObjects: true }) as string[];
+
+  async function install() {
+    setBusy(true);
+    await promptInstall();
+    setBusy(false);
+    set(false);
+    if (usePwa.getState().installed) toast(t("install.done"));
+  }
 
   return (
     <Sheet open={open} onOpenChange={set} variant="center" title={t("pwa.install")}>
-      <p className="leading-[1.8] text-muted">{t("install.why")}</p>
-      <ol className="mt-5 space-y-3">
-        {steps.map((s, i) => (
-          <li key={i} className="flex gap-3 leading-[1.8]">
-            <span className="w-5 shrink-0 text-accent tabular-nums">{n(i + 1)}.</span>
-            <span>{s}</span>
+      <div className="flex items-center gap-4">
+        <img src="/icons/icon-192.png" alt="" width={56} height={56} className="h-14 w-14 rounded-[4px] border border-rule" />
+        <div>
+          <p className="font-display text-[24px] font-bold leading-tight">{t("site.name")}</p>
+          <p className="text-[13px] text-muted" dir="ltr">
+            {location.host}
+          </p>
+        </div>
+      </div>
+
+      <ul className="mt-6 space-y-2.5">
+        {benefits.map((b) => (
+          <li key={b} className="flex gap-3 leading-[1.7]">
+            <Check size={18} strokeWidth={1.6} className="mt-1 shrink-0 text-accent" aria-hidden="true" />
+            <span>{b}</span>
           </li>
         ))}
-      </ol>
-      {canPrompt && (
-        <button type="button" className="mt-6 rounded-[4px] bg-ink px-5 py-2 text-bg" onClick={() => void promptInstall().then(() => set(false))}>
-          {t("pwa.install")}
-        </button>
+      </ul>
+
+      {canPrompt ? (
+        <>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button type="button" className="rounded-[4px] bg-ink px-6 py-2.5 text-bg disabled:opacity-60" disabled={busy} onClick={() => void install()}>
+              {t("install.confirm")}
+            </button>
+            <button type="button" className="rounded-[4px] px-4 py-2.5 text-muted hover:text-ink" onClick={() => set(false)}>
+              {t("install.later")}
+            </button>
+          </div>
+          <p className="mt-3 text-[13px] text-muted">{t("install.browserConfirms")}</p>
+        </>
+      ) : (
+        <>
+          <p className="mt-6 border-t border-rule pt-5 text-[14px] text-muted">{t("install.howTo")}</p>
+          <ol className="mt-3 space-y-3">
+            {steps.map((s, i) => (
+              <li key={i} className="flex gap-3 leading-[1.8]">
+                <span className="w-5 shrink-0 text-accent tabular-nums">{n(i + 1)}.</span>
+                <span>{s}</span>
+              </li>
+            ))}
+          </ol>
+          <button type="button" className="mt-6 rounded-[4px] border border-rule px-5 py-2" onClick={() => set(false)}>
+            {t("install.ok")}
+          </button>
+        </>
       )}
     </Sheet>
   );

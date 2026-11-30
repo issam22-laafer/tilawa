@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchField } from "@/components/ui/SearchField";
 import { Star } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { IconButton } from "@/components/ui/IconButton";
@@ -111,14 +112,7 @@ export function ReciterPicker() {
 
   return (
     <Sheet open={open} onOpenChange={(o) => set({ pickerOpen: o })} title={t("player.chooseReciter")} variant="center">
-      <input
-        data-autofocus
-        className="field text-[16px]"
-        placeholder={t("player.searchReciter")}
-        aria-label={t("player.searchReciter")}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
+      <SearchField data-autofocus label={t("player.searchReciter")} value={q} onValueChange={setQ} />
 
       {!nq && (
         <>

@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconButton, ICON } from "./IconButton";
+import { keepOpenWhileClearing } from "./SearchField";
 
 interface Props {
   open: boolean;
@@ -30,6 +31,7 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
         <Dialog.Content
           aria-describedby={undefined}
           tabIndex={-1}
+          onEscapeKeyDown={keepOpenWhileClearing}
           // Focus a marked field, else the sheet itself — never the close button (its tooltip would pop open).
           onOpenAutoFocus={(e) => {
             e.preventDefault();

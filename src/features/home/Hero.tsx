@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Search } from "lucide-react";
 import heroKeys from "@/data/hero-ayah-keys.json";
 import { useChapters, useVerse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
@@ -99,7 +100,7 @@ export function Hero() {
         {/* A button, not a read-only input: tapping it on phones must not flash the keyboard twice. */}
         <button
           type="button"
-          className="field cursor-text text-center text-[16px] text-faint"
+          className="flex w-full cursor-text items-center gap-3 border-b border-ink py-2.5 text-[16px] text-faint transition-colors hover:border-accent focus-visible:border-accent"
           onClick={() => openPalette()}
           onKeyDown={(e) => {
             if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) {
@@ -108,7 +109,10 @@ export function Hero() {
             }
           }}
         >
-          {t("hero.search")}
+          <Search size={18} strokeWidth={1.6} className="shrink-0 text-muted" aria-hidden="true" />
+          <span className="flex-1 text-center">{t("hero.search")}</span>
+          {/* balances the icon so the placeholder stays centred */}
+          <span className="w-[18px] shrink-0" aria-hidden="true" />
         </button>
       </div>
     </section>
