@@ -5,47 +5,10 @@ import { useSettings } from "@/features/settings/store";
 import { useLocation } from "@/features/prayer/locationStore";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
 import { LocationPrompt } from "@/features/home/PrayerRow";
-import { dateInZone, hijriDate, SIX, useCalendar, type CalendarDay } from "@/lib/api/prayer";
+import { dateInZone, hijriDate, SIX, useCalendar } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
-import { APP_NAME, APP_SLUG } from "@/config/app";
-
-function download(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** iCalendar with IANA TZIDs (understood by Google, Apple and Outlook calendars). */
-function toIcs(days: CalendarDay[], tz: string, place: string, names: Record<string, string>): string {
-  const five = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  const esc = (s: string) => s.replace(/[\\,;]/g, (m) => `\\${m}`);
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${APP_NAME.latin}//Prayer times//AR`, "CALSCALE:GREGORIAN"];
-  for (const d of days) {
-    const [dd, mm, yyyy] = d.date.gregorian.date.split("-");
-    for (const k of five) {
-      const [h, m] = d.timings[k].split(":");
-      const start = `${yyyy}${mm}${dd}T${h}${m}00`;
-      const endMin = Number(h) * 60 + Number(m) + 15;
-      const end = `${yyyy}${mm}${dd}T${String(Math.floor(endMin / 60) % 24).padStart(2, "0")}${String(endMin % 60).padStart(2, "0")}00`;
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:${yyyy}${mm}${dd}-${k}@${APP_SLUG}`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART;TZID=${tz}:${start}`,
-        `DTEND;TZID=${tz}:${end}`,
-        `SUMMARY:${esc(names[k])}`,
-        `LOCATION:${esc(place)}`,
-        "END:VEVENT",
-      );
-    }
-  }
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
-}
+import { APP_SLUG } from "@/config/app";
+import { buildIcs, downloadFile as download } from "@/lib/prayer/ics";
 
 export default function PrayerCalendar() {
   const { t } = useTranslation();
@@ -105,7 +68,17 @@ export default function PrayerCalendar() {
             className="link"
             disabled={!q.data}
             onClick={() =>
-              download(`${APP_SLUG}-${ym.y}-${String(ym.m).padStart(2, "0")}.ics`, toIcs(q.data!, place.timezone, place.name, names), "text/calendar")
+              download(
+                `${APP_SLUG}-${ym.y}-${String(ym.m).padStart(2, "0")}.ics`,
+                buildIcs(
+                  q.data!.map((d) => {
+                    const [dd, mm, yy] = d.date.gregorian.date.split("-").map(Number);
+                    return { date: { y: yy, m: mm, d: dd }, timings: d.timings };
+                  }),
+                  { tz: place.timezone, place: place.name, names },
+                ),
+                "text/calendar",
+              )
             }
           >
             {t("prayer.exportIcs")}

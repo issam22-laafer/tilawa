@@ -86,7 +86,8 @@
     "exportCsv": "Export CSV",
     "day": "Day",
     "hijri": "Hijri",
-    "asrMethod": "Asr method"
+    "asrMethod": "Asr method",
+    "offlineCities": "Offline: searching the saved city list only."
   },
   "home": {
     "continueLabel": "Continue where you left off",
@@ -167,7 +168,7 @@
     "srcAdhan": "Adhan audio (public domain)"
   },
   "adhan": {
-    "onlyWhileOpen": "Note: adhan and reminders only work while the site or app is open — there is no server to send alerts.",
+    "onlyWhileOpen": "The adhan sound plays while the app is open. For reminders at all times, add the prayer times to your phone's calendar.",
     "sound": "Adhan sound",
     "sound1": "Short adhan",
     "sound2": "Full adhan",
@@ -180,7 +181,15 @@
     "notificationsBlocked": "Notifications are blocked for this site. Allow them in your browser settings.",
     "allowNotifications": "Allow notifications",
     "timeFor": "Time for {{name}}",
-    "reminder": "{{name}} in {{n}} minutes"
+    "reminder": "{{name}} in {{n}} minutes",
+    "calendarTitle": "Add prayer times to your calendar",
+    "calendarHint": "A calendar file for 30 days with an alarm at each prayer. Your phone's calendar alerts you even when the app is closed and offline.",
+    "calendarAlarm": "Alert",
+    "atTime": "At the time",
+    "minutesBefore": "{{n}} min before",
+    "calendarExport": "Download calendar file (30 days)",
+    "refreshTitle": "Update next month's prayer times",
+    "refreshBody": "Open the app and add the next 30 days of prayer times to your calendar."
   },
   "adhkar": {
     "morning": "Morning adhkar",

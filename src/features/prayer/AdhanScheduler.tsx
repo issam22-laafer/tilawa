@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toMinutes } from "@/lib/api/prayer";
 import { usePrayerDay } from "./usePrayerDay";
@@ -29,12 +29,36 @@ function notify(title: string, body: string) {
   }
 }
 
+/** Re-render on a Web Worker tick and whenever the tab becomes visible again. */
+function useReliableTick() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTick((n) => n + 1);
+    let worker: Worker | null = null;
+    try {
+      worker = new Worker(new URL("../../workers/clock.worker.ts", import.meta.url), { type: "module" });
+      worker.onmessage = bump;
+    } catch {
+      /* page timers in usePrayerDay remain as fallback */
+    }
+    const onVis = () => document.visibilityState === "visible" && bump();
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", bump);
+    return () => {
+      worker?.terminate();
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", bump);
+    };
+  }, []);
+}
+
 /**
- * No backend: while the site is open, check every 20s whether a prayer time (or the reminder
+ * No backend: while the site is open, check on a worker tick (and when the tab becomes visible) whether a prayer time (or the reminder
  * before it) has just been reached. Fired keys are persisted so a reload doesn't repeat them.
  */
 export function AdhanScheduler() {
   const { t } = useTranslation();
+  useReliableTick();
   const { place, q, nowMin, date } = usePrayerDay(20_000);
   const adhan = usePrayerSettings((s) => s.adhan);
 

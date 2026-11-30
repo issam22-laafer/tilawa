@@ -37,6 +37,6 @@ export async function clearAllData() {
   await clearIdb();
   if ("caches" in window) {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n === AUDIO_CACHE || n.startsWith("tilawa")).map((n) => caches.delete(n)));
+    await Promise.all(names.filter((n) => n === AUDIO_CACHE || ["data-v1", "api-v1"].includes(n) || n.startsWith("tilawa")).map((n) => caches.delete(n)));
   }
 }

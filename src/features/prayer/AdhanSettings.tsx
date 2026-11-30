@@ -3,7 +3,52 @@ import { useTranslation } from "react-i18next";
 import { Field, Switch, TextToggle } from "@/components/ui/Controls";
 import { useNumber } from "@/lib/format";
 import { FIVE, usePrayerSettings } from "./prayerStore";
+import { useLocation } from "./locationStore";
+import { useCalcParams } from "@/lib/api/prayer";
+import { computeTimings, dayInZone } from "@/lib/prayer/calc";
+import { buildIcs, downloadFile } from "@/lib/prayer/ics";
+import { APP_SLUG } from "@/config/app";
 import { playAdhan, stopAdhan } from "./AdhanScheduler";
+
+/** Export the next 30 days with alarms: the phone's calendar then reminds even when the app is closed. */
+function CalendarReminders() {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const place = useLocation((s) => s.current);
+  const c = useCalcParams(place);
+  const [before, setBefore] = useState(0);
+  if (!place) return null;
+  const names = Object.fromEntries(FIVE.map((k) => [k, t(`prayer.${k.toLowerCase()}`)]));
+  function exportIcs() {
+    const start = dayInZone(place!.timezone);
+    const base = Date.UTC(start.y, start.m - 1, start.d);
+    const days = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(base + i * 86_400_000);
+      const date = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+      return { date, timings: computeTimings(place!.lat, place!.lng, place!.timezone, date, { method: c.method, school: c.school, latitudeRule: c.latitudeRule, tune: c.tuneMap }) };
+    });
+    downloadFile(
+      `${APP_SLUG}-prayer-times-30d.ics`,
+      buildIcs(days, { tz: place!.timezone, place: place!.name, names, alarmMinutes: before, refreshReminder: { title: t("adhan.refreshTitle"), body: t("adhan.refreshBody") } }),
+      "text/calendar",
+    );
+  }
+  return (
+    <Field label={t("adhan.calendarTitle")}>
+      <p className="text-[14px] leading-[1.8] text-muted">{t("adhan.calendarHint")}</p>
+      <TextToggle<number>
+        className="mt-3 text-[14px]"
+        label={t("adhan.calendarAlarm")}
+        value={before}
+        onChange={setBefore}
+        options={[0, 5, 10, 15].map((v) => ({ value: v, label: v ? t("adhan.minutesBefore", { n: n(v) }) : t("adhan.atTime") }))}
+      />
+      <button type="button" className="link mt-3 text-[15px]" onClick={exportIcs}>
+        {t("adhan.calendarExport")}
+      </button>
+    </Field>
+  );
+}
 
 export function AdhanSettings() {
   const { t } = useTranslation();
@@ -63,6 +108,7 @@ export function AdhanSettings() {
           options={[0, 5, 10, 15, 30].map((v) => ({ value: v, label: v ? t("player.minutesShort", { n: n(v) }) : t("player.repeatOff") }))}
         />
       </Field>
+      <CalendarReminders />
       <div className="py-4 text-[14px]">
         {!supported && <p className="text-muted">{t("adhan.noNotifications")}</p>}
         {supported && perm === "granted" && <p className="text-muted">{t("adhan.notificationsOn")}</p>}

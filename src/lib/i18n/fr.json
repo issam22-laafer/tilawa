@@ -87,7 +87,8 @@
     "exportCsv": "Exporter en CSV",
     "day": "Jour",
     "hijri": "Hégire",
-    "asrMethod": "Méthode pour Asr"
+    "asrMethod": "Méthode pour Asr",
+    "offlineCities": "Hors ligne : recherche dans la liste des villes enregistrée uniquement."
   },
   "home": {
     "continueLabel": "Reprendre la lecture",
@@ -169,7 +170,7 @@
     "srcAdhan": "Audio de l'adhan (domaine public)"
   },
   "adhan": {
-    "onlyWhileOpen": "Attention : l'adhan et les rappels ne fonctionnent que lorsque le site ou l'application est ouvert — aucun serveur n'envoie d'alertes.",
+    "onlyWhileOpen": "Le son de l'adhan fonctionne quand l'application est ouverte. Pour des rappels permanents, ajoutez les horaires au calendrier de votre téléphone.",
     "sound": "Son de l'adhan",
     "sound1": "Adhan court",
     "sound2": "Adhan complet",
@@ -182,7 +183,15 @@
     "notificationsBlocked": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur.",
     "allowNotifications": "Autoriser les notifications",
     "timeFor": "C'est l'heure de {{name}}",
-    "reminder": "{{name}} dans {{n}} minutes"
+    "reminder": "{{name}} dans {{n}} minutes",
+    "calendarTitle": "Ajouter les horaires au calendrier",
+    "calendarHint": "Un fichier de calendrier sur 30 jours avec une alerte à chaque prière. Le calendrier du téléphone vous prévient même application fermée et hors ligne.",
+    "calendarAlarm": "Alerte",
+    "atTime": "À l'heure",
+    "minutesBefore": "{{n}} min avant",
+    "calendarExport": "Télécharger le fichier calendrier (30 jours)",
+    "refreshTitle": "Mettre à jour les horaires du mois prochain",
+    "refreshBody": "Ouvrez l'application et ajoutez les 30 prochains jours au calendrier."
   },
   "adhkar": {
     "morning": "Adhkar du matin",

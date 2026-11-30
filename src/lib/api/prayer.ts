@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { getJson } from "./http";
 import { methodForCountry, schoolForCountry } from "@/lib/prayer/methods";
+import { computeTimings } from "@/lib/prayer/calc";
 import type { Place } from "@/features/prayer/locationStore";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
 
@@ -53,35 +53,32 @@ export function useCalcParams(place: Place | null) {
   const t = s.tune;
   // Aladhan order: Imsak,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Sunset,Isha,Midnight
   const tune = [0, t.Fajr, t.Sunrise, t.Dhuhr, t.Asr, t.Maghrib, 0, t.Isha, 0].join(",");
-  return { method, school, tune, latitudeRule: s.latitudeRule, auto: s.method == null };
+  return { method, school, tune, tuneMap: t, latitudeRule: s.latitudeRule, auto: s.method == null };
 }
 
-function params(place: Place, c: ReturnType<typeof useCalcParams>) {
-  const qs = new URLSearchParams({
-    latitude: place.lat.toFixed(4),
-    longitude: place.lng.toFixed(4),
-    method: String(c.method),
-    school: String(c.school),
-    timezonestring: place.timezone,
-    tune: c.tune,
-  });
-  if (c.latitudeRule) qs.set("latitudeAdjustmentMethod", String(c.latitudeRule));
-  return qs;
-}
+const parseDay = (ddmmyyyy: string) => {
+  const [d, m, y] = ddmmyyyy.split("-").map(Number);
+  return { y, m, d };
+};
 
-const stripZone = (m: TimingsMap): TimingsMap =>
-  Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.slice(0, 5)])) as TimingsMap;
-
+/** Today's times, computed on the device (adhan-js) — no network, any date. */
 export function useTimings(place: Place | null, date: string | null) {
   const c = useCalcParams(place);
   return useQuery({
-    queryKey: ["timings", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, date],
+    queryKey: ["timings-local", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, date],
     enabled: !!place && !!date,
-    queryFn: ({ signal }) =>
-      getJson<{ data: Timings }>(`https://api.aladhan.com/v1/timings/${date}?${params(place!, c)}`, signal).then(
-        (d) => ({ ...d.data, timings: stripZone(d.data.timings) }),
-      ),
-    staleTime: 6 * 60 * 60 * 1000,
+    networkMode: "always",
+    queryFn: (): Timings => ({
+      timings: computeTimings(place!.lat, place!.lng, place!.timezone, parseDay(date!), {
+        method: c.method,
+        school: c.school,
+        latitudeRule: c.latitudeRule,
+        tune: c.tuneMap,
+      }),
+      date: { gregorian: { date: date! } },
+      meta: { timezone: place!.timezone, method: { id: c.method, name: String(c.method) } },
+    }),
+    staleTime: Infinity,
   });
 }
 
@@ -90,17 +87,31 @@ export interface CalendarDay {
   date: { gregorian: { date: string; day: string } };
 }
 
+/** A whole month, computed on the device. */
 export function useCalendar(place: Place | null, year: number, month: number) {
   const c = useCalcParams(place);
   return useQuery({
-    queryKey: ["calendar", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, year, month],
+    queryKey: ["calendar-local", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, year, month],
     enabled: !!place,
-    queryFn: ({ signal }) =>
-      getJson<{ data: CalendarDay[] }>(
-        `https://api.aladhan.com/v1/calendar/${year}/${month}?${params(place!, c)}`,
-        signal,
-      ).then((d) => d.data.map((x) => ({ ...x, timings: stripZone(x.timings) }))),
-    staleTime: 24 * 60 * 60 * 1000,
+    networkMode: "always",
+    queryFn: (): CalendarDay[] => {
+      const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      return Array.from({ length: days }, (_, i) => {
+        const d = i + 1;
+        const dd = String(d).padStart(2, "0");
+        const mm = String(month).padStart(2, "0");
+        return {
+          timings: computeTimings(place!.lat, place!.lng, place!.timezone, { y: year, m: month, d }, {
+            method: c.method,
+            school: c.school,
+            latitudeRule: c.latitudeRule,
+            tune: c.tuneMap,
+          }),
+          date: { gregorian: { date: `${dd}-${mm}-${year}`, day: dd } },
+        };
+      });
+    },
+    staleTime: Infinity,
   });
 }
 
@@ -124,7 +135,7 @@ export function nextPrayer(timings: TimingsMap, nowMin: number): NextPrayer {
 export function hijriDate(ddmmyyyy: string, offset: number, lang: string, digits: "arab" | "latn"): string {
   const [d, m, y] = ddmmyyyy.split("-").map(Number);
   const when = Date.UTC(y, m - 1, d) + offset * 86_400_000;
-  const locale = lang === "ar" ? "ar-SA" : lang === "fr" ? "fr" : "en";
+  const locale = lang === "ar" ? "ar-MA" : lang === "fr" ? "fr" : "en";
   try {
     return new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura`, {
       day: "numeric",

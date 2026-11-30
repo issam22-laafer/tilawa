@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "./locationStore";
 import { getJson } from "@/lib/api/http";
+import { cityName, countryName, nearestCity } from "@/lib/cities";
 
 type Status = "idle" | "locating" | "denied" | "unsupported";
 
@@ -28,12 +29,19 @@ export function useGeoLocate(lang: string) {
       async ({ coords }) => {
         const { latitude: lat, longitude: lng } = coords;
         let info: BdcResponse = {};
-        try {
-          info = await getJson<BdcResponse>(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=${lang}`,
-          );
-        } catch {
-          /* name is optional; coordinates are enough for timings */
+        // GPS works offline; the place name comes from BigDataCloud when online, else the nearest bundled city.
+        if (navigator.onLine)
+          try {
+            info = await getJson<BdcResponse>(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=${lang}`,
+            );
+          } catch {
+            /* fall through to the bundled list */
+          }
+        if (!info.city && !info.locality) {
+          const near = await nearestCity(lat, lng).catch(() => null);
+          if (near && near.km < 60)
+            info = { city: cityName(near.city, lang), countryCode: near.city.cc, countryName: countryName(near.city.cc, lang) };
         }
         if (useLocation.getState().revision !== startRevision) return setStatus("idle");
         useLocation.getState().setPlace({

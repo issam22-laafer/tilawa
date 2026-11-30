@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 /** Same cache name the service worker serves audio from (CacheFirst, with range support). */
-export const AUDIO_CACHE = "tilawa-audio";
+export const AUDIO_CACHE = "audio-v1";
 
 export interface DownloadEntry {
   url: string;

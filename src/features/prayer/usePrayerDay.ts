@@ -20,7 +20,9 @@ export function usePrayerDay(tickMs = 20_000) {
   const { digits, lang } = useNumber();
   const place = useLocation((s) => s.current);
   const hijriOffset = usePrayerSettings((s) => s.hijriOffset);
-  const now = useNow(tickMs);
+  useNow(tickMs);
+  // Recomputed on every render, so any re-render (worker tick, tab visible) sees the real time.
+  const now = new Date();
   const date = place ? dateInZone(place.timezone, now) : null;
   const q = useTimings(place, date);
   const nowMin = place ? minutesInZone(place.timezone, now) : 0;
