@@ -156,16 +156,19 @@
     "body": "{{name}} is a simple site to read and listen to the Quran, check prayer times and read adhkar. No sign-up, no ads.",
     "privacy": "All your data (saved ayahs, notes, settings, khatma plan) stays on this device. You can export or delete it in Settings.",
     "sources": "Data sources",
-    "srcQuran": "Mushaf text, translations, tafsir and synced recitations",
-    "srcAlquran": "Quran text search and Tafsir al-Jalalayn",
+    "srcQuran": "Mushaf text (Uthmani script, Hafs) bundled in the app, plus translations, tafsir and synced recitations",
+    "srcAlquran": "Diacritic-free text for search, Tafsir al-Jalalayn and downloadable translations",
     "srcMp3": "Reciter library and full-surah recitations",
     "srcEveryayah": "Ayah-by-ayah recitations for some reciters",
-    "srcAladhan": "Prayer time calculation",
+    "srcAladhan": "Reference used to verify times (Morocco method 21)",
     "srcGeo": "City search",
     "srcReverse": "Place names from coordinates",
     "srcHisn": "Hisn al-Muslim adhkar",
     "srcAdhkar": "Morning and evening adhkar with sources",
-    "srcAdhan": "Adhan audio (public domain)"
+    "srcAdhan": "Adhan audio (public domain)",
+    "srcAdhanJs": "Prayer time calculation on the device",
+    "srcCities": "Bundled city list for offline search",
+    "srcWikidata": "Arabic city names"
   },
   "adhan": {
     "onlyWhileOpen": "The adhan sound plays while the app is open. For reminders at all times, add the prayer times to your phone's calendar.",
@@ -493,6 +496,9 @@
     "downloadedTranslations": "Downloaded translations (offline)",
     "onlineTranslations": "Translations that need a connection",
     "tafsirMissing": "This tafsir isn't downloaded.",
-    "tafsirOnline": "It's available when you're online."
+    "tafsirOnline": "It's available when you're online.",
+    "notSaved": "This isn't saved on your device yet. Open it once while online to keep it available.",
+    "hisnNotSaved": "This chapter isn't saved yet. Open it once while online to keep it offline. Morning and evening adhkar are always available.",
+    "listenNotSaved": "The reciter library needs a connection the first time. Downloaded recitations are in Settings → Offline."
   }
 }

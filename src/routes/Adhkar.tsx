@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Fwd } from "@/components/ui/Fwd";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { CORE, bundledCategory, useHisnChapters } from "@/features/adhkar/data";
@@ -63,14 +64,7 @@ export default function Adhkar() {
       />
       <div className="mt-4">
         {hisn.isPending && <RowsSkeleton count={9} />}
-        {hisn.isError && (
-          <p className="py-6 text-error">
-            {t("common.loadError")}{" "}
-            <button type="button" className="link" onClick={() => hisn.refetch()}>
-              {t("common.retry")}
-            </button>
-          </p>
-        )}
+        {hisn.isError && <LoadErrorOrOffline onRetry={() => hisn.refetch()} offlineKey="offline.hisnNotSaved" />}
         <ul className={ROWS_GRID}>
           {chapters.map((c) => (
             <li key={c.ID}>

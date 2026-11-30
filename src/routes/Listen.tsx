@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Select } from "@/components/ui/Controls";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { useMp3Reciters, useRiwayat } from "@/lib/api/mp3quran";
@@ -76,14 +77,7 @@ export default function Listen() {
 
       <div className="mt-6">
         {reciters.isPending && <RowsSkeleton count={12} />}
-        {reciters.isError && (
-          <p className="py-6 text-error">
-            {t("common.loadError")}{" "}
-            <button type="button" className="link" onClick={() => reciters.refetch()}>
-              {t("common.retry")}
-            </button>
-          </p>
-        )}
+        {reciters.isError && <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />}
         {reciters.data && list.length === 0 && <p className="py-6 text-muted">{t("palette.noResults")}</p>}
         <ul className={ROWS_GRID}>
           {list.map((r) => (

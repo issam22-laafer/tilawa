@@ -42,6 +42,8 @@ function Overlays() {
   // ⌘K / Ctrl+K anywhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Start loading the palette as soon as Ctrl/⌘ goes down, before "K" arrives.
+      if (e.key === "Control" || e.key === "Meta") void import("@/components/CommandPalette");
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         openPalette();

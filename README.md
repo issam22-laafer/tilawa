@@ -1,4 +1,6 @@
-# تلاوة · Tilawa
+# Quran & prayer times PWA
+
+> The product name lives in `src/config/app.json` (with `SITE_URL`); `npm run assets` rebuilds icons, OG image and screenshots from it.
 
 Read and listen to the Quran, prayer times, adhkar. Arabic-first (RTL), with English and French.
 No backend, no account: everything personal is stored on the device.
@@ -12,7 +14,45 @@ npm install
 npm run dev        # http://localhost:5173
 npm run typecheck
 npm run build      # outputs dist/ (incl. service worker)
+
+# one-off data builds (output is committed; the app never needs these sources at runtime)
+npm run build:quran    # public/data: chapters, juz, 114 surahs, search text — validates 6236 ayahs
+npm run build:cities   # public/data/cities.json (GeoNames + Wikidata Arabic names)
+npm run check:morocco  # on-device times vs Aladhan method 21, ±1 min, 5 cities × 30 days
+npm run assets -- --screenshots http://localhost:4173/   # icons, OG image, manifest screenshots
 ```
+
+## Offline
+
+After one visit (or installing), this works with no connection:
+
+| | How |
+|---|---|
+| App shell, all pages, fonts, icons | precached by `src/sw.ts` (Workbox, `injectManifest`) |
+| Whole Quran, surah/juz lists, Basmala rules | `public/data/quran/*.json`, precached |
+| Quran text search | Web Worker over `public/data/search/quran-clean.json` |
+| Prayer times (any day/month), Hijri, Qibla | computed on the device (adhan-js, `Intl` islamic-umalqura, great-circle bearing) |
+| City search, naming a GPS fix | bundled `cities.json` (lazy, cached); Open-Meteo/BigDataCloud only add to it online |
+| Adhkar, tasbih, bookmarks, notes, khatma, settings | bundled JSON + localStorage/IndexedDB |
+| Adhan while the app is open; reminders when closed | bundled short adhan; 30-day `.ics` with alarms for the phone calendar |
+| Translations, Tafsir al-Muyassar | Settings → Offline (alquran.cloud editions → IndexedDB) |
+| Recitations | Settings → Offline / reader / reciter page (Cache Storage `audio-v1`, Range requests) |
+
+Precache ≈ 4.4 MB (≈ 193 entries): app JS/CSS, Arabic + Latin font subsets, icons, Quran data
+(1.6 MB), search text (0.75 MB), short adhan. Screenshots, the cities list and the full adhan load on demand.
+
+Caching: `data-v1` CacheFirst (on-demand `/data`), `api-v1` StaleWhileRevalidate (tafsir, translations,
+word meanings, timings, catalogues; 200 entries / 60 days), NetworkOnly for Open-Meteo, BigDataCloud
+and Aladhan, `audio-v1` CacheFirst for downloads only. Updates never auto-reload: a "new version"
+line appears and reloads when tapped.
+
+Audio hosts checked for CORS (needed to store full, range-servable responses):
+download.quranicaudio.com ✓, everyayah.com ✓, cdn.mp3quran.net ✓ — **cdn.islamic.network ✗**, so
+those reciters stream online only. Downloads use plain `fetch` with progress/cancel/retry; the
+Background Fetch API is not used.
+
+Web push and scheduled notifications need a server, so the adhan plays only while the app is open
+(checked on a Web Worker tick and on tab visibility); the `.ics` export gives system reminders.
 
 ## Stack
 
@@ -34,11 +74,12 @@ src/
 
 | Source | Used for |
 |---|---|
-| api.quran.com v4 | surah list, Uthmani text with words, translations, tafsir, timed recitations |
-| api.alquran.cloud | text search, Tafsir al-Jalalayn |
+| api.quran.com v4 | bundled Uthmani text (build time), translations, tafsir, word meanings, timed recitations |
+| api.alquran.cloud | search text (build time), Tafsir al-Jalalayn, downloadable translations/Muyassar |
 | mp3quran.net | reciter library, full-surah audio |
 | cdn.islamic.network, everyayah.com | per-ayah audio for some reciters |
-| api.aladhan.com | prayer times, monthly calendar (method chosen by country) |
+| adhan-js (MIT) | on-device prayer times (Aladhan method ids; Morocco verified against method 21) |
+| GeoNames (CC BY 4.0), Wikidata (CC0) | bundled city list and Arabic city names |
 | Open-Meteo geocoding, BigDataCloud | city search, place name from GPS |
 | hisnmuslim.com API | Hisn al-Muslim chapters |
 

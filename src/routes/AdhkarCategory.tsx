@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Check } from "lucide-react";
 import NotFound from "./NotFound";
 import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/adhkar/data";
@@ -113,14 +114,7 @@ export default function AdhkarCategory() {
           ))}
         </div>
       )}
-      {hisn.isError && !cat && (
-        <p className="mt-8 text-error">
-          {t("common.loadError")}{" "}
-          <button type="button" className="link" onClick={() => hisn.refetch()}>
-            {t("common.retry")}
-          </button>
-        </p>
-      )}
+      {hisn.isError && !cat && <LoadErrorOrOffline onRetry={() => hisn.refetch()} offlineKey="offline.hisnNotSaved" />}
 
       {cat && (
         <div className="mt-6">

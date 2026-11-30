@@ -158,16 +158,19 @@
     "body": "{{name}} est un site simple pour lire et écouter le Coran, consulter les horaires de prière et lire les adhkar. Sans inscription, sans publicité.",
     "privacy": "Toutes vos données (versets enregistrés, notes, réglages, plan de khatma) restent sur cet appareil. Vous pouvez les exporter ou les effacer dans Réglages.",
     "sources": "Sources des données",
-    "srcQuran": "Texte du mushaf, traductions, tafsir et récitations synchronisées",
-    "srcAlquran": "Recherche dans le texte et Tafsir al-Jalalayn",
+    "srcQuran": "Texte du mushaf (graphie uthmani, Hafs) inclus dans l'application, traductions, tafsir et récitations synchronisées",
+    "srcAlquran": "Texte sans voyelles pour la recherche, Tafsir al-Jalalayn et traductions téléchargeables",
     "srcMp3": "Bibliothèque de récitateurs et sourates complètes",
     "srcEveryayah": "Récitations verset par verset pour certains récitateurs",
-    "srcAladhan": "Calcul des horaires de prière",
+    "srcAladhan": "Référence de vérification des horaires (méthode Maroc 21)",
     "srcGeo": "Recherche de villes",
     "srcReverse": "Nom du lieu à partir des coordonnées",
     "srcHisn": "Adhkar de Hisn al-Muslim",
     "srcAdhkar": "Adhkar du matin et du soir avec leurs sources",
-    "srcAdhan": "Audio de l'adhan (domaine public)"
+    "srcAdhan": "Audio de l'adhan (domaine public)",
+    "srcAdhanJs": "Calcul des horaires de prière sur l'appareil",
+    "srcCities": "Liste de villes incluse pour la recherche hors ligne",
+    "srcWikidata": "Noms arabes des villes"
   },
   "adhan": {
     "onlyWhileOpen": "Le son de l'adhan fonctionne quand l'application est ouverte. Pour des rappels permanents, ajoutez les horaires au calendrier de votre téléphone.",
@@ -502,6 +505,9 @@
     "downloadedTranslations": "Traductions téléchargées (hors ligne)",
     "onlineTranslations": "Traductions nécessitant une connexion",
     "tafsirMissing": "Ce tafsir n'est pas téléchargé.",
-    "tafsirOnline": "Il est disponible en ligne."
+    "tafsirOnline": "Il est disponible en ligne.",
+    "notSaved": "Ce contenu n'est pas encore enregistré sur votre appareil. Ouvrez-le une fois en ligne pour le garder disponible.",
+    "hisnNotSaved": "Ce chapitre n'est pas encore enregistré. Ouvrez-le une fois en ligne pour le garder hors ligne. Les adhkar du matin et du soir restent toujours disponibles.",
+    "listenNotSaved": "La bibliothèque des récitateurs nécessite une connexion la première fois. Les récitations téléchargées sont dans Réglages → Hors ligne."
   }
 }

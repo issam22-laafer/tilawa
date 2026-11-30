@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Check, Download, ListPlus, Pause, Play, Star, Trash2 } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton } from "@/components/ui/IconButton";
@@ -47,12 +48,9 @@ export default function ReciterPage() {
     );
   if (reciters.isError)
     return (
-      <p className="pt-[104px] text-error">
-        {t("common.loadError")}{" "}
-        <button type="button" className="link" onClick={() => reciters.refetch()}>
-          {t("common.retry")}
-        </button>
-      </p>
+      <div className="pt-[104px]">
+        <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />
+      </div>
     );
   const rec = reciters.data.find((r) => String(r.id) === id);
   if (!rec) return <NotFound />;

@@ -29,7 +29,9 @@ export function TranslationPicker() {
       });
   }, [q.data, filter, preferred]);
 
-  const downloaded = useDownloads((x) => Object.values(x.items).filter((i) => i.kind === "text" && i.id !== "text:ar.muyassar"));
+  // Select the stable items object, derive the list in a memo (a fresh array from the selector would loop).
+  const dlItems = useDownloads((x) => x.items);
+  const downloaded = useMemo(() => Object.values(dlItems).filter((i) => i.kind === "text" && i.id !== "text:ar.muyassar"), [dlItems]);
   const toggle = (id: number | string) =>
     set({
       translations: selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id].slice(-2),
