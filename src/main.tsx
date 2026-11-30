@@ -16,6 +16,9 @@ listenForInstall();
 // Routes render their own <meta name="description">; drop the static fallback used by non-JS crawlers.
 document.querySelector('meta[name="description"][data-static]')?.remove();
 
+// Bundled Quran data is already precached by the service worker; don't duplicate it in IndexedDB.
+const LOCAL_OR_CHEAP = new Set(["chapters", "juzs", "chapter-verses", "verse", "page-start", "quran-search", "geocode"]);
+
 // Query cache lives in IndexedDB so repeat visits are instant and work offline.
 const persister = createAsyncStoragePersister({
   storage: { getItem: get, setItem: set, removeItem: del },
@@ -31,10 +34,10 @@ void initI18n().then(() =>
       persistOptions={{
         persister,
         maxAge: 1000 * 60 * 60 * 24 * 30,
-        buster: "v3",
+        buster: "v4",
         // Search results and geocoding are cheap to refetch; keep the persisted cache for Quran data.
         dehydrateOptions: {
-          shouldDehydrateQuery: (q) => q.state.status === "success" && !["quran-search", "geocode", "chapter-verses-first"].includes(q.queryKey[0] as string),
+          shouldDehydrateQuery: (q) => q.state.status === "success" && !LOCAL_OR_CHEAP.has(q.queryKey[0] as string),
         },
       }}
     >

@@ -1,4 +1,5 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { loadChapters, loadJuzs, loadSurah, loadVerse, pageStartKey } from "@/lib/quran-local";
 import { getJson } from "./http";
 import type { TafsirId } from "@/features/settings/store";
 
@@ -53,82 +54,76 @@ export interface Verse {
   words: Word[];
 }
 
+/** Surah list — bundled, works offline. */
 export function useChapters() {
-  return useQuery({
-    queryKey: ["chapters"],
-    queryFn: ({ signal }) =>
-      getJson<{ chapters: Chapter[] }>(`${QURAN_COM}/chapters?language=ar`, signal).then((d) => d.chapters),
-    staleTime: FOREVER,
-    gcTime: FOREVER,
-  });
+  return useQuery({ queryKey: ["chapters"], queryFn: loadChapters, staleTime: FOREVER, gcTime: FOREVER });
 }
 
+/** Juz list — bundled, works offline. */
 export function useJuzs() {
-  return useQuery({
-    queryKey: ["juzs"],
-    queryFn: async ({ signal }) => {
-      const d = await getJson<{ juzs: Juz[] }>(`${QURAN_COM}/juzs`, signal);
-      // The API returns every juz twice — keep one per juz_number.
-      const byNumber = new Map<number, Juz>();
-      for (const j of d.juzs) if (!byNumber.has(j.juz_number)) byNumber.set(j.juz_number, j);
-      return [...byNumber.values()].sort((a, b) => a.juz_number - b.juz_number);
-    },
-    staleTime: FOREVER,
-    gcTime: FOREVER,
-  });
+  return useQuery({ queryKey: ["juzs"], queryFn: loadJuzs, staleTime: FOREVER, gcTime: FOREVER });
 }
 
+/** One ayah by key ("2:255") — bundled, works offline. */
 export function useVerse(key: string | null) {
   return useQuery({
     queryKey: ["verse", key],
     enabled: !!key,
-    queryFn: ({ signal }) =>
-      getJson<{ verse: VerseLite }>(`${QURAN_COM}/verses/by_key/${key}?fields=text_uthmani`, signal).then((d) => ({
-        ...d.verse,
-        text_uthmani: d.verse.text_uthmani.trim(),
-      })),
+    queryFn: async (): Promise<VerseLite> => {
+      const v = await loadVerse(key!);
+      if (!v) throw new Error(`no ayah ${key}`);
+      return { id: v.id, verse_key: v.verse_key, text_uthmani: v.text_uthmani };
+    },
     staleTime: FOREVER,
     gcTime: FOREVER,
   });
 }
 
-/**
- * Whole surah with words, page/juz numbers. Paged by 50 and cached forever (IndexedDB via the persister).
- * The first page is published under a side key as soon as it lands, so long surahs start rendering
- * before the remaining pages arrive.
- */
+/** Whole surah with words, pages, juz, sajdah — bundled and precached, so every surah opens offline. */
 export function useChapterVerses(chapter: number | null) {
-  const qc = useQueryClient();
-  const full = useQuery({
+  const q = useQuery({
     queryKey: ["chapter-verses", chapter],
     enabled: !!chapter,
-    queryFn: async ({ signal }) => {
-      const fields = "words=true&word_fields=text_uthmani,page_number,line_number&fields=text_uthmani&per_page=50";
-      const first = await getJson<{ verses: Verse[]; pagination: { total_pages: number } }>(
-        `${QURAN_COM}/verses/by_chapter/${chapter}?${fields}&page=1`,
-        signal,
-      );
-      qc.setQueryData(["chapter-verses-first", chapter], first.verses.map((v) => ({ ...v, text_uthmani: v.text_uthmani.trim() })));
-      const rest = await Promise.all(
-        Array.from({ length: first.pagination.total_pages - 1 }, (_, i) =>
-          getJson<{ verses: Verse[] }>(`${QURAN_COM}/verses/by_chapter/${chapter}?${fields}&page=${i + 2}`, signal),
-        ),
-      );
-      return [first, ...rest]
-        .flatMap((p) => p.verses)
-        .map((v) => ({ ...v, text_uthmani: v.text_uthmani.trim() }));
-    },
+    queryFn: () => loadSurah(chapter!),
     staleTime: FOREVER,
     gcTime: FOREVER,
   });
-  // Observer only: filled by setQueryData above; the queryFn just reads what's there.
-  const first = useQuery<Verse[] | null>({
-    queryKey: ["chapter-verses-first", chapter],
-    queryFn: () => qc.getQueryData<Verse[]>(["chapter-verses-first", chapter]) ?? null,
-    enabled: false,
+  return { ...q, partial: undefined as Verse[] | undefined };
+}
+
+export interface WordMeaning {
+  translation: string | null;
+  transliteration: string | null;
+}
+
+/**
+ * Word-by-word meanings (online extra, cached once fetched). Keyed "surah:ayah:position".
+ * Only requested when the reader needs them (word-by-word on, or a word was tapped).
+ */
+export function useWordMeanings(chapter: number | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["word-meanings", chapter],
+    enabled: !!chapter && enabled,
+    queryFn: async ({ signal }) => {
+      const fields = "words=true&word_fields=text_uthmani&fields=text_uthmani&per_page=50";
+      type R = { verses: { verse_key: string; words: (Word & { translation?: { text: string | null }; transliteration?: { text: string | null } })[] }[]; pagination: { total_pages: number } };
+      const first = await getJson<R>(`${QURAN_COM}/verses/by_chapter/${chapter}?${fields}&page=1`, signal);
+      const rest = await Promise.all(
+        Array.from({ length: first.pagination.total_pages - 1 }, (_, i) =>
+          getJson<R>(`${QURAN_COM}/verses/by_chapter/${chapter}?${fields}&page=${i + 2}`, signal),
+        ),
+      );
+      const map: Record<string, WordMeaning> = {};
+      for (const page of [first, ...rest])
+        for (const v of page.verses)
+          for (const w of v.words)
+            if (w.char_type_name === "word")
+              map[`${v.verse_key}:${w.position}`] = { translation: w.translation?.text ?? null, transliteration: w.transliteration?.text ?? null };
+      return map;
+    },
     staleTime: FOREVER,
+    gcTime: 7 * 24 * 60 * 60 * 1000,
   });
-  return { ...full, partial: full.data ? undefined : (first.data ?? undefined) };
 }
 
 /** Strip footnote markers and any HTML from translation text. */
@@ -220,37 +215,41 @@ export interface SearchMatch {
   ayah: number;
 }
 
+let worker: Worker | null = null;
+let seq = 0;
+/** Offline full-text search in a Web Worker over the bundled diacritic-free text. */
+function searchInWorker(q: string, limit = 300): Promise<{ count: number; matches: SearchMatch[] }> {
+  worker ??= new Worker(new URL("../../workers/search.worker.ts", import.meta.url), { type: "module" });
+  const id = ++seq;
+  return new Promise((resolve, reject) => {
+    const onMsg = (e: MessageEvent<{ id: number; count: number; matches: SearchMatch[]; error?: string }>) => {
+      if (e.data.id !== id) return;
+      worker!.removeEventListener("message", onMsg);
+      if (e.data.error) reject(new Error(e.data.error));
+      else resolve({ count: e.data.count, matches: e.data.matches });
+    };
+    worker!.addEventListener("message", onMsg);
+    worker!.postMessage({ id, q, limit });
+  });
+}
+
 export function useQuranSearch(q: string) {
   const term = q.trim();
   return useQuery({
     queryKey: ["quran-search", term],
     enabled: term.length >= 2,
-    queryFn: async ({ signal }) => {
-      const res = await fetch(`${ALQURAN}/search/${encodeURIComponent(term)}/all/quran-simple-clean`, { signal });
-      if (res.status === 404) return { count: 0, matches: [] as SearchMatch[] };
-      if (!res.ok) throw new Error(`search ${res.status}`);
-      const d = (await res.json()) as {
-        data: { count: number; matches: { text: string; numberInSurah: number; surah: { number: number } }[] };
-      };
-      return {
-        count: d.data.count,
-        matches: d.data.matches.map((m) => ({ text: m.text, surah: m.surah.number, ayah: m.numberInSurah })),
-      };
-    },
-    staleTime: 24 * 60 * 60 * 1000,
+    queryFn: () => searchInWorker(term),
+    staleTime: FOREVER,
+    networkMode: "always",
   });
 }
 
-/** First ayah on a mushaf page (for the khatma "continue" jump). */
+/** First ayah on a mushaf page (khatma "continue") — computed from bundled data. */
 export function usePageStart(page: number | null) {
   return useQuery({
     queryKey: ["page-start", page],
     enabled: !!page,
-    queryFn: ({ signal }) =>
-      getJson<{ verses: { verse_key: string }[] }>(
-        `${QURAN_COM}/verses/by_page/${page}?per_page=1&fields=text_uthmani`,
-        signal,
-      ).then((d) => d.verses[0].verse_key),
+    queryFn: () => pageStartKey(page!),
     staleTime: FOREVER,
     gcTime: FOREVER,
   });

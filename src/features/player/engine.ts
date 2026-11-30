@@ -1,6 +1,7 @@
 import { queryClient } from "@/lib/queryClient";
 import { getJson } from "@/lib/api/http";
 import { QURAN_COM, type Chapter } from "@/lib/api/quran";
+import { loadChapters } from "@/lib/quran-local";
 import i18n from "@/lib/i18n";
 import { toast } from "@/components/ui/Toast";
 import { usePlayer, type QueueItem } from "./store";
@@ -40,11 +41,9 @@ export function getReciter(id: string): Reciter {
   return CURATED.find((r) => r.id === id) ?? get().extraReciters[id] ?? CURATED[0];
 }
 
-async function chapters(): Promise<Chapter[]> {
-  return queryClient.ensureQueryData({
-    queryKey: ["chapters"],
-    queryFn: () => getJson<{ chapters: Chapter[] }>(`${QURAN_COM}/chapters?language=ar`).then((d) => d.chapters),
-  });
+/** Bundled chapter list (offline). */
+function chapters(): Promise<Chapter[]> {
+  return loadChapters();
 }
 
 async function globalAyah(surah: number, ayah: number): Promise<number> {

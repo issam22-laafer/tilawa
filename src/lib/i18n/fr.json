@@ -399,7 +399,9 @@
     "medium": "Moyen",
     "fast": "Rapide",
     "startScroll": "Lancer le défilement",
-    "stopScroll": "Arrêter le défilement"
+    "stopScroll": "Arrêter le défilement",
+    "loadingMeaning": "Chargement du sens…",
+    "meaningOffline": "Le sens des mots nécessite une connexion Internet."
   },
   "settings": {
     "general": "Général",

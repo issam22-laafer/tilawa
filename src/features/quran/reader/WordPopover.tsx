@@ -67,10 +67,12 @@ export function WordPopover({
                   {word.transliteration.text}
                 </p>
               )}
-              {word.translation?.text && (
+              {word.translation?.text ? (
                 <p className="mt-1 text-center text-[15px]" dir="ltr">
                   {word.translation.text}
                 </p>
+              ) : (
+                <p className="mt-1 text-center text-[13px] text-muted">{navigator.onLine ? t("reader.loadingMeaning") : t("reader.meaningOffline")}</p>
               )}
             </div>
           )}

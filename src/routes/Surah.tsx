@@ -11,7 +11,7 @@ import { QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
 import { useLibrary } from "@/features/library/store";
 import { usePlayer } from "@/features/player/store";
 import { playSurah, toggle } from "@/features/player/engine";
-import { useChapters, useChapterTranslations, useChapterVerses, useTranslationResources, useVerse } from "@/lib/api/quran";
+import { useChapters, useChapterTranslations, useChapterVerses, useTranslationResources, useVerse, useWordMeanings } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { AyahBlock } from "@/features/quran/reader/AyahBlock";
 import { MushafView } from "@/features/quran/reader/MushafView";
@@ -40,8 +40,23 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const chapters = useChapters();
   const chapter = chapters.data?.[surah - 1];
   const versesQuery = useChapterVerses(surah);
-  // Render the first page while the rest of a long surah is still loading.
-  const verses = { ...versesQuery, data: versesQuery.data ?? versesQuery.partial, isPending: versesQuery.isPending && !versesQuery.partial };
+  // Word meanings are an online extra: fetched only once word-by-word is on or a word is tapped.
+  const [wantMeanings, setWantMeanings] = useState(false);
+  const wordByWordOn = useSettings((x) => x.wordByWord);
+  const meanings = useWordMeanings(surah, wantMeanings || wordByWordOn);
+  const mergedVerses = useMemo(() => {
+    const base = versesQuery.data;
+    const m = meanings.data;
+    if (!base || !m) return base;
+    return base.map((v) => ({
+      ...v,
+      words: v.words.map((w) => {
+        const x = m[`${v.verse_key}:${w.position}`];
+        return x ? { ...w, translation: { text: x.translation }, transliteration: { text: x.transliteration } } : w;
+      }),
+    }));
+  }, [versesQuery.data, meanings.data]);
+  const verses = { ...versesQuery, data: mergedVerses };
   const s = useSettings();
   const trIds = s.showTranslation ? s.translations : [];
   const trQueries = useChapterTranslations(surah, trIds);
@@ -226,6 +241,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     if (!v) return;
     const wp = el.dataset.w ? Number(el.dataset.w) : null;
     if (s.readerMode === "ayah" && !wp) return;
+    if (wp) setWantMeanings(true);
     setWord({ verse: v, wordPos: wp, rect: el.getBoundingClientRect() });
   };
 
@@ -410,7 +426,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {chapter && (
         <>
           <WordPopover
-            target={word}
+            // Re-read the ayah so meanings that arrive after the tap show up in the open popover.
+            target={word && verses.data ? { ...word, verse: verses.data[word.verse.verse_number - 1] ?? word.verse } : word}
             onClose={() => setWord(null)}
             surah={surah}
             surahName={name}

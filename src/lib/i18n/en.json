@@ -390,7 +390,9 @@
     "medium": "Medium",
     "fast": "Fast",
     "startScroll": "Start scrolling",
-    "stopScroll": "Stop scrolling"
+    "stopScroll": "Stop scrolling",
+    "loadingMeaning": "Loading meaning…",
+    "meaningOffline": "Word meanings need an internet connection."
   },
   "settings": {
     "general": "General",

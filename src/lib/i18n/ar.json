@@ -425,7 +425,9 @@
     "medium": "متوسط",
     "fast": "سريع",
     "startScroll": "ابدأ التمرير",
-    "stopScroll": "أوقف التمرير"
+    "stopScroll": "أوقف التمرير",
+    "loadingMeaning": "جارٍ تحميل المعنى…",
+    "meaningOffline": "معاني الكلمات تحتاج اتصالاً بالإنترنت."
   },
   "settings": {
     "general": "عام",
