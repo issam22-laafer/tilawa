@@ -5,13 +5,14 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Search } from "lucide-react";
 import { useUi } from "@/components/ui/uiStore";
 import { ICON } from "@/components/ui/IconButton";
-import { useChapters, useJuzs } from "@/lib/api/quran";
+import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
+import { useDebounced } from "@/lib/useDebounced";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 
 interface Item {
   id: string;
-  group: "ayah" | "surahs" | "juzs" | "pages";
+  group: "ayah" | "surahs" | "juzs" | "text" | "pages";
   title: string;
   meta?: string;
   to: string;
@@ -26,11 +27,14 @@ export function CommandPalette() {
   const open = useUi((s) => s.paletteOpen);
   const initial = useUi((s) => s.paletteQuery);
   const setOpen = useUi((s) => s.setPaletteOpen);
-  const openPalette = useUi((s) => s.openPalette);
   const { data: chapters } = useChapters();
   const { data: juzs } = useJuzs();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  const dq = useDebounced(q, 350);
+  // Ayah text search only for real Arabic words (not numbers or references).
+  const textQuery = /[\u0621-\u064A]{3,}/.test(dq) ? dq.trim() : "";
+  const textSearch = useQuranSearch(open ? textQuery : "");
 
   useEffect(() => {
     if (open) {
@@ -39,17 +43,6 @@ export function CommandPalette() {
     }
   }, [open, initial]);
 
-  // ⌘K / Ctrl+K anywhere.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        openPalette();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openPalette]);
 
   const items = useMemo<Item[]>(() => {
     const raw = toLatinDigits(q.trim());
@@ -99,6 +92,26 @@ export function CommandPalette() {
       }
     }
 
+    if (textQuery && textSearch.data) {
+      for (const m of textSearch.data.matches.slice(0, 5)) {
+        const ch = chapters[m.surah - 1];
+        out.push({
+          id: `t-${m.surah}-${m.ayah}`,
+          group: "text",
+          title: m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text,
+          meta: `${ch?.name_arabic ?? m.surah} · ${n(m.ayah)}`,
+          to: `/surah/${m.surah}/${m.ayah}`,
+        });
+      }
+      if (textSearch.data.count > 5)
+        out.push({
+          id: "t-all",
+          group: "text",
+          title: t("palette.allResults", { n: n(textSearch.data.count) }),
+          to: `/quran?mode=text&q=${encodeURIComponent(textQuery)}`,
+        });
+    }
+
     const pages = [
       { to: "/quran", key: "nav.quran" },
       { to: "/prayer-times", key: "nav.prayer" },
@@ -106,6 +119,8 @@ export function CommandPalette() {
       { to: "/listen", key: "nav.listen" },
       { to: "/library", key: "nav.library" },
       { to: "/settings", key: "nav.settings" },
+      { to: "/tasbih", key: "tasbih.title" },
+      { to: "/prayer-times/qibla", key: "prayer.qibla" },
     ];
     for (const p of pages) {
       const label = t(p.key);
@@ -113,7 +128,7 @@ export function CommandPalette() {
         out.push({ id: `p-${p.to}`, group: "pages", title: label, to: p.to });
     }
     return out;
-  }, [q, chapters, juzs, t, n]);
+  }, [q, chapters, juzs, t, n, textQuery, textSearch.data]);
 
   function go(item: Item) {
     setOpen(false);
@@ -183,7 +198,14 @@ export function CommandPalette() {
                       i === active ? "text-accent" : "text-ink"
                     }`}
                   >
-                    <span className={it.group === "surahs" ? "font-display text-[20px] font-bold" : ""}>{it.title}</span>
+                    <span
+                      className={
+                        it.group === "surahs" ? "font-display text-[20px] font-bold" : it.group === "text" && it.id !== "t-all" ? "quran-text text-[18px] leading-[1.9]" : ""
+                      }
+                      lang={it.group === "text" ? "ar" : undefined}
+                    >
+                      {it.title}
+                    </span>
                     {it.meta && <span className="text-[13px] text-muted">{it.meta}</span>}
                   </div>
                 </li>

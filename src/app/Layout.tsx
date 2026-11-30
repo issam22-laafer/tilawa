@@ -1,10 +1,67 @@
-import { Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { CommandPalette } from "@/components/CommandPalette";
-import { CityDialog } from "@/features/prayer/CityDialog";
+import { Toaster } from "@/components/ui/Toast";
+import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
+import { PlayerBar } from "@/features/player/PlayerBar";
+import { usePlayer } from "@/features/player/store";
+import { useUi } from "@/components/ui/uiStore";
+
+// Overlays load on first open, keeping them out of the initial bundle.
+const CommandPalette = lazy(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
+const CityDialog = lazy(() => import("@/features/prayer/CityDialog").then((m) => ({ default: m.CityDialog })));
+const PlayerSheet = lazy(() => import("@/features/player/PlayerSheet").then((m) => ({ default: m.PlayerSheet })));
+const ReciterPicker = lazy(() => import("@/features/player/ReciterPicker").then((m) => ({ default: m.ReciterPicker })));
+
+/** Mount a lazy overlay once it has been opened at least once (keeps close animations/state). */
+function useOnce(open: boolean) {
+  const [seen, setSeen] = useState(open);
+  useEffect(() => {
+    if (open) setSeen(true);
+  }, [open]);
+  return seen || open;
+}
+
+const prefetchOverlays = () => {
+  void import("@/components/CommandPalette");
+  void import("@/features/prayer/CityDialog");
+  void import("@/features/player/PlayerSheet");
+  void import("@/features/player/ReciterPicker");
+};
+
+function Overlays() {
+  const openPalette = useUi((s) => s.openPalette);
+  // Fetch overlay chunks once the page is idle so the first Ctrl+K never drops keystrokes.
+  useEffect(() => {
+    const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    ric(prefetchOverlays);
+  }, []);
+  // ⌘K / Ctrl+K anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openPalette();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openPalette]);
+  const palette = useOnce(useUi((s) => s.paletteOpen));
+  const city = useOnce(useUi((s) => s.cityOpen));
+  const sheet = useOnce(usePlayer((s) => s.expanded));
+  const picker = useOnce(usePlayer((s) => s.pickerOpen));
+  return (
+    <Suspense fallback={null}>
+      {palette && <CommandPalette />}
+      {city && <CityDialog />}
+      {sheet && <PlayerSheet />}
+      {picker && <ReciterPicker />}
+    </Suspense>
+  );
+}
 
 function OfflineBanner() {
   const { t } = useTranslation();
@@ -27,10 +84,20 @@ function OfflineBanner() {
   );
 }
 
+function RouteFallback() {
+  return (
+    <div className="min-h-screen space-y-4 pt-[72px]" aria-hidden="true">
+      <div className="skeleton h-8 w-48" />
+      <div className="skeleton h-4 w-72" />
+    </div>
+  );
+}
+
 export function Layout() {
   const { t } = useTranslation();
+  const playerOn = usePlayer((s) => s.status !== "idle");
   return (
-    <>
+    <div className={playerOn ? "pb-20" : undefined}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:bg-bg focus:px-3 focus:py-2"
@@ -39,28 +106,16 @@ export function Layout() {
       </a>
       <OfflineBanner />
       <Header />
-      <main id="main" className="container-page">
-        <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <main id="main" className="container-page" tabIndex={-1}>
+        <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>
       </main>
       <Footer />
-      <CommandPalette />
-      <CityDialog />
-    </>
-  );
-}
-
-/** Legacy pages carry their own dark full-bleed styles until rebuilt; render them outside the column. */
-export function LegacyLayout() {
-  return (
-    <>
-      <Header />
-      <Suspense fallback={<div className="min-h-[60vh]" />}>
-        <Outlet />
-      </Suspense>
-      <CommandPalette />
-      <CityDialog />
-    </>
+      <PlayerBar />
+      <Overlays />
+      <Toaster />
+      <AdhanScheduler />
+    </div>
   );
 }
