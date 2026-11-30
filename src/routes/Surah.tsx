@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useParam
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { CornerDownLeft, Keyboard, MoreHorizontal, Navigation, Pause, Play, SlidersHorizontal } from "lucide-react";
+import { BookOpenText, CornerDownLeft, Keyboard, MoreHorizontal, Navigation, Pause, Play, Rows3, SlidersHorizontal } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -107,6 +107,16 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery("(min-width: 1280px)");
   const desktop = useMediaQuery("(min-width: 768px)");
+  const large = useMediaQuery("(min-width: 1024px)");
+  // Mode toggle: icon + label; the label becomes screen-reader-only where the row can't fit it.
+  const modeLabel = (Icon: typeof Rows3, text: string, short: string) => (
+    <span className="inline-flex items-center gap-1.5" title={text}>
+      <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
+      {/* Full label from 640px, a short one on phones, icon only below 360px (name kept for screen readers). */}
+      <span className="max-sm:hidden">{text}</span>
+      <span className="sm:hidden max-[359px]:sr-only">{short}</span>
+    </span>
+  );
   const splitOpen = wide && !!ui.tafsirKey;
   useEffect(() => {
     document.documentElement.classList.toggle("tafsir-split", splitOpen);
@@ -516,11 +526,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
               value={s.readerMode}
               onChange={(v) => s.set({ readerMode: v })}
               options={[
-                { value: "ayah", label: t("reader.ayahMode") },
-                { value: "mushaf", label: t("reader.mushafMode") },
+                { value: "ayah", label: modeLabel(Rows3, t("reader.ayahMode"), t("reader.ayahModeShort")) },
+                { value: "mushaf", label: modeLabel(BookOpenText, t("reader.mushafMode"), t("reader.mushafModeShort")) },
               ]}
             />
-            <button type="button" onClick={() => setJumpOpen(true)} className={buttonClass("ghost", "sm", "hidden text-[13px] text-muted sm:inline-flex")} aria-label={`${t("jump.title")} — ${jumpLabel}`}>
+            <button type="button" onClick={() => setJumpOpen(true)} className={buttonClass("ghost", "sm", "text-[13px] text-muted max-lg:hidden")} aria-label={`${t("jump.title")} — ${jumpLabel}`}>
               <Navigation size={14} strokeWidth={1.6} aria-hidden="true" />
               {jumpLabel}
             </button>
@@ -534,9 +544,16 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             {playButton}
             {desktop ? (
               <>
-                {chapter && <SurahDownload surah={surah} surahName={name} labeled />}
-                <Button variant="ghost" size="sm" icon={<SlidersHorizontal size={18} strokeWidth={1.6} />} onClick={() => ui.set({ settingsOpen: true })}>
-                  {t("reader.display")}
+                {chapter && <SurahDownload surah={surah} surahName={name} labeled={large} />}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<SlidersHorizontal size={18} strokeWidth={1.6} />}
+                  onClick={() => ui.set({ settingsOpen: true })}
+                  aria-label={t("reader.display")}
+                  title={large ? undefined : t("reader.display")}
+                >
+                  <span className="max-lg:sr-only">{t("reader.display")}</span>
                 </Button>
               </>
             ) : (

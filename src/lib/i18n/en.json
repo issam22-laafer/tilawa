@@ -241,7 +241,9 @@
     "download": "Download",
     "copy": "Copy image",
     "copied": "Image copied",
-    "copyFailed": "This browser can't copy images"
+    "copyFailed": "This browser can't copy images",
+    "tooLongTry": "The text is too long for this size. Try",
+    "tooLong": "This hadith is too long to fit whole in an image."
   },
   "khatma": {
     "intro": "Choose how long your khatma should take; we'll spread the mushaf's {{n}} pages across the days and set each day's wird.",
@@ -453,7 +455,9 @@
     "backToCurrent": "Back to current ayah",
     "wordTap": "Word meaning on tap",
     "wordTapHint": "Tap any word to see its meaning",
-    "resetDefaults": "Reset to defaults"
+    "resetDefaults": "Reset to defaults",
+    "ayahModeShort": "By ayah",
+    "mushafModeShort": "Continuous"
   },
   "settings": {
     "general": "General",
@@ -681,6 +685,7 @@
     "copyText": "Copy text only",
     "copyWithSource": "Copy with source",
     "share": "Share",
-    "readInContext": "Read in context"
+    "readInContext": "Read in context",
+    "image": "Hadith image"
   }
 }

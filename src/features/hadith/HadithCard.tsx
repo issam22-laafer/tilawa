@@ -1,7 +1,7 @@
-import { memo, useState } from "react";
+import { lazy, memo, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Copy, Link2, MoreHorizontal, BookOpenText } from "lucide-react";
+import { Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText } from "lucide-react";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
@@ -9,6 +9,8 @@ import { useNumber } from "@/lib/format";
 import type { Hadith, HadithBook } from "./api";
 import { bookName, copyText, gradeLabel, gradeTone, sourceLine, splitIsnad } from "./meta";
 import { useHadithSettings } from "./store";
+
+const HadithImage = lazy(() => import("./HadithImage"));
 
 const hadithPath = (h: Pick<Hadith, "book" | "number">) => `/hadith/${h.book}/${h.number}`;
 
@@ -45,7 +47,21 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
 }
 
 /** Actions for one hadith (same pattern as the ayah sheet): copy, share, read in context. */
-export function HadithActions({ h, book, open, onOpenChange, contextLink = true }: { h: Hadith; book: HadithBook; open: boolean; onOpenChange: (o: boolean) => void; contextLink?: boolean }) {
+export function HadithActions({
+  h,
+  book,
+  open,
+  onOpenChange,
+  onImage,
+  contextLink = true,
+}: {
+  h: Hadith;
+  book: HadithBook;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onImage: () => void;
+  contextLink?: boolean;
+}) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const close = () => onOpenChange(false);
@@ -85,6 +101,19 @@ export function HadithActions({ h, book, open, onOpenChange, contextLink = true 
           <Link2 {...ICON} size={18} aria-hidden="true" />
           {t("hadith.share")}
         </button>
+        {h.text.trim() && (
+          <button
+            type="button"
+            className={row}
+            onClick={() => {
+              close();
+              onImage();
+            }}
+          >
+            <ImageIcon {...ICON} size={18} aria-hidden="true" />
+            {t("hadith.image")}
+          </button>
+        )}
         {contextLink && book.hasSections && (
           <Link to={`/hadith/${book.key}/section/${h.section}?h=${h.number}`} className={row} onClick={close}>
             <BookOpenText {...ICON} size={18} aria-hidden="true" />
@@ -119,6 +148,7 @@ export const HadithCard = memo(function HadithCard({
   const showIsnad = useHadithSettings((s) => s.showIsnad);
   const size = useHadithSettings((s) => s.size);
   const [open, setOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
   const id = `h-${book.key}-${String(h.number).replace(".", "-")}`;
   const { isnad, matn } = showIsnad ? { isnad: "", matn: h.text } : splitIsnad(h.text);
   const showArabicNo = h.arabicNumber != null && h.arabicNumber !== h.number;
@@ -172,7 +202,12 @@ export const HadithCard = memo(function HadithCard({
         <GradeBadges h={h} book={book} />
       </div>
 
-      {open && <HadithActions h={h} book={book} open={open} onOpenChange={setOpen} contextLink={contextLink} />}
+      {open && <HadithActions h={h} book={book} open={open} onOpenChange={setOpen} onImage={() => setImageOpen(true)} contextLink={contextLink} />}
+      {imageOpen && (
+        <Suspense fallback={null}>
+          <HadithImage h={h} book={book} open={imageOpen} onOpenChange={setImageOpen} />
+        </Suspense>
+      )}
     </article>
   );
 });

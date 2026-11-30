@@ -243,7 +243,9 @@
     "download": "Télécharger",
     "copy": "Copier l'image",
     "copied": "Image copiée",
-    "copyFailed": "Ce navigateur ne peut pas copier d'images"
+    "copyFailed": "Ce navigateur ne peut pas copier d'images",
+    "tooLongTry": "Le texte est trop long pour ce format. Essayez",
+    "tooLong": "Ce hadith est trop long pour tenir entier dans une image."
   },
   "khatma": {
     "intro": "Choisissez la durée de votre khatma : les {{n}} pages du mushaf seront réparties sur les jours, avec le wird de chaque jour.",
@@ -462,7 +464,9 @@
     "backToCurrent": "Revenir au verset en cours",
     "wordTap": "Sens du mot au toucher",
     "wordTapHint": "Touchez un mot pour voir son sens",
-    "resetDefaults": "Rétablir les valeurs par défaut"
+    "resetDefaults": "Rétablir les valeurs par défaut",
+    "ayahModeShort": "Par verset",
+    "mushafModeShort": "Continu"
   },
   "settings": {
     "general": "Général",
@@ -690,6 +694,7 @@
     "copyText": "Copier le texte seul",
     "copyWithSource": "Copier avec la source",
     "share": "Partager",
-    "readInContext": "Lire dans son contexte"
+    "readInContext": "Lire dans son contexte",
+    "image": "Image du hadith"
   }
 }
