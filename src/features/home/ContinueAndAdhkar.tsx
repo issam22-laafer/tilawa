@@ -7,8 +7,7 @@ import { useChapters } from "@/lib/api/quran";
 import { dateInZone, minutesInZone, toMinutes, useTimings } from "@/lib/api/prayer";
 import { useNumber } from "@/lib/format";
 import { useNow } from "@/lib/useDebounced";
-
-const TOTAL_PAGES = 604;
+import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 
 function Column({ label, title, meta, link }: { label: string; title: string; meta: string; link: React.ReactNode }) {
   return (
@@ -25,6 +24,7 @@ export function ContinueAndAdhkar() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const lastRead = useLibrary((s) => s.lastRead);
+  const plan = useKhatma((s) => s.plan);
   const { data: chapters } = useChapters();
   const place = useLocation((s) => s.current);
   const now = useNow(60_000);
@@ -43,7 +43,7 @@ export function ContinueAndAdhkar() {
   const continueMeta = lastRead
     ? [
         lastRead.juz ? t("home.juz", { n: n(lastRead.juz) }) : null,
-        lastRead.page ? t("home.khatma", { p: n(Math.round((lastRead.page / TOTAL_PAGES) * 100)) }) : null,
+        plan ? t("home.khatma", { p: n(khatmaPercent(plan)) }) : null,
       ]
         .filter(Boolean)
         .join(" · ")
