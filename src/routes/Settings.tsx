@@ -14,6 +14,7 @@ import { TAFSIRS } from "@/lib/api/quran";
 import { formatBytes, removeDownload, useDownloads } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 import { Fwd } from "@/components/ui/Fwd";
+import { useDigitOptions } from "@/components/layout/QuickSettings";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -36,6 +37,7 @@ export default function Settings() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const total = Object.values(downloads).reduce((a, d) => a + d.size, 0);
+  const digitOptions = useDigitOptions();
 
   return (
     <section className="pt-14 sm:pt-[72px]">
@@ -74,10 +76,17 @@ export default function Settings() {
               label={t("settings.digits")}
               value={s.digits}
               onChange={s.setDigits}
+              options={digitOptions}
+            />
+          </Field>
+          <Field label={t("prayer.clock")}>
+            <TextToggle
+              label={t("prayer.clock")}
+              value={s.clock}
+              onChange={(v) => s.set({ clock: v })}
               options={[
-                { value: "auto", label: t("settings.digitsAuto") },
-                { value: "arab", label: "٠١٢٣" },
-                { value: "latn", label: "0123" },
+                { value: "24h", label: t("prayer.h24") },
+                { value: "12h", label: t("prayer.h12") },
               ]}
             />
           </Field>

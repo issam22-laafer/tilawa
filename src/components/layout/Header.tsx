@@ -3,7 +3,8 @@ import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Check, Languages, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Check, Languages, Menu, Moon, Search, Settings2, Sun, X } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { useUi } from "@/components/ui/uiStore";
 import { isDarkTheme, useSettings, type Lang } from "@/features/settings/store";
@@ -74,10 +75,13 @@ function LanguageMenu() {
   );
 }
 
+const QuickSettings = lazy(() => import("./QuickSettings").then((m) => ({ default: m.QuickSettings })));
+
 export function Header() {
   const { t } = useTranslation();
   const openPalette = useUi((s) => s.openPalette);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const lang = useSettings((s) => s.lang);
   const setLang = useSettings((s) => s.setLang);
 
@@ -107,6 +111,14 @@ export function Header() {
         <span className="hidden md:inline-flex">
           <ThemeToggle />
         </span>
+        <IconButton label={t("nav.settings")} onClick={() => setSettingsOpen(true)}>
+          <Settings2 {...ICON} />
+        </IconButton>
+        {settingsOpen && (
+          <Suspense fallback={null}>
+            <QuickSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
+          </Suspense>
+        )}
 
         <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
           <Dialog.Trigger asChild>

@@ -428,7 +428,11 @@
     "importFailed": "Ce fichier n'est pas une sauvegarde valide.",
     "clear": "Effacer toutes les données",
     "clearConfirm": "Tout ce qui est enregistré sur cet appareil sera supprimé : versets, notes, réglages, khatma et téléchargements. Action irréversible.",
-    "clearYes": "Tout supprimer"
+    "clearYes": "Tout supprimer",
+    "digitsEastern": "Arabes orientaux ٠١٢٣",
+    "digitsWestern": "Occidentaux 0123",
+    "digitsPreview": "Exemple : {{example}}",
+    "all": "Tous les réglages"
   },
   "tasbih": {
     "title": "Tasbih",

@@ -419,7 +419,11 @@
     "importFailed": "That file isn't a valid backup.",
     "clear": "Clear all data",
     "clearConfirm": "This deletes everything saved on this device: saved ayahs, notes, settings, khatma and downloads. It can't be undone.",
-    "clearYes": "Delete everything"
+    "clearYes": "Delete everything",
+    "digitsEastern": "Arabic-Indic ٠١٢٣",
+    "digitsWestern": "Western 0123",
+    "digitsPreview": "Example: {{example}}",
+    "all": "All settings"
   },
   "tasbih": {
     "title": "Tasbih",

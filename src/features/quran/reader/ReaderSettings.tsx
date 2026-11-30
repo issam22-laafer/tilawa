@@ -142,8 +142,8 @@ export function ReaderSettings() {
           onChange={s.setDigits}
           options={[
             { value: "auto", label: t("settings.digitsAuto") },
-            { value: "arab", label: "٠١٢٣" },
-            { value: "latn", label: "0123" },
+            { value: "arab", label: t("settings.digitsEastern") },
+            { value: "latn", label: t("settings.digitsWestern") },
           ]}
         />
       </Field>
