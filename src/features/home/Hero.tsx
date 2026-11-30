@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import heroKeys from "@/data/hero-ayah-keys.json";
-import { ayahAudioUrl, useChapters, useVerse } from "@/lib/api/quran";
+import { useChapters, useVerse } from "@/lib/api/quran";
+import { usePlayer } from "@/features/player/store";
+import { playSurah, toggle } from "@/features/player/engine";
 import { useNumber } from "@/lib/format";
 import { useUi } from "@/components/ui/uiStore";
 
@@ -23,26 +25,14 @@ export function Hero() {
   const ch = chapters?.[s - 1];
   const surahName = ch && (lang === "ar" ? ch.name_arabic : ch.name_simple);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [playing, setPlaying] = useState(false);
+  // The global player drives this state — its bar appears while the ayah plays.
+  const playing = usePlayer((p) => p.status === "playing" && p.surah === s && p.ayah === a);
+  const loaded = usePlayer((p) => p.surah === s && p.ayah === a && p.status !== "idle");
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => () => audioRef.current?.pause(), []);
-
   function toggleAudio() {
-    if (!verse.data) return;
-    let el = audioRef.current;
-    if (!el) {
-      el = new Audio(ayahAudioUrl(verse.data.id));
-      el.preload = "none";
-      // UI state is driven only by the element's own events.
-      el.addEventListener("play", () => setPlaying(true));
-      el.addEventListener("pause", () => setPlaying(false));
-      el.addEventListener("ended", () => setPlaying(false));
-      audioRef.current = el;
-    }
-    if (el.paused) void el.play();
-    else el.pause();
+    if (loaded) toggle();
+    else void playSurah(s, a);
   }
 
   async function share() {

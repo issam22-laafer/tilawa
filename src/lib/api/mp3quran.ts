@@ -1,0 +1,95 @@
+import { useQuery } from "@tanstack/react-query";
+import { getJson } from "./http";
+import type { Style, SurahReciter } from "@/features/player/reciters";
+
+const BASE = "https://www.mp3quran.net/api/v3";
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+interface RawMoshaf {
+  id: number;
+  name: string;
+  rewaya_id: number;
+  server: string;
+  surah_total: number;
+  surah_list: string;
+}
+interface RawReciter {
+  id: number;
+  name: string;
+  letter: string;
+  moshaf: RawMoshaf[];
+}
+
+export interface LibraryReciter {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  letter: string;
+  moshaf: (SurahReciter & { rewayaId: number; moshafName: string })[];
+}
+
+/** Some catalogue names use Persian code points (ی ک ە); show them with Arabic letters. */
+const toArabic = (s: string) => s.replace(/ی/g, "ي").replace(/ک/g, "ك").replace(/ە/g, "ه").trim();
+
+function styleOf(arName: string): Style {
+  if (arName.includes("مجود")) return "mujawwad";
+  if (arName.includes("معلم")) return "muallim";
+  return "murattal";
+}
+
+const LOCALE = { ar: "ar", en: "eng", fr: "fr" } as const;
+
+/** Arabic list is the source of truth for style and rewaya; the UI language list supplies display names. */
+export function useMp3Reciters(lang: "ar" | "en" | "fr") {
+  return useQuery({
+    queryKey: ["mp3quran-reciters", lang],
+    staleTime: WEEK,
+    queryFn: async ({ signal }) => {
+      const ar = await getJson<{ reciters: RawReciter[] }>(`${BASE}/reciters?language=ar`, signal);
+      const local =
+        lang === "ar"
+          ? ar
+          : await getJson<{ reciters: RawReciter[] }>(`${BASE}/reciters?language=${LOCALE[lang]}`, signal);
+      const localById = new Map(local.reciters.map((r) => [r.id, r]));
+      return ar.reciters
+        .map<LibraryReciter>((r) => {
+          const loc = localById.get(r.id) ?? r;
+          return {
+            id: r.id,
+            name_ar: toArabic(r.name),
+            name_en: lang === "ar" ? toArabic(r.name) : loc.name.trim(),
+            letter: (lang === "ar" ? r.letter : loc.name.trim()[0]?.toUpperCase()) ?? "",
+            moshaf: r.moshaf.map((m) => {
+              const locM = loc.moshaf.find((x) => x.id === m.id) ?? m;
+              const [rewaya] = toArabic(m.name).split(" - ");
+              return {
+                id: `mp3q-${r.id}-${m.id}`,
+                engine: "surah" as const,
+                server: m.server.replace(/^http:/, "https:"),
+                surahs: m.surah_list.split(",").map(Number).filter(Boolean),
+                name_ar: toArabic(r.name),
+                name_en: lang === "ar" ? toArabic(r.name) : loc.name.trim(),
+                style: styleOf(m.name),
+                rewaya_ar: rewaya.trim(),
+                rewaya_en: locM.name.split(" - ")[0].replace(/^Rewayat\s*/i, "").trim(),
+                rewayaId: m.rewaya_id,
+                moshafName: lang === "ar" ? toArabic(m.name) : locM.name,
+              };
+            }),
+          };
+        })
+        .sort((a, b) => (lang === "ar" ? a.name_ar.localeCompare(b.name_ar, "ar") : a.name_en.localeCompare(b.name_en)));
+    },
+  });
+}
+
+export function useRiwayat(lang: "ar" | "en" | "fr") {
+  return useQuery({
+    queryKey: ["mp3quran-riwayat", lang],
+    staleTime: WEEK,
+    queryFn: ({ signal }) =>
+      getJson<{ riwayat: { id: number; name: string }[] }>(`${BASE}/riwayat?language=${LOCALE[lang]}`, signal).then(
+        (d) => d.riwayat,
+      ),
+  });
+}
