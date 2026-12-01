@@ -313,7 +313,11 @@
     "confirmDownload": "Télécharger {{title}} ({{size}}) ?",
     "downloaded": "Téléchargement terminé",
     "downloadFailed": "Échec du téléchargement",
-    "metaDescription": "Écoutez le Coran par des centaines de récitateurs en plusieurs riwayat, et téléchargez des sourates pour l'écoute hors ligne."
+    "metaDescription": "Écoutez le Coran par des centaines de récitateurs en plusieurs riwayat, et téléchargez des sourates pour l'écoute hors ligne.",
+    "yourReciter": "Votre récitateur",
+    "openReciter": "Sourates",
+    "reciterCount_one": "{{n}} récitateur",
+    "reciterCount_other": "{{n}} récitateurs"
   },
   "player": {
     "label": "Lecteur de récitation",

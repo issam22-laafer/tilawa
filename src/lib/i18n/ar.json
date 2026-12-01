@@ -333,7 +333,15 @@
     "confirmDownload": "تنزيل {{title}} ({{size}})؟",
     "downloaded": "اكتمل التنزيل",
     "downloadFailed": "تعذّر التنزيل",
-    "metaDescription": "استمع إلى القرآن الكريم بأصوات مئات القراء وبروايات متعددة، ونزّل السور للاستماع دون اتصال."
+    "metaDescription": "استمع إلى القرآن الكريم بأصوات مئات القراء وبروايات متعددة، ونزّل السور للاستماع دون اتصال.",
+    "yourReciter": "قارئك الحالي",
+    "openReciter": "سور القارئ",
+    "reciterCount_zero": "لا قراء",
+    "reciterCount_one": "قارئ واحد",
+    "reciterCount_two": "قارئان",
+    "reciterCount_few": "{{n}} قراء",
+    "reciterCount_many": "{{n}} قارئًا",
+    "reciterCount_other": "{{n}} قارئ"
   },
   "player": {
     "label": "مشغل التلاوة",

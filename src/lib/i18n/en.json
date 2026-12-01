@@ -306,7 +306,11 @@
     "confirmDownload": "Download {{title}} ({{size}})?",
     "downloaded": "Download complete",
     "downloadFailed": "Download failed",
-    "metaDescription": "Listen to the Quran by hundreds of reciters in several riwayat, and download surahs for offline listening."
+    "metaDescription": "Listen to the Quran by hundreds of reciters in several riwayat, and download surahs for offline listening.",
+    "yourReciter": "Your reciter",
+    "openReciter": "Surahs",
+    "reciterCount_one": "{{n}} reciter",
+    "reciterCount_other": "{{n}} reciters"
   },
   "player": {
     "label": "Recitation player",

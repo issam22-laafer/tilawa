@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { Chip } from "@/components/ui/Chip";
 import { ArrowDownUp, BookOpen, ListOrdered, TextSearch } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { Fwd } from "@/components/ui/Fwd";
@@ -70,25 +71,6 @@ function TextSearchResults({ q }: { q: string }) {
         })}
       </ul>
     </div>
-  );
-}
-
-/** Pill filter chip: outlined in --line; selected = the solid tint, weight, aria-checked/pressed. */
-function Chip({ selected, role, onClick, children, ...rest }: { selected: boolean; role?: "radio"; onClick: () => void; children: ReactNode; "aria-label"?: string }) {
-  return (
-    <button
-      type="button"
-      role={role}
-      aria-checked={role === "radio" ? selected : undefined}
-      aria-pressed={role ? undefined : selected}
-      onClick={onClick}
-      className={`press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] whitespace-nowrap transition-colors ${
-        selected ? "tint border-transparent font-semibold" : "border-line text-muted hover:bg-ink/[.06] hover:text-ink"
-      }`}
-      {...rest}
-    >
-      {children}
-    </button>
   );
 }
 
