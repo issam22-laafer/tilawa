@@ -1,7 +1,7 @@
 import { Fragment, memo, useMemo } from "react";
 import type { Verse, Word } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
-import { useNumber } from "@/lib/format";
+import { useNumber, ayahNumber } from "@/lib/format";
 import { useTranslation } from "react-i18next";
 import { openAyahSheet } from "./readerUi";
 
@@ -74,7 +74,7 @@ const Page = memo(function Page({
                   aria-label={t("reader.ayahActionsN", { n: n(ayah) })}
                   className={`rounded-[6px] text-accent hover:bg-accent/10 ${flashKey === verse.verse_key ? "ayah-flash" : ""}`}
                 >
-                  ﴿{n(ayah)}﴾
+                  ﴿{ayahNumber(ayah)}﴾
                 </button>{" "}
               </Fragment>
             );

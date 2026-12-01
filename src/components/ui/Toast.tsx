@@ -16,7 +16,7 @@ interface ToastItem {
 
 interface ToastState {
   current: ToastItem | null;
-  show: (m: string, opts?: { action?: ToastAction; secondary?: ToastAction; sticky?: boolean; id?: number }) => number;
+  show: (m: string, opts?: { action?: ToastAction; secondary?: ToastAction; sticky?: boolean; id?: number; duration?: number }) => number;
   dismiss: (id?: number) => void;
 }
 
@@ -30,7 +30,7 @@ export const useToast = create<ToastState>()((set, get) => ({
     const id = opts.id ?? ++seq;
     set({ current: { id, message, action: opts.action, secondary: opts.secondary, sticky: opts.sticky } });
     // 4 s, 6 s with an action, sticky stays until acted on.
-    if (!opts.sticky) timer = setTimeout(() => get().dismiss(id), opts.action ? 6000 : 4000);
+    if (!opts.sticky) timer = setTimeout(() => get().dismiss(id), opts.duration ?? (opts.action ? 6000 : 4000));
     return id;
   },
   dismiss: (id) => {

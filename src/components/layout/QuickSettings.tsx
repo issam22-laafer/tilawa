@@ -4,7 +4,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Field, Slider, TextToggle } from "@/components/ui/Controls";
 import { Fwd } from "@/components/ui/Fwd";
 import { QURAN_FONT_FAMILY, useSettings, type DigitPref, type Lang, type QuranFont, type Theme } from "@/features/settings/store";
-import { useNumber } from "@/lib/format";
+import { useNumber, ayahNumber } from "@/lib/format";
 import { LANGS } from "./Header";
 
 /** Digit-style options with live examples, shared by this panel and /settings. */
@@ -51,8 +51,8 @@ export function QuickSettings({ open, onOpenChange }: { open: boolean; onOpenCha
           value={s.clock}
           onChange={(v) => s.set({ clock: v })}
           options={[
-            { value: "24h", label: t("prayer.h24") },
-            { value: "12h", label: t("prayer.h12") },
+            { value: "24h", label: t("prayer.h24", { n: n(24) }) },
+            { value: "12h", label: t("prayer.h12", { n: n(12) }) },
           ]}
         />
       </Field>
@@ -79,7 +79,7 @@ export function QuickSettings({ open, onOpenChange }: { open: boolean; onOpenCha
         />
         {/* Size preview uses the ayah-number marker only — no Quran text typed by hand. */}
         <p className="mt-3 text-center text-accent" style={{ fontFamily: QURAN_FONT_FAMILY[s.quranFont], fontSize: s.quranSize, lineHeight: 1.6 }} aria-hidden="true">
-          ﴿{n(1)}﴾
+          ﴿{ayahNumber(1)}﴾
         </p>
       </Field>
       <p className="pt-5 text-[15px]">

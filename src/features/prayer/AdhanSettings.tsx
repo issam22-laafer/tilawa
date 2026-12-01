@@ -10,6 +10,8 @@ import { buildIcs, downloadFile } from "@/lib/prayer/ics";
 import { APP_SLUG } from "@/config/app";
 import { Button } from "@/components/ui/Button";
 import { playAdhan, stopAdhan } from "./AdhanScheduler";
+import { buttonClass } from "@/components/ui/Button";
+import { Play, Square } from "lucide-react";
 
 /** Export the next 30 days with alarms: the phone's calendar then reminds even when the app is closed. */
 export function useIcsExport() {
@@ -51,7 +53,7 @@ function CalendarReminders() {
         options={[0, 5, 10, 15].map((v) => ({ value: v, label: v ? t("adhan.minutesBefore", { n: n(v) }) : t("adhan.atTime") }))}
       />
       <Button size="sm" className="mt-3" onClick={() => exportIcs(before)}>
-        {t("adhan.calendarExport")}
+        {t("adhan.calendarExport", { n: n(30) })}
       </Button>
     </Field>
   );
@@ -94,7 +96,7 @@ export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
         {p.adhan.sound !== "none" && (
           <button
             type="button"
-            className="link mt-3 text-[14px]"
+            className={buttonClass("secondary", "sm", "mt-3")}
             onClick={() => {
               if (testing) {
                 stopAdhan();
@@ -105,6 +107,7 @@ export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
               }
             }}
           >
+            {testing ? <Square size={16} strokeWidth={1.75} aria-hidden="true" /> : <Play size={16} strokeWidth={1.75} aria-hidden="true" />}
             {testing ? t("adhan.stop") : t("adhan.preview")}
           </button>
         )}
@@ -123,7 +126,7 @@ export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
         {supported && perm === "granted" && <p className="text-muted">{t("adhan.notificationsOn")}</p>}
         {supported && perm === "denied" && <p className="text-warn">{t("adhan.notificationsBlocked")}</p>}
         {supported && perm === "default" && (anyOn || p.adhan.remindBefore > 0) && (
-          <button type="button" className="link" onClick={async () => setPerm(await Notification.requestPermission())}>
+          <button type="button" className={buttonClass("primary", "sm")} onClick={async () => setPerm(await Notification.requestPermission())}>
             {t("adhan.allowNotifications")}
           </button>
         )}

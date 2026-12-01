@@ -18,6 +18,8 @@ import { APP_SLUG } from "@/config/app";
 import { InstallLink } from "@/features/pwa/PwaLines";
 import { usePwa } from "@/features/pwa/pwa";
 import { useDigitOptions } from "@/components/layout/QuickSettings";
+import { PageHeader } from "@/components/ui/Page";
+import { buttonClass } from "@/components/ui/Button";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -42,11 +44,13 @@ export default function Settings() {
   const total = Object.values(downloads).reduce((a, d) => a + d.size, 0);
   const digitOptions = useDigitOptions();
   const installed = usePwa((p) => p.installed);
+  const updateReady = usePwa((p) => p.updateReady);
+  const applyUpdate = usePwa((p) => p.applyUpdate);
 
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("nav.settings")} | ${t("site.name")}`}</title>
-      <h1 className="font-display text-[26px] font-bold">{t("nav.settings")}</h1>
+      <PageHeader title={<>{t("nav.settings")}</>} />
       <p className="mt-1 text-[14px] text-muted">{t("library.localOnly")}</p>
 
       <div className="mt-12 grid gap-x-16 gap-y-[72px] lg:grid-cols-2">
@@ -89,8 +93,8 @@ export default function Settings() {
               value={s.clock}
               onChange={(v) => s.set({ clock: v })}
               options={[
-                { value: "24h", label: t("prayer.h24") },
-                { value: "12h", label: t("prayer.h12") },
+                { value: "24h", label: t("prayer.h24", { n: n(24) }) },
+                { value: "12h", label: t("prayer.h12", { n: n(12) }) },
               ]}
             />
           </Field>
@@ -169,8 +173,16 @@ export default function Settings() {
 
         <Section id="app" title={t("pwa.section")}>
           <div className="py-4 text-[15px] leading-[1.8]">
+            {updateReady && applyUpdate && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line bg-surface p-4">
+                <span className="text-[15px]">{t("pwa.updateReady")}</span>
+                <button type="button" className={buttonClass("primary", "sm")} onClick={applyUpdate}>
+                  {t("pwa.update")}
+                </button>
+              </div>
+            )}
             {installed ? <p className="text-muted">{t("pwa.installed")}</p> : <InstallLink />}
-            {!installed && <p className="mt-1 text-[13px] text-muted">{(t("install.benefits", { returnObjects: true }) as string[])[0]}</p>}
+            {!installed && <p className="mt-1 text-[13px] text-muted">{(t("install.benefits", { returnObjects: true, n: n(5) }) as string[])[0]}</p>}
           </div>
         </Section>
 

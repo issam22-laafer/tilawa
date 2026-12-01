@@ -17,6 +17,8 @@ import { Countdown } from "@/features/prayer/Countdown";
 import { useCalcParams } from "@/lib/api/prayer";
 import { methodName } from "@/lib/prayer/methods";
 import { formatClock, useNumber } from "@/lib/format";
+import { Pencil } from "lucide-react";
+import { PageHeader } from "@/components/ui/Page";
 
 /** No saved place: the only thing to do is set one. */
 function EmptyLocation() {
@@ -76,7 +78,7 @@ export default function PrayerTimes() {
     <section className="pt-10 sm:pt-14">
       <title>{`${t("nav.prayer")}${place ? ` · ${place.name}` : ""} | ${t("site.name")}`}</title>
       <meta name="description" content={t("prayer.metaDescription")} />
-      <h1 className="font-display text-[26px] font-bold">{t("prayer.heading")}</h1>
+      <PageHeader title={<>{t("prayer.heading")}</>} />
 
       {!place && <EmptyLocation />}
 
@@ -86,10 +88,12 @@ export default function PrayerTimes() {
             <MapPin size={16} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
             <span className="text-ink">{place.name}</span>
             {place.country && <span className="text-muted">{place.country}</span>}
-            <button type="button" className="link text-[14px]" onClick={() => setCityOpen(true)}>
+            <button type="button" className={buttonClass("ghost", "sm")} onClick={() => setCityOpen(true)}>
+              <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
               {t("prayer.change")}
             </button>
-            <button type="button" className="link text-[14px]" onClick={geo.locate}>
+            <button type="button" className={buttonClass("ghost", "sm")} onClick={geo.locate}>
+              <LocateFixed size={16} strokeWidth={1.75} aria-hidden="true" />
               {t("prayer.useMyLocation")}
             </button>
             {geo.status === "locating" && <span className="text-[13px] text-muted">{t("prayer.locating")}</span>}
@@ -99,7 +103,7 @@ export default function PrayerTimes() {
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
               {t("prayer.recent")}:
               {others.map((r) => (
-                <button key={`${r.lat},${r.lng}`} type="button" className="link" onClick={() => setPlace({ ...r, source: "manual" })}>
+                <button key={`${r.lat},${r.lng}`} type="button" className="press inline-flex h-8 items-center rounded-full border border-line px-3 text-[13px] text-ink hover:bg-ink/[.06]" onClick={() => setPlace({ ...r, source: "manual" })}>
                   {r.name}
                 </button>
               ))}

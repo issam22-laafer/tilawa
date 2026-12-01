@@ -4,6 +4,8 @@ import { useLibrary } from "@/features/library/store";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { ROWS_GRID } from "./IndexRows";
+import { EmptyState } from "@/components/ui/Page";
+import { Bookmark } from "lucide-react";
 
 export function SavedRows({ collection }: { collection?: string }) {
   const { t } = useTranslation();
@@ -15,10 +17,7 @@ export function SavedRows({ collection }: { collection?: string }) {
 
   if (list.length === 0)
     return (
-      <div className="py-10">
-        <p className="font-display text-[23px] font-bold">{t("index.savedEmpty")}</p>
-        <p className="mt-1 text-muted">{t("index.savedEmptyHint")}</p>
-      </div>
+      <EmptyState icon={Bookmark} title={t("index.savedEmpty")} text={t("index.savedEmptyHint")} action={{ to: "/surah/1", label: t("library.openMushaf") }} />
     );
 
   return (

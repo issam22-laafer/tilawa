@@ -43,6 +43,8 @@ function SearchPill() {
     <button
       type="button"
       onClick={() => openPalette()}
+      aria-label={t("nav.search")}
+      aria-keyshortcuts="Control+K Meta+K"
       className="flex h-9 w-44 items-center gap-2 rounded-[8px] border border-line px-3 text-[14px] text-muted transition-colors hover:bg-ink/[.06] hover:text-ink xl:w-60"
     >
       <Search size={16} strokeWidth={1.6} aria-hidden="true" />

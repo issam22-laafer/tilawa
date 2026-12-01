@@ -12,6 +12,9 @@ interface PwaState {
   iosHintDismissed: boolean;
   visits: number;
   installPromptDismissed: boolean;
+  /** A new version is waiting; applyUpdate activates it and reloads (session only). */
+  updateReady: boolean;
+  applyUpdate: (() => void) | null;
   set: (p: Partial<Omit<PwaState, "set">>) => void;
 }
 
@@ -21,7 +24,7 @@ const standalone = () =>
 
 export const usePwa = create<PwaState>()(
   persist(
-    (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptDismissed: false, set: (p) => set(p) }),
+    (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptDismissed: false, updateReady: false, applyUpdate: null, set: (p) => set(p) }),
     {
       name: "tilawa-pwa",
       version: 1,

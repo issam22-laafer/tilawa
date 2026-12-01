@@ -5,7 +5,7 @@ import { useReaderUi } from "@/features/quran/reader/readerUi";
 import { useSettings } from "@/features/settings/store";
 import { getJson } from "@/lib/api/http";
 import { cleanTranslation, QURAN_COM, type Chapter, type Verse } from "@/lib/api/quran";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, ayahNumber } from "@/lib/format";
 import { APP_SLUG } from "@/config/app";
 import { ImageStudio, type TextStyle, type Token } from "./ImageStudio";
 
@@ -34,8 +34,8 @@ export default function ImageDialog({ chapter, verses }: { chapter: Chapter; ver
   });
 
   const tokens = useMemo<Token[]>(
-    () => (verse ? [...verse.text_uthmani.split(/\s+/).map((w) => ({ text: w, tone: "ink" as const })), { text: `﴿${formatNumber(ayah, digits)}﴾`, tone: "accent" as const }] : []),
-    [verse, ayah, digits],
+    () => (verse ? [...verse.text_uthmani.split(/\s+/).map((w) => ({ text: w, tone: "ink" as const })), { text: `﴿${ayahNumber(ayah)}﴾`, tone: "accent" as const }] : []),
+    [verse, ayah],
   );
 
   return (

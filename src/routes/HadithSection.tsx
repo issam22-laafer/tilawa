@@ -13,6 +13,7 @@ import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/met
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
+import { BackLink, PageHeader } from "@/components/ui/Page";
 
 type Item = { kind: "h"; h: Hadith } | { kind: "divider" };
 const VIRTUAL_FROM = 100;
@@ -134,13 +135,8 @@ export default function HadithSection() {
   return (
     <section className="pt-8 sm:pt-10">
       {book && sec && <title>{`${label} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
-      <p className="crumb text-[14px]">
-        <Link to={`/hadith/${key}`} className="link text-muted">
-          <BackArrow />
-          {book ? bookName(book, lang) : t("nav.hadith")}
-        </Link>
-      </p>
-      <h1 className="mt-3 font-display text-[28px] font-bold leading-snug">{sec ? label : <span className="skeleton inline-block h-8 w-56" />}</h1>
+      <BackLink to={`/hadith/${key}`} label={book ? bookName(book, lang) : t("nav.hadith")} />
+      <PageHeader title={<>{sec ? label : <span className="skeleton inline-block h-8 w-56" />}</>} />
       {sec && (
         <p className="mt-1 text-[14px] text-muted tabular-nums">
           {t("hadith.countN", { count: sec.count, n: n(sec.count) })} · <span dir="ltr">{n(sec.first)}–{n(sec.last)}</span>

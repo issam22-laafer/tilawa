@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { useLocation } from "@/features/prayer/locationStore";
@@ -9,6 +8,7 @@ import { dateInZone, hijriDate, SIX, useCalendar } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
 import { APP_SLUG } from "@/config/app";
 import { buildIcs, downloadFile as download } from "@/lib/prayer/ics";
+import { BackLink } from "@/components/ui/Page";
 
 export default function PrayerCalendar() {
   const { t } = useTranslation();
@@ -39,12 +39,8 @@ export default function PrayerCalendar() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("prayer.monthly")} | ${t("site.name")}`}</title>
-      <p className="crumb text-[14px] print:hidden">
-        <Link to="/prayer-times" className="link text-muted">
-          {t("nav.prayer")}
-        </Link>
-      </p>
-      <h1 className="mt-4 font-display text-[26px] font-bold">
+      <BackLink to="/prayer-times" label={t("nav.prayer")} />
+      <h1 className="page-title">
         {t("prayer.monthly")} · {monthLabel}
       </h1>
       {place && <p className="mt-1 text-[14px] text-muted">{place.name}</p>}

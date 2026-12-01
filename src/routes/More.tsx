@@ -4,6 +4,7 @@ import { Group, Row } from "@/components/mobile/Grouped";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { usePwa } from "@/features/pwa/pwa";
 import { useSettings } from "@/features/settings/store";
+import { PageHeader } from "@/components/ui/Page";
 
 /** "More" tab: everything that isn't a tab, as an inset-grouped list (replaces the website menu). */
 export default function More() {
@@ -17,7 +18,7 @@ export default function More() {
   return (
     <section className="pb-6">
       <title>{`${t("nav.more")} | ${t("site.name")}`}</title>
-      <h1 className="font-display text-[28px] font-bold">{t("nav.more")}</h1>
+      <PageHeader title={<>{t("nav.more")}</>} />
 
       <Group title={t("mobile.worship")}>
         <Row icon={HandHeart} title={t("nav.adhkar")} to="/adhkar" />

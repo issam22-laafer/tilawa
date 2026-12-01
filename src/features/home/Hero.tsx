@@ -6,8 +6,10 @@ import heroKeys from "@/data/hero-ayah-keys.json";
 import { useChapters, useVerse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { playSurah, toggle } from "@/features/player/engine";
-import { useNumber } from "@/lib/format";
+import { useNumber, ayahNumber } from "@/lib/format";
 import { useUi } from "@/components/ui/uiStore";
+import { buttonClass } from "@/components/ui/Button";
+import { BookOpenText, Pause, Play, Share2 } from "lucide-react";
 
 /** Same ayah for everyone on a given calendar day; a coprime stride spreads days across the whole Quran. */
 function ayahOfTheDay(d = new Date()): string {
@@ -78,23 +80,26 @@ export function Hero() {
             {/* Keep the marker glued to the last word so it never wraps alone. */}
             {verse.data.text_uthmani.replace(/\s+(\S+)$/, " $1")}
             {" "}
-            <span className="text-accent">﴿{n(a)}﴾</span>
+            <span className="text-accent">﴿{ayahNumber(a)}﴾</span>
           </p>
         )}
       </div>
 
-      <p className="mt-5 flex flex-wrap items-baseline justify-center gap-x-5 gap-y-2 text-[15px]">
-        <span className="text-muted">{surahName ? `${surahName} · ${n(a)}` : " "}</span>
-        <button type="button" className="link" onClick={toggleAudio} aria-pressed={playing} disabled={!verse.data}>
+      <p className="mt-2 text-center text-[14px] text-muted">{surahName ? `${surahName} · ${n(a)}` : "\u00a0"}</p>
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-1">
+        <button type="button" className={buttonClass("ghost", "sm")} onClick={toggleAudio} aria-pressed={playing} disabled={!verse.data}>
+          {playing ? <Pause size={16} strokeWidth={1.75} aria-hidden="true" /> : <Play size={16} strokeWidth={1.75} aria-hidden="true" />}
           {playing ? t("hero.pause") : t("hero.listen")}
         </button>
-        <Link to={`/surah/${s}/${a}?tafsir=1`} className="link">
+        <Link to={`/surah/${s}/${a}?tafsir=1`} className={buttonClass("ghost", "sm")}>
+          <BookOpenText size={16} strokeWidth={1.75} aria-hidden="true" />
           {t("hero.tafsir")}
         </Link>
-        <button type="button" className="link" onClick={share}>
+        <button type="button" className={buttonClass("ghost", "sm")} onClick={share}>
+          <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
           {copied ? t("hero.copied") : t("hero.share")}
         </button>
-      </p>
+      </div>
 
       <div className="mx-auto mt-10 max-w-[520px]">
         {/* A button, not a read-only input: tapping it on phones must not flash the keyboard twice. */}

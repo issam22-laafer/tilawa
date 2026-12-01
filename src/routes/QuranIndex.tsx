@@ -14,6 +14,7 @@ import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { useDebounced } from "@/lib/useDebounced";
+import { PageHeader } from "@/components/ui/Page";
 
 
 const VARIANTS: Record<string, string> = { "ٱ": "ا", "أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي" };
@@ -118,7 +119,7 @@ export default function QuranIndex() {
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("nav.quran")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("quran.metaDescription")} />
-      <h1 className="font-display text-[26px] font-bold">{t("quran.title")}</h1>
+      <PageHeader title={<>{t("quran.title")}</>} />
 
       {/* Continue reading: the one primary action on this screen, when there is a last position. */}
       {lastRead && lastCh && (

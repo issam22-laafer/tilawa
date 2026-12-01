@@ -19,10 +19,11 @@ import {
   useHadithSections,
   type Hadith,
 } from "@/features/hadith/api";
-import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/meta";
+import { bookName, parseHadithNumber } from "@/features/hadith/meta";
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
+import { BackLink } from "@/components/ui/Page";
 
 /** Out of range: back to the book with a short message (once). */
 function OutOfRange({ book }: { book: string }) {
@@ -72,22 +73,9 @@ export default function HadithItem() {
     <section className="mx-auto max-w-[760px] pt-8 sm:pt-10">
       {book && <title>{`${t("hadith.hadithN", { n: n(num) })} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
       {h && <meta name="description" content={h.text.slice(0, 160)} />}
-      <p className="crumb flex flex-wrap items-center gap-x-2 text-[14px] text-muted">
-        <Link to={`/hadith/${key}`} className="link text-muted">
-          <BackArrow />
-          {book ? bookName(book, lang) : t("nav.hadith")}
-        </Link>
-        {sec && key && (
-          <>
-            <span aria-hidden="true">·</span>
-            <Link to={`/hadith/${key}/section/${sec.n}?h=${num}`} className="link text-muted">
-              {sectionTitle(key, sec, lang, n, t)}
-            </Link>
-          </>
-        )}
-      </p>
+      <BackLink to={`/hadith/${key}`} label={book ? bookName(book, lang) : t("nav.hadith")} />
       <div className="mt-3 flex items-center justify-between gap-3">
-        <h1 className="font-display text-[28px] font-bold">{t("hadith.hadithN", { n: n(num) })}</h1>
+        <h1 className="page-title">{t("hadith.hadithN", { n: n(num) })}</h1>
         <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
           <span className="max-sm:sr-only">{t("hadith.display")}</span>
         </Button>

@@ -322,6 +322,19 @@
     box-shadow: inset -3px 0 0 var(--accent);
   }
 
+  /* Page titles (PageHeader): one size and weight everywhere. */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  @media (min-width: 1024px) {
+    .page-title {
+      font-size: 40px;
+    }
+  }
+
   .quran-text {
     font-family: var(--font-quran);
     line-height: 2.1;

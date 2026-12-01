@@ -8,6 +8,7 @@ import { dateInZone, minutesInZone, toMinutes, useTimings } from "@/lib/api/pray
 import { useNumber } from "@/lib/format";
 import { useNow } from "@/lib/useDebounced";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
+import { buttonClass } from "@/components/ui/Button";
 
 function Column({ label, title, meta, link }: { label: string; title: string; meta: string; link: React.ReactNode }) {
   return (
@@ -58,12 +59,12 @@ export function ContinueAndAdhkar() {
           meta={continueMeta || " "}
           link={
             lastRead ? (
-              <Link to={`/surah/${lastRead.surah}/${lastRead.ayah}`} className="link">
+              <Link to={`/surah/${lastRead.surah}/${lastRead.ayah}`} className={buttonClass("primary", "sm")}>
                 {t("home.continue")}
                 <Fwd />
               </Link>
             ) : (
-              <Link to="/surah/1" className="link">
+              <Link to="/surah/1" className={buttonClass("primary", "sm")}>
                 {t("home.start")}
                 <Fwd />
               </Link>
@@ -77,7 +78,7 @@ export function ContinueAndAdhkar() {
           title={morning ? t("home.morning") : t("home.evening")}
           meta={morning ? t("home.morningHint") : t("home.eveningHint")}
           link={
-            <Link to={`/adhkar/${morning ? "morning" : "evening"}`} className="link">
+            <Link to={`/adhkar/${morning ? "morning" : "evening"}`} className={buttonClass("secondary", "sm")}>
               {t("home.startAdhkar")}
               <Fwd />
             </Link>

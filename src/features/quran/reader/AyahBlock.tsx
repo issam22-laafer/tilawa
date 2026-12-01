@@ -4,7 +4,7 @@ import { Bookmark, MoreHorizontal } from "lucide-react";
 import type { Verse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { useLibrary } from "@/features/library/store";
-import { useNumber } from "@/lib/format";
+import { useNumber, ayahNumber } from "@/lib/format";
 import { openAyahSheet, useReaderUi } from "./readerUi";
 
 interface Props {
@@ -65,12 +65,12 @@ export const AyahBlock = memo(function AyahBlock({
       aria-label={ayahLabel}
       className="whitespace-nowrap rounded-[6px] text-accent hover:bg-accent/10"
     >
-      ﴿{n(verse.verse_number)}﴾
+      ﴿{ayahNumber(verse.verse_number)}﴾
     </button>
   );
 
   const tail = (
-    <span className="ms-1 inline-flex items-center gap-0.5 align-middle font-ui">
+    <span className="absolute top-5 end-0 flex flex-col items-center gap-0.5 font-ui">
       {bookmarked && <Bookmark size={16} strokeWidth={1.6} fill="currentColor" className="text-accent" aria-label={t("reader.bookmarked")} />}
       {hasNote && (
         <button
@@ -94,7 +94,7 @@ export const AyahBlock = memo(function AyahBlock({
         }}
         aria-label={ayahLabel}
         title={ayahLabel}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted hover:bg-ink/[.06] hover:text-ink pointer-coarse:h-10 pointer-coarse:w-10"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-muted hover:bg-ink/[.06] hover:text-ink focus-visible:opacity-100 pointer-coarse:h-10 pointer-coarse:w-10 hoverable:opacity-0 hoverable:group-hover/ayah:opacity-100"
       >
         <MoreHorizontal size={18} strokeWidth={1.6} aria-hidden="true" />
       </button>
@@ -105,7 +105,7 @@ export const AyahBlock = memo(function AyahBlock({
     <article
       data-key={verse.verse_key}
       id={`ayah-${verse.verse_number}`}
-      className={`ayah -mx-3 rounded-[6px] border-b border-rule px-3 py-5 ${playing >= 0 ? "ayah-playing" : explained ? "tint" : ""} ${flash ? "ayah-flash" : ""}`}
+      className={`ayah group/ayah relative -mx-3 rounded-[6px] border-b border-rule ps-3 pe-12 py-5 ${playing >= 0 ? "ayah-playing" : explained ? "tint" : ""} ${flash ? "ayah-flash" : ""}`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={playing >= 0 ? "true" : undefined}
     >
@@ -127,10 +127,7 @@ export const AyahBlock = memo(function AyahBlock({
                 </span>
               </span>
             ))}
-            <span className="self-start">
-              {marker}
-              {tail}
-            </span>
+            <span className="self-start">{marker}</span>
           </div>
         ) : (
           <p>
@@ -144,11 +141,11 @@ export const AyahBlock = memo(function AyahBlock({
             ))}
             {marker}
             {verse.sajdah_number && <span className="ms-2 align-middle font-ui text-[13px] text-accent">{t("reader.sajda")}</span>}
-            {tail}
           </p>
         )}
       </div>
 
+      {tail}
       {translations.map(
         (tr, i) =>
           tr.text && (

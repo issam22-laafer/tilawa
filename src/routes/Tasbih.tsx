@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { Switch, TextToggle } from "@/components/ui/Controls";
@@ -8,6 +7,7 @@ import { toast } from "@/components/ui/Toast";
 import { localDay, useTasbih } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
+import { BackLink, PageHeader } from "@/components/ui/Page";
 
 /** Presets from the spec. */
 const PRESETS = [
@@ -89,12 +89,8 @@ export default function Tasbih() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("tasbih.title")} | ${t("site.name")}`}</title>
-      <p className="crumb text-[14px]">
-        <Link to="/adhkar" className="link text-muted">
-          {t("nav.adhkar")}
-        </Link>
-      </p>
-      <h1 className="mt-4 font-display text-[26px] font-bold">{t("tasbih.title")}</h1>
+      <BackLink to="/adhkar" label={t("nav.adhkar")} />
+      <PageHeader title={<>{t("tasbih.title")}</>} />
 
       <TextToggle<string>
         className="mt-6 text-[15px]"
@@ -129,7 +125,7 @@ export default function Tasbih() {
 
       {inSet && (
         <div className="mt-4 max-w-[420px] border-y border-rule">
-          <Switch checked={s.autoAdvance} onChange={(v) => s.set({ autoAdvance: v })} label={t("tasbih.autoAdvance")} hint={t("tasbih.autoAdvanceHint")} />
+          <Switch checked={s.autoAdvance} onChange={(v) => s.set({ autoAdvance: v })} label={t("tasbih.autoAdvance")} hint={t("tasbih.autoAdvanceHint", { n: n(33) })} />
         </div>
       )}
 
@@ -163,7 +159,7 @@ export default function Tasbih() {
             {n(s.count)}
           </span>
           <span className={`relative mt-2 text-[15px] ${reached ? "font-semibold text-accent" : "text-muted"}`}>
-            {reached ? t("tasbih.reached") : `/ ${n(target)}`}
+            {reached ? t("tasbih.reached") : t("common.outOf", { n: n(target) })}
           </span>
         </span>
         <span className="mt-6 hidden text-[13px] text-muted pointer-fine:block">{t("tasbih.keysHint")}</span>

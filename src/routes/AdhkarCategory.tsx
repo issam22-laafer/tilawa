@@ -10,9 +10,11 @@ import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/ad
 import { useAdhkar, useTodayCounts } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
+import { BackLink, PageHeader } from "@/components/ui/Page";
 
 /** Round tap counter with a progress ring. */
 function CounterRing({ count, total, done, onTap, label }: { count: number; total: number; done: boolean; onTap: () => void; label: string }) {
+  const { t } = useTranslation();
   const { n } = useNumber();
   const r = 29;
   const c = 2 * Math.PI * r;
@@ -45,7 +47,7 @@ function CounterRing({ count, total, done, onTap, label }: { count: number; tota
       ) : (
         <span className="text-[15px] leading-none">
           {n(count)}
-          {total > 1 && <span className="block text-[12px] text-muted">/ {n(total)}</span>}
+          {total > 1 && <span className="block text-[12px] text-muted">{t("common.outOf", { n: n(total) })}</span>}
         </span>
       )}
     </button>
@@ -132,12 +134,8 @@ export default function AdhkarCategory() {
   return (
     <section className="mx-auto max-w-[760px] pt-14 sm:pt-[72px]">
       {cat && <title>{`${cat.title} | ${t("site.name")}`}</title>}
-      <p className="crumb text-[14px]">
-        <Link to="/adhkar" className="link text-muted">
-          {t("nav.adhkar")}
-        </Link>
-      </p>
-      <h1 className="mt-4 font-display text-[30px] font-bold">{cat?.title ?? <span className="skeleton inline-block h-9 w-48" />}</h1>
+      <BackLink to="/adhkar" label={t("nav.adhkar")} />
+      <PageHeader title={<>{cat?.title ?? <span className="skeleton inline-block h-9 w-48" />}</>} />
       {cat && (
         <div
           className="sticky z-10 -mx-4 mt-2 flex flex-wrap items-center gap-x-5 border-b border-rule bg-bg/95 px-4 py-2 text-[14px] backdrop-blur"

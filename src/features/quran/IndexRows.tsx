@@ -52,7 +52,7 @@ export function SurahRows({
   saved?: Set<number>;
 }) {
   const { t } = useTranslation();
-  const { n } = useNumber();
+  const { n, progress: ofTotal } = useNumber();
   return (
     <ul className={ROWS_GRID}>
       {chapters.map((c) => {
@@ -70,7 +70,7 @@ export function SurahRows({
             metaAccent={!!partial}
             meta={
               partial
-                ? `${n(read)} / ${n(c.verses_count)}`
+                ? ofTotal(read, c.verses_count)
                 : `${t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) })} · ${t(`index.${c.revelation_place}`)}`
             }
           />

@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Fwd } from "@/components/ui/Fwd";
-import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { HadithCard } from "@/features/hadith/HadithCard";
 import { useDailyPool, useHadithBooks, type Hadith } from "@/features/hadith/api";
 import { bookAuthor, bookName } from "@/features/hadith/meta";
 import { useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
+import { PageHeader, SectionHeader } from "@/components/ui/Page";
 
 /** Same hadith for everyone on a given calendar day; works offline (bundled pool). */
 function dayIndex(len: number, d = new Date()) {
@@ -35,7 +35,7 @@ export default function HadithHome() {
     <section className="pt-10 sm:pt-14">
       <title>{`${t("nav.hadith")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("hadith.metaDescription")} />
-      <h1 className="font-display text-[26px] font-bold">{t("hadith.heading")}</h1>
+      <PageHeader title={<>{t("hadith.heading")}</>} />
       <p className="mt-1 text-[14px] text-muted">{t("hadith.intro")}</p>
 
       {lastBook && last && (
@@ -69,31 +69,28 @@ export default function HadithHome() {
       </section>
 
       <section className="mt-14" aria-labelledby="books-h">
-        <h2 id="books-h" className="border-b border-rule pb-3 font-display text-[22px] font-bold">
-          {t("hadith.collections")}
-        </h2>
+        <SectionHeader id="books-h" title={t("hadith.collections")} />
         {books.isError && <p className="py-6 text-error">{t("common.loadError")}</p>}
-        <ul className={ROWS_GRID}>
+        {/* Equal-height cards per row: title up to 2 lines, author on its own line (never cut), Latin name last. */}
+        <ul className="mt-4 grid items-stretch gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]">
           {(books.data ?? []).map((b) => (
-            <li key={b.key}>
-              <Link to={`/hadith/${b.key}`} className="group flex items-baseline gap-4 border-b border-rule py-4">
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-[23px] font-bold leading-snug group-hover:text-accent">{bookName(b, lang)}</span>
-                  <span className="block truncate text-[13px] text-muted">
-                    {lang === "ar" ? b.en : b.ar}
-                    {bookAuthor(b, lang) ? ` · ${bookAuthor(b, lang)}` : ""}
-                  </span>
+            <li key={b.key} className="h-full">
+              <Link to={`/hadith/${b.key}`} className="press group flex h-full flex-col rounded-[12px] border border-rule bg-surface p-5 hover:bg-ink/[.03]">
+                <span className="line-clamp-2 font-display text-[21px] font-bold leading-snug group-hover:text-accent">{bookName(b, lang)}</span>
+                {bookAuthor(b, lang) && <span className="mt-1 text-[14px] text-muted">{bookAuthor(b, lang)}</span>}
+                <span className="truncate text-[13px] text-faint" dir={lang === "ar" ? "ltr" : undefined}>
+                  {lang === "ar" ? b.en : b.ar}
                 </span>
-                <span className="shrink-0 text-end text-[13px] text-muted tabular-nums">
+                <span className="mt-auto flex flex-wrap items-center gap-x-3 pt-3 text-[13px] text-muted tabular-nums">
                   {t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })}
-                  {!b.hasSections && <span className="block text-accent">{t("hadith.offlineReady")}</span>}
+                  {!b.hasSections && <span className="text-accent">{t("hadith.offlineReady")}</span>}
                 </span>
               </Link>
             </li>
           ))}
           {books.isPending &&
             Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className="border-b border-rule py-4" aria-hidden="true">
+              <li key={i} className="rounded-[12px] border border-rule p-5" aria-hidden="true">
                 <div className="skeleton h-6 w-40" />
                 <div className="skeleton mt-2 h-3 w-24" />
               </li>

@@ -14,6 +14,9 @@ import { usePlayer } from "@/features/player/store";
 import { useChapters } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
+import { buttonClass } from "@/components/ui/Button";
+import { Bookmark, Headphones, History as HistoryIcon, NotebookPen, Plus } from "lucide-react";
+import { EmptyState, PageHeader } from "@/components/ui/Page";
 
 function useSurahName() {
   const { lang } = useNumber();
@@ -59,16 +62,14 @@ function Bookmarks() {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
           />
-          <button type="submit" className="link min-h-9 px-1 text-[14px]">
+          <button type="submit" className={buttonClass("secondary", "sm")}>
+            <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("library.add")}
           </button>
         </form>
       </div>
       {list.length === 0 ? (
-        <div className="py-10">
-          <p className="font-display text-[23px] font-bold">{t("index.savedEmpty")}</p>
-          <p className="mt-1 text-muted">{t("index.savedEmptyHint")}</p>
-        </div>
+        <EmptyState icon={Bookmark} title={t("index.savedEmpty")} text={t("index.savedEmptyHint")} action={{ to: "/surah/1", label: t("library.openMushaf") }} />
       ) : (
         <ul className={`mt-4 ${ROWS_GRID}`}>
           {list.map((b) => {
@@ -87,7 +88,7 @@ function Bookmarks() {
                   onChange={(v) => lib.setBookmarkCollection(b.key, v)}
                   options={lib.collections.map((c) => ({ value: c, label: label(c) }))}
                 />
-                <button type="button" className="link min-h-9 px-1 text-[13px] text-muted" onClick={() => lib.toggleBookmark(b.key)}>
+                <button type="button" className={buttonClass("ghost", "sm", "text-muted")} onClick={() => lib.toggleBookmark(b.key)}>
                   {t("common.remove")}
                 </button>
               </li>
@@ -116,7 +117,7 @@ function Notes() {
     <div className="py-4">
       <SearchField className="max-w-[520px]" label={t("library.searchNotes")} value={q} onValueChange={setQ} />
       {list.length === 0 ? (
-        <p className="py-8 text-muted">{t("library.noNotes")}</p>
+        <EmptyState icon={NotebookPen} title={t("library.noNotesTitle")} text={t("library.noNotes")} action={{ to: "/surah/1", label: t("library.openMushaf") }} />
       ) : (
         <ul className="mt-4">
           {list.map((x) => {
@@ -142,7 +143,7 @@ function History() {
   const name = useSurahName();
   const history = useLibrary((s) => s.history);
   const fmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-  if (!history.length) return <p className="py-8 text-muted">{t("library.noHistory")}</p>;
+  if (!history.length) return <EmptyState icon={HistoryIcon} title={t("library.noHistory")} action={{ to: "/quran", label: t("library.openMushaf") }} />;
   return (
     <ul className={`py-4 ${ROWS_GRID}`}>
       {history.map((h) => (
@@ -168,12 +169,7 @@ function Reciters() {
   const current = usePlayer((s) => s.reciterId);
   if (!favs.length)
     return (
-      <p className="py-8 text-muted">
-        {t("library.noReciters")}{" "}
-        <Link to="/listen" className="link">
-          {t("nav.listen")}
-        </Link>
-      </p>
+      <EmptyState icon={Headphones} title={t("library.noRecitersTitle")} text={t("library.noReciters")} action={{ to: "/listen", label: t("nav.listen") }} />
     );
   return (
     <ul className={`py-4 ${ROWS_GRID}`}>
@@ -182,13 +178,13 @@ function Reciters() {
         return (
           <li key={id} className="flex items-baseline justify-between gap-3 border-b border-rule py-4">
             <span className={id === current ? "text-accent" : ""}>{reciterName(r, lang)}</span>
-            <span className="flex gap-4 text-[13px]">
+            <span className="flex items-center gap-2 text-[13px]">
               {id !== current && (
-                <button type="button" className="link" onClick={() => setReciter(id, r)}>
+                <button type="button" className={buttonClass("secondary", "sm")} onClick={() => setReciter(id, r)}>
                   {t("library.useReciter")}
                 </button>
               )}
-              <button type="button" className="link text-muted" onClick={() => toggleFav(id)}>
+              <button type="button" className={buttonClass("ghost", "sm", "text-muted")} onClick={() => toggleFav(id)}>
                 {t("common.remove")}
               </button>
             </span>
@@ -217,7 +213,7 @@ export default function Library() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("nav.library")} | ${t("site.name")}`}</title>
-      <h1 className="font-display text-[26px] font-bold">{t("nav.library")}</h1>
+      <PageHeader title={<>{t("nav.library")}</>} />
       <p className="mt-1 text-[14px] text-muted">{t("library.localOnly")}</p>
 
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="mt-10">

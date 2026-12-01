@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { PageHeader } from "@/components/ui/Page";
 
 const SOURCES = [
   { name: "Quran.com API", url: "https://api.quran.com", key: "about.srcQuran" },
@@ -22,7 +23,7 @@ export default function About() {
   return (
     <section className="mx-auto max-w-[720px] pt-14 sm:pt-[72px]">
       <title>{`${t("footer.about")} | ${t("site.name")}`}</title>
-      <h1 className="font-display text-[26px] font-bold">{t("footer.about")}</h1>
+      <PageHeader title={<>{t("footer.about")}</>} />
       <p className="mt-6 leading-[1.9]">{t("about.body", { name: t("site.name") })}</p>
       <p className="mt-4 leading-[1.9] text-muted">{t("about.privacy")}</p>
       <h2 className="mt-[72px] font-display text-[24px] font-bold">{t("about.sources")}</h2>

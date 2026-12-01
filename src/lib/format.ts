@@ -18,11 +18,17 @@ export function localizeDigits(s: string, digits: Digits): string {
   return s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
 
+/** Ayah numbers inside the Quran text ornament: always Arabic-Indic (mushaf convention), whatever the UI setting. */
+export const ayahNumber = (v: number) => formatNumber(v, "arab", "ar");
+
 export function useNumber() {
   const lang = useSettings((s) => s.lang);
   const digits = resolveDigits(useSettings((s) => s.digits), lang);
   return {
     n: (v: number) => formatNumber(v, digits, lang),
+    /** "x of y": "٢٥٥ من ٢٨٦" in Arabic; "255 / 286" isolated left-to-right elsewhere (never reversed by RTL). */
+    progress: (current: number, total: number) =>
+      lang === "ar" ? `${formatNumber(current, digits, lang)} من ${formatNumber(total, digits, lang)}` : `\u2066${formatNumber(current, digits, lang)} / ${formatNumber(total, digits, lang)}\u2069`,
     s: (v: string) => localizeDigits(v, digits),
     digits,
     lang,

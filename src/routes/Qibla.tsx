@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "@/features/prayer/locationStore";
 import { LocationPrompt } from "@/features/home/PrayerRow";
 import { qiblaBearing } from "@/lib/api/prayer";
 import { useNumber } from "@/lib/format";
+import { BackLink, PageHeader } from "@/components/ui/Page";
 
 type OrientationEventWithCompass = DeviceOrientationEvent & { webkitCompassHeading?: number };
 type PermissionFn = () => Promise<"granted" | "denied">;
@@ -53,12 +53,8 @@ export default function Qibla() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("prayer.qibla")} | ${t("site.name")}`}</title>
-      <p className="crumb text-[14px]">
-        <Link to="/prayer-times" className="link text-muted">
-          {t("nav.prayer")}
-        </Link>
-      </p>
-      <h1 className="mt-4 font-display text-[26px] font-bold">{t("prayer.qibla")}</h1>
+      <BackLink to="/prayer-times" label={t("nav.prayer")} />
+      <PageHeader title={<>{t("prayer.qibla")}</>} />
 
       {!place && <LocationPrompt />}
 

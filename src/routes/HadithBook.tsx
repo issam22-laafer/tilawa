@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
-import { BackArrow } from "@/components/ui/Fwd";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { useFortyBook, useHadithBook, useHadithSections } from "@/features/hadith/api";
 import { bookAuthor, bookName, sectionTitle } from "@/features/hadith/meta";
@@ -11,6 +10,7 @@ import { useHadithSettings } from "@/features/hadith/store";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
+import { BackLink, PageHeader } from "@/components/ui/Page";
 
 export default function HadithBook() {
   const { book: key } = useParams();
@@ -39,13 +39,8 @@ export default function HadithBook() {
   return (
     <section className="pt-10 sm:pt-14">
       {book && <title>{`${bookName(book, lang)} · ${t("site.name")}`}</title>}
-      <p className="crumb text-[14px]">
-        <Link to="/hadith" className="link text-muted">
-          <BackArrow />
-          {t("nav.hadith")}
-        </Link>
-      </p>
-      <h1 className="mt-4 font-display text-[30px] font-bold">{book ? bookName(book, lang) : <span className="skeleton inline-block h-9 w-56" />}</h1>
+      <BackLink to="/hadith" label={t("nav.hadith")} />
+      <PageHeader title={<>{book ? bookName(book, lang) : <span className="skeleton inline-block h-9 w-56" />}</>} />
       {book && (
         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">
           {bookAuthor(book, lang) && <span>{bookAuthor(book, lang)}</span>}

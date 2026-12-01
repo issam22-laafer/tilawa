@@ -8,7 +8,7 @@ export default function Home() {
   const { t } = useTranslation();
   return (
     <>
-      <title>{`${t("site.name")} | ${t("footer.tagline")}`}</title>
+      <title>{`${t("site.name")} · ${t("site.titleTail")}`}</title>
       <meta name="description" content={t("site.description")} />
       <Hero />
       <PrayerRow />

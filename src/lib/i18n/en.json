@@ -1,6 +1,7 @@
 {
   "site": {
-    "description": "Read and listen to the Quran, prayer times and adhkar. No sign-up, no ads."
+    "description": "Read and listen to the Quran, prayer times and adhkar. No sign-up, no ads.",
+    "titleTail": "Quran, hadith and prayer times"
   },
   "nav": {
     "home": "Home",
@@ -82,8 +83,8 @@
     "tuneHint": "Add or subtract minutes per prayer to match your mosque's timetable.",
     "hijriOffset": "Hijri date adjustment (days)",
     "clock": "Clock",
-    "h24": "24-hour",
-    "h12": "12-hour",
+    "h24": "{{n}}-hour",
+    "h12": "{{n}}-hour",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "print": "Print",
@@ -157,7 +158,8 @@
     "remove": "Remove",
     "save": "Save",
     "clear": "Clear",
-    "undo": "Undo"
+    "undo": "Undo",
+    "outOf": "of {{n}}"
   },
   "notFound": {
     "title": "Page not found",
@@ -171,7 +173,7 @@
     "srcAlquran": "Diacritic-free text for search, Tafsir al-Jalalayn and downloadable translations",
     "srcMp3": "Reciter library and full-surah recitations",
     "srcEveryayah": "Ayah-by-ayah recitations for some reciters",
-    "srcAladhan": "Reference used to verify times (Morocco method 21)",
+    "srcAladhan": "Reference used to verify times (Morocco method)",
     "srcGeo": "City search",
     "srcReverse": "Place names from coordinates",
     "srcHisn": "Hisn al-Muslim adhkar",
@@ -202,7 +204,7 @@
     "calendarAlarm": "Alert",
     "atTime": "At the time",
     "minutesBefore": "{{n}} min before",
-    "calendarExport": "Download calendar file (30 days)",
+    "calendarExport": "Download calendar file ({{n}} days)",
     "refreshTitle": "Update next month's prayer times",
     "refreshBody": "Open the app and add the next 30 days of prayer times to your calendar.",
     "bellOn": "{{name}} alert on",
@@ -285,10 +287,13 @@
     "searchNotes": "Search notes",
     "noNotes": "No notes yet. Add one from any ayah's menu.",
     "noHistory": "Nothing read yet.",
-    "noReciters": "No favourite reciters yet. Browse",
+    "noReciters": "Add the reciters you like from the Listen page.",
     "useReciter": "Make default",
     "hifz": "Memorisation helper",
-    "hifzBody": "To memorise: open the surah, choose “Repeat range” in the player, set the ayahs and the number of repeats. Then turn on “Hide text” in reading settings to test yourself; tap an ayah to reveal it."
+    "hifzBody": "To memorise: open the surah, choose “Repeat range” in the player, set the ayahs and the number of repeats. Then turn on “Hide text” in reading settings to test yourself; tap an ayah to reveal it.",
+    "openMushaf": "Open the mushaf",
+    "noNotesTitle": "No notes yet",
+    "noRecitersTitle": "No favourite reciters yet"
   },
   "listen": {
     "intro": "Reciter library from mp3quran, in several riwayat.",
@@ -518,7 +523,7 @@
     "history": "Daily totals",
     "noHistory": "No counts yet.",
     "autoAdvance": "Auto-advance",
-    "autoAdvanceHint": "After 33, move on to the next phrase of the after-prayer set",
+    "autoAdvanceHint": "After {{n}}, move on to the next phrase of the after-prayer set",
     "keysHint": "Space, Enter or ↑ to count",
     "resetDone": "Counter reset"
   },
@@ -623,7 +628,7 @@
     "benefits": [
       "Works offline: the whole Quran, prayer times and adhkar",
       "Opens as its own app from your home screen, without the browser bar",
-      "No ads, no sign-up, about 5 MB"
+      "No ads, no sign-up, about {{n}} MB"
     ],
     "confirm": "Install",
     "later": "Not now",

@@ -89,8 +89,8 @@ export function CalcSettings() {
           value={s.clock}
           onChange={(v) => s.set({ clock: v })}
           options={[
-            { value: "24h", label: t("prayer.h24") },
-            { value: "12h", label: t("prayer.h12") },
+            { value: "24h", label: t("prayer.h24", { n: n(24) }) },
+            { value: "12h", label: t("prayer.h12", { n: n(12) }) },
           ]}
         />
       </Field>

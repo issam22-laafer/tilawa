@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Check, Download, ListPlus, Pause, Play, Star, Trash2 } from "lucide-react";
@@ -17,6 +17,7 @@ import { useChapters } from "@/lib/api/quran";
 import { formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
 import { audioItemId, downloadSurah } from "@/features/player/downloads";
 import { useNumber } from "@/lib/format";
+import { BackLink } from "@/components/ui/Page";
 
 const I = { size: 18, strokeWidth: 1.6 };
 
@@ -70,13 +71,9 @@ export default function ReciterPage() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${name} | ${t("site.name")}`}</title>
-      <p className="crumb text-[14px]">
-        <Link to="/listen" className="link text-muted">
-          {t("nav.listen")}
-        </Link>
-      </p>
+      <BackLink to="/listen" label={t("nav.listen")} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <h1 className="font-display text-[30px] font-bold">{name}</h1>
+        <h1 className="page-title">{name}</h1>
         <IconButton
           label={fav ? t("player.unfavorite") : t("player.favorite")}
           aria-pressed={fav}

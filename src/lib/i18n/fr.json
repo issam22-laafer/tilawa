@@ -1,6 +1,7 @@
 {
   "site": {
-    "description": "Lire et écouter le Coran, horaires de prière et adhkar. Sans inscription, sans publicité."
+    "description": "Lire et écouter le Coran, horaires de prière et adhkar. Sans inscription, sans publicité.",
+    "titleTail": "Coran, hadiths et horaires de prière"
   },
   "nav": {
     "home": "Accueil",
@@ -83,8 +84,8 @@
     "tuneHint": "Ajoutez ou retirez des minutes à chaque prière pour suivre le calendrier de votre mosquée.",
     "hijriOffset": "Ajustement de la date hégirienne (jours)",
     "clock": "Format horaire",
-    "h24": "24 h",
-    "h12": "12 h",
+    "h24": "{{n}} h",
+    "h12": "{{n}} h",
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
     "print": "Imprimer",
@@ -159,7 +160,8 @@
     "remove": "Retirer",
     "save": "Enregistrer",
     "clear": "Effacer",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "outOf": "sur {{n}}"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -173,7 +175,7 @@
     "srcAlquran": "Texte sans voyelles pour la recherche, Tafsir al-Jalalayn et traductions téléchargeables",
     "srcMp3": "Bibliothèque de récitateurs et sourates complètes",
     "srcEveryayah": "Récitations verset par verset pour certains récitateurs",
-    "srcAladhan": "Référence de vérification des horaires (méthode Maroc 21)",
+    "srcAladhan": "Référence de vérification des horaires (méthode Maroc)",
     "srcGeo": "Recherche de villes",
     "srcReverse": "Nom du lieu à partir des coordonnées",
     "srcHisn": "Adhkar de Hisn al-Muslim",
@@ -204,7 +206,7 @@
     "calendarAlarm": "Alerte",
     "atTime": "À l'heure",
     "minutesBefore": "{{n}} min avant",
-    "calendarExport": "Télécharger le fichier calendrier (30 jours)",
+    "calendarExport": "Télécharger le fichier calendrier ({{n}} jours)",
     "refreshTitle": "Mettre à jour les horaires du mois prochain",
     "refreshBody": "Ouvrez l'application et ajoutez les 30 prochains jours au calendrier.",
     "bellOn": "Alerte {{name}} activée",
@@ -290,10 +292,13 @@
     "searchNotes": "Rechercher dans les notes",
     "noNotes": "Aucune note. Ajoutez-en une depuis le menu d'un verset.",
     "noHistory": "Aucune lecture pour l'instant.",
-    "noReciters": "Aucun récitateur favori. Parcourir",
+    "noReciters": "Ajoutez vos récitateurs préférés depuis la page Écouter.",
     "useReciter": "Par défaut",
     "hifz": "Aide à la mémorisation",
-    "hifzBody": "Pour mémoriser : ouvrez la sourate, choisissez « Passage » dans la répétition du lecteur, indiquez les versets et le nombre de répétitions. Activez ensuite « Masquer le texte » dans les réglages de lecture pour vous tester ; touchez un verset pour l'afficher."
+    "hifzBody": "Pour mémoriser : ouvrez la sourate, choisissez « Passage » dans la répétition du lecteur, indiquez les versets et le nombre de répétitions. Activez ensuite « Masquer le texte » dans les réglages de lecture pour vous tester ; touchez un verset pour l'afficher.",
+    "openMushaf": "Ouvrir le mushaf",
+    "noNotesTitle": "Pas encore de notes",
+    "noRecitersTitle": "Pas encore de récitateurs favoris"
   },
   "listen": {
     "intro": "Bibliothèque de récitateurs de mp3quran, en plusieurs riwayat.",
@@ -527,7 +532,7 @@
     "history": "Totaux quotidiens",
     "noHistory": "Aucun décompte pour l'instant.",
     "autoAdvance": "Enchaînement automatique",
-    "autoAdvanceHint": "Après 33, passer à la formule suivante de la série d’après-prière",
+    "autoAdvanceHint": "Après {{n}}, passer à la formule suivante de la série d’après-prière",
     "keysHint": "Espace, Entrée ou ↑ pour compter",
     "resetDone": "Compteur réinitialisé"
   },
@@ -632,7 +637,7 @@
     "benefits": [
       "Fonctionne hors ligne : le Coran entier, les horaires de prière et les adhkar",
       "S'ouvre comme une application depuis l'écran d'accueil, sans barre du navigateur",
-      "Sans publicité ni inscription, environ 5 Mo"
+      "Sans publicité ni inscription, environ {{n}} Mo"
     ],
     "confirm": "Installer",
     "later": "Plus tard",

@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/Toast";
 import { BackArrow, Fwd } from "@/components/ui/Fwd";
 import { defaultTafsir, useSettings, type TafsirId } from "@/features/settings/store";
 import { TAFSIRS, useTafsir, type Chapter, type Verse } from "@/lib/api/quran";
-import { useNumber } from "@/lib/format";
+import { useNumber, ayahNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
 
 /**
@@ -114,7 +114,7 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
 
       {verse && (
         <p className="quran-text mt-5 text-[24px] leading-[2]" lang="ar" dir="rtl">
-          {verse.text_uthmani} <span className="text-accent">﴿{n(ayah)}﴾</span>
+          {verse.text_uthmani} <span className="text-accent">﴿{ayahNumber(ayah)}﴾</span>
         </p>
       )}
 

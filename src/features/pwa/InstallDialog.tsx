@@ -40,7 +40,7 @@ export function InstallDialog() {
   const [busy, setBusy] = useState(false);
   if (!open) return null;
   const steps = canPrompt ? [] : ((t(`install.${detectPlatform()}`, { returnObjects: true }) as string[]) ?? []);
-  const benefits = t("install.benefits", { returnObjects: true }) as string[];
+  const benefits = t("install.benefits", { returnObjects: true, n: n(5) }) as string[];
 
   async function install() {
     setBusy(true);

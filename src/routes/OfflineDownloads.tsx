@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +21,7 @@ import { downloadAll, fullMushafSize, reciterDownloadable } from "@/features/pla
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
 import { useChapters } from "@/lib/api/quran";
+import { BackLink, PageHeader } from "@/components/ui/Page";
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -161,12 +161,8 @@ export default function OfflineDownloads() {
   return (
     <section className="mx-auto max-w-[760px] pt-14 sm:pt-[72px]">
       <title>{`${t("offline.title")} | ${t("site.name")}`}</title>
-      <p className="crumb text-[14px]">
-        <Link to="/settings" className="link text-muted">
-          {t("nav.settings")}
-        </Link>
-      </p>
-      <h1 className="mt-4 font-display text-[26px] font-bold">{t("offline.title")}</h1>
+      <BackLink to="/settings" label={t("nav.settings")} />
+      <PageHeader title={<>{t("offline.title")}</>} />
       <p className="mt-2 leading-[1.8] text-muted">{t("offline.intro")}</p>
 
       <h2 className="mt-12 border-b border-rule pb-3 font-display text-[22px] font-bold">{t("offline.storage")}</h2>
