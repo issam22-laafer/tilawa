@@ -53,7 +53,7 @@ export default function Qibla() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("prayer.qibla")} | ${t("site.name")}`}</title>
-      <p className="text-[14px]">
+      <p className="crumb text-[14px]">
         <Link to="/prayer-times" className="link text-muted">
           {t("nav.prayer")}
         </Link>

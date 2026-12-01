@@ -52,7 +52,30 @@ export function Toaster() {
       style={{ bottom: "calc(var(--dock-h, 0px) + 16px)" }}
     >
       {t && (
-        <div className="pointer-events-auto flex max-w-[560px] items-center gap-3 rounded-[8px] bg-ink py-2 ps-4 pe-2 text-[14px] text-bg shadow-[0_12px_40px_-16px_rgb(0_0_0/0.35)]">
+        <div
+          className="pointer-events-auto flex max-w-[560px] touch-pan-y items-center gap-3 rounded-[12px] bg-ink py-2 ps-4 pe-2 text-[14px] text-bg shadow-[0_12px_40px_-16px_rgb(0_0_0/0.35)]"
+          // Swipe sideways to dismiss.
+          onPointerDown={(e) => {
+            const el = e.currentTarget;
+            const x0 = e.clientX;
+            const move = (ev: PointerEvent) => {
+              const dx = ev.clientX - x0;
+              el.style.transform = `translateX(${dx}px)`;
+              el.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 200));
+            };
+            const up = (ev: PointerEvent) => {
+              removeEventListener("pointermove", move);
+              removeEventListener("pointerup", up);
+              if (Math.abs(ev.clientX - x0) > 80) dismiss(t.id);
+              else {
+                el.style.transform = "";
+                el.style.opacity = "";
+              }
+            };
+            addEventListener("pointermove", move);
+            addEventListener("pointerup", up);
+          }}
+        >
           <span className="min-w-0 flex-1 py-1.5">{t.message}</span>
           {t.secondary && (
             <button

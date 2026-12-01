@@ -39,7 +39,7 @@ export default function PrayerCalendar() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("prayer.monthly")} | ${t("site.name")}`}</title>
-      <p className="text-[14px] print:hidden">
+      <p className="crumb text-[14px] print:hidden">
         <Link to="/prayer-times" className="link text-muted">
           {t("nav.prayer")}
         </Link>

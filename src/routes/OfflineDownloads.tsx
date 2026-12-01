@@ -161,7 +161,7 @@ export default function OfflineDownloads() {
   return (
     <section className="mx-auto max-w-[760px] pt-14 sm:pt-[72px]">
       <title>{`${t("offline.title")} | ${t("site.name")}`}</title>
-      <p className="text-[14px]">
+      <p className="crumb text-[14px]">
         <Link to="/settings" className="link text-muted">
           {t("nav.settings")}
         </Link>

@@ -489,7 +489,9 @@
     "digitsEastern": "Arabic-Indic ٠١٢٣",
     "digitsWestern": "Western 0123",
     "digitsPreview": "Example: {{example}}",
-    "all": "All settings"
+    "all": "All settings",
+    "haptics": "Vibration",
+    "hapticsHint": "A light vibration on taps and counts (Android)"
   },
   "tasbih": {
     "title": "Tasbih",
@@ -688,5 +690,14 @@
     "readInContext": "Read in context",
     "image": "Hadith image",
     "sanad": "Chain of narrators (sanad)"
+  },
+  "mobile": {
+    "prayer": "Prayer",
+    "worship": "Worship",
+    "app": "App",
+    "downloads": "Downloads",
+    "install": "Install the app",
+    "about": "About",
+    "back": "Back"
   }
 }

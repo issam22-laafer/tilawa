@@ -12,6 +12,8 @@ export type TafsirId = number | "jalalayn";
 interface SettingsState {
   theme: Theme;
   lang: Lang;
+  /** Vibration feedback on touch devices. */
+  haptics: boolean;
   digits: DigitPref;
   clock: "24h" | "12h";
   quranFont: QuranFont;
@@ -53,6 +55,7 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       theme: "light",
       lang: "ar",
+      haptics: true,
       digits: "auto",
       clock: "24h",
       ...READER_DEFAULTS,

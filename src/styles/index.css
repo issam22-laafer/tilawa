@@ -209,13 +209,14 @@
 
 @layer components {
   .container-page {
+    --page-pad: 20px;
     max-width: 1080px;
     margin-inline: auto;
-    padding-inline: 20px;
+    padding-inline: var(--page-pad);
   }
   @media (min-width: 640px) {
     .container-page {
-      padding-inline: 32px;
+      --page-pad: 32px;
     }
   }
 
@@ -394,4 +395,41 @@
 /* Hadith translations: the UI font lacks ﷺ (U+FDFA); fall back to the Arabic text fonts for it. */
 .hadith-tr {
   font-family: var(--font-ui), "Noto Naskh Arabic", "Amiri", serif;
+}
+
+/* ---------- Phone app shell (html.is-mobile) ---------- */
+.is-mobile,
+.is-mobile body {
+  overscroll-behavior-y: none; /* no rubber-band / browser pull-to-refresh under the fixed bars */
+}
+.is-mobile .container-page {
+  --page-pad: 16px;
+}
+/* Pages keep their own heading as the large title; less space above it under the app bar. */
+.is-mobile #main > :first-child {
+  padding-top: 12px;
+}
+/* In-page "back to …" links are replaced by the app bar's back button. */
+.is-mobile .crumb {
+  display: none;
+}
+/* App chrome: no text selection, no callout, no tap flash (never on Quran / hadith / tafsir text). */
+.chrome,
+.chrome * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.is-mobile button,
+.is-mobile a,
+.is-mobile [role="button"] {
+  touch-action: manipulation;
+}
+/* Pressed state for tappable things on touch screens. */
+.press {
+  transition: transform 80ms ease, background-color 80ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+  background-color: color-mix(in oklab, var(--ink) 7%, transparent);
 }

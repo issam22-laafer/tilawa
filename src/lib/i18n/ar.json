@@ -524,7 +524,9 @@
     "digitsEastern": "عربية مشرقية ٠١٢٣",
     "digitsWestern": "عادية 0123",
     "digitsPreview": "مثال: {{example}}",
-    "all": "كل الإعدادات"
+    "all": "كل الإعدادات",
+    "haptics": "الاهتزاز",
+    "hapticsHint": "اهتزاز خفيف عند اللمس والعدّ (أندرويد)"
   },
   "tasbih": {
     "title": "السبحة",
@@ -731,5 +733,14 @@
     "readInContext": "اقرأ في سياقه",
     "image": "صورة الحديث",
     "sanad": "السند"
+  },
+  "mobile": {
+    "prayer": "الصلاة",
+    "worship": "العبادات",
+    "app": "التطبيق",
+    "downloads": "التحميلات",
+    "install": "ثبّت التطبيق",
+    "about": "عن التطبيق",
+    "back": "رجوع"
   }
 }

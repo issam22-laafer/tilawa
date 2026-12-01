@@ -518,7 +518,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       </header>
 
       {/* Sticky reading toolbar */}
-      <div ref={toolbarRef} className="sticky top-0 z-30 -mx-5 mt-6 border-b border-rule bg-surface px-5 sm:-mx-8 sm:px-8">
+      <div ref={toolbarRef} className="sticky top-[var(--header-h,0px)] z-30 -mx-[var(--page-pad)] mt-6 border-b border-rule bg-surface px-[var(--page-pad)]">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <SegmentedControl

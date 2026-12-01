@@ -12,6 +12,8 @@ import { IosInstallHint, SmartInstallPrompt, UpdatePrompt } from "@/features/pwa
 import { TabBar } from "@/components/layout/Header";
 import { useChrome } from "@/components/layout/nav";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
+import { useIsMobile } from "@/lib/useIsMobile";
+import MobileShell from "@/components/mobile/MobileShell";
 
 // Overlays load on first open, keeping them out of the initial bundle.
 const CommandPalette = lazy(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
@@ -35,7 +37,7 @@ const prefetchOverlays = () => {
   void import("@/features/player/ReciterPicker");
 };
 
-function Overlays() {
+export function Overlays() {
   const openPalette = useUi((s) => s.openPalette);
   // Fetch overlay chunks once the page is idle so the first Ctrl+K never drops keystrokes.
   useEffect(() => {
@@ -69,7 +71,7 @@ function Overlays() {
   );
 }
 
-function OfflineBanner() {
+export function OfflineBanner({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
   const [offline, setOffline] = useState(!navigator.onLine);
   useEffect(() => {
@@ -84,13 +86,13 @@ function OfflineBanner() {
   }, []);
   if (!offline) return null;
   return (
-    <p role="status" className="border-b border-rule py-2 text-center text-[14px] text-muted">
+    <p role="status" className={`border-b border-rule py-2 text-center text-[14px] text-muted ${className}`}>
       {t("common.offline")}
     </p>
   );
 }
 
-function RouteFallback() {
+export function RouteFallback() {
   return (
     <div className="min-h-screen space-y-4 pt-[72px]" aria-hidden="true">
       <div className="skeleton h-8 w-48" />
@@ -123,7 +125,17 @@ function BottomDock() {
   );
 }
 
+
+/** Phones get the app shell; tablets and desktops keep the website layout unchanged. */
 export function Layout() {
+  const mobile = useIsMobile();
+  useEffect(() => {
+    document.documentElement.classList.toggle("is-mobile", mobile);
+  }, [mobile]);
+  return mobile ? <MobileShell /> : <DesktopLayout />;
+}
+
+function DesktopLayout() {
   const { t } = useTranslation();
   return (
     <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>

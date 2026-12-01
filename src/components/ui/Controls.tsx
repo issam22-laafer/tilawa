@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeArabic } from "@/lib/arabic-normalize";
+import { haptic } from "@/lib/haptics";
 
 /**
  * SegmentedControl (role="radiogroup"): one outlined group, the selected item tinted ink.
@@ -98,7 +99,10 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        haptic("light");
+        onChange(!checked);
+      }}
       className="flex min-h-12 w-full items-center justify-between gap-6 py-2.5 text-start"
     >
       <span className="min-w-0">

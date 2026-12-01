@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Field, Select, Slider, TextToggle } from "@/components/ui/Controls";
+import { Field, Select, Slider, Switch, TextToggle } from "@/components/ui/Controls";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
@@ -94,6 +94,11 @@ export default function Settings() {
               ]}
             />
           </Field>
+          {typeof navigator !== "undefined" && "vibrate" in navigator && (
+            <div className="border-b border-rule">
+              <Switch checked={s.haptics} onChange={(v) => s.set({ haptics: v })} label={t("settings.haptics")} hint={t("settings.hapticsHint")} />
+            </div>
+          )}
         </Section>
 
         <Section id="reading" title={t("settings.reading")}>

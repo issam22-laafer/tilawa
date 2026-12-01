@@ -9,6 +9,7 @@ import NotFound from "./NotFound";
 import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/adhkar/data";
 import { useAdhkar, useTodayCounts } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
+import { haptic } from "@/lib/haptics";
 
 /** Round tap counter with a progress ring. */
 function CounterRing({ count, total, done, onTap, label }: { count: number; total: number; done: boolean; onTap: () => void; label: string }) {
@@ -61,7 +62,7 @@ function DhikrBlock({ d, slug, count }: { d: Dhikr; slug: string; count: number 
   const onTap = () => {
     if (done) return;
     const next = tap(`${slug}:${d.id}`, d.count);
-    navigator.vibrate?.(next >= d.count ? [30, 40, 30] : 10);
+    haptic(next >= d.count ? "success" : "light");
     // Finished this one: bring the next unfinished dhikr into view.
     if (next >= d.count) {
       const following = ref.current?.nextElementSibling;
@@ -131,7 +132,7 @@ export default function AdhkarCategory() {
   return (
     <section className="mx-auto max-w-[760px] pt-14 sm:pt-[72px]">
       {cat && <title>{`${cat.title} | ${t("site.name")}`}</title>}
-      <p className="text-[14px]">
+      <p className="crumb text-[14px]">
         <Link to="/adhkar" className="link text-muted">
           {t("nav.adhkar")}
         </Link>

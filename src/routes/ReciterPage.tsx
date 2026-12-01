@@ -70,7 +70,7 @@ export default function ReciterPage() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${name} | ${t("site.name")}`}</title>
-      <p className="text-[14px]">
+      <p className="crumb text-[14px]">
         <Link to="/listen" className="link text-muted">
           {t("nav.listen")}
         </Link>

@@ -134,7 +134,7 @@ export default function HadithSection() {
   return (
     <section className="pt-8 sm:pt-10">
       {book && sec && <title>{`${label} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
-      <p className="text-[14px]">
+      <p className="crumb text-[14px]">
         <Link to={`/hadith/${key}`} className="link text-muted">
           <BackArrow />
           {book ? bookName(book, lang) : t("nav.hadith")}

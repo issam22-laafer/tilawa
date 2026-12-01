@@ -27,6 +27,7 @@ const HadithHome = lazy(() => import("@/routes/HadithHome"));
 const HadithBook = lazy(() => import("@/routes/HadithBook"));
 const HadithSection = lazy(() => import("@/routes/HadithSection"));
 const HadithItem = lazy(() => import("@/routes/HadithItem"));
+const More = lazy(() => import("@/routes/More"));
 
 /** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
 function ContinueRedirect() {
@@ -68,9 +69,12 @@ function useThemeAndLang() {
  * until the page is tall enough).
  */
 function useScrollMemory() {
-  const { key, hash, state } = useLocation();
+  const { key, hash, state, pathname, search } = useLocation();
   const navType = useNavigationType();
   const keepScroll = !!(state as { keepScroll?: boolean } | null)?.keepScroll;
+  // Switching phone tabs returns to where that screen was left (per path, not per history entry).
+  const restorePath = !!(state as { restorePath?: boolean } | null)?.restorePath;
+  const pathKey = `scrollp:${pathname}${search}`;
 
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -87,7 +91,10 @@ function useScrollMemory() {
     const save = () => {
       pending = Math.round(scrollY); // read now, not in the frame callback
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => sessionStorage.setItem(`scroll:${key}`, String(pending)));
+      raf = requestAnimationFrame(() => {
+        sessionStorage.setItem(`scroll:${key}`, String(pending));
+        sessionStorage.setItem(pathKey, String(pending));
+      });
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
     // A fresh page load always has key "default"; never restore a stale offset into it.
@@ -96,8 +103,8 @@ function useScrollMemory() {
     handled.current = `${key}${hash}`;
     if (already) {
       /* same entry re-run: only re-attach the listener */
-    } else if (navType === "POP" && !isInitial) {
-      const y = Number(sessionStorage.getItem(`scroll:${key}`) || 0);
+    } else if ((navType === "POP" || restorePath) && !isInitial) {
+      const y = Number(sessionStorage.getItem(navType === "POP" ? `scroll:${key}` : pathKey) || 0);
       let tries = 0;
       const restore = () => {
         if (document.documentElement.scrollHeight - innerHeight >= y || tries++ > 60) window.scrollTo(0, y);
@@ -111,7 +118,7 @@ function useScrollMemory() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", save);
     };
-  }, [key, hash, navType, keepScroll]);
+  }, [key, hash, navType, keepScroll, restorePath, pathKey]);
 }
 
 export default function App() {
@@ -136,6 +143,7 @@ export default function App() {
         <Route path="library" element={<Library />} />
         <Route path="listen" element={<Listen />} />
         <Route path="listen/:id" element={<ReciterPage />} />
+        <Route path="more" element={<More />} />
         <Route path="hadith" element={<HadithHome />} />
         <Route path="hadith/:book" element={<HadithBook />} />
         <Route path="hadith/:book/section/:n" element={<HadithSection />} />

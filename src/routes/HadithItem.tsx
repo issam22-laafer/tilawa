@@ -72,7 +72,7 @@ export default function HadithItem() {
     <section className="mx-auto max-w-[760px] pt-8 sm:pt-10">
       {book && <title>{`${t("hadith.hadithN", { n: n(num) })} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
       {h && <meta name="description" content={h.text.slice(0, 160)} />}
-      <p className="flex flex-wrap items-center gap-x-2 text-[14px] text-muted">
+      <p className="crumb flex flex-wrap items-center gap-x-2 text-[14px] text-muted">
         <Link to={`/hadith/${key}`} className="link text-muted">
           <BackArrow />
           {book ? bookName(book, lang) : t("nav.hadith")}

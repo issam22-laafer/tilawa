@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { localDay, useTasbih } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
+import { haptic } from "@/lib/haptics";
 
 /** Presets from the spec. */
 const PRESETS = [
@@ -32,7 +33,7 @@ export default function Tasbih() {
     const st = useTasbih.getState();
     st.tap();
     const now = st.count + 1;
-    navigator.vibrate?.(now === target ? [40, 50, 40] : 10);
+    haptic(now === target ? "success" : "light");
     if (now === target && st.autoAdvance && inSet && setIdx < 2) {
       window.clearTimeout(advanceTimer.current);
       advanceTimer.current = window.setTimeout(() => useTasbih.getState().set({ preset: PRESETS[setIdx + 1].id, count: 0 }), 900);
@@ -88,7 +89,7 @@ export default function Tasbih() {
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("tasbih.title")} | ${t("site.name")}`}</title>
-      <p className="text-[14px]">
+      <p className="crumb text-[14px]">
         <Link to="/adhkar" className="link text-muted">
           {t("nav.adhkar")}
         </Link>
