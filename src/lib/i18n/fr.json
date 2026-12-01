@@ -390,7 +390,12 @@
     "filter": "Filtrer",
     "all": "Toutes",
     "sort": "Ordre",
-    "revelationOrder": "Ordre de révélation"
+    "revelationOrder": "Ordre de révélation",
+    "scopeSurahs": "Sourates",
+    "scopeText": "Dans le texte du Coran",
+    "ayahN": "Verset {{n}}",
+    "surahCount_one": "{{n}} sourate",
+    "surahCount_other": "{{n}} sourates"
   },
   "reader": {
     "metaDescription_one": "Sourate {{name}} : {{n}} verset, avec tafsir et récitation",

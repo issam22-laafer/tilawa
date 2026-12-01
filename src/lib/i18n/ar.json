@@ -413,7 +413,16 @@
     "filter": "تصفية",
     "all": "الكل",
     "sort": "الترتيب",
-    "revelationOrder": "ترتيب النزول"
+    "revelationOrder": "ترتيب النزول",
+    "scopeSurahs": "في السور",
+    "scopeText": "في نص القرآن",
+    "ayahN": "الآية {{n}}",
+    "surahCount_zero": "لا سور",
+    "surahCount_one": "سورة واحدة",
+    "surahCount_two": "سورتان",
+    "surahCount_few": "{{n}} سور",
+    "surahCount_many": "{{n}} سورة",
+    "surahCount_other": "{{n}} سورة"
   },
   "reader": {
     "metaDescription_zero": "سورة {{name}}",

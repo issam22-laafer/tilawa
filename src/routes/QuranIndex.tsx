@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowDownUp, BookOpen, ListOrdered, TextSearch } from "lucide-react";
+import { buttonClass } from "@/components/ui/Button";
+import { Fwd } from "@/components/ui/Fwd";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import * as Tabs from "@radix-ui/react-tabs";
-import { TextToggle } from "@/components/ui/Controls";
-import { TAB } from "@/components/ui/tabStyle";
 import { useLibrary } from "@/features/library/store";
 import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
 import { SavedRows } from "@/features/quran/SavedRows";
@@ -72,6 +73,25 @@ function TextSearchResults({ q }: { q: string }) {
   );
 }
 
+/** Pill filter chip: outlined in --line; selected = the solid tint, weight, aria-checked/pressed. */
+function Chip({ selected, role, onClick, children, ...rest }: { selected: boolean; role?: "radio"; onClick: () => void; children: ReactNode; "aria-label"?: string }) {
+  return (
+    <button
+      type="button"
+      role={role}
+      aria-checked={role === "radio" ? selected : undefined}
+      aria-pressed={role ? undefined : selected}
+      onClick={onClick}
+      className={`press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] whitespace-nowrap transition-colors ${
+        selected ? "tint border-transparent font-semibold" : "border-line text-muted hover:bg-ink/[.06] hover:text-ink"
+      }`}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function QuranIndex() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -80,6 +100,8 @@ export default function QuranIndex() {
   const juzs = useJuzs();
   const progress = useLibrary((s) => s.progress);
   const bookmarks = useLibrary((s) => s.bookmarks);
+  const lastRead = useLibrary((s) => s.lastRead);
+  const { n, lang } = useNumber();
   const [q, setQ] = useState(params.get("q") ?? "");
   const dq = useDebounced(q, 350);
   const [mode, setMode] = useState<"surah" | "text">(params.get("mode") === "text" ? "text" : "surah");
@@ -107,27 +129,66 @@ export default function QuranIndex() {
     setParams(p, { replace: true });
   };
 
+  const lastCh = lastRead ? chapters.data?.[lastRead.surah - 1] : undefined;
+  const lastPct = lastRead && lastCh ? Math.min(100, Math.round(((progress[lastRead.surah] ?? lastRead.ayah) / lastCh.verses_count) * 100)) : 0;
+
   return (
     <section className="pt-14 sm:pt-[72px]">
       <title>{`${t("nav.quran")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("quran.metaDescription")} />
       <h1 className="font-display text-[26px] font-bold">{t("quran.title")}</h1>
 
+      {/* Continue reading: the one primary action on this screen, when there is a last position. */}
+      {lastRead && lastCh && (
+        <Link
+          to={`/surah/${lastRead.surah}/${lastRead.ayah}`}
+          className="press mt-6 flex max-w-[560px] items-center gap-4 rounded-[12px] border border-rule bg-surface p-4 hover:bg-ink/[.03]"
+        >
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <BookOpen size={22} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] text-muted">{t("home.continueLabel")}</span>
+            <span className="block truncate font-display text-[19px] font-bold leading-snug">
+              {lang === "ar" ? `سورة ${lastCh.name_arabic}` : lastCh.name_simple}
+              <span className="font-ui text-[14px] font-normal text-muted"> · {t("quran.ayahN", { n: n(lastRead.ayah) })}</span>
+            </span>
+            <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line/40" aria-hidden="true">
+              <span className="block h-full rounded-full bg-accent" style={{ width: `${lastPct}%` }} />
+            </span>
+          </span>
+          {/* The whole card is the link; phones show a chevron, wider screens the labelled button. */}
+          <span className={buttonClass("primary", "sm", "shrink-0 max-sm:hidden")}>{t("home.continue")}</span>
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent sm:hidden" aria-hidden="true">
+            <Fwd />
+          </span>
+        </Link>
+      )}
+
+      {/* Search, with its scope as two chips right under the field. */}
       <div className="mt-8 max-w-[560px]">
         <SearchField size="lg" value={q} onValueChange={setQ} label={mode === "text" ? t("quran.searchText") : t("quran.searchSurah")} />
-        <TextToggle
-          className="mt-3 text-[14px]"
-          label={t("quran.searchMode")}
-          value={mode}
-          onChange={(m) => {
-            setMode(m);
-            if (m === "text") setTab("surahs");
-          }}
-          options={[
-            { value: "surah", label: t("quran.modeSurah") },
-            { value: "text", label: t("quran.modeText") },
-          ]}
-        />
+        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("quran.searchMode")}>
+          {(
+            [
+              ["surah", t("quran.scopeSurahs"), ListOrdered],
+              ["text", t("quran.scopeText"), TextSearch],
+            ] as const
+          ).map(([v, label, Icon]) => (
+            <Chip
+              key={v}
+              selected={mode === v}
+              role="radio"
+              onClick={() => {
+                setMode(v);
+                if (v === "text") setTab("surahs");
+              }}
+            >
+              <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+              {label}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       {mode === "text" ? (
@@ -135,44 +196,58 @@ export default function QuranIndex() {
           <TextSearchResults q={dq} />
         </div>
       ) : (
-        <Tabs.Root value={tab} onValueChange={setTab} className="mt-12">
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule">
-            <Tabs.List className="flex gap-8" aria-label={t("nav.quran")}>
-              <Tabs.Trigger value="surahs" className={TAB}>
-                {t("index.surahs")}
-              </Tabs.Trigger>
-              <Tabs.Trigger value="juzs" className={TAB}>
-                {t("index.juzs")}
-              </Tabs.Trigger>
-              <Tabs.Trigger value="saved" className={TAB}>
-                {t("index.saved")}
-              </Tabs.Trigger>
+        <Tabs.Root value={tab} onValueChange={setTab} className="mt-10">
+          {/* Sticky under the app bar: section switch, then the filters for that section. */}
+          <div className="sticky z-20 -mx-[var(--page-pad)] bg-bg/95 px-[var(--page-pad)] pt-2 pb-3 backdrop-blur md:mx-0 md:px-0" style={{ top: "var(--header-h, 0px)" }}>
+            <Tabs.List className="grid max-w-[560px] grid-cols-3 rounded-[10px] border border-line p-1" aria-label={t("nav.quran")}>
+              {(
+                [
+                  ["surahs", t("index.surahs"), null],
+                  ["juzs", t("index.juzs"), null],
+                  ["saved", t("index.saved"), bookmarks.length || null],
+                ] as const
+              ).map(([v, label, count]) => (
+                <Tabs.Trigger
+                  key={v}
+                  value={v}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[7px] text-[15px] text-muted transition-colors hover:text-ink data-[state=active]:bg-accent-tint data-[state=active]:font-semibold data-[state=active]:text-on-tint"
+                >
+                  {label}
+                  {count != null && (
+                    <span className="min-w-5 rounded-full bg-current/15 px-1.5 text-[11px] leading-5 tabular-nums">{n(count)}</span>
+                  )}
+                </Tabs.Trigger>
+              ))}
             </Tabs.List>
+
             {tab === "surahs" && (
-              <div className="flex flex-wrap gap-x-8 gap-y-2 pb-3 text-[13px]">
-                <TextToggle
-                  label={t("quran.filter")}
-                  value={place}
-                  onChange={setPlace}
-                  options={[
-                    { value: "all", label: t("quran.all") },
-                    { value: "makkah", label: t("index.makkah") },
-                    { value: "madinah", label: t("index.madinah") },
-                  ]}
-                />
-                <TextToggle
-                  label={t("quran.sort")}
-                  value={order}
-                  onChange={setOrder}
-                  options={[
-                    { value: "mushaf", label: t("index.mushafOrder") },
-                    { value: "revelation", label: t("quran.revelationOrder") },
-                  ]}
-                />
+              <div className="mt-3 flex items-center gap-2">
+                <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none]" role="radiogroup" aria-label={t("quran.filter")}>
+                  {(
+                    [
+                      ["all", t("quran.all")],
+                      ["makkah", t("index.makkah")],
+                      ["madinah", t("index.madinah")],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <Chip key={v} selected={place === v} role="radio" onClick={() => setPlace(v)}>
+                      {label}
+                    </Chip>
+                  ))}
+                  <Chip
+                    selected={order === "revelation"}
+                    onClick={() => setOrder(order === "mushaf" ? "revelation" : "mushaf")}
+                    aria-label={`${t("quran.sort")}: ${order === "mushaf" ? t("index.mushafOrder") : t("quran.revelationOrder")}`}
+                  >
+                    <ArrowDownUp size={15} strokeWidth={1.75} aria-hidden="true" />
+                    {order === "mushaf" ? t("index.mushafOrder") : t("quran.revelationOrder")}
+                  </Chip>
+                </div>
+                <span className="shrink-0 text-[13px] text-faint tabular-nums max-sm:hidden">{t("quran.surahCount", { count: list.length, n: n(list.length) })}</span>
               </div>
             )}
           </div>
-          <Tabs.Content value="surahs" className="mt-2 outline-none">
+          <Tabs.Content value="surahs" className="outline-none">
             {chapters.isPending && <RowsSkeleton count={18} />}
             {chapters.isError && (
               <p className="py-6 text-error">
@@ -185,11 +260,11 @@ export default function QuranIndex() {
             {chapters.data && list.length === 0 && <p className="py-6 text-muted">{t("palette.noResults")}</p>}
             {chapters.data && <SurahRows chapters={list} progress={progress} saved={saved} />}
           </Tabs.Content>
-          <Tabs.Content value="juzs" className="mt-2 outline-none">
+          <Tabs.Content value="juzs" className="outline-none">
             {(juzs.isPending || chapters.isPending) && <RowsSkeleton count={18} />}
             {juzs.data && chapters.data && <JuzRows juzs={juzs.data} chapters={chapters.data} />}
           </Tabs.Content>
-          <Tabs.Content value="saved" className="mt-2 outline-none">
+          <Tabs.Content value="saved" className="outline-none">
             <SavedRows />
           </Tabs.Content>
         </Tabs.Root>
