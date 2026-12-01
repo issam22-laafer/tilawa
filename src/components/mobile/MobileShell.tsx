@@ -225,7 +225,11 @@ function TabBar({ hidden }: { hidden: boolean }) {
       else if (pathname !== tab.root) navigate(tab.root);
       return;
     }
-    navigate(last[tab.key] ?? tab.root, { state: { restorePath: true } });
+    // Back to that tab's last screen — unless that is the screen already open (reached from another
+    // tab, e.g. Settings via Home's gear), in which case the tab's root, so the tap always does something.
+    const here = pathname + location.search;
+    const target = last[tab.key] && last[tab.key] !== here ? last[tab.key] : tab.root;
+    navigate(target, { state: { restorePath: true } });
   };
 
   return (
