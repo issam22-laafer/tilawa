@@ -47,16 +47,20 @@ export function screenId(pathname: string) {
 }
 
 interface TabMemory {
+  /** Tab the user is in (highlighted in the tab bar). */
+  current: string;
+  /** Last path (with query) visited in each tab, for this browser session. */
   last: Record<string, string>;
   set: (tab: string, path: string) => void;
 }
-/** Last path (with query) visited in each tab, for this browser session. */
+const saved = JSON.parse(sessionStorage.getItem("tab-memory") || "{}") as { current?: string; last?: Record<string, string> };
 export const useTabMemory = create<TabMemory>()((set) => ({
-  last: JSON.parse(sessionStorage.getItem("tab-memory") || "{}"),
+  current: saved.current ?? "",
+  last: saved.last ?? {},
   set: (tab, path) =>
     set((s) => {
       const last = { ...s.last, [tab]: path };
-      sessionStorage.setItem("tab-memory", JSON.stringify(last));
-      return { last };
+      sessionStorage.setItem("tab-memory", JSON.stringify({ current: tab, last }));
+      return { current: tab, last };
     }),
 }));

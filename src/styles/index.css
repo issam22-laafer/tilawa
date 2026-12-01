@@ -409,6 +409,20 @@
 .is-mobile #main > :first-child {
   padding-top: 12px;
 }
+/* The app bar shows the screen title: the page's own heading stays for screen readers only. */
+.is-mobile h1[data-in-bar] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* …and whatever followed it moves up, so there is no gap under the bar. */
+.is-mobile h1[data-in-bar] + * {
+  margin-top: 4px;
+}
 /* In-page "back to …" links are replaced by the app bar's back button. */
 .is-mobile .crumb {
   display: none;

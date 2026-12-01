@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, Settings } from "lucide-react";
 import { Toaster } from "@/components/ui/Toast";
 import { useUi } from "@/components/ui/uiStore";
 import { useChrome } from "@/components/layout/nav";
@@ -41,11 +41,12 @@ function usePageTitle() {
   return title;
 }
 
-/** True once the page's own large title (its first h1) has scrolled under the app bar. */
-function useLargeTitleGone(pathname: string) {
+/** True once the page's own heading (its first h1) has scrolled under the app bar (reader only). */
+function useHeadingGone(pathname: string, enabled: boolean) {
   const [gone, setGone] = useState(false);
   useEffect(() => {
     setGone(false);
+    if (!enabled) return;
     let io: IntersectionObserver | null = null;
     let watched: Element | null = null;
     const attach = () => {
@@ -64,33 +65,71 @@ function useLargeTitleGone(pathname: string) {
       mo.disconnect();
       io?.disconnect();
     };
-  }, [pathname]);
+  }, [pathname, enabled]);
   return gone;
 }
 
+/**
+ * The bar shows the screen's title, so the page's own first h1 is kept for screen readers only
+ * (marked data-in-bar; see .is-mobile h1[data-in-bar] in index.css). The reader keeps its heading.
+ */
+function useTitleInBar(pathname: string, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    let marked: Element | null = null;
+    const mark = () => {
+      const h1 = document.querySelector("#main h1");
+      if (h1 === marked) return;
+      marked?.removeAttribute("data-in-bar");
+      h1?.setAttribute("data-in-bar", "");
+      marked = h1;
+    };
+    mark();
+    const mo = new MutationObserver(mark);
+    const main = document.getElementById("main");
+    if (main) mo.observe(main, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      marked?.removeAttribute("data-in-bar");
+    };
+  }, [pathname, enabled]);
+}
+
+const iconBtn = "press inline-flex h-10 w-10 items-center justify-center rounded-full";
+
+/**
+ * Top app bar.
+ *  Tab roots: large title on the start side + actions on the end; it shrinks into a small centred
+ *    title once the page scrolls (iOS large-title behaviour).
+ *  Sub-screens: round back button, centred title, nothing duplicated below.
+ *  Reader: back + the title once the surah heading scrolls away; slides up while reading.
+ * Same colour as the page at the top; surface + blur + hairline once content scrolls under it.
+ */
 function AppBar() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const goBack = useGoBack();
   const openPalette = useUi((s) => s.openPalette);
   const chromeHidden = useChrome((s) => s.hidden);
   const root = isTabRoot(pathname);
-  const hidden = isReaderScreen(pathname) && chromeHidden;
+  const reader = isReaderScreen(pathname);
+  const hidden = reader && chromeHidden;
   const pageTitle = usePageTitle();
-  const titleGone = useLargeTitleGone(pathname);
+  const headingGone = useHeadingGone(pathname, reader);
+  useTitleInBar(pathname, !reader);
   const [scrolled, setScrolled] = useState(false);
   const ref = useRef<HTMLElement>(null);
-  const hasH1 = typeof document !== "undefined" && !!document.querySelector("#main h1");
-  const title = root && pathname !== "/" ? t(tabOf(pathname).label) : pageTitle;
-  // Large-title pattern: the small title appears once the page's own heading scrolls away.
-  const showTitle = titleGone || !hasH1;
+  const title = pathname === "/" ? t("site.name") : root ? pageTitle || t(tabOf(pathname).label) : pageTitle;
+  const large = root && !scrolled;
+  const showSmall = reader ? headingGone : !large;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(scrollY > 2);
+    const onScroll = () => setScrolled(scrollY > 8);
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     return () => removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
   // Sticky things inside pages sit under the bar (--header-h), and slide up with it in the reader.
   useEffect(() => {
     const el = ref.current!;
@@ -105,28 +144,46 @@ function AppBar() {
   return (
     <header
       ref={ref}
-      className={`chrome fixed inset-x-0 top-0 z-40 bg-surface pt-[env(safe-area-inset-top)] transition-[transform,border-color] duration-200 ${
-        scrolled ? "border-b border-rule" : "border-b border-transparent"
+      className={`chrome fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[transform,background-color,border-color] duration-200 ${
+        scrolled ? "border-b border-rule bg-surface/90 backdrop-blur-md" : "border-b border-transparent bg-bg"
       } ${hidden ? "-translate-y-full" : ""}`}
     >
-      <div className="relative flex h-14 items-center px-1">
-        <div className="flex min-w-12 items-center">
-          {!root && (
-            <button type="button" onClick={goBack} aria-label={t("mobile.back")} className="press inline-flex h-11 w-11 items-center justify-center rounded-full text-ink">
-              <Chevron size={26} strokeWidth={1.9} aria-hidden="true" />
-            </button>
-          )}
-        </div>
+      <div className="relative flex h-14 items-center gap-1 px-2">
+        {!root && (
+          <button type="button" onClick={goBack} aria-label={t("mobile.back")} className={`${iconBtn} bg-ink/[.06] text-ink`}>
+            <Chevron size={24} strokeWidth={2} aria-hidden="true" />
+          </button>
+        )}
+
+        {/* Large title (tab roots, at the top of the page). */}
         <p
-          className={`pointer-events-none absolute inset-x-16 truncate text-center text-[17px] font-semibold transition-opacity duration-150 ${showTitle ? "opacity-100" : "opacity-0"}`}
-          aria-hidden={!showTitle}
+          className={`min-w-0 flex-1 truncate ps-2 font-display text-[26px] font-bold leading-none transition-[opacity,transform] duration-200 ${
+            large ? "opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
+          } ${root ? "" : "invisible"}`}
+          aria-hidden={!large}
         >
           {title}
         </p>
-        <div className="ms-auto flex items-center">
+
+        {/* Small centred title (scrolled roots, sub-screens, reader after its heading). */}
+        <p
+          className={`pointer-events-none absolute inset-x-16 truncate text-center text-[17px] font-semibold transition-[opacity,transform] duration-200 ${
+            showSmall ? "opacity-100" : "translate-y-1 opacity-0"
+          }`}
+          aria-hidden={!showSmall}
+        >
+          {title}
+        </p>
+
+        <div className="ms-auto flex items-center gap-1">
           {root && (
-            <button type="button" onClick={() => openPalette()} aria-label={t("nav.search")} className="press inline-flex h-11 w-11 items-center justify-center rounded-full text-muted">
+            <button type="button" onClick={() => openPalette()} aria-label={t("nav.search")} className={`${iconBtn} text-muted hover:text-ink`}>
               <Search size={22} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          )}
+          {pathname === "/" && (
+            <button type="button" onClick={() => navigate("/settings")} aria-label={t("nav.settings")} className={`${iconBtn} text-muted hover:text-ink`}>
+              <Settings size={22} strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -152,7 +209,8 @@ function TabBar({ hidden }: { hidden: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const current = tabOf(pathname);
+  const ctx = useTabMemory((s) => s.current);
+  const current = TABS.find((x) => x.key === ctx) ?? tabOf(pathname);
   const last = useTabMemory((s) => s.last);
   // A dot on the prayer tab when an adhan alert is on but notifications are blocked.
   const adhanOn = usePrayerSettings((s) => FIVE.some((k) => s.adhan.enabled[k]));
@@ -236,7 +294,8 @@ function Screen() {
     prev.current = to;
     const el = ref.current;
     if (!el || screenId(from) === screenId(to)) return;
-    const tabSwitch = tabOf(from).key !== tabOf(to).key || !!(loc.state as { restorePath?: boolean } | null)?.restorePath;
+    // Tab bar switches crossfade; any other navigation (even into another tab's URLs) is a push/pop.
+    const tabSwitch = !!(loc.state as { restorePath?: boolean } | null)?.restorePath;
     if (reduceMotion() || tabSwitch) {
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: tabSwitch ? 140 : 120, easing: "ease-out" });
       return;
@@ -331,14 +390,20 @@ function Screen() {
 }
 
 export default function MobileShell() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
   const keyboard = useKeyboardOpen();
   const remember = useTabMemory((s) => s.set);
   const focus = isFocusScreen(pathname);
 
+  // The active tab is the one the user is in: tab bar switches and tab roots set it; a screen
+  // opened from another tab (e.g. Qibla from More) stays in that tab's stack, so its tab button
+  // isn't hijacked and keeps opening its own last screen.
   useEffect(() => {
-    remember(tabOf(pathname).key, pathname + search);
-  }, [pathname, search, remember]);
+    const s = useTabMemory.getState();
+    const viaTabBar = !!(state as { restorePath?: boolean } | null)?.restorePath;
+    const tab = viaTabBar || isTabRoot(pathname) || !s.current ? tabOf(pathname).key : s.current;
+    remember(tab, pathname + search);
+  }, [pathname, search, state, remember]);
 
   return (
     <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
