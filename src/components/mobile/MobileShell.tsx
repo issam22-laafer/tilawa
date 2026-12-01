@@ -29,9 +29,10 @@ function useGoBack() {
   };
 }
 
-/** The page's title from <title> ("Title · Brand" / "Title | Brand" → "Title"). */
+/** The page's title from <title>. */
 function usePageTitle() {
-  const read = () => document.title.split(/\s[|·]\s(?=[^|·]*$)/)[0]?.trim() ?? "";
+  // First segment only: "كتاب الإيمان · صحيح البخاري · تلاوة" → "كتاب الإيمان" (fits the compact bar).
+  const read = () => document.title.split(/\s[|·]\s/)[0]?.trim() ?? "";
   const [title, setTitle] = useState(read);
   useEffect(() => {
     const mo = new MutationObserver(() => setTitle(read()));
@@ -98,9 +99,8 @@ function useTitleInBar(pathname: string, enabled: boolean) {
 const iconBtn = "press inline-flex h-10 w-10 items-center justify-center rounded-full";
 
 /**
- * Top app bar.
- *  Tab roots: large title on the start side + actions on the end; it shrinks into a small centred
- *    title once the page scrolls (iOS large-title behaviour).
+ * Top app bar: one compact row on every screen.
+ *  Tab roots: app mark on the start side, centred title, search (and settings on Home) on the end.
  *  Sub-screens: round back button, centred title, nothing duplicated below.
  *  Reader: back + the title once the surah heading scrolls away; slides up while reading.
  * Same colour as the page at the top; surface + blur + hairline once content scrolls under it.
@@ -121,8 +121,7 @@ function AppBar() {
   const [scrolled, setScrolled] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const title = pathname === "/" ? t("site.name") : root ? pageTitle || t(tabOf(pathname).label) : pageTitle;
-  const large = root && !scrolled;
-  const showSmall = reader ? headingGone : !large;
+  const showSmall = reader ? headingGone : true;
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 8);
@@ -155,19 +154,23 @@ function AppBar() {
           </button>
         )}
 
-        {/* Large title (tab roots, at the top of the page). */}
-        <p
-          className={`min-w-0 flex-1 truncate ps-2 font-display text-[26px] font-bold leading-none transition-[opacity,transform] duration-200 ${
-            large ? "opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
-          } ${root ? "" : "invisible"}`}
-          aria-hidden={!large}
-        >
-          {title}
-        </p>
+        {/* Main tabs: the app mark on the start side (back to Home from any tab). */}
+        {root && (
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            aria-label={t("site.name")}
+            className="press inline-flex h-10 w-10 items-center justify-center rounded-full"
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent pb-1 font-display text-[19px] font-bold leading-none text-on-accent" aria-hidden="true">
+              {t("site.name").trim()[0]}
+            </span>
+          </button>
+        )}
 
-        {/* Small centred title (scrolled roots, sub-screens, reader after its heading). */}
+        {/* One small centred title on every screen (the reader shows it after its heading scrolls away). */}
         <p
-          className={`pointer-events-none absolute inset-x-16 truncate text-center text-[17px] font-semibold transition-[opacity,transform] duration-200 ${
+          className={`pointer-events-none absolute inset-x-[104px] truncate text-center text-[17px] font-semibold transition-[opacity,transform] duration-200 ${
             showSmall ? "opacity-100" : "translate-y-1 opacity-0"
           }`}
           aria-hidden={!showSmall}
