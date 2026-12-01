@@ -341,7 +341,11 @@
     "reciterCount_two": "قارئان",
     "reciterCount_few": "{{n}} قراء",
     "reciterCount_many": "{{n}} قارئًا",
-    "reciterCount_other": "{{n}} قارئ"
+    "reciterCount_other": "{{n}} قارئ",
+    "filters": "تصفية القراء",
+    "clearFilters": "مسح التصفية",
+    "moreRiwayat": "روايات أخرى ({{n}})",
+    "fewerRiwayat": "عرض أقل"
   },
   "player": {
     "label": "مشغل التلاوة",

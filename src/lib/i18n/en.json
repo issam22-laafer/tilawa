@@ -310,7 +310,11 @@
     "yourReciter": "Your reciter",
     "openReciter": "Surahs",
     "reciterCount_one": "{{n}} reciter",
-    "reciterCount_other": "{{n}} reciters"
+    "reciterCount_other": "{{n}} reciters",
+    "filters": "Filter reciters",
+    "clearFilters": "Clear filters",
+    "moreRiwayat": "More riwayat ({{n}})",
+    "fewerRiwayat": "Show fewer"
   },
   "player": {
     "label": "Recitation player",

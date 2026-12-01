@@ -317,7 +317,11 @@
     "yourReciter": "Votre récitateur",
     "openReciter": "Sourates",
     "reciterCount_one": "{{n}} récitateur",
-    "reciterCount_other": "{{n}} récitateurs"
+    "reciterCount_other": "{{n}} récitateurs",
+    "filters": "Filtrer les récitateurs",
+    "clearFilters": "Effacer les filtres",
+    "moreRiwayat": "Autres riwayat ({{n}})",
+    "fewerRiwayat": "Afficher moins"
   },
   "player": {
     "label": "Lecteur de récitation",
