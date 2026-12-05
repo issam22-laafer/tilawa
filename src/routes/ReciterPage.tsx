@@ -17,7 +17,7 @@ import { useChapters } from "@/lib/api/quran";
 import { formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
 import { audioItemId, downloadSurah } from "@/features/player/downloads";
 import { useNumber } from "@/lib/format";
-import { BackLink } from "@/components/ui/Page";
+import { BackLink, PageHeader } from "@/components/ui/Page";
 
 const I = { size: 18, strokeWidth: 1.6 };
 
@@ -42,7 +42,7 @@ export default function ReciterPage() {
 
   if (reciters.isPending)
     return (
-      <section className="pt-[72px]">
+      <section className="page">
         <div className="skeleton h-9 w-64" />
         <RowsSkeleton count={10} />
       </section>
@@ -69,23 +69,25 @@ export default function ReciterPage() {
 
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${name} | ${t("site.name")}`}</title>
       <BackLink to="/listen" label={t("nav.listen")} />
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <h1 className="page-title">{name}</h1>
-        <IconButton
-          label={fav ? t("player.unfavorite") : t("player.favorite")}
-          aria-pressed={fav}
-          className={fav ? "text-accent" : ""}
-          onClick={() => {
-            ensure(m);
-            toggleFav(m.id);
-          }}
-        >
-          <Star {...I} fill={fav ? "currentColor" : "none"} />
-        </IconButton>
-      </div>
+      <PageHeader
+        title={name}
+        actions={
+          <IconButton
+            label={fav ? t("player.unfavorite") : t("player.favorite")}
+            aria-pressed={fav}
+            className={fav ? "text-accent" : ""}
+            onClick={() => {
+              ensure(m);
+              toggleFav(m.id);
+            }}
+          >
+            <Star {...I} fill={fav ? "currentColor" : "none"} />
+          </IconButton>
+        }
+      />
       {rec.moshaf.length > 1 ? (
         <TextToggle<number>
           className="mt-3 text-[14px]"
@@ -110,8 +112,8 @@ export default function ReciterPage() {
           const act = active[itemId];
           const pr = act?.status === "running" ? (act.total ? act.received / act.total : 0) : null;
           return (
-            <li key={s} className="flex items-center gap-3 border-b border-rule py-2">
-              <span className="w-7 shrink-0 text-[13px] text-muted tabular-nums">{n(s)}</span>
+            <li key={s} className="list-row items-center gap-3 py-2">
+              <span className="list-num">{n(s)}</span>
               <span className={`min-w-0 flex-1 truncate font-display text-[20px] font-bold ${isCurrent ? "text-accent" : ""}`}>
                 {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s}
               </span>

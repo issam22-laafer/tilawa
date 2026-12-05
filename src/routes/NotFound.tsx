@@ -6,7 +6,7 @@ import illustration from "@/assets/notfound.png";
 export default function NotFound() {
   const { t } = useTranslation();
   return (
-    <section className="flex flex-col items-center pt-[88px] text-center">
+    <section className="page flex flex-col items-center text-center">
       <title>{`${t("notFound.title")} | ${t("site.name")}`}</title>
       <meta name="robots" content="noindex" />
       <img src={illustration} alt="" className="h-40 dark:brightness-90" />

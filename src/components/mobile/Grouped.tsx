@@ -10,7 +10,7 @@ export function Group({ id, title, children, footer }: { id?: string; title?: Re
   return (
     <section id={id} className="mt-6 first:mt-2">
       {title && <h2 className="mb-2 px-4 text-[13px] font-semibold text-muted">{title}</h2>}
-      <ul className="overflow-hidden rounded-[12px] border border-rule bg-surface">{children}</ul>
+      <ul className="overflow-hidden card">{children}</ul>
       {footer && <p className="mt-2 px-4 text-[13px] leading-[1.6] text-faint">{footer}</p>}
     </section>
   );

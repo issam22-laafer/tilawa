@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SlidersHorizontal } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { BackArrow, Fwd } from "@/components/ui/Fwd";
+import { Fwd } from "@/components/ui/Fwd";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { toast } from "@/components/ui/Toast";
 import { HadithCard } from "@/features/hadith/HadithCard";
@@ -23,7 +23,7 @@ import { bookName, parseHadithNumber } from "@/features/hadith/meta";
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
-import { BackLink } from "@/components/ui/Page";
+import { BackLink, PrevNext, PageHeader } from "@/components/ui/Page";
 
 /** Out of range: back to the book with a short message (once). */
 function OutOfRange({ book }: { book: string }) {
@@ -70,16 +70,18 @@ export default function HadithItem() {
   const sec = h && sections.data ? sections.data.find((s) => s.n === h.section) : null;
 
   return (
-    <section className="mx-auto max-w-[760px] pt-8 sm:pt-10">
+    <section className="page max-w-[760px]">
       {book && <title>{`${t("hadith.hadithN", { n: n(num) })} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
       {h && <meta name="description" content={h.text.slice(0, 160)} />}
       <BackLink to={`/hadith/${key}`} label={book ? bookName(book, lang) : t("nav.hadith")} />
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <h1 className="page-title">{t("hadith.hadithN", { n: n(num) })}</h1>
-        <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
-          <span className="max-sm:sr-only">{t("hadith.display")}</span>
-        </Button>
-      </div>
+      <PageHeader
+        title={t("hadith.hadithN", { n: n(num) })}
+        actions={
+          <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
+            <span className="max-sm:sr-only">{t("hadith.display")}</span>
+          </Button>
+        }
+      />
 
       {book && h ? (
         <HadithCard h={h} book={book} contextLink />
@@ -103,24 +105,11 @@ export default function HadithItem() {
         </p>
       )}
 
-      {(prev || next) && (
-        <nav className="mt-10 flex items-center justify-between gap-3" aria-label={t("hadith.hadithNav")}>
-          {prev ? (
-            <Link to={`/hadith/${key}/${prev.number}`} className={buttonClass("secondary", "sm")}>
-              <BackArrow />
-              {t("hadith.hadithN", { n: n(prev.number) })}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next && (
-            <Link to={`/hadith/${key}/${next.number}`} className={buttonClass("secondary", "sm")}>
-              {t("hadith.hadithN", { n: n(next.number) })}
-              <Fwd />
-            </Link>
-          )}
-        </nav>
-      )}
+      <PrevNext
+        label={t("hadith.hadithNav")}
+        prev={prev && { to: `/hadith/${key}/${prev.number}`, caption: t("common.previous"), title: t("hadith.hadithN", { n: n(prev.number) }) }}
+        next={next && { to: `/hadith/${key}/${next.number}`, caption: t("common.next"), title: t("hadith.hadithN", { n: n(next.number) }) }}
+      />
       <HadithDisplaySheet open={displayOpen} onOpenChange={setDisplayOpen} />
     </section>
   );

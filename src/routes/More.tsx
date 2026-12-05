@@ -16,7 +16,7 @@ export default function More() {
   const library = SECTIONS.find((s) => s.key === "library")!;
 
   return (
-    <section className="pb-6">
+    <section className="page pb-6">
       <title>{`${t("nav.more")} | ${t("site.name")}`}</title>
       <PageHeader title={<>{t("nav.more")}</>} />
 

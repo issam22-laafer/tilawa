@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { Sheet } from "@/components/ui/Sheet";
+import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { getJson } from "@/lib/api/http";
 import { useNumber } from "@/lib/format";
 import {
@@ -21,7 +21,9 @@ import { downloadAll, fullMushafSize, reciterDownloadable } from "@/features/pla
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
 import { useChapters } from "@/lib/api/quran";
-import { BackLink, PageHeader } from "@/components/ui/Page";
+import { BackLink, PageHeader, SectionHeader } from "@/components/ui/Page";
+import { Button } from "@/components/ui/Button";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -47,7 +49,7 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
   const pct = active?.total ? Math.min(99, Math.round((active.received / active.total) * 100)) : null;
 
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule py-3">
+    <li className="list-row flex-wrap items-center justify-between gap-y-2 py-3">
       <span className="min-w-0">
         <span className="inline-flex items-center gap-2">
           {title}
@@ -55,13 +57,13 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
         </span>
         {sub && <span className="block text-[13px] text-muted">{sub}</span>}
       </span>
-      <span className="flex items-baseline gap-4 text-[14px]">
+      <span className="flex items-center gap-2 text-[14px]">
         {item && !active && (
           <>
             <span className="text-muted">{formatBytes(item.size, n)}</span>
-            <button type="button" className="link text-muted" onClick={() => void removeDownload(id)}>
+            <Button variant="ghost" size="sm" className="text-muted" onClick={() => void removeDownload(id)}>
               {t("common.delete")}
-            </button>
+            </Button>
           </>
         )}
         {active?.status === "running" && (
@@ -69,23 +71,23 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
             <span className="text-accent tabular-nums" aria-live="polite">
               {pct != null ? t("khatma.percent", { n: n(pct) }) : active.received ? formatBytes(active.received, n) : t("offline.starting")}
             </span>
-            <button type="button" className="link text-muted" onClick={() => cancelDownload(id)}>
+            <Button variant="ghost" size="sm" className="text-muted" onClick={() => cancelDownload(id)}>
               {t("common.cancel")}
-            </button>
+            </Button>
           </>
         )}
         {active?.status === "error" && (
           <>
             <span className="text-error">{t("offline.failed")}</span>
-            <button type="button" className="link" disabled={!online} onClick={active.retry}>
+            <Button size="sm" disabled={!online} onClick={active.retry}>
               {t("common.retry")}
-            </button>
+            </Button>
           </>
         )}
         {!item && !active && (
-          <button type="button" className="link" disabled={!online} onClick={onDownload} title={online ? undefined : t("offline.needsInternet")}>
+          <Button size="sm" disabled={!online} onClick={onDownload} title={online ? undefined : t("offline.needsInternet")}>
             {t("listen.download")}
-          </button>
+          </Button>
         )}
       </span>
     </li>
@@ -114,13 +116,13 @@ function MoreTranslations() {
   const list = (q.data ?? []).filter((e) => !TEXT_PACKS.some((p) => p.edition === e.identifier)).filter((e) => !filter || `${e.englishName} ${e.language} ${e.name}`.toLowerCase().includes(filter.toLowerCase()));
   return (
     <>
-      <button type="button" className="link mt-3 text-[15px]" disabled={!navigator.onLine} onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" className="mt-3 -ms-3" disabled={!navigator.onLine} onClick={() => setOpen(true)}>
         {t("offline.moreTranslations")}
-      </button>
+      </Button>
       <Sheet open={open} onOpenChange={setOpen} title={t("offline.moreTranslations")}>
         <SearchField data-autofocus label={t("reader.findTranslation")} value={filter} onValueChange={setFilter} />
         {q.isPending && <div className="skeleton mt-4 h-24" />}
-        {q.isError && <p className="mt-3 text-error">{t("common.loadError")}</p>}
+        {q.isError && <LoadErrorOrOffline onRetry={() => q.refetch()} />}
         <ul className="mt-2">
           {list.map((e) => (
             <DownloadRow key={e.identifier} id={`text:${e.identifier}`} title={e.englishName} sub={e.language} onDownload={() => downloadText(e.identifier, `${e.englishName} (${e.language})`)} />
@@ -159,22 +161,21 @@ export default function OfflineDownloads() {
   const downloadable = reciterDownloadable(reciter);
 
   return (
-    <section className="mx-auto max-w-[760px] pt-14 sm:pt-[72px]">
+    <section className="page max-w-[760px]">
       <title>{`${t("offline.title")} | ${t("site.name")}`}</title>
       <BackLink to="/settings" label={t("nav.settings")} />
-      <PageHeader title={<>{t("offline.title")}</>} />
-      <p className="mt-2 leading-[1.8] text-muted">{t("offline.intro")}</p>
+      <PageHeader title={<>{t("offline.title")}</>} subtitle={t("offline.intro")} />
 
-      <h2 className="mt-12 border-b border-rule pb-3 font-display text-[22px] font-bold">{t("offline.storage")}</h2>
+      <SectionHeader className="mt-12" title={t("offline.storage")} />
       <p className="py-3 text-[15px]">
         {est ? t("offline.usage", { used: formatBytes(est.usage, n), quota: formatBytes(est.quota, n) }) : "—"}
         {persisted != null && <span className="block text-[13px] text-muted">{persisted ? t("offline.persisted") : t("offline.notPersisted")}</span>}
       </p>
-      <button type="button" className="link text-[15px] text-error" onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length}>
+      <Button variant="danger" size="sm" onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length}>
         {t("offline.clearDownloads")}
-      </button>
+      </Button>
 
-      <h2 className="mt-12 border-b border-rule pb-3 font-display text-[22px] font-bold">{t("offline.texts")}</h2>
+      <SectionHeader className="mt-12" title={t("offline.texts")} />
       <ul>
         {TEXT_PACKS.map((p) => (
           <DownloadRow key={p.edition} id={`text:${p.edition}`} title={p.key ? t(p.key) : p.label} onDownload={() => downloadText(p.edition, p.key ? t(p.key) : p.label!)} />
@@ -188,23 +189,18 @@ export default function OfflineDownloads() {
       <MoreTranslations />
       <p className="mt-3 text-[13px] text-muted">{t("offline.textsHint")}</p>
 
-      <h2 className="mt-12 border-b border-rule pb-3 font-display text-[22px] font-bold">{t("offline.audio")}</h2>
+      <SectionHeader className="mt-12" title={t("offline.audio")} />
       <div className="py-3 text-[15px]">
-        <p>
-          {reciterName(reciter, lang)} ·{" "}
-          <button type="button" className="link" onClick={() => usePlayer.getState().set({ pickerOpen: true })}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span>{reciterName(reciter, lang)}</span>
+          <Button variant="ghost" size="sm" onClick={() => usePlayer.getState().set({ pickerOpen: true })}>
             {t("player.changeReciter")}
-          </button>
-        </p>
+          </Button>
+        </div>
         {downloadable ? (
-          <button
-            type="button"
-            className="link mt-2"
-            disabled={!online}
-            onClick={async () => setConfirmAll({ size: await fullMushafSize(reciter).catch(() => null) })}
-          >
+          <Button className="mt-3" disabled={!online} onClick={async () => setConfirmAll({ size: await fullMushafSize(reciter).catch(() => null) })}>
             {t("offline.downloadMushaf")}
-          </button>
+          </Button>
         ) : (
           <p className="mt-2 text-[14px] text-muted">{t("offline.notDownloadable")}</p>
         )}
@@ -221,7 +217,7 @@ export default function OfflineDownloads() {
         ))}
       </ul>
 
-      <h2 className="mt-12 border-b border-rule pb-3 font-display text-[22px] font-bold">{t("offline.adhan")}</h2>
+      <SectionHeader className="mt-12" title={t("offline.adhan")} />
       <ul>
         <DownloadRow
           id="adhan:adhan-2"
@@ -231,47 +227,34 @@ export default function OfflineDownloads() {
         />
       </ul>
 
-      <Sheet open={!!confirmAll} onOpenChange={(o) => !o && setConfirmAll(null)} variant="center" title={t("offline.downloadMushaf")}>
-        <p className="leading-[1.8]">
-          {t("offline.mushafWarning", { reciter: reciterName(reciter, lang), size: confirmAll?.size ? formatBytes(confirmAll.size, n) : t("offline.sizeUnknown") })}
-        </p>
-        <div className="mt-6 flex justify-end gap-3">
-          <button type="button" className="rounded-[4px] px-4 py-2" onClick={() => setConfirmAll(null)}>
-            {t("common.cancel")}
-          </button>
-          <button
-            type="button"
-            className="rounded-[4px] bg-ink px-4 py-2 text-bg"
-            onClick={() => {
-              setConfirmAll(null);
-              stopAll.current = false;
-              void downloadAll(reciter, surahTitle, () => stopAll.current || !navigator.onLine);
-            }}
-          >
-            {t("listen.download")}
-          </button>
-        </div>
-      </Sheet>
+      <ConfirmSheet
+        open={!!confirmAll}
+        onOpenChange={(o) => !o && setConfirmAll(null)}
+        title={t("offline.downloadMushaf")}
+        confirmLabel={t("listen.download")}
+        onConfirm={() => {
+          setConfirmAll(null);
+          stopAll.current = false;
+          void downloadAll(reciter, surahTitle, () => stopAll.current || !navigator.onLine);
+        }}
+      >
+        {t("offline.mushafWarning", { reciter: reciterName(reciter, lang), size: confirmAll?.size ? formatBytes(confirmAll.size, n) : t("offline.sizeUnknown") })}
+      </ConfirmSheet>
 
-      <Sheet open={confirmClear} onOpenChange={setConfirmClear} variant="center" title={t("offline.clearDownloads")}>
-        <p className="leading-[1.8]">{t("offline.clearConfirm")}</p>
-        <div className="mt-6 flex justify-end gap-3">
-          <button type="button" className="rounded-[4px] px-4 py-2" onClick={() => setConfirmClear(false)}>
-            {t("common.cancel")}
-          </button>
-          <button
-            type="button"
-            className="rounded-[4px] bg-[var(--error)] px-4 py-2 text-bg"
-            onClick={async () => {
-              stopAll.current = true;
-              await removeAllDownloads();
-              setConfirmClear(false);
-            }}
-          >
-            {t("settings.clearYes")}
-          </button>
-        </div>
-      </Sheet>
+      <ConfirmSheet
+        open={confirmClear}
+        onOpenChange={setConfirmClear}
+        title={t("offline.clearDownloads")}
+        confirmLabel={t("settings.clearYes")}
+        danger
+        onConfirm={async () => {
+          stopAll.current = true;
+          await removeAllDownloads();
+          setConfirmClear(false);
+        }}
+      >
+        {t("offline.clearConfirm")}
+      </ConfirmSheet>
     </section>
   );
 }

@@ -47,6 +47,36 @@ Examples are the next prayer, the active tab, ayah numbers and the ayah being re
 - **Icons:** used only where words don't fit, at stroke 1.6, never inside a container.
 - **Motion:** colour and opacity transitions of 250ms or less.
 
+### Building blocks (use these; don't restyle by hand)
+
+Every page is built from the same pieces. If a page needs something these don't cover, add it here
+first rather than writing one-off classes.
+
+| Need | Use | Where |
+|---|---|---|
+| Page wrapper | `className="page"` (same space under the header everywhere); `page max-w-[760px]` for reading pages, aligned to the start edge, never centred | `styles/index.css` |
+| Page title | `PageHeader` (title, `subtitle`, `actions`); a back crumb above it with `BackLink` | `components/ui/Page.tsx` |
+| Section heading | `SectionHeader` with `className="mt-12"` (48px between sections); optional "more" link | `components/ui/Page.tsx` |
+| Small group label | 13px semibold muted (`Group` title, filter labels) | `components/mobile/Grouped.tsx` |
+| Action | `Button` / `buttonClass`: `primary` (one per view), `secondary`, `ghost`, `danger`; sizes `sm`/`md` | `components/ui/Button.tsx` |
+| Icon-only action | `IconButton` (aria-label + tooltip) | `components/ui/IconButton.tsx` |
+| Navigation in text | `.link` (underlined) with `Fwd` / `BackArrow`; never for actions | `styles/index.css`, `components/ui/Fwd.tsx` |
+| Tappable block | `.card` (12px, hairline, surface) | `styles/index.css` |
+| List | `.list-row` (+ `.list-row-link` when the row is a link), `.list-num`, `.list-title`, `.list-meta`, or `ListRow` | `styles/index.css`, `components/ui/Page.tsx` |
+| Settings-style menu | `Group` + `Row` (icon, label, value, chevron) | `components/mobile/Grouped.tsx` |
+| View tabs | `TAB_LIST` + `TAB` (underline tabs) | `components/ui/tabStyle.ts` |
+| Choosing a value | `SegmentedControl` (2–4 options) or `Chip` (filters) | `components/ui/Controls.tsx`, `Chip.tsx` |
+| Sticky toolbar | `.sticky-bar` | `styles/index.css` |
+| Sheet / dialog | `Sheet` (bottom sheet on phones; `side`/`center`/`bottom` on desktop) | `components/ui/Sheet.tsx` |
+| Confirmation | `ConfirmSheet` (Cancel, then the action on the end side; `danger` for destructive) | `components/ui/Sheet.tsx` |
+| Menu / popover | `MENU`, `MENU_ITEM`, `MENU_SEPARATOR`, `POPOVER` | `components/ui/menuStyle.ts` |
+| Previous / next | `PrevNext` | `components/ui/Page.tsx` |
+| Load error | `LoadErrorOrOffline` (offline note, or error + Retry button) | `components/ui/OfflineNote.tsx` |
+| Empty state | `EmptyState` | `components/ui/Page.tsx` |
+
+Radii: 6px inside controls · 8px buttons, inputs, menu items · 12px cards and every floating panel ·
+full for pills and circles. Every overlay uses the `--backdrop` colour.
+
 ---
 
 ## 2. Pages

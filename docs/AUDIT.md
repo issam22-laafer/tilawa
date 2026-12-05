@@ -195,6 +195,14 @@ the current method. Data actions are rows, with "delete all" styled as a danger 
 a sticky section index. On a phone the page went from ~2,840px to ~1,910px. Digits options use bare
 numerals (full names for screen readers) so they fit at 320px.
 
+**Site-wide consistency pass** (layout review across all 25 pages, phone and desktop):
+one page frame (`.page`), one card (`.card`), one list row (`.list-row`), one sticky toolbar
+(`.sticky-bar`), one view-tab style, one section heading (`SectionHeader`), one prev/next (`PrevNext`),
+one confirmation (`ConfirmSheet`), one load-error state with a real Retry button, shared menu/popover
+classes, and one radius for every floating panel. About 12 hand-styled buttons and ~25 actions styled
+as links became `Button`s. `window.confirm` in the khatma planner became a `ConfirmSheet`. The rules
+are written down in `docs/GUIDE.md` → "Building blocks".
+
 ### Verified
 A Playwright script (Chrome, dev server) checks: tab for every route on direct load; in-app tab switches,
 Back/Forward, `/continue`; 404 with no tab; `/juz/1`, `/juz/31`, `/search?q=`; `/surah/2/255` scroll +

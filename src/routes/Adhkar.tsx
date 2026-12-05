@@ -10,7 +10,7 @@ import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
 import { CircleDot } from "lucide-react";
-import { PageHeader } from "@/components/ui/Page";
+import { PageHeader, SectionHeader } from "@/components/ui/Page";
 
 export default function Adhkar() {
   const { t } = useTranslation();
@@ -31,7 +31,7 @@ export default function Adhkar() {
   }, [hisn.data, q]);
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("nav.adhkar")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("adhkar.metaDescription")} />
       <PageHeader
@@ -47,8 +47,8 @@ export default function Adhkar() {
       <ul className={`mt-8 ${ROWS_GRID}`}>
         {CORE.map((c) => (
           <li key={c.slug}>
-            <Link to={`/adhkar/${c.slug}`} className="group flex items-baseline justify-between gap-4 border-b border-rule py-4">
-              <span className="font-display text-[23px] font-bold group-hover:text-accent">{t(c.key)}</span>
+            <Link to={`/adhkar/${c.slug}`} className="group list-row list-row-link justify-between">
+              <span className="list-title group-hover:text-accent">{t(c.key)}</span>
               <span className="text-[13px] text-muted">
                 {c.slug === "morning" || c.slug === "evening" ? progressFor(c.slug) : t("adhkar.hisn")}
               </span>
@@ -57,7 +57,7 @@ export default function Adhkar() {
         ))}
       </ul>
 
-      <h2 className="mt-[88px] font-display text-[24px] font-bold">{t("adhkar.hisn")}</h2>
+      <SectionHeader className="mt-12" title={t("adhkar.hisn")} />
       <p className="mt-1 text-[14px] text-muted">{t("adhkar.hisnHint")}</p>
       <SearchField className="mt-6 max-w-[520px]" label={t("adhkar.searchChapters")} value={q} onValueChange={setQ} />
       <div className="mt-4">
@@ -66,8 +66,8 @@ export default function Adhkar() {
         <ul className={ROWS_GRID}>
           {chapters.map((c) => (
             <li key={c.ID}>
-              <Link to={`/adhkar/hisn-${c.ID}`} className="group flex items-baseline gap-4 border-b border-rule py-3">
-                <span className="w-7 shrink-0 text-[13px] text-muted tabular-nums">{n(c.ID)}</span>
+              <Link to={`/adhkar/hisn-${c.ID}`} className="group list-row list-row-link">
+                <span className="list-num">{n(c.ID)}</span>
                 <span className="group-hover:text-accent">{c.TITLE}</span>
               </Link>
             </li>

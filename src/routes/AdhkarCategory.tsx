@@ -132,13 +132,13 @@ export default function AdhkarCategory() {
   const done = cat ? cat.items.filter((d) => (counts[`${slug}:${d.id}`] ?? 0) >= d.count).length : 0;
 
   return (
-    <section className="mx-auto max-w-[760px] pt-14 sm:pt-[72px]">
+    <section className="page max-w-[760px]">
       {cat && <title>{`${cat.title} | ${t("site.name")}`}</title>}
       <BackLink to="/adhkar" label={t("nav.adhkar")} />
       <PageHeader title={<>{cat?.title ?? <span className="skeleton inline-block h-9 w-48" />}</>} />
       {cat && (
         <div
-          className="sticky z-10 -mx-4 mt-2 flex flex-wrap items-center gap-x-5 border-b border-rule bg-bg/95 px-4 py-2 text-[14px] backdrop-blur"
+          className="sticky-bar mt-2 flex flex-wrap items-center gap-x-5 py-2 text-[14px]"
           style={{ top: "var(--header-h, 0px)" }}
         >
           <span className={`tabular-nums ${done === cat.items.length ? "text-accent" : "text-muted"}`} aria-live="polite">
@@ -148,9 +148,9 @@ export default function AdhkarCategory() {
             <span className="block h-full bg-accent transition-[width]" style={{ width: `${(done / Math.max(1, cat.items.length)) * 100}%` }} />
           </span>
           {done > 0 && (
-            <button type="button" className="link text-muted" onClick={resetWithUndo}>
+            <Button variant="ghost" size="sm" className="text-muted" onClick={resetWithUndo}>
               {t("adhkar.reset")}
-            </button>
+            </Button>
           )}
         </div>
       )}

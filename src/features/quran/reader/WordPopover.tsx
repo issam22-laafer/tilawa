@@ -69,7 +69,7 @@ export function WordPopover({ target, onClose, surahName }: { target: WordTarget
           sideOffset={6}
           collisionPadding={12}
           aria-label={t("reader.wordMeaning")}
-          className="surface z-50 max-h-[var(--radix-popover-content-available-height)] w-64 overflow-y-auto rounded-[8px] p-4"
+          className="surface z-50 max-h-[var(--radix-popover-content-available-height)] w-64 overflow-y-auto p-4"
         >
           {target && <Body target={target} surahName={surahName} />}
         </Popover.Content>

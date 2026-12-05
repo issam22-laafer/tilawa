@@ -172,7 +172,9 @@
     "save": "Enregistrer",
     "clear": "Effacer",
     "undo": "Annuler",
-    "outOf": "sur {{n}}"
+    "outOf": "sur {{n}}",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "notFound": {
     "title": "Page introuvable",

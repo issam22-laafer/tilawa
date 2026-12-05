@@ -346,11 +346,94 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* Floating panels (sheets, dialogs, menus, popovers, tooltips): one radius for all of them. */
   .surface {
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 4px;
+    border-radius: 12px;
     box-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.18);
+  }
+
+  /*
+   * Layout system (keep every page on these):
+   *  .page   every route's outer element: the same space under the header on every screen.
+   *  .card   a tappable or grouped block on the page: 12px radius, hairline, surface fill.
+   *  Radii: 6px inside controls · 8px buttons, inputs, nav boxes · 12px cards and panels · full = pills/circles.
+   */
+  .page {
+    padding-top: 40px;
+  }
+  @media (min-width: 640px) {
+    .page {
+      padding-top: 56px;
+    }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+
+  /*
+   * The list row (surahs, juz, adhkar, hadith chapters, reciters, history, downloads…): a hairline
+   * below, 16px block padding, then number · title · meta on the end side. Rows that are links add
+   * .list-row-link for the same hover and pressed tint everywhere.
+   */
+  /* Toolbars that stick under the header (filters, progress, reading tools): bleed to the page padding. */
+  .sticky-bar {
+    position: sticky;
+    top: var(--header-h, 0px);
+    z-index: 20;
+    margin-inline: calc(var(--page-pad) * -1);
+    padding-inline: var(--page-pad);
+    background: color-mix(in oklab, var(--bg) 95%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  /* Wide screens: stay on the content edges, so the hairline lines up with the rows below. */
+  @media (min-width: 768px) {
+    .sticky-bar {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+
+  .list-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  /* Square tint: a radius would bend the row's hairline at both ends. */
+  .list-row-link {
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+  .list-row-link:hover {
+    background-color: color-mix(in oklab, var(--ink) 4%, transparent);
+  }
+  .list-row-link:active {
+    background-color: color-mix(in oklab, var(--ink) 7%, transparent);
+  }
+  .list-num {
+    width: 28px;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .list-title {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .list-meta {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: end;
   }
 
   /* Skeletons: rule-coloured blocks with a soft shimmer (still under reduced motion). */
@@ -435,6 +518,10 @@
 /* …and whatever followed it moves up, so there is no gap under the bar. */
 .is-mobile h1[data-in-bar] + * {
   margin-top: 4px;
+}
+/* A header that held only the title is empty on phones: the first block sits right under the bar on every page. */
+.is-mobile header[data-bare] + * {
+  margin-top: 0;
 }
 /* In-page "back to …" links are replaced by the app bar's back button. */
 .is-mobile .crumb {

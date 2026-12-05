@@ -128,7 +128,7 @@ export function CityDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/20" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--backdrop)]" />
         <Dialog.Content
           onEscapeKeyDown={keepOpenWhileClearing}
           aria-describedby={undefined}

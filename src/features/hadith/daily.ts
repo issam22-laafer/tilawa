@@ -12,5 +12,9 @@ export function useHadithOfTheDay() {
   const pick = pool.data?.length ? pool.data[dayIndex(pool.data.length)] : null;
   const book = pick ? (books.data?.find((b) => b.key === pick.book) ?? null) : null;
   const h: Hadith | null = pick ? { book: pick.book, number: pick.number, arabicNumber: null, section: pick.section, text: pick.text, grades: [] } : null;
-  return { h, book, isPending: pool.isPending || books.isPending, isError: pool.isError || books.isError };
+  const retry = () => {
+    void pool.refetch();
+    void books.refetch();
+  };
+  return { h, book, isPending: pool.isPending || books.isPending, isError: pool.isError || books.isError, retry };
 }

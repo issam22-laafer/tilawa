@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { BackArrow, Fwd } from "@/components/ui/Fwd";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { HadithCard } from "@/features/hadith/HadithCard";
 import { HadithDisplaySheet } from "@/features/hadith/DisplaySheet";
@@ -13,7 +12,7 @@ import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/met
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
-import { BackLink, PageHeader } from "@/components/ui/Page";
+import { BackLink, PageHeader, PrevNext } from "@/components/ui/Page";
 
 type Item = { kind: "h"; h: Hadith } | { kind: "divider" };
 const VIRTUAL_FROM = 100;
@@ -133,17 +132,21 @@ export default function HadithSection() {
   };
 
   return (
-    <section className="pt-8 sm:pt-10">
+    <section className="page">
       {book && sec && <title>{`${label} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
       <BackLink to={`/hadith/${key}`} label={book ? bookName(book, lang) : t("nav.hadith")} />
-      <PageHeader title={<>{sec ? label : <span className="skeleton inline-block h-8 w-56" />}</>} />
-      {sec && (
-        <p className="mt-1 text-[14px] text-muted tabular-nums">
-          {t("hadith.countN", { count: sec.count, n: n(sec.count) })} · <span dir="ltr">{n(sec.first)}–{n(sec.last)}</span>
-        </p>
-      )}
+      <PageHeader
+        title={<>{sec ? label : <span className="skeleton inline-block h-8 w-56" />}</>}
+        subtitle={
+          sec && (
+            <span className="tabular-nums">
+              {t("hadith.countN", { count: sec.count, n: n(sec.count) })} · <span dir="ltr">{n(sec.first)}–{n(sec.last)}</span>
+            </span>
+          )
+        }
+      />
 
-      <div ref={toolbar} className="sticky z-20 -mx-4 mt-4 flex items-center gap-2 border-b border-rule bg-bg/95 px-4 py-2 backdrop-blur" style={{ top: "var(--header-h, 0px)" }}>
+      <div ref={toolbar} className="sticky-bar mt-4 flex items-center gap-2 py-2">
         <p className="min-w-0 flex-1 truncate text-[14px] text-muted">
           {book ? bookName(book, lang) : ""} · {label}
         </p>
@@ -178,28 +181,11 @@ export default function HadithSection() {
       {book && q.data && <Rows items={items} book={book} target={target} />}
 
       {sec && q.data && (
-        <nav className="mt-10 grid gap-3 sm:grid-cols-2" aria-label={t("hadith.sectionNav")}>
-          {prev ? (
-            <Link to={`/hadith/${key}/section/${prev.n}`} className="rounded-[8px] border border-line p-4 hover:bg-ink/[.04]">
-              <span className="block text-[13px] text-muted">
-                <BackArrow />
-                {t("hadith.prevSection")}
-              </span>
-              <span className="mt-1 block font-display text-[18px] font-bold">{sectionTitle(key!, prev, lang, n, t)}</span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next && (
-            <Link to={`/hadith/${key}/section/${next.n}`} className="rounded-[8px] border border-line p-4 text-end hover:bg-ink/[.04]">
-              <span className="block text-[13px] text-muted">
-                {t("hadith.nextSection")}
-                <Fwd />
-              </span>
-              <span className="mt-1 block font-display text-[18px] font-bold">{sectionTitle(key!, next, lang, n, t)}</span>
-            </Link>
-          )}
-        </nav>
+        <PrevNext
+          label={t("hadith.sectionNav")}
+          prev={prev && { to: `/hadith/${key}/section/${prev.n}`, caption: t("hadith.prevSection"), title: sectionTitle(key!, prev, lang, n, t) }}
+          next={next && { to: `/hadith/${key}/section/${next.n}`, caption: t("hadith.nextSection"), title: sectionTitle(key!, next, lang, n, t) }}
+        />
       )}
       <HadithDisplaySheet open={displayOpen} onOpenChange={setDisplayOpen} />
     </section>

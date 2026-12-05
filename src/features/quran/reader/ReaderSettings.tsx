@@ -11,6 +11,7 @@ import { useNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
 import { useDownloads } from "@/lib/offline";
 import { Link } from "react-router-dom";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 export function TranslationPicker() {
   const { t } = useTranslation();
@@ -73,12 +74,7 @@ export function TranslationPicker() {
       <p className="mt-3 text-[13px] text-muted">{t("offline.onlineTranslations")}</p>
       {q.isPending && <div className="skeleton mt-4 h-24" />}
       {q.isError && (
-        <p className="mt-3 text-error">
-          {t("common.loadError")}{" "}
-          <button type="button" className="link" onClick={() => q.refetch()}>
-            {t("common.retry")}
-          </button>
-        </p>
+        <LoadErrorOrOffline onRetry={() => q.refetch()} />
       )}
       <ul className="mt-2 max-h-64 overflow-y-auto">
         {list.map((r) => {

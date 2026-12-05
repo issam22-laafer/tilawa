@@ -8,6 +8,7 @@ import { playSurah, toggle } from "@/features/player/engine";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
 import { BookOpenText, Pause, Play, Share2 } from "lucide-react";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 /** Same ayah for everyone on a given calendar day; a coprime stride spreads days across the whole Quran. */
 function ayahOfTheDay(d = new Date()): string {
@@ -65,12 +66,7 @@ export function Hero() {
           </div>
         )}
         {verse.isError && (
-          <p className="text-error">
-            {t("common.loadError")}{" "}
-            <button type="button" className="link" onClick={() => verse.refetch()}>
-              {t("common.retry")}
-            </button>
-          </p>
+          <LoadErrorOrOffline onRetry={() => verse.refetch()} />
         )}
         {verse.data && (
           <p className="quran-text text-[30px] text-ink sm:text-[44px]">

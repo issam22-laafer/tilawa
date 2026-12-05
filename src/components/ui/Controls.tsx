@@ -295,7 +295,7 @@ export function Select<T extends string | number>({
             e.preventDefault();
             (canSearch ? searchRef.current : listRef.current)?.focus();
           }}
-          className="surface z-[60] flex max-h-[min(360px,var(--radix-popover-content-available-height))] min-w-[12rem] flex-col overflow-hidden rounded-[8px] p-1"
+          className="surface z-[60] flex max-h-[min(360px,var(--radix-popover-content-available-height))] min-w-[12rem] flex-col overflow-hidden p-1"
           style={{ width: "var(--radix-popover-trigger-width)" }}
         >
           {canSearch && (

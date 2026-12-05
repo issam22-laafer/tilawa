@@ -9,7 +9,7 @@ import { InstallCard } from "@/features/pwa/PwaLines";
 export default function Home() {
   const { t } = useTranslation();
   return (
-    <div className="pt-6 sm:pt-10">
+    <div className="page">
       <title>{`${t("site.name")} · ${t("site.titleTail")}`}</title>
       <meta name="description" content={t("site.description")} />
       <PrayerRow />

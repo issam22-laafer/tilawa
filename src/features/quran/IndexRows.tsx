@@ -27,10 +27,10 @@ function Row({
 }) {
   return (
     <li>
-      <Link to={to} className="group -mx-2 flex items-baseline gap-4 rounded-[6px] border-b border-rule px-2 py-4 hover:bg-ink/[.04]">
-        <span className="w-7 shrink-0 text-[14px] text-muted tabular-nums">{num}</span>
+      <Link to={to} className="group list-row list-row-link">
+        <span className="list-num">{num}</span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 font-display text-[23px] font-bold leading-snug group-hover:text-accent">
+          <span className="flex items-center gap-2 list-title group-hover:text-accent">
             {title}
             {saved && <Bookmark size={14} strokeWidth={1.6} className="text-muted" aria-label={savedLabel} />}
           </span>
@@ -108,7 +108,7 @@ export function RowsSkeleton({ count = 12 }: { count?: number }) {
   return (
     <ul className={ROWS_GRID} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="flex items-center gap-4 border-b border-rule py-4">
+        <li key={i} className="list-row items-center">
           <span className="skeleton h-4 w-5" />
           <span className="flex-1 space-y-2">
             <span className="skeleton block h-6 w-24" />

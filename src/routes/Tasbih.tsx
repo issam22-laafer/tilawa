@@ -7,7 +7,7 @@ import { toast } from "@/components/ui/Toast";
 import { localDay, useTasbih } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
-import { BackLink, PageHeader } from "@/components/ui/Page";
+import { BackLink, PageHeader, SectionHeader } from "@/components/ui/Page";
 
 /** Presets from the spec. */
 const PRESETS = [
@@ -87,7 +87,7 @@ export default function Tasbih() {
     );
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("tasbih.title")} | ${t("site.name")}`}</title>
       <BackLink to="/adhkar" label={t("nav.adhkar")} />
       <PageHeader title={<>{t("tasbih.title")}</>} />
@@ -170,13 +170,13 @@ export default function Tasbih() {
         </Button>
       </div>
 
-      <h2 className="mt-[72px] font-display text-[24px] font-bold">{t("tasbih.history")}</h2>
+      <SectionHeader className="mt-12" title={t("tasbih.history")} />
       {days.length === 0 ? (
         <p className="mt-3 text-muted">{t("tasbih.noHistory")}</p>
       ) : (
         <ul className="mt-4 max-w-[520px]">
           {days.map(([d, total]) => (
-            <li key={d} className={`flex justify-between border-b border-rule py-3 ${d === localDay() ? "text-accent" : ""}`}>
+            <li key={d} className={`list-row justify-between ${d === localDay() ? "text-accent" : ""}`}>
               <span>{fmtDay(d)}</span>
               <span className="tabular-nums">{n(total)}</span>
             </li>

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { Check } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
+import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { promptInstall, usePwa } from "./pwa";
 import { useNumber } from "@/lib/format";
@@ -53,7 +54,7 @@ export function InstallDialog() {
   return (
     <Sheet open={open} onOpenChange={set} variant="center" title={t("pwa.install")}>
       <div className="flex items-center gap-4">
-        <img src="/icons/icon-192.png" alt="" width={56} height={56} className="h-14 w-14 rounded-[4px] border border-rule" />
+        <img src="/icons/icon-192.png" alt="" width={56} height={56} className="h-14 w-14 rounded-[12px] border border-rule" />
         <div>
           <p className="font-display text-[24px] font-bold leading-tight">{t("site.name")}</p>
           <p className="text-[13px] text-muted" dir="ltr">
@@ -73,13 +74,14 @@ export function InstallDialog() {
 
       {canPrompt ? (
         <>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button type="button" className="rounded-[8px] bg-accent px-6 py-2.5 font-medium text-on-accent hover:bg-accent-hover" disabled={busy} onClick={() => void install()}>
-              {t("install.confirm")}
-            </button>
-            <button type="button" className="rounded-[4px] px-4 py-2.5 text-muted hover:text-ink" onClick={() => set(false)}>
+          {/* Dialog actions: secondary first, the primary action last, on the end side (as in ConfirmSheet). */}
+          <div className="mt-8 flex flex-wrap justify-end gap-3">
+            <Button variant="ghost" onClick={() => set(false)}>
               {t("install.later")}
-            </button>
+            </Button>
+            <Button variant="primary" loading={busy} onClick={() => void install()}>
+              {t("install.confirm")}
+            </Button>
           </div>
           <p className="mt-3 text-[13px] text-muted">{t("install.browserConfirms")}</p>
         </>
@@ -94,9 +96,11 @@ export function InstallDialog() {
               </li>
             ))}
           </ol>
-          <button type="button" className="mt-6 rounded-[8px] border border-line px-5 py-2 hover:bg-ink/[.06]" onClick={() => set(false)}>
-            {t("install.ok")}
-          </button>
+          <div className="mt-6 flex justify-end">
+            <Button variant="primary" onClick={() => set(false)}>
+              {t("install.ok")}
+            </Button>
+          </div>
         </>
       )}
     </Sheet>

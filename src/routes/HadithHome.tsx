@@ -8,6 +8,7 @@ import { bookAuthor, bookName } from "@/features/hadith/meta";
 import { useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 export default function HadithHome() {
   const { t } = useTranslation();
@@ -18,11 +19,10 @@ export default function HadithHome() {
   const lastBook = last ? books.data?.find((b) => b.key === last.book) : null;
 
   return (
-    <section className="pt-10 sm:pt-14">
+    <section className="page">
       <title>{`${t("nav.hadithFull")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("hadith.metaDescription")} />
-      <PageHeader title={<>{t("nav.hadithFull")}</>} />
-      <p className="mt-1 text-[14px] text-muted">{t("hadith.intro")}</p>
+      <PageHeader title={<>{t("nav.hadithFull")}</>} subtitle={t("hadith.intro")} />
 
       {lastBook && last && (
         <p className="mt-6 text-[15px]">
@@ -37,14 +37,12 @@ export default function HadithHome() {
         </p>
       )}
 
-      <section className="mt-10" aria-labelledby="daily-h">
-        <h2 id="daily-h" className="text-[14px] text-muted">
-          {t("hadith.ofTheDay")}
-        </h2>
+      <section className="mt-12" aria-labelledby="daily-h">
+        <SectionHeader id="daily-h" title={t("hadith.ofTheDay")} />
         {daily.h && daily.book ? (
           <HadithCard h={daily.h} book={daily.book} link />
         ) : daily.isError ? (
-          <p className="py-6 text-error">{t("common.loadError")}</p>
+          <LoadErrorOrOffline onRetry={daily.retry} />
         ) : (
           <div className="space-y-3 border-b border-rule py-6" aria-hidden="true">
             <div className="skeleton h-5 w-full" />
@@ -54,14 +52,14 @@ export default function HadithHome() {
         )}
       </section>
 
-      <section className="mt-14" aria-labelledby="books-h">
+      <section className="mt-12" aria-labelledby="books-h">
         <SectionHeader id="books-h" title={t("hadith.collections")} />
-        {books.isError && <p className="py-6 text-error">{t("common.loadError")}</p>}
+        {books.isError && <LoadErrorOrOffline onRetry={() => books.refetch()} />}
         {/* Equal-height cards per row: title up to 2 lines, author on its own line (never cut), Latin name last. */}
         <ul className="mt-4 grid items-stretch gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]">
           {(books.data ?? []).map((b) => (
             <li key={b.key} className="h-full">
-              <Link to={`/hadith/${b.key}`} className="press group flex h-full flex-col rounded-[12px] border border-rule bg-surface p-5 hover:bg-ink/[.03]">
+              <Link to={`/hadith/${b.key}`} className="press group flex h-full flex-col card p-5 hover:bg-ink/[.03]">
                 <span className="line-clamp-2 font-display text-[21px] font-bold leading-snug group-hover:text-accent">{bookName(b, lang)}</span>
                 {bookAuthor(b, lang) && <span className="mt-1 text-[14px] text-muted">{bookAuthor(b, lang)}</span>}
                 <span className="truncate text-[13px] text-faint" dir={lang === "ar" ? "ltr" : undefined}>
@@ -76,7 +74,7 @@ export default function HadithHome() {
           ))}
           {books.isPending &&
             Array.from({ length: 6 }, (_, i) => (
-              <li key={i} className="rounded-[12px] border border-rule p-5" aria-hidden="true">
+              <li key={i} className="card p-5" aria-hidden="true">
                 <div className="skeleton h-6 w-40" />
                 <div className="skeleton mt-2 h-3 w-24" />
               </li>

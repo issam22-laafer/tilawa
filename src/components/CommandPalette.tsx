@@ -49,7 +49,7 @@ export function CommandPalette() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/20" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--backdrop)]" />
         <Dialog.Content
           onEscapeKeyDown={keepOpenWhileClearing}
           aria-describedby={undefined}
@@ -88,8 +88,8 @@ export function CommandPalette() {
                     aria-selected={i === active}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(it)}
-                    className={`flex cursor-pointer items-baseline justify-between gap-4 rounded-[2px] px-2 py-2 ${
-                      i === active ? "text-accent" : "text-ink"
+                    className={`flex min-h-10 cursor-pointer items-baseline justify-between gap-4 rounded-[8px] px-2 py-2 ${
+                      i === active ? "bg-ink/[.06] text-accent" : "text-ink"
                     }`}
                   >
                     <span

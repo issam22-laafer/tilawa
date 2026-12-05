@@ -4,6 +4,7 @@ import { RowsSkeleton } from "@/features/quran/IndexRows";
 import { useChapters, useQuranSearch } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 const VARIANTS: Record<string, string> = { "ٱ": "ا", "أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي" };
 
@@ -33,12 +34,7 @@ export function TextSearchResults({ q }: { q: string }) {
   if (res.isPending) return <RowsSkeleton count={4} />;
   if (res.isError)
     return (
-      <p className="py-6 text-error">
-        {t("common.loadError")}{" "}
-        <button type="button" className="link" onClick={() => res.refetch()}>
-          {t("common.retry")}
-        </button>
-      </p>
+      <LoadErrorOrOffline onRetry={() => res.refetch()} />
     );
   return (
     <div>
@@ -48,7 +44,7 @@ export function TextSearchResults({ q }: { q: string }) {
           const ch = chapters?.[m.surah - 1];
           return (
             <li key={`${m.surah}:${m.ayah}`}>
-              <Link to={`/surah/${m.surah}/${m.ayah}`} className="group block border-b border-rule py-4">
+              <Link to={`/surah/${m.surah}/${m.ayah}`} className="group list-row list-row-link block">
                 <p className="quran-text text-[22px] leading-[2]" lang="ar" dir="rtl">
                   <Highlight text={m.text} q={q} />
                 </p>

@@ -11,6 +11,8 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
 import { BackArrow, Fwd } from "@/components/ui/Fwd";
+import { PrevNext } from "@/components/ui/Page";
+import { MENU, MENU_ITEM, POPOVER } from "@/components/ui/menuStyle";
 import { useUi } from "@/components/ui/uiStore";
 import { useChrome } from "@/components/layout/nav";
 import { QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
@@ -31,6 +33,7 @@ import { AyahSheet, type AyahRef } from "@/features/quran/reader/AyahActions";
 import { SurahDownload } from "@/features/quran/reader/SurahDownload";
 import { JumpSheet, ShortcutsSheet } from "@/features/quran/reader/JumpSheet";
 import { useDownloads } from "@/lib/offline";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 const TafsirDrawer = lazy(() => import("@/features/quran/reader/TafsirDrawer"));
 const ImageDialog = lazy(() => import("@/features/image/ImageDialog"));
@@ -435,17 +438,13 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
   if (chapters.isError || verses.isError)
     return (
-      <div className="pt-[104px] text-center">
-        <p className="text-error">{t("common.loadError")}</p>
-        <Button
-          className="mt-3"
-          onClick={() => {
+      <div className="page">
+        <LoadErrorOrOffline
+          onRetry={() => {
             void chapters.refetch();
             void verses.refetch();
           }}
-        >
-          {t("common.retry")}
-        </Button>
+        />
       </div>
     );
 
@@ -473,7 +472,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         </span>
       </Popover.Anchor>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={6} collisionPadding={12} className="surface z-50 w-64 rounded-[8px] p-3">
+        <Popover.Content align="end" sideOffset={6} collisionPadding={12} className={`${POPOVER} w-64`}>
           <p className="mb-2 text-[13px] text-muted">{t("reader.playFromWhere")}</p>
           <div className="grid gap-2">
             <Button variant="primary" onClick={() => choosePlay("visible")}>
@@ -500,7 +499,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         </IconButton>
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-52 rounded-[8px] p-1">
+        <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className={MENU}>
           {[
             // Phones have no reading toolbar: the ayah/mushaf switch lives here.
             ...(slot
@@ -514,7 +513,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             { label: jumpLabel, icon: Navigation, run: () => setJumpOpen(true) },
             ...(s.autoScrollSpeed > 0 ? [{ label: autoScrolling ? t("reader.stopScroll") : t("reader.startScroll"), icon: CornerDownLeft, run: () => setAutoScrolling((x) => !x) }] : []),
           ].map((x) => (
-            <Dropdown.Item key={x.label} onSelect={x.run} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[14px] outline-none data-[highlighted]:bg-ink/[.06] pointer-coarse:min-h-11">
+            <Dropdown.Item key={x.label} onSelect={x.run} className={MENU_ITEM}>
               <x.icon size={18} strokeWidth={1.6} aria-hidden="true" />
               {x.label}
             </Dropdown.Item>
@@ -584,7 +583,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {/* Sticky reading toolbar (desktop and tablets; phones use the app bar) */}
       {!slot && (
-      <div ref={toolbarRef} className="sticky top-[var(--header-h,0px)] z-30 -mx-[var(--page-pad)] mt-6 border-b border-rule bg-surface px-[var(--page-pad)]">
+      <div ref={toolbarRef} className="sticky-bar z-30 mt-6">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <SegmentedControl
@@ -686,28 +685,13 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         )}
       </div>
 
-      {/* End-of-surah navigation: two large buttons */}
+      {/* End-of-surah navigation */}
       {verses.data && (
-        <nav className="mt-12 grid gap-3 border-t border-rule pt-8 sm:grid-cols-2" aria-label={t("reader.surahNav")}>
-          {prev ? (
-            <Link to={`/surah/${surah - 1}`} rel="prev" className="group flex min-h-16 flex-col justify-center rounded-[8px] border border-line px-4 py-3 hover:bg-ink/[.04]">
-              <span className="text-[13px] text-muted">
-                <BackArrow /> {t("reader.prevSurah")}
-              </span>
-              <span className="font-display text-[22px] font-bold group-hover:text-accent">{chName(prev)}</span>
-            </Link>
-          ) : (
-            <span className="hidden sm:block" />
-          )}
-          {next && (
-            <Link to={`/surah/${surah + 1}`} rel="next" className="group flex min-h-16 flex-col items-end justify-center rounded-[8px] border border-line px-4 py-3 text-end hover:bg-ink/[.04]">
-              <span className="text-[13px] text-muted">
-                {t("reader.nextSurah")} <Fwd />
-              </span>
-              <span className="font-display text-[22px] font-bold group-hover:text-accent">{chName(next)}</span>
-            </Link>
-          )}
-        </nav>
+        <PrevNext
+          label={t("reader.surahNav")}
+          prev={prev && { to: `/surah/${surah - 1}`, caption: t("reader.prevSurah"), title: chName(prev) }}
+          next={next && { to: `/surah/${surah + 1}`, caption: t("reader.nextSurah"), title: chName(next) }}
+        />
       )}
 
       {/* While following is paused, offer a way back to the recited ayah. */}

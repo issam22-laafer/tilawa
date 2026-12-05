@@ -71,7 +71,7 @@ export function InstallCard() {
   if (dismissed || !(engaged || bookmarked)) return null;
   const dismiss = () => usePwa.getState().set({ installPromptDismissed: true });
   return (
-    <aside className="mt-12 flex items-center gap-3 rounded-[12px] border border-rule bg-surface py-3 ps-4 pe-2">
+    <aside className="mt-12 flex items-center gap-3 card py-3 ps-4 pe-2">
       <Smartphone size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
       <p className="min-w-0 flex-1 text-[14px] leading-snug">{t("pwa.smartPrompt")}</p>
       <button type="button" className={buttonClass("primary", "sm", "shrink-0")} onClick={startInstall}>

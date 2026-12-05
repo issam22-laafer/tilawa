@@ -30,7 +30,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{button}</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content sideOffset={4} className="surface z-[60] px-2 py-1 text-[13px] text-ink" style={{ boxShadow: "none" }}>
+        <Tooltip.Content sideOffset={4} className="surface z-[60] rounded-[8px] px-2 py-1 text-[13px] text-ink" style={{ boxShadow: "none" }}>
           {label}
         </Tooltip.Content>
       </Tooltip.Portal>

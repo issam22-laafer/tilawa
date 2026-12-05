@@ -8,6 +8,7 @@ import { useUi } from "@/components/ui/uiStore";
 import { isDarkTheme, useSettings, type Lang } from "@/features/settings/store";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { usePwa } from "@/features/pwa/pwa";
+import { MENU, MENU_ITEM, MENU_SEPARATOR } from "@/components/ui/menuStyle";
 import { activeSection, EXTRAS, isReaderPath, SECTIONS } from "./nav";
 
 export const LANGS: { code: Lang; label: string }[] = [
@@ -56,7 +57,6 @@ function SearchPill() {
 function MoreMenu({ active }: { active: boolean }) {
   const { t } = useTranslation();
   const installed = usePwa((s) => s.installed);
-  const item = "flex min-h-10 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[14px] text-ink outline-none data-[highlighted]:bg-ink/[.06]";
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger
@@ -67,11 +67,11 @@ function MoreMenu({ active }: { active: boolean }) {
         {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="start" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-52 rounded-[8px] p-1">
+        <Dropdown.Content align="start" sideOffset={4} collisionPadding={12} className={MENU}>
           {EXTRAS.map((x, i) => (
             <div key={x.key}>
-              {i > 0 && EXTRAS[i - 1].group !== x.group && <Dropdown.Separator className="my-1 h-px bg-rule" />}
-              <Dropdown.Item asChild className={item}>
+              {i > 0 && EXTRAS[i - 1].group !== x.group && <Dropdown.Separator className={MENU_SEPARATOR} />}
+              <Dropdown.Item asChild className={MENU_ITEM}>
                 <Link to={x.to}>
                   <x.icon size={18} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
                   {t(x.label)}
@@ -80,7 +80,7 @@ function MoreMenu({ active }: { active: boolean }) {
             </div>
           ))}
           {!installed && (
-            <Dropdown.Item className={item} onSelect={startInstall}>
+            <Dropdown.Item className={MENU_ITEM} onSelect={startInstall}>
               <Smartphone size={18} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
               {t("pwa.install")}
             </Dropdown.Item>

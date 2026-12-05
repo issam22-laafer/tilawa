@@ -37,12 +37,12 @@ export default function HadithBook() {
   if (!isPending && !book) return <NotFound />;
 
   return (
-    <section className="pt-10 sm:pt-14">
+    <section className="page">
       {book && <title>{`${bookName(book, lang)} · ${t("site.name")}`}</title>}
       <BackLink to="/hadith" label={t("nav.hadith")} />
       <PageHeader title={<>{book ? bookName(book, lang) : <span className="skeleton inline-block h-9 w-56" />}</>} />
       {book && (
-        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-muted">
+        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted">
           {bookAuthor(book, lang) && <span>{bookAuthor(book, lang)}</span>}
           <span className="tabular-nums">{t("hadith.countN", { count: book.hadithCount, n: n(book.hadithCount) })}</span>
           {book.hasSections && <span className="tabular-nums">{t("hadith.sectionsN", { count: book.sectionCount, n: n(book.sectionCount) })}</span>}
@@ -58,9 +58,9 @@ export default function HadithBook() {
           <ul className={`mt-4 ${ROWS_GRID}`}>
             {rows.map((s) => (
               <li key={s.n}>
-                <Link to={`/hadith/${key}/section/${s.n}`} className="group flex items-baseline gap-4 border-b border-rule py-4">
-                  <span className="w-7 shrink-0 text-[14px] text-muted tabular-nums">{n(s.n)}</span>
-                  <span className="min-w-0 flex-1 font-display text-[21px] font-bold leading-snug group-hover:text-accent">
+                <Link to={`/hadith/${key}/section/${s.n}`} className="group list-row list-row-link">
+                  <span className="list-num">{n(s.n)}</span>
+                  <span className="min-w-0 flex-1 list-title group-hover:text-accent">
                     {s.n === 0 && s.strays && !s.en ? t("hadith.unclassified") : s.title}
                   </span>
                   <span className="shrink-0 text-end text-[13px] text-muted tabular-nums" dir="ltr">
@@ -71,7 +71,7 @@ export default function HadithBook() {
             ))}
             {sections.isPending &&
               Array.from({ length: 8 }, (_, i) => (
-                <li key={i} className="border-b border-rule py-4" aria-hidden="true">
+                <li key={i} className="list-row" aria-hidden="true">
                   <div className="skeleton h-6 w-48" />
                 </li>
               ))}
@@ -85,8 +85,8 @@ export default function HadithBook() {
           {forty.isError && <LoadErrorOrOffline onRetry={() => forty.refetch()} />}
           {(forty.data ?? []).map((h) => (
             <li key={h.number}>
-              <Link to={`/hadith/${key}/${h.number}`} className="group flex items-baseline gap-4 border-b border-rule py-4">
-                <span className="w-8 shrink-0 text-[14px] text-muted tabular-nums">{n(h.number)}</span>
+              <Link to={`/hadith/${key}/${h.number}`} className="group list-row list-row-link">
+                <span className="list-num">{n(h.number)}</span>
                 <span className="min-w-0 flex-1 truncate font-naskh text-[18px] leading-[1.9] group-hover:text-accent" lang="ar" dir="rtl">
                   {h.text}
                 </span>

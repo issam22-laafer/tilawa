@@ -42,7 +42,7 @@ export function DailyHadith() {
     <section className="mt-12" aria-labelledby="daily-hadith-h">
       <SectionHeader id="daily-hadith-h" title={t("hadith.ofTheDay")} more={{ to: "/hadith", label: t("nav.hadith") }} />
       {h && book ? (
-        <Link to={`/hadith/${h.book}/${h.number}`} className="press mt-3 block rounded-[12px] border border-rule bg-surface p-4 hover:bg-ink/[.03]">
+        <Link to={`/hadith/${h.book}/${h.number}`} className="press mt-3 block card p-4 hover:bg-ink/[.03]">
           <p className="line-clamp-4 font-naskh text-[18px] leading-[1.9]" lang="ar" dir="rtl">
             {h.text}
           </p>
@@ -51,7 +51,7 @@ export function DailyHadith() {
           </p>
         </Link>
       ) : (
-        <div className="mt-3 space-y-3 rounded-[12px] border border-rule p-4" aria-hidden="true">
+        <div className="mt-3 space-y-3 card p-4" aria-hidden="true">
           <div className="skeleton h-5 w-full" />
           <div className="skeleton h-5 w-2/3" />
         </div>
@@ -78,7 +78,7 @@ export function SurahRow() {
           const ch = chapters?.[it.id - 1];
           return (
             <li key={it.id} className="shrink-0">
-              <Link to={it.to} className="press flex min-w-[124px] flex-col rounded-[12px] border border-rule bg-surface px-4 py-3 hover:bg-ink/[.03]">
+              <Link to={it.to} className="press flex min-w-[124px] flex-col card px-4 py-3 hover:bg-ink/[.03]">
                 <span className="font-display text-[20px] font-bold leading-snug">{ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(it.id)}</span>
                 <span className="text-[13px] text-muted">
                   {it.ayah ? t("quran.ayahN", { n: n(it.ayah) }) : ch ? t("index.ayahs", { count: ch.verses_count, n: n(ch.verses_count) }) : " "}

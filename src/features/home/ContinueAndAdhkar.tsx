@@ -9,7 +9,7 @@ import { useNumber } from "@/lib/format";
 import { useNow } from "@/lib/useDebounced";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 
-const CARD = "press flex min-w-0 flex-col rounded-[12px] border border-rule bg-surface p-4 hover:bg-ink/[.03]";
+const CARD = "press flex min-w-0 flex-col card p-4 hover:bg-ink/[.03]";
 
 export function ContinueAndAdhkar() {
   const { t } = useTranslation();

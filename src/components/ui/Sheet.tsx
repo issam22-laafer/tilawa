@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconButton, ICON } from "./IconButton";
+import { Button } from "./Button";
 import { keepOpenWhileClearing } from "./SearchField";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 
@@ -52,7 +53,7 @@ export function useBackCloses(open: boolean, enabled: boolean, close: () => void
 const DESKTOP = {
   side: "md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[440px] md:rounded-none md:border-y-0 md:border-e-0",
   bottom: "md:mx-auto md:max-w-[640px]",
-  center: "md:inset-x-4 md:top-[8vh] md:bottom-auto md:mx-auto md:max-h-[84vh] md:max-w-[560px] md:rounded-[8px]",
+  center: "md:inset-x-4 md:top-[8vh] md:bottom-auto md:mx-auto md:max-h-[84vh] md:max-w-[560px] md:rounded-[12px]",
 };
 
 export function Sheet({ open, onOpenChange, title, children, variant = "side", headerExtra, footer, widthClass, modal = true, backCloses = true }: Props) {
@@ -121,5 +122,39 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** The one confirmation dialog: message, then Cancel and the action on the end side. */
+export function ConfirmSheet({
+  open,
+  onOpenChange,
+  title,
+  children,
+  confirmLabel,
+  onConfirm,
+  danger,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  title: ReactNode;
+  children: ReactNode;
+  confirmLabel: ReactNode;
+  onConfirm: () => void;
+  danger?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} variant="center" title={title}>
+      <div className="leading-[1.8]">{children}</div>
+      <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <Button variant="ghost" onClick={() => onOpenChange(false)}>
+          {t("common.cancel")}
+        </Button>
+        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+      </div>
+    </Sheet>
   );
 }

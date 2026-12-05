@@ -2,11 +2,12 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import NotFound from "./NotFound";
 import { buttonClass } from "@/components/ui/Button";
-import { BackArrow, Fwd } from "@/components/ui/Fwd";
-import { BackLink, ListRow, PageHeader, SectionHeader } from "@/components/ui/Page";
+import { Fwd } from "@/components/ui/Fwd";
+import { BackLink, ListRow, PageHeader, PrevNext, SectionHeader } from "@/components/ui/Page";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { useChapters, useJuzs } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 /** /juz/:n — the surah ranges in one juz, a "start reading" action, and the neighbouring juz. */
 export default function Juz() {
@@ -29,7 +30,7 @@ export default function Juz() {
   const title = t("index.juzName", { n: n(num) });
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${title} | ${t("site.name")}`}</title>
       <BackLink to="/quran?tab=juzs" label={t("index.juzs")} />
       <PageHeader
@@ -47,7 +48,14 @@ export default function Juz() {
 
       <SectionHeader className="mt-10" title={t("juz.surahsIn")} />
       {(juzs.isPending || chapters.isPending) && <RowsSkeleton count={3} />}
-      {(juzs.isError || chapters.isError) && <p className="py-6 text-error">{t("common.loadError")}</p>}
+      {(juzs.isError || chapters.isError) && (
+        <LoadErrorOrOffline
+          onRetry={() => {
+            void juzs.refetch();
+            void chapters.refetch();
+          }}
+        />
+      )}
       <ul className={`mt-2 ${ROWS_GRID}`}>
         {segments.map((seg) => {
           const ch = chapters.data?.[seg.surah - 1];
@@ -63,26 +71,11 @@ export default function Juz() {
         })}
       </ul>
 
-      <nav className="mt-12 grid gap-3 border-t border-rule pt-8 sm:grid-cols-2" aria-label={t("index.juzs")}>
-        {num > 1 ? (
-          <Link to={`/juz/${num - 1}`} rel="prev" className="press group flex min-h-16 flex-col justify-center rounded-[8px] border border-line px-4 py-3 hover:bg-ink/[.04]">
-            <span className="text-[13px] text-muted">
-              <BackArrow /> {t("juz.prev")}
-            </span>
-            <span className="font-display text-[22px] font-bold group-hover:text-accent">{t("index.juzName", { n: n(num - 1) })}</span>
-          </Link>
-        ) : (
-          <span className="hidden sm:block" />
-        )}
-        {num < 30 && (
-          <Link to={`/juz/${num + 1}`} rel="next" className="press group flex min-h-16 flex-col items-end justify-center rounded-[8px] border border-line px-4 py-3 text-end hover:bg-ink/[.04]">
-            <span className="text-[13px] text-muted">
-              {t("juz.next")} <Fwd />
-            </span>
-            <span className="font-display text-[22px] font-bold group-hover:text-accent">{t("index.juzName", { n: n(num + 1) })}</span>
-          </Link>
-        )}
-      </nav>
+      <PrevNext
+        label={t("index.juzs")}
+        prev={num > 1 ? { to: `/juz/${num - 1}`, caption: t("juz.prev"), title: t("index.juzName", { n: n(num - 1) }) } : null}
+        next={num < 30 ? { to: `/juz/${num + 1}`, caption: t("juz.next"), title: t("index.juzName", { n: n(num + 1) }) } : null}
+      />
     </section>
   );
 }

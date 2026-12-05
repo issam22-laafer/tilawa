@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { Select, Slider, Switch, TextToggle } from "@/components/ui/Controls";
 import { Group, Row } from "@/components/mobile/Grouped";
-import { Sheet } from "@/components/ui/Sheet";
+import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
 import { clearAllData, exportBackup, importBackup } from "@/features/settings/backup";
@@ -42,7 +42,7 @@ import { usePwa } from "@/features/pwa/pwa";
 import { LANGS } from "@/components/layout/Header";
 import { useDigitOptions } from "@/components/layout/QuickSettings";
 import { PageHeader } from "@/components/ui/Page";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/Button";
 
 const ICON_DOT = "my-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent";
 
@@ -101,14 +101,14 @@ export default function Settings() {
   }
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("nav.settings")} | ${t("site.name")}`}</title>
       <PageHeader title={<>{t("nav.settings")}</>} subtitle={t("library.localOnly")} />
 
       <div className="mt-8 gap-16 lg:grid lg:grid-cols-[minmax(0,640px)_200px]">
         <div className="max-w-[640px]">
           {updateReady && applyUpdate && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line bg-surface p-4">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 card p-4">
               <span className="text-[15px]">{t("pwa.updateReady")}</span>
               <button type="button" className={buttonClass("primary", "sm")} onClick={applyUpdate}>
                 {t("pwa.update")}
@@ -275,23 +275,19 @@ export default function Settings() {
         <TranslationPicker />
       </Sheet>
 
-      <Sheet open={confirmClear} onOpenChange={setConfirmClear} variant="center" title={t("settings.clear")}>
-        <p className="leading-[1.8]">{t("settings.clearConfirm")}</p>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button variant="ghost" onClick={() => setConfirmClear(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            variant="danger"
-            onClick={async () => {
-              await clearAllData();
-              location.href = "/";
-            }}
-          >
-            {t("settings.clearYes")}
-          </Button>
-        </div>
-      </Sheet>
+      <ConfirmSheet
+        open={confirmClear}
+        onOpenChange={setConfirmClear}
+        title={t("settings.clear")}
+        confirmLabel={t("settings.clearYes")}
+        danger
+        onConfirm={async () => {
+          await clearAllData();
+          location.href = "/";
+        }}
+      >
+        {t("settings.clearConfirm")}
+      </ConfirmSheet>
     </section>
   );
 }

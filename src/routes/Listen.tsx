@@ -15,6 +15,7 @@ import { useMp3Reciters, useRiwayat } from "@/lib/api/mp3quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { PageHeader } from "@/components/ui/Page";
+import { Button } from "@/components/ui/Button";
 
 export default function Listen() {
   const { t } = useTranslation();
@@ -60,15 +61,14 @@ export default function Listen() {
   );
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("nav.listen")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("listen.metaDescription")} />
-      <PageHeader title={<>{t("nav.listen")}</>} />
-      <p className="mt-1 text-[14px] text-muted">{t("listen.intro")}</p>
+      <PageHeader title={<>{t("nav.listen")}</>} subtitle={t("listen.intro")} />
 
       {/* The reciter in use: their surah list (mp3quran reciters have a page), otherwise the reciter picker. */}
       {(() => {
-        const cls = "press mt-6 flex w-full max-w-[560px] items-center gap-4 rounded-[12px] border border-rule bg-surface p-4 text-start hover:bg-ink/[.03]";
+        const cls = "press mt-6 flex w-full max-w-[560px] items-center gap-4 card p-4 text-start hover:bg-ink/[.03]";
         const body = (
           <>
         <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 font-display text-[20px] font-bold text-accent" aria-hidden="true">
@@ -101,7 +101,7 @@ export default function Listen() {
 
       {/* Phones: sticky chip rows under the app bar (scroll sideways with a finger). */}
       <div
-        className="sticky z-20 mt-6 -mx-[var(--page-pad)] space-y-2 bg-bg/95 px-[var(--page-pad)] pt-2 pb-3 backdrop-blur md:hidden"
+        className="sticky-bar mt-6 space-y-2 pt-2 pb-3 md:hidden"
         style={{ top: "var(--header-h, 0px)" }}
       >
         <ChipRow label={t("listen.rewaya")}>
@@ -135,9 +135,17 @@ export default function Listen() {
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[14px] font-semibold text-ink tabular-nums">{t("listen.reciterCount", { count: list.length, n: n(list.length) })}</p>
             {(rewaya || letter) && (
-              <button type="button" className="link text-[13px] text-muted" onClick={() => { setRewaya(0); setLetter(""); }}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted"
+                onClick={() => {
+                  setRewaya(0);
+                  setLetter("");
+                }}
+              >
                 {t("listen.clearFilters")}
-              </button>
+              </Button>
             )}
           </div>
 
@@ -208,8 +216,8 @@ export default function Listen() {
           <ul className="grid gap-x-10 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]">
             {list.map((r) => (
               <li key={r.id}>
-                <Link to={`/listen/${r.id}`} className="group -mx-2 flex items-baseline justify-between gap-4 rounded-[6px] border-b border-rule px-2 py-4 hover:bg-ink/[.04]">
-                  <span className="text-[17px] group-hover:text-accent">{name(r)}</span>
+                <Link to={`/listen/${r.id}`} className="group list-row list-row-link justify-between">
+                  <span className="list-title group-hover:text-accent">{name(r)}</span>
                   <span className="shrink-0 text-[13px] text-muted">
                     {r.moshaf.length > 1 ? t("listen.moshafCount", { count: r.moshaf.length, n: n(r.moshaf.length) }) : lang === "ar" ? r.moshaf[0]?.rewaya_ar : r.moshaf[0]?.rewaya_en}
                   </span>

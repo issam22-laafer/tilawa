@@ -12,6 +12,8 @@ import { usePlayer } from "./store";
 import { setReciter } from "./engine";
 import { CURATED, reciterName, type Reciter } from "./reciters";
 import { useDownloads } from "@/lib/offline";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
+import { Button } from "@/components/ui/Button";
 
 /** Short names for the featured row, as people call them. */
 const SHORT: Record<string, [string, string]> = {
@@ -152,17 +154,12 @@ export function ReciterPicker() {
       <h3 className="mt-6 text-[13px] text-muted">{t("player.moreReciters")}</h3>
       {mp3.isPending && (nq || showMore) && <div className="skeleton mt-3 h-20" />}
       {mp3.isError && (
-        <p className="mt-2 text-error">
-          {t("common.loadError")}{" "}
-          <button type="button" className="link" onClick={() => mp3.refetch()}>
-            {t("common.retry")}
-          </button>
-        </p>
+        <LoadErrorOrOffline onRetry={() => mp3.refetch()} />
       )}
       {!nq && !showMore && (
-        <button type="button" className="link mt-2 text-[15px]" onClick={() => setShowMore(true)}>
+        <Button variant="ghost" size="sm" className="mt-2 -ms-3" onClick={() => setShowMore(true)}>
           {t("player.showMoreReciters")}
-        </button>
+        </Button>
       )}
       <ul>
         {moreList.map((r) => (

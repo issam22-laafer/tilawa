@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sheet } from "@/components/ui/Sheet";
+import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
 import { useNumber } from "@/lib/format";
@@ -33,20 +34,18 @@ export function NoteDialog({ surahName }: { surahName: string }) {
       />
       <div className="mt-5 flex justify-end gap-3">
         {existing && (
-          <button
-            type="button"
-            className="rounded-[4px] px-4 py-2 text-error hover:underline"
+          <Button
+            variant="danger"
             onClick={() => {
               setNote(key!, "");
               close();
             }}
           >
             {t("common.delete")}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="rounded-[4px] bg-ink px-5 py-2 text-bg"
+        <Button
+          variant="primary"
           onClick={() => {
             setNote(key!, text);
             toast(t("reader.noteSaved"));
@@ -54,7 +53,7 @@ export function NoteDialog({ surahName }: { surahName: string }) {
           }}
         >
           {t("common.save")}
-        </button>
+        </Button>
       </div>
     </Sheet>
   );

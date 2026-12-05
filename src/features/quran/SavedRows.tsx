@@ -27,9 +27,9 @@ export function SavedRows({ collection }: { collection?: string }) {
         const ch = chapters?.[s - 1];
         return (
           <li key={b.key}>
-            <Link to={`/surah/${s}/${a}`} className="group flex items-baseline gap-4 border-b border-rule py-4">
+            <Link to={`/surah/${s}/${a}`} className="group list-row list-row-link">
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-[23px] font-bold group-hover:text-accent">
+                <span className="block list-title group-hover:text-accent">
                   {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(s)}
                 </span>
                 {notes[b.key] && <span className="block truncate text-[13px] text-muted">{notes[b.key].text}</span>}

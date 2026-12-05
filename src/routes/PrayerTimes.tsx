@@ -18,7 +18,8 @@ import { useCalcParams } from "@/lib/api/prayer";
 import { methodName } from "@/lib/prayer/methods";
 import { formatClock, useNumber } from "@/lib/format";
 import { Pencil } from "lucide-react";
-import { PageHeader } from "@/components/ui/Page";
+import { PageHeader, SectionHeader } from "@/components/ui/Page";
+import { POPOVER } from "@/components/ui/menuStyle";
 
 /** No saved place: the only thing to do is set one. */
 function EmptyLocation() {
@@ -75,7 +76,7 @@ export default function PrayerTimes() {
   const others = place ? recent.filter((r) => r.lat !== place.lat || r.lng !== place.lng) : [];
 
   return (
-    <section className="pt-10 sm:pt-14">
+    <section className="page">
       <title>{`${t("nav.prayer")}${place ? ` · ${place.name}` : ""} | ${t("site.name")}`}</title>
       <meta name="description" content={t("prayer.metaDescription")} />
       <PageHeader title={<>{t("nav.prayer")}</>} />
@@ -164,10 +165,8 @@ export default function PrayerTimes() {
             )}
           </div>
 
-          <section id="adhan" aria-labelledby="adhan-h" className="mt-16">
-            <h2 id="adhan-h" className="border-b border-rule pb-3 font-display text-[22px] font-bold">
-              {t("prayer.adhan")}
-            </h2>
+          <section id="adhan" aria-labelledby="adhan-h" className="mt-12">
+            <SectionHeader id="adhan-h" title={t("prayer.adhan")} />
             <AdhanSettings perPrayer={false} />
           </section>
 
@@ -198,7 +197,7 @@ export default function PrayerTimes() {
                       </button>
                     </Popover.Trigger>
                     <Popover.Portal>
-                      <Popover.Content sideOffset={4} collisionPadding={12} className="surface z-50 max-w-sm p-4 text-[14px] leading-[1.7]">
+                      <Popover.Content sideOffset={4} collisionPadding={12} className={`${POPOVER} max-w-sm text-[14px] leading-[1.7]`}>
                         {t("prayer.howCalculatedBody")}
                       </Popover.Content>
                     </Popover.Portal>

@@ -16,6 +16,8 @@ import { TextSearchResults } from "@/features/quran/TextSearchResults";
 import { useNumber } from "@/lib/format";
 import { useDebounced } from "@/lib/useDebounced";
 import { PageHeader } from "@/components/ui/Page";
+import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 
 export default function QuranIndex() {
@@ -65,7 +67,7 @@ export default function QuranIndex() {
   const lastPct = lastRead && lastCh ? Math.min(100, Math.round(((progress[lastRead.surah] ?? lastRead.ayah) / lastCh.verses_count) * 100)) : 0;
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("nav.quranFull")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("quran.metaDescription")} />
       <PageHeader title={<>{t("nav.quranFull")}</>} />
@@ -74,7 +76,7 @@ export default function QuranIndex() {
       {lastRead && lastCh && (
         <Link
           to={`/surah/${lastRead.surah}/${lastRead.ayah}`}
-          className="press mt-6 flex max-w-[560px] items-center gap-4 rounded-[12px] border border-rule bg-surface p-4 hover:bg-ink/[.03]"
+          className="press mt-6 flex max-w-[560px] items-center gap-4 card p-4 hover:bg-ink/[.03]"
         >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
             <BookOpen size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -130,8 +132,8 @@ export default function QuranIndex() {
       ) : (
         <Tabs.Root value={tab} onValueChange={setTab} className="mt-10">
           {/* Sticky under the app bar: section switch, then the filters for that section. */}
-          <div className="sticky z-20 -mx-[var(--page-pad)] bg-bg/95 px-[var(--page-pad)] pt-2 pb-3 backdrop-blur md:mx-0 md:px-0" style={{ top: "var(--header-h, 0px)" }}>
-            <Tabs.List className="grid max-w-[560px] grid-cols-3 rounded-[10px] border border-line p-1" aria-label={t("nav.quran")}>
+          <div className="sticky-bar pb-3">
+            <Tabs.List className={TAB_LIST} aria-label={t("nav.quran")}>
               {(
                 [
                   ["surahs", t("index.surahs"), null],
@@ -142,7 +144,7 @@ export default function QuranIndex() {
                 <Tabs.Trigger
                   key={v}
                   value={v}
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[7px] text-[15px] text-muted transition-colors hover:text-ink data-[state=active]:bg-accent-tint data-[state=active]:font-semibold data-[state=active]:text-on-tint"
+                  className={TAB}
                 >
                   {label}
                   {count != null && (
@@ -182,12 +184,7 @@ export default function QuranIndex() {
           <Tabs.Content value="surahs" className="outline-none">
             {chapters.isPending && <RowsSkeleton count={18} />}
             {chapters.isError && (
-              <p className="py-6 text-error">
-                {t("common.loadError")}{" "}
-                <button type="button" className="link" onClick={() => chapters.refetch()}>
-                  {t("common.retry")}
-                </button>
-              </p>
+              <LoadErrorOrOffline onRetry={() => chapters.refetch()} />
             )}
             {chapters.data && list.length === 0 && <p className="py-6 text-muted">{t("palette.noResults")}</p>}
             {chapters.data && <SurahRows chapters={list} progress={progress} saved={saved} />}

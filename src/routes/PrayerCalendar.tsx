@@ -8,7 +8,10 @@ import { dateInZone, hijriDate, SIX, useCalendar } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
 import { APP_SLUG } from "@/config/app";
 import { buildIcs, downloadFile as download } from "@/lib/prayer/ics";
-import { BackLink } from "@/components/ui/Page";
+import { BackLink, PageHeader } from "@/components/ui/Page";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
+import { Button } from "@/components/ui/Button";
+import { BackArrow, Fwd } from "@/components/ui/Fwd";
 
 export default function PrayerCalendar() {
   const { t } = useTranslation();
@@ -37,31 +40,30 @@ export default function PrayerCalendar() {
   const names = Object.fromEntries(SIX.map((k) => [k, t(`prayer.${k.toLowerCase()}`)]));
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("prayer.monthly")} | ${t("site.name")}`}</title>
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
-      <h1 className="page-title">
-        {t("prayer.monthly")} · {monthLabel}
-      </h1>
-      {place && <p className="mt-1 text-[14px] text-muted">{place.name}</p>}
+      <PageHeader title={`${t("prayer.monthly")} · ${monthLabel}`} subtitle={place?.name} />
 
       {!place && <LocationPrompt />}
 
       {place && (
-        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] print:hidden">
-          <button type="button" className="link" onClick={() => shift(-1)}>
+        <div className="mt-6 flex flex-wrap items-center gap-2 print:hidden">
+          <Button size="sm" onClick={() => shift(-1)}>
+            <BackArrow />
             {t("prayer.prevMonth")}
-          </button>
-          <button type="button" className="link" onClick={() => shift(1)}>
+          </Button>
+          <Button size="sm" onClick={() => shift(1)}>
             {t("prayer.nextMonth")}
-          </button>
-          <span className="text-rule" aria-hidden="true">|</span>
-          <button type="button" className="link" onClick={() => window.print()}>
+            <Fwd />
+          </Button>
+          {/* Month navigation, then the outputs for this month. */}
+          <span className="mx-1 h-6 w-px bg-rule" aria-hidden="true" />
+          <Button size="sm" onClick={() => window.print()}>
             {t("prayer.print")}
-          </button>
-          <button
-            type="button"
-            className="link"
+          </Button>
+          <Button
+            size="sm"
             disabled={!q.data}
             onClick={() =>
               download(
@@ -78,10 +80,9 @@ export default function PrayerCalendar() {
             }
           >
             {t("prayer.exportIcs")}
-          </button>
-          <button
-            type="button"
-            className="link"
+          </Button>
+          <Button
+            size="sm"
             disabled={!q.data}
             onClick={() => {
               const head = ["date", ...SIX].join(",");
@@ -90,17 +91,12 @@ export default function PrayerCalendar() {
             }}
           >
             {t("prayer.exportCsv")}
-          </button>
-        </p>
+          </Button>
+        </div>
       )}
 
       {place && q.isError && (
-        <p className="mt-6 text-error">
-          {t("prayer.error")}{" "}
-          <button type="button" className="link" onClick={() => q.refetch()}>
-            {t("common.retry")}
-          </button>
-        </p>
+        <LoadErrorOrOffline onRetry={() => q.refetch()} message={t("prayer.error")} />
       )}
 
       {place && (

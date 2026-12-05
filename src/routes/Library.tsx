@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import * as Tabs from "@radix-ui/react-tabs";
-import { TAB } from "@/components/ui/tabStyle";
+import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
 import { Select, TextToggle } from "@/components/ui/Controls";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { DEFAULT_COLLECTION, useLibrary } from "@/features/library/store";
@@ -16,7 +16,7 @@ import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
 import { Bookmark, Headphones, History as HistoryIcon, NotebookPen, Plus } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/ui/Page";
+import { EmptyState, PageHeader, SectionHeader } from "@/components/ui/Page";
 
 function useSurahName() {
   const { lang } = useNumber();
@@ -75,7 +75,7 @@ function Bookmarks() {
           {list.map((b) => {
             const [s, a] = b.key.split(":").map(Number);
             return (
-              <li key={b.key} className="flex items-center gap-3 border-b border-rule py-4">
+              <li key={b.key} className="list-row items-center gap-3">
                 <Link to={`/surah/${s}/${a}`} className="min-w-0 flex-1 truncate hover:text-accent">
                   <span className="whitespace-nowrap font-display text-[22px] font-bold">{name(s)}</span>
                   <span className="whitespace-nowrap text-[13px] text-muted"> · {n(a)}</span>
@@ -123,7 +123,7 @@ function Notes() {
           {list.map((x) => {
             const [s, a] = x.key.split(":").map(Number);
             return (
-              <li key={x.key} className="border-b border-rule py-4">
+              <li key={x.key} className="list-row block">
                 <Link to={`/surah/${s}/${a}`} className="text-[14px] text-muted hover:text-accent">
                   {name(s)} · {n(a)}
                 </Link>
@@ -148,9 +148,9 @@ function History() {
     <ul className={`py-4 ${ROWS_GRID}`}>
       {history.map((h) => (
         <li key={h.surah}>
-          <Link to={`/surah/${h.surah}/${h.ayah}`} className="group flex items-baseline justify-between gap-4 border-b border-rule py-4">
+          <Link to={`/surah/${h.surah}/${h.ayah}`} className="group list-row list-row-link justify-between">
             <span>
-              <span className="font-display text-[22px] font-bold group-hover:text-accent">{name(h.surah)}</span>
+              <span className="list-title group-hover:text-accent">{name(h.surah)}</span>
               <span className="text-[13px] text-muted"> · {n(h.ayah)}</span>
             </span>
             <span className="text-[13px] text-muted">{fmt.format(h.at)}</span>
@@ -176,7 +176,7 @@ function Reciters() {
       {favs.map((id) => {
         const r = getReciter(id);
         return (
-          <li key={id} className="flex items-baseline justify-between gap-3 border-b border-rule py-4">
+          <li key={id} className="list-row justify-between gap-3">
             <span className={id === current ? "text-accent" : ""}>{reciterName(r, lang)}</span>
             <span className="flex items-center gap-2 text-[13px]">
               {id !== current && (
@@ -211,15 +211,14 @@ export default function Library() {
   }, [tab]);
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("nav.library")} | ${t("site.name")}`}</title>
-      <PageHeader title={<>{t("nav.library")}</>} />
-      <p className="mt-1 text-[14px] text-muted">{t("library.localOnly")}</p>
+      <PageHeader title={<>{t("nav.library")}</>} subtitle={t("library.localOnly")} />
 
-      <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="mt-10">
-        <Tabs.List ref={tabsRef} onScroll={updateFade} className="tab-scroller flex gap-x-6 overflow-x-auto border-b border-rule sm:gap-x-8" aria-label={t("nav.library")}>
+      <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="mt-8">
+        <Tabs.List ref={tabsRef} onScroll={updateFade} className={TAB_LIST} aria-label={t("nav.library")}>
           {(["saved", "notes", "history", "reciters", "khatma"] as const).map((v) => (
-            <Tabs.Trigger key={v} value={v} className={`${TAB} shrink-0 whitespace-nowrap !text-[18px] sm:!text-[22px]`}>
+            <Tabs.Trigger key={v} value={v} className={TAB}>
               {t(`library.${v}`)}
             </Tabs.Trigger>
           ))}
@@ -238,8 +237,8 @@ export default function Library() {
         </Tabs.Content>
         <Tabs.Content value="khatma" className="outline-none">
           <KhatmaPlanner />
-          <div className="mt-[72px] max-w-[640px] border-t border-rule pt-8">
-            <h2 className="font-display text-[24px] font-bold">{t("library.hifz")}</h2>
+          <div className="mt-12 max-w-[640px]">
+            <SectionHeader title={t("library.hifz")} />
             <p className="mt-2 leading-[1.8] text-muted">{t("library.hifzBody")}</p>
           </div>
         </Tabs.Content>

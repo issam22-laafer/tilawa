@@ -5,6 +5,7 @@ import { LocationPrompt } from "@/features/home/PrayerRow";
 import { qiblaBearing } from "@/lib/api/prayer";
 import { useNumber } from "@/lib/format";
 import { BackLink, PageHeader } from "@/components/ui/Page";
+import { Button } from "@/components/ui/Button";
 
 type OrientationEventWithCompass = DeviceOrientationEvent & { webkitCompassHeading?: number };
 type PermissionFn = () => Promise<"granted" | "denied">;
@@ -51,7 +52,7 @@ export default function Qibla() {
   const aligned = heading != null && (needle < 4 || needle > 356);
 
   return (
-    <section className="pt-14 sm:pt-[72px]">
+    <section className="page">
       <title>{`${t("prayer.qibla")} | ${t("site.name")}`}</title>
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
       <PageHeader title={<>{t("prayer.qibla")}</>} />
@@ -81,9 +82,9 @@ export default function Qibla() {
 
           <div className="mt-6 text-[15px]">
             {state === "off" && hasSensor && (
-              <button type="button" className="link" onClick={enable}>
+              <Button onClick={enable}>
                 {t("qibla.enableCompass")}
-              </button>
+              </Button>
             )}
             {state === "on" && heading == null && (
               <p className="text-muted">

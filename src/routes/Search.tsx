@@ -29,8 +29,8 @@ export default function Search() {
 
   let lastGroup: string | null = null;
   return (
-    <section className="pt-14 sm:pt-[72px]">
-      <title>{`${dq ? `${dq} · ` : ""}${t("search.title")} | ${t("site.name")}`}</title>
+    <section className="page">
+      <title>{`${t("search.title")}${dq ? ` · ${dq}` : ""} | ${t("site.name")}`}</title>
       <meta name="robots" content="noindex" />
       <PageHeader title={t("search.title")} />
       <div className="mt-6 max-w-[560px]">
@@ -48,7 +48,7 @@ export default function Search() {
             return (
               <li key={it.id}>
                 {header && <h2 className="pt-6 pb-1 text-[13px] font-semibold text-muted">{t(`palette.${header}`)}</h2>}
-                <Link to={it.to} className="press -mx-2 flex min-h-12 items-baseline justify-between gap-4 rounded-[6px] border-b border-rule px-2 py-3 hover:bg-ink/[.04]">
+                <Link to={it.to} className="group list-row list-row-link justify-between">
                   <span className={it.group === "surahs" ? "font-display text-[20px] font-bold" : ""}>{it.title}</span>
                   {it.meta && <span className="shrink-0 text-[13px] text-muted">{it.meta}</span>}
                 </Link>

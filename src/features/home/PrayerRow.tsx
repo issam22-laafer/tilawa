@@ -77,7 +77,7 @@ export function PrayerRow() {
       </p>
 
       {!place && (
-        <div className="mt-3 flex items-center gap-3 rounded-[12px] border border-rule bg-surface py-2 ps-4 pe-2">
+        <div className="mt-3 flex items-center gap-3 card py-2 ps-4 pe-2">
           <MapPin size={18} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden="true" />
           <span className="min-w-0 flex-1 text-[14px] leading-snug text-muted">{geo.status === "locating" ? t("prayer.locating") : t("home.setLocation")}</span>
           <button type="button" className={buttonClass("primary", "sm", "shrink-0")} onClick={geo.locate} disabled={geo.status === "locating"}>
@@ -88,7 +88,7 @@ export function PrayerRow() {
       )}
 
       {place && q.isError && !q.data && (
-        <p className="mt-3 rounded-[12px] border border-rule bg-surface p-4 text-error" role="alert">
+        <p className="mt-3 card p-4 text-error" role="alert">
           {t("prayer.error")}{" "}
           <button type="button" className={buttonClass("secondary", "sm", "ms-2")} onClick={() => q.refetch()}>
             {t("common.retry")}
@@ -98,7 +98,7 @@ export function PrayerRow() {
 
       {place && !(q.isError && !q.data) && (
         <>
-          <Link to="/prayer-times" className="press mt-3 flex items-center gap-4 rounded-[12px] border border-rule bg-surface p-4 hover:bg-ink/[.03]">
+          <Link to="/prayer-times" className="press mt-3 flex items-center gap-4 card p-4 hover:bg-ink/[.03]">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] text-muted">
                 {t("home.nextPrayer")} · {place.name}

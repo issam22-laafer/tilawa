@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { PageHeader } from "@/components/ui/Page";
+import { PageHeader, SectionHeader } from "@/components/ui/Page";
 
 const SOURCES = [
   { name: "Quran.com API", url: "https://api.quran.com", key: "about.srcQuran" },
@@ -21,15 +21,15 @@ const SOURCES = [
 export default function About() {
   const { t } = useTranslation();
   return (
-    <section className="mx-auto max-w-[720px] pt-14 sm:pt-[72px]">
+    <section className="page max-w-[760px]">
       <title>{`${t("footer.about")} | ${t("site.name")}`}</title>
       <PageHeader title={<>{t("footer.about")}</>} />
       <p className="mt-6 leading-[1.9]">{t("about.body", { name: t("site.name") })}</p>
       <p className="mt-4 leading-[1.9] text-muted">{t("about.privacy")}</p>
-      <h2 className="mt-[72px] font-display text-[24px] font-bold">{t("about.sources")}</h2>
+      <SectionHeader className="mt-12" title={t("about.sources")} />
       <ul className="mt-4">
         {SOURCES.map((s) => (
-          <li key={s.name} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-rule py-3">
+          <li key={s.name} className="list-row flex-wrap justify-between gap-y-1">
             <a href={s.url} target="_blank" rel="noopener noreferrer" className="link">
               {s.name}
             </a>

@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { TextToggle } from "@/components/ui/Controls";
 import { Fwd } from "@/components/ui/Fwd";
+import { Button } from "@/components/ui/Button";
+import { ConfirmSheet } from "@/components/ui/Sheet";
 import { localDay } from "@/features/adhkar/store";
 import { TOTAL_PAGES, usePageStart } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
@@ -14,6 +16,7 @@ export function KhatmaPlanner() {
   const navigate = useNavigate();
   const k = useKhatma();
   const [days, setDays] = useState<number | "custom">(30);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [custom, setCustom] = useState(addDays(localDay(), 59));
   const w = k.plan ? todayWird(k.plan) : null;
   const start = usePageStart(w ? w.from : null);
@@ -48,13 +51,9 @@ export function KhatmaPlanner() {
             />
           )}
         </div>
-        <button
-          type="button"
-          className="mt-8 rounded-[4px] bg-ink px-5 py-2 text-bg"
-          onClick={() => k.start(days === "custom" ? custom : addDays(localDay(), days - 1))}
-        >
+        <Button variant="primary" className="mt-8" onClick={() => k.start(days === "custom" ? custom : addDays(localDay(), days - 1))}>
           {t("khatma.start")}
-        </button>
+        </Button>
       </div>
     );
 
@@ -91,10 +90,9 @@ export function KhatmaPlanner() {
               {t("khatma.pages", { from: n(w.from), to: n(w.to) })}
             </p>
             <p className="text-[14px] text-muted">{t("khatma.perDay", { count: w.perDay, n: n(w.perDay) })}</p>
-            <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-              <button
-                type="button"
-                className="link"
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button
+                variant="primary"
                 disabled={!start.data}
                 onClick={() => {
                   const [s, a] = start.data!.split(":");
@@ -103,31 +101,24 @@ export function KhatmaPlanner() {
               >
                 {t("khatma.continue")}
                 <Fwd />
-              </button>
+              </Button>
               {w.doneToday ? (
-                <button type="button" className="link text-muted" onClick={k.undoToday}>
+                <Button variant="ghost" onClick={k.undoToday}>
                   {t("khatma.undo")}
-                </button>
+                </Button>
               ) : (
-                <button type="button" className="link" onClick={k.markToday}>
-                  {t("khatma.markDone")}
-                </button>
+                <Button onClick={k.markToday}>{t("khatma.markDone")}</Button>
               )}
-            </p>
+            </div>
           </div>
         )
       )}
-      <p className="mt-10 text-[14px]">
-        <button
-          type="button"
-          className="link text-muted"
-          onClick={() => {
-            if (confirm(t("khatma.cancelConfirm"))) k.cancel();
-          }}
-        >
-          {t("khatma.cancel")}
-        </button>
-      </p>
+      <Button variant="ghost" size="sm" className="mt-10 -ms-3 text-muted" onClick={() => setConfirmCancel(true)}>
+        {t("khatma.cancel")}
+      </Button>
+      <ConfirmSheet open={confirmCancel} onOpenChange={setConfirmCancel} title={t("khatma.cancel")} confirmLabel={t("khatma.cancel")} danger onConfirm={() => (k.cancel(), setConfirmCancel(false))}>
+        {t("khatma.cancelConfirm")}
+      </ConfirmSheet>
     </div>
   );
 }
