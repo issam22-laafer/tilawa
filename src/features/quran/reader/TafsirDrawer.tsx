@@ -80,6 +80,7 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
       open={!!key}
       modal={!split}
       onOpenChange={(o) => !o && close()}
+      backCloses={false}
       title={`${t("hero.tafsir")} · ${name} ${n(ayah)}`}
       footer={
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">

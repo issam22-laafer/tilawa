@@ -1,39 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SearchField, keepOpenWhileClearing } from "@/components/ui/SearchField";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useUi } from "@/components/ui/uiStore";
-import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
 import { useDebounced } from "@/lib/useDebounced";
-import { normalizeArabic } from "@/lib/arabic-normalize";
-import { useNumber } from "@/lib/format";
-
-interface Item {
-  id: string;
-  group: "ayah" | "surahs" | "juzs" | "text" | "pages";
-  title: string;
-  meta?: string;
-  to: string;
-}
-
-const toLatinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+import { useSearchItems, textQueryOf, type SearchItem } from "@/features/search/useSearchItems";
 
 export function CommandPalette() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { n } = useNumber();
   const open = useUi((s) => s.paletteOpen);
   const initial = useUi((s) => s.paletteQuery);
   const setOpen = useUi((s) => s.setPaletteOpen);
-  const { data: chapters } = useChapters();
-  const { data: juzs } = useJuzs();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const dq = useDebounced(q, 350);
-  // Ayah text search only for real Arabic words (not numbers or references).
-  const textQuery = /[\u0621-\u064A]{3,}/.test(dq) ? dq.trim() : "";
-  const textSearch = useQuranSearch(open ? textQuery : "");
+  const items = useSearchItems(q, open ? textQueryOf(dq) : "");
 
   useEffect(() => {
     if (open) {
@@ -43,93 +26,7 @@ export function CommandPalette() {
   }, [open, initial]);
 
 
-  const items = useMemo<Item[]>(() => {
-    const raw = toLatinDigits(q.trim());
-    const out: Item[] = [];
-    if (!chapters) return out;
-
-    const ref = raw.match(/^(\d{1,3})\s*[:：/.]\s*(\d{1,3})$/);
-    if (ref) {
-      const s = Number(ref[1]);
-      const a = Number(ref[2]);
-      const ch = chapters[s - 1];
-      if (ch && a >= 1 && a <= ch.verses_count)
-        out.push({
-          id: `ayah-${s}-${a}`,
-          group: "ayah",
-          title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }),
-          to: `/surah/${s}/${a}`,
-        });
-    }
-
-    const nq = normalizeArabic(raw);
-    const surahs = chapters.filter((c) => {
-      if (!nq) return true;
-      if (/^\d+$/.test(nq)) return String(c.id) === nq;
-      return normalizeArabic(c.name_arabic).includes(nq) || normalizeArabic(c.name_simple).includes(nq);
-    });
-    for (const c of surahs.slice(0, nq ? 20 : 8))
-      out.push({
-        id: `s-${c.id}`,
-        group: "surahs",
-        title: c.name_arabic,
-        meta: `${n(c.id)} · ${c.name_simple}`,
-        to: `/surah/${c.id}`,
-      });
-
-    const juzMatch = nq.match(/^(?:جزء|الجزء|juz|j)?\s*(\d{1,2})$/);
-    if (juzs && juzMatch) {
-      const j = juzs.find((x) => x.juz_number === Number(juzMatch[1]));
-      if (j) {
-        const [s, range] = Object.entries(j.verse_mapping)[0];
-        out.push({
-          id: `j-${j.juz_number}`,
-          group: "juzs",
-          title: t("index.juzName", { n: n(j.juz_number) }),
-          to: `/surah/${s}/${range.split("-")[0]}`,
-        });
-      }
-    }
-
-    if (textQuery && textSearch.data) {
-      for (const m of textSearch.data.matches.slice(0, 5)) {
-        const ch = chapters[m.surah - 1];
-        out.push({
-          id: `t-${m.surah}-${m.ayah}`,
-          group: "text",
-          title: m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text,
-          meta: `${ch?.name_arabic ?? m.surah} · ${n(m.ayah)}`,
-          to: `/surah/${m.surah}/${m.ayah}`,
-        });
-      }
-      if (textSearch.data.count > 5)
-        out.push({
-          id: "t-all",
-          group: "text",
-          title: t("palette.allResults", { n: n(textSearch.data.count) }),
-          to: `/quran?mode=text&q=${encodeURIComponent(textQuery)}`,
-        });
-    }
-
-    const pages = [
-      { to: "/quran", key: "nav.quran" },
-      { to: "/prayer-times", key: "nav.prayer" },
-      { to: "/adhkar", key: "nav.adhkar" },
-      { to: "/listen", key: "nav.listen" },
-      { to: "/library", key: "nav.library" },
-      { to: "/settings", key: "nav.settings" },
-      { to: "/tasbih", key: "tasbih.title" },
-      { to: "/prayer-times/qibla", key: "prayer.qibla" },
-    ];
-    for (const p of pages) {
-      const label = t(p.key);
-      if (!nq || normalizeArabic(label).includes(nq))
-        out.push({ id: `p-${p.to}`, group: "pages", title: label, to: p.to });
-    }
-    return out;
-  }, [q, chapters, juzs, t, n, textQuery, textSearch.data]);
-
-  function go(item: Item) {
+  function go(item: SearchItem) {
     setOpen(false);
     navigate(item.to);
   }

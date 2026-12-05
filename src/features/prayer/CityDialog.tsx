@@ -10,6 +10,8 @@ import { cityName, countryName, distanceKm, loadCities, searchCities, type City 
 import { useDebounced } from "@/lib/useDebounced";
 import { useSettings } from "@/features/settings/store";
 import { useLocation, type Place } from "./locationStore";
+import { useBackCloses } from "@/components/ui/Sheet";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 /** Shown before typing; matched against the bundled list by Latin name (largest match wins). */
 const POPULAR = ["Mecca", "Medina", "Cairo", "Casablanca", "Rabat", "Riyadh", "Dubai", "Istanbul", "Algiers", "Tunis", "Amman", "Jakarta", "London", "Paris"];
@@ -29,6 +31,7 @@ export function CityDialog() {
   const lang = useSettings((s) => s.lang);
   const open = useUi((s) => s.cityOpen);
   const setOpen = useUi((s) => s.setCityOpen);
+  useBackCloses(open, useIsMobile(), () => setOpen(false));
   const recent = useLocation((s) => s.recent);
   const setPlace = useLocation((s) => s.setPlace);
   const [q, setQ] = useState("");

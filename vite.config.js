@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
 import app from "./src/config/app.json";
+import ar from "./src/lib/i18n/ar.json";
 
 const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.";
 
@@ -86,11 +87,12 @@ export default defineConfig(({ mode }) => {
             { src: "/screenshots/mobile.png", sizes: "780x1688", type: "image/png", form_factor: "narrow", label: app.nameAr },
             { src: "/screenshots/desktop.png", sizes: "1440x900", type: "image/png", form_factor: "wide", label: app.nameAr },
           ],
+          // Same labels as the nav config (src/components/layout/nav.ts): full name + tab-bar short name.
           shortcuts: [
-            { name: "القرآن الكريم", short_name: "القرآن", url: "/quran", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-            { name: "مواقيت الصلاة", short_name: "المواقيت", url: "/prayer-times", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-            { name: "الأذكار", url: "/adhkar", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-            { name: "متابعة القراءة", short_name: "متابعة", url: "/continue", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: ar.nav.quranFull, short_name: ar.nav.quran, url: "/quran", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: ar.nav.prayer, short_name: ar.nav.prayerShort, url: "/prayer-times", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: ar.nav.adhkar, url: "/adhkar", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: ar.home.continue, short_name: ar.home.continue, url: "/continue", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
           ],
         },
       }),

@@ -47,6 +47,8 @@
           var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           var root = document.documentElement;
           if (dark) root.classList.add("dark");
+          // Status bar follows the chosen theme from the first paint, not only the OS setting.
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = dark ? "#141412" : "#F6F2EA"; });
           var lang = s.lang || "ar";
           root.lang = lang;
           root.dir = lang === "ar" ? "rtl" : "ltr";
@@ -57,7 +59,7 @@
   <body>
     <div id="root">
       <!-- Static shell: paints the header as soon as CSS arrives; React replaces it on first render. -->
-      <div class="container-page" style="min-height: 100vh">
+      <div class="container-page" style="min-height: 100dvh">
         <header style="display: flex; height: 80px; align-items: center">
           <span id="shell-logo" class="font-display" style="font-size: 30px; font-weight: 700; line-height: 1">__APP_NAME_AR__</span>
         </header>

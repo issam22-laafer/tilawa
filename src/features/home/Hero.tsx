@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Search } from "lucide-react";
 import heroKeys from "@/data/hero-ayah-keys.json";
 import { useChapters, useVerse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { playSurah, toggle } from "@/features/player/engine";
 import { useNumber, ayahNumber } from "@/lib/format";
-import { useUi } from "@/components/ui/uiStore";
 import { buttonClass } from "@/components/ui/Button";
 import { BookOpenText, Pause, Play, Share2 } from "lucide-react";
 
@@ -20,7 +18,6 @@ function ayahOfTheDay(d = new Date()): string {
 export function Hero() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
-  const openPalette = useUi((s) => s.openPalette);
   const [key] = useState(ayahOfTheDay);
   const [s, a] = key.split(":").map(Number);
   const verse = useVerse(key);
@@ -55,7 +52,7 @@ export function Hero() {
   }
 
   return (
-    <section className="pt-16 text-center sm:pt-[104px]" aria-labelledby="hero-label">
+    <section className="mt-12 text-center sm:mt-16" aria-labelledby="hero-label">
       <p id="hero-label" className="text-[14px] font-medium text-accent">
         {t("hero.label")}
       </p>
@@ -101,25 +98,6 @@ export function Hero() {
         </button>
       </div>
 
-      <div className="mx-auto mt-10 max-w-[520px]">
-        {/* A button, not a read-only input: tapping it on phones must not flash the keyboard twice. */}
-        <button
-          type="button"
-          className="flex w-full cursor-text items-center gap-3 border-b border-ink py-2.5 text-[16px] text-faint transition-colors hover:border-accent focus-visible:border-accent"
-          onClick={() => openPalette()}
-          onKeyDown={(e) => {
-            if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) {
-              e.preventDefault();
-              openPalette(e.key);
-            }
-          }}
-        >
-          <Search size={18} strokeWidth={1.6} className="shrink-0 text-muted" aria-hidden="true" />
-          <span className="flex-1 text-center">{t("hero.search")}</span>
-          {/* balances the icon so the placeholder stays centred */}
-          <span className="w-[18px] shrink-0" aria-hidden="true" />
-        </button>
-      </div>
     </section>
   );
 }

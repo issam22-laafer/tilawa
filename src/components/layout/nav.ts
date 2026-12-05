@@ -1,37 +1,119 @@
-import { BookOpen, BookOpenText, Bookmark, Clock, HandHeart, Headphones, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, Bookmark, CircleDot, Clock, Compass, Download, HandHeart, Headphones, Home, Info, LayoutGrid, Settings, Target, type LucideIcon } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { create } from "zustand";
 
+/**
+ * The one navigation config. Desktop header, phone tab bar, footer, More page, Ctrl K palette and
+ * the manifest shortcuts (vite.config.js) all follow this order and these labels.
+ */
 export interface Section {
   key: string;
   to: string;
-  label: string; // i18n key (full)
-  short: string; // i18n key (tab bar)
+  label: string; // i18n key (full: page title, wide header)
+  short: string; // i18n key (tab bar, narrow header)
   icon: LucideIcon;
   match: string[]; // route prefixes that belong to this section
-  /** In the mobile tab bar; sections without it live in the "More" menu. */
-  tab: boolean;
 }
 
-/** Sections, shared by the desktop header and (where `tab`) the mobile tab bar. */
 export const SECTIONS: Section[] = [
-  { key: "quran", to: "/quran", label: "nav.quran", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/page", "/search"], tab: true },
-  { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"], tab: true },
-  { key: "hadith", to: "/hadith", label: "nav.hadith", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"], tab: true },
-  { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"], tab: true },
-  { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"], tab: true },
-  { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"], tab: true },
+  { key: "quran", to: "/quran", label: "nav.quranFull", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/search"] },
+  { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"] },
+  { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"] },
+  { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"] },
+  { key: "hadith", to: "/hadith", label: "nav.hadithFull", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"] },
+  { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"] },
 ];
 
-/** Section owning a path, by prefix ("/surah/2/255" → Quran). Home has none. */
-export function activeSection(pathname: string): string | null {
-  for (const s of SECTIONS) if (s.match.some((m) => pathname === m || pathname.startsWith(`${m}/`))) return s.key;
-  return null;
+/** Secondary destinations: the desktop "More" menu and the lower groups of the phone More page. */
+export interface Extra {
+  key: string;
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  group: "worship" | "library" | "app";
+}
+export const EXTRAS: Extra[] = [
+  { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: CircleDot, group: "worship" },
+  { key: "qibla", to: "/prayer-times/qibla", label: "prayer.qibla", icon: Compass, group: "worship" },
+  { key: "khatma", to: "/library?tab=khatma", label: "library.khatma", icon: Target, group: "worship" },
+  { key: "downloads", to: "/settings/offline", label: "mobile.downloads", icon: Download, group: "library" },
+  { key: "settings", to: "/settings", label: "nav.settings", icon: Settings, group: "app" },
+  { key: "about", to: "/about", label: "mobile.about", icon: Info, group: "app" },
+];
+
+export interface Tab {
+  key: string;
+  root: string;
+  label: string; // i18n key
+  icon: LucideIcon;
+  match: string[];
 }
 
-export const isReaderPath = (pathname: string) => /^\/(surah|juz|page)\//.test(pathname);
+const TAB_SECTIONS = ["quran", "prayer", "adhkar"];
+const section = (key: string) => SECTIONS.find((s) => s.key === key)!;
 
-/** Reading focus: the reader hides the mobile chrome while scrolling down. */
-export const useChrome = create<{ hidden: boolean; set: (hidden: boolean) => void }>()((set) => ({
+/** Phone tab bar (five). Sections without a tab, and every settings-like page, live under More. */
+export const TABS: Tab[] = [
+  { key: "home", root: "/", label: "nav.home", icon: Home, match: [] },
+  ...TAB_SECTIONS.map((k) => ({ key: k, root: section(k).to, label: section(k).short, icon: section(k).icon, match: section(k).match })),
+  {
+    key: "more",
+    root: "/more",
+    label: "nav.more",
+    icon: LayoutGrid,
+    match: ["/more", "/settings", "/about", ...SECTIONS.filter((s) => !TAB_SECTIONS.includes(s.key)).flatMap((s) => s.match)],
+  },
+];
+
+const starts = (path: string, m: string) => path === m || path.startsWith(`${m}/`);
+
+/** The tab a URL belongs to — purely from the pathname. Unknown paths (404) belong to none. */
+export function tabOf(pathname: string): Tab | null {
+  if (pathname === "/") return TABS[0];
+  return TABS.find((t) => t.match.some((m) => starts(pathname, m))) ?? null;
+}
+
+/** Section owning a path, by prefix ("/surah/2/255" → Quran). Home and 404 have none. */
+export function activeSection(pathname: string): string | null {
+  return SECTIONS.find((s) => s.match.some((m) => starts(pathname, m)))?.key ?? null;
+}
+
+export const isTabRoot = (pathname: string) => TABS.some((t) => t.root === pathname);
+export const isReaderPath = (pathname: string) => pathname.startsWith("/surah/");
+
+/** Full-screen task screens: no tab bar (reader, hadith reader, tasbih focus mode). */
+export const isFocusScreen = (pathname: string) => isReaderPath(pathname) || /^\/hadith\/[^/]+\/section\//.test(pathname) || pathname === "/tasbih";
+
+/** Where "back" goes when there is no in-app history (a deep link opened in a fresh tab). */
+export function parentOf(pathname: string): string {
+  if (isReaderPath(pathname)) return "/quran";
+  if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
+  if (pathname === "/tasbih") return "/adhkar";
+  if (pathname === "/search") return "/";
+  if (["/library", "/settings", "/about", "/listen", "/hadith"].includes(pathname)) return "/more";
+  const m = pathname.match(/^\/hadith\/([^/]+)\/(section\/[^/]+|[^/]+)$/);
+  if (m) return `/hadith/${m[1]}`;
+  return pathname.replace(/\/[^/]+$/, "") || "/";
+}
+
+/**
+ * The app's one back rule: the previous history entry if it is inside the app, otherwise the
+ * screen's parent (replacing the current entry, so Back never leaves the app from a deep link).
+ */
+export function useGoBack() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  return () => {
+    const idx = (history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1);
+    else navigate(parentOf(pathname), { replace: true });
+  };
+}
+
+/** Reading focus: the reader hides the mobile chrome while scrolling down; `sub` is its app-bar subtitle (juz). */
+export const useChrome = create<{ hidden: boolean; sub: string; set: (hidden: boolean) => void; setSub: (sub: string) => void }>()((set) => ({
   hidden: false,
+  sub: "",
   set: (hidden) => set({ hidden }),
+  setSub: (sub) => set({ sub }),
 }));

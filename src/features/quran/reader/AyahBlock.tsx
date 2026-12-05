@@ -53,20 +53,19 @@ export const AyahBlock = memo(function AyahBlock({
     return pos <= playing ? "text-accent" : "";
   };
 
-  // The ayah-number marker is a button: tapping it opens the ayah's actions, like "⋯".
+  // Tapping the ayah-number marker opens the ayah's actions too, but only "⋯" is exposed to keyboards
+  // and screen readers, so each ayah has one accessible control (the number stays readable as text).
   const marker = (
-    <button
-      type="button"
+    <span
       data-marker={verse.verse_key}
       onClick={(e) => {
         e.stopPropagation();
         openAyahSheet(verse.verse_key, e.currentTarget);
       }}
-      aria-label={ayahLabel}
-      className="whitespace-nowrap rounded-[6px] text-accent hover:bg-accent/10"
+      className="cursor-pointer whitespace-nowrap rounded-[6px] text-accent hover:bg-accent/10"
     >
       ﴿{ayahNumber(verse.verse_number)}﴾
-    </button>
+    </span>
   );
 
   const tail = (

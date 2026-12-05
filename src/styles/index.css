@@ -281,7 +281,7 @@
   .ayah,
   [data-page] [data-key],
   [data-key] {
-    scroll-margin-top: calc(var(--toolbar-h, 56px) + 12px);
+    scroll-margin-top: calc(var(--header-h, 0px) + var(--toolbar-h, 0px) + 12px);
   }
   /* Deep-link / tafsir highlight: the warm highlight, fading out over 2.5 s. */
   .ayah-flash {

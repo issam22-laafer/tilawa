@@ -21,7 +21,9 @@
     "sections": "Sections",
     "prayerShort": "Prayer",
     "libraryShort": "Library",
-    "hadith": "Hadith"
+    "hadith": "Hadith",
+    "quranFull": "The Holy Quran",
+    "hadithFull": "Hadith"
   },
   "hero": {
     "label": "Ayah of the day",
@@ -111,7 +113,16 @@
     "evening": "Evening adhkar",
     "morningHint": "Said after Fajr",
     "eveningHint": "Said after Asr",
-    "startAdhkar": "Start adhkar"
+    "startAdhkar": "Start adhkar",
+    "greetingMorning": "Good morning",
+    "greetingEvening": "Good evening",
+    "nextPrayer": "Next prayer",
+    "setLocation": "Set your location to see prayer times",
+    "locate": "Set location",
+    "quick": "Quick access",
+    "recent": "Recently read",
+    "popular": "Often read",
+    "allSurahs": "All surahs"
   },
   "index": {
     "surahs": "Surahs",
@@ -509,7 +520,12 @@
     "digitsPreview": "Example: {{example}}",
     "all": "All settings",
     "haptics": "Vibration",
-    "hapticsHint": "A light vibration on taps and counts (Android)"
+    "hapticsHint": "A light vibration on taps and counts (Android)",
+    "appearance": "Appearance & language",
+    "prayerCalc": "Prayer calculation method",
+    "selectedN": "Selected: {{n}}",
+    "noTranslation": "None",
+    "sections": "Settings sections"
   },
   "tasbih": {
     "title": "Tasbih",
@@ -710,12 +726,22 @@
     "sanad": "Chain of narrators (sanad)"
   },
   "mobile": {
-    "prayer": "Prayer",
     "worship": "Worship",
     "app": "App",
     "downloads": "Downloads",
     "install": "Install the app",
     "about": "About",
     "back": "Back"
+  },
+  "juz": {
+    "start": "Start reading",
+    "surahsIn": "Surahs in this juz",
+    "ayahRange": "Ayahs {{from}}–{{to}}",
+    "prev": "Previous juz",
+    "next": "Next juz"
+  },
+  "search": {
+    "title": "Search",
+    "hint": "Search by surah name or number, a reference like 2:255, or a word from the ayahs."
   }
 }

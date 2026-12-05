@@ -28,6 +28,8 @@ const HadithBook = lazy(() => import("@/routes/HadithBook"));
 const HadithSection = lazy(() => import("@/routes/HadithSection"));
 const HadithItem = lazy(() => import("@/routes/HadithItem"));
 const More = lazy(() => import("@/routes/More"));
+const Juz = lazy(() => import("@/routes/Juz"));
+const Search = lazy(() => import("@/routes/Search"));
 
 /** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
 function ContinueRedirect() {
@@ -134,6 +136,8 @@ export default function App() {
         <Route path="quran" element={<QuranIndex />} />
         <Route path="surah/:id" element={<Surah />} />
         <Route path="surah/:id/:ayah" element={<Surah />} />
+        <Route path="juz/:n" element={<Juz />} />
+        <Route path="search" element={<Search />} />
         <Route path="prayer-times" element={<PrayerTimes />} />
         <Route path="prayer-times/calendar" element={<PrayerCalendar />} />
         <Route path="prayer-times/qibla" element={<Qibla />} />

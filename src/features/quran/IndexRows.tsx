@@ -92,7 +92,7 @@ export function JuzRows({ juzs, chapters }: { juzs: Juz[]; chapters: Chapter[] }
         return (
           <Row
             key={j.juz_number}
-            to={`/surah/${s}/${ayah}`}
+            to={`/juz/${j.juz_number}`}
             num={n(j.juz_number)}
             title={t("index.juzName", { n: n(j.juz_number) })}
             sub={t("index.juzFrom", { surah: ch?.name_arabic ?? s, ayah: n(ayah) })}

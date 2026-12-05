@@ -78,7 +78,7 @@ export default function PrayerTimes() {
     <section className="pt-10 sm:pt-14">
       <title>{`${t("nav.prayer")}${place ? ` · ${place.name}` : ""} | ${t("site.name")}`}</title>
       <meta name="description" content={t("prayer.metaDescription")} />
-      <PageHeader title={<>{t("prayer.heading")}</>} />
+      <PageHeader title={<>{t("nav.prayer")}</>} />
 
       {!place && <EmptyLocation />}
 

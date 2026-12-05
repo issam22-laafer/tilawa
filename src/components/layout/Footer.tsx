@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { LANGS } from "./Header";
+import { SECTIONS } from "./nav";
 
 export function Footer() {
   const { t } = useTranslation();
@@ -10,7 +11,14 @@ export function Footer() {
 
   return (
     <footer className="container-page mt-[104px] pb-12">
-      <div className="flex flex-col gap-4 border-t border-rule pt-8 text-[14px] text-muted md:flex-row md:items-baseline md:justify-between">
+      <nav aria-label={t("nav.sections")} className="flex flex-wrap gap-x-6 gap-y-1 border-t border-rule pt-6 text-[15px]">
+        {SECTIONS.map((x) => (
+          <Link key={x.key} to={x.to} className="inline-block py-2 text-muted hover:text-ink">
+            {t(x.label)}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-4 flex flex-col gap-4 pt-4 text-[14px] text-muted md:flex-row md:items-baseline md:justify-between">
         <p>
           <span className="font-display text-[18px] font-bold text-ink">{t("site.name")}</span>
           <span aria-hidden="true"> · </span>

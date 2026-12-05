@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { toast, useToast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { X } from "lucide-react";
+import { Smartphone, X } from "lucide-react";
+import { buttonClass } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { usePlayer } from "@/features/player/store";
 import { isIosSafari, usePwa } from "./pwa";
 import { startInstall } from "./InstallDialog";
@@ -57,26 +59,29 @@ export function UpdatePrompt() {
   return null;
 }
 
-/** Smart install prompt: once, after the 2nd visit or the first bookmark; "لاحقاً" dismisses it for good. */
-export function SmartInstallPrompt() {
+/**
+ * Inline install offer (Home), after real engagement: the 2nd visit or the first bookmark. Never in the
+ * installed app, never floating over content; "×" dismisses it for good (persisted).
+ */
+export function InstallCard() {
   const { t } = useTranslation();
-  const ready = usePwa((s) => s.visits >= 2);
+  const engaged = usePwa((s) => s.visits >= 2);
   const bookmarked = useLibrary((s) => s.bookmarks.length > 0);
   const dismissed = usePwa((s) => s.installPromptDismissed || s.installed);
-  const show = !dismissed && (ready || bookmarked);
-  useEffect(() => {
-    if (!show) return;
-    const timer = setTimeout(() => {
-      if (useToast.getState().current) return; // never on top of another message
-      toast(t("pwa.smartPrompt"), {
-        sticky: true,
-        action: { label: t("pwa.installShort"), run: () => { usePwa.getState().set({ installPromptDismissed: true }); startInstall(); } },
-        secondary: { label: t("install.later"), run: () => usePwa.getState().set({ installPromptDismissed: true }) },
-      });
-    }, 4000);
-    return () => clearTimeout(timer);
-  }, [show, t]);
-  return null;
+  if (dismissed || !(engaged || bookmarked)) return null;
+  const dismiss = () => usePwa.getState().set({ installPromptDismissed: true });
+  return (
+    <aside className="mt-12 flex items-center gap-3 rounded-[12px] border border-rule bg-surface py-3 ps-4 pe-2">
+      <Smartphone size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
+      <p className="min-w-0 flex-1 text-[14px] leading-snug">{t("pwa.smartPrompt")}</p>
+      <button type="button" className={buttonClass("primary", "sm", "shrink-0")} onClick={startInstall}>
+        {t("pwa.installShort")}
+      </button>
+      <IconButton label={t("install.later")} onClick={dismiss} className="shrink-0">
+        <X size={18} strokeWidth={1.6} aria-hidden="true" />
+      </IconButton>
+    </aside>
+  );
 }
 
 /** Text-link install action (footer, settings, menu). Shown until the app is installed, in every browser. */

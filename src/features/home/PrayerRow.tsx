@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
@@ -6,7 +7,12 @@ import { PrayerCells } from "@/features/prayer/PrayerCells";
 import { useUi } from "@/components/ui/uiStore";
 import { useNumber } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
-import { Bell, CalendarDays, Compass, LocateFixed, MapPin } from "lucide-react";
+import { LocateFixed, MapPin } from "lucide-react";
+import { Countdown } from "@/features/prayer/Countdown";
+import { usePrayerSettings } from "@/features/prayer/prayerStore";
+import { useSettings } from "@/features/settings/store";
+import { hijriDate } from "@/lib/api/prayer";
+import { formatClock } from "@/lib/format";
 
 export function LocationPrompt() {
   const { t } = useTranslation();
@@ -43,41 +49,46 @@ export function LocationPrompt() {
   );
 }
 
+/** Home's first block: greeting + dates, then the next prayer with a live countdown (or a one-line location prompt). */
 export function PrayerRow() {
   const { t } = useTranslation();
+  const { lang, digits } = useNumber();
   const setCityOpen = useUi((s) => s.setCityOpen);
+  const clock = useSettings((s) => s.clock);
+  const hijriOffset = usePrayerSettings((s) => s.hijriOffset);
+  const geo = useGeoLocate(lang);
   const { place, q, nowMin, next, dates } = usePrayerDay();
+  // No location permission (or no GPS): fall back to picking a city.
+  useEffect(() => {
+    if (geo.status === "denied" || geo.status === "unsupported") setCityOpen(true);
+  }, [geo.status, setCityOpen]);
+
+  const d = new Date();
+  const hijri = dates?.hijri ?? hijriDate(`${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`, hijriOffset, lang, digits);
+  const timings = q.data?.timings;
 
   return (
-    <section className="mt-[88px] sm:mt-[104px]" aria-labelledby="prayer-h">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <h2 id="prayer-h" className="font-display text-[26px] font-bold">
-          <Link to="/prayer-times" className="hover:text-accent">
-            {t("prayer.heading")}
-          </Link>
-        </h2>
-        {place && (
-          <p className="text-[14px] text-muted">
-            <button type="button" className={buttonClass("ghost", "sm", "-ms-3")} onClick={() => setCityOpen(true)} title={t("prayer.change")}>
-              <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
-              {place.name}
-            </button>
-            {dates && (
-              <>
-                <span aria-hidden="true"> · </span>
-                {dates.greg}
-                <span aria-hidden="true"> · </span>
-                {dates.hijri}
-              </>
-            )}
-          </p>
-        )}
-      </div>
+    <section aria-labelledby="today-h">
+      <p id="today-h" className="text-[14px] text-muted">
+        <span className="font-semibold text-ink">{d.getHours() < 12 ? t("home.greetingMorning") : t("home.greetingEvening")}</span>
+        <span aria-hidden="true"> · </span>
+        {hijri}
+        {dates && <span className="max-sm:hidden"> · {dates.greg}</span>}
+      </p>
 
-      {!place && <LocationPrompt />}
+      {!place && (
+        <div className="mt-3 flex items-center gap-3 rounded-[12px] border border-rule bg-surface py-2 ps-4 pe-2">
+          <MapPin size={18} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden="true" />
+          <span className="min-w-0 flex-1 text-[14px] leading-snug text-muted">{geo.status === "locating" ? t("prayer.locating") : t("home.setLocation")}</span>
+          <button type="button" className={buttonClass("primary", "sm", "shrink-0")} onClick={geo.locate} disabled={geo.status === "locating"}>
+            <LocateFixed size={16} strokeWidth={1.75} aria-hidden="true" />
+            {t("home.locate")}
+          </button>
+        </div>
+      )}
 
       {place && q.isError && !q.data && (
-        <p className="mt-5 border-y border-rule py-6 text-error" role="alert">
+        <p className="mt-3 rounded-[12px] border border-rule bg-surface p-4 text-error" role="alert">
           {t("prayer.error")}{" "}
           <button type="button" className={buttonClass("secondary", "sm", "ms-2")} onClick={() => q.refetch()}>
             {t("common.retry")}
@@ -85,23 +96,29 @@ export function PrayerRow() {
         </p>
       )}
 
-      {place && !(q.isError && !q.data) && <PrayerCells timings={q.data?.timings} nowMin={nowMin} next={next} />}
-
-      {place && (
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link to="/prayer-times/calendar" className={buttonClass("secondary", "sm")}>
-            <CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" />
-            {t("prayer.monthly")}
+      {place && !(q.isError && !q.data) && (
+        <>
+          <Link to="/prayer-times" className="press mt-3 flex items-center gap-4 rounded-[12px] border border-rule bg-surface p-4 hover:bg-ink/[.03]">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] text-muted">
+                {t("home.nextPrayer")} · {place.name}
+              </span>
+              {timings && next ? (
+                <span className="flex items-baseline gap-2">
+                  <span className="font-display text-[26px] font-bold leading-snug text-accent">{t(`prayer.${next.key.toLowerCase()}`)}</span>
+                  <span className="text-[18px] font-medium tabular-nums">{formatClock(timings[next.key], clock, digits, lang)}</span>
+                </span>
+              ) : (
+                <span className="skeleton mt-1 block h-8 w-40" aria-hidden="true" />
+              )}
+            </span>
+            {timings && <Countdown timings={timings} tz={place.timezone} className="shrink-0 text-[20px] font-medium text-ink" />}
           </Link>
-          <Link to="/prayer-times/qibla" className={buttonClass("secondary", "sm")}>
-            <Compass size={16} strokeWidth={1.75} aria-hidden="true" />
-            {t("prayer.qibla")}
-          </Link>
-          <Link to="/prayer-times#adhan" className={buttonClass("secondary", "sm")}>
-            <Bell size={16} strokeWidth={1.75} aria-hidden="true" />
-            {t("prayer.adhan")}
-          </Link>
-        </div>
+          {/* Wide screens have room for the whole day under the card. */}
+          <div className="max-md:hidden">
+            <PrayerCells timings={timings} nowMin={nowMin} next={next} />
+          </div>
+        </>
       )}
     </section>
   );

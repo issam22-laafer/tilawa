@@ -2,26 +2,12 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Fwd } from "@/components/ui/Fwd";
 import { HadithCard } from "@/features/hadith/HadithCard";
-import { useDailyPool, useHadithBooks, type Hadith } from "@/features/hadith/api";
+import { useHadithBooks } from "@/features/hadith/api";
+import { useHadithOfTheDay } from "@/features/hadith/daily";
 import { bookAuthor, bookName } from "@/features/hadith/meta";
 import { useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
-
-/** Same hadith for everyone on a given calendar day; works offline (bundled pool). */
-function dayIndex(len: number, d = new Date()) {
-  const days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
-  return ((days % len) + len) % len;
-}
-
-export function useHadithOfTheDay() {
-  const pool = useDailyPool();
-  const books = useHadithBooks();
-  const pick = pool.data?.length ? pool.data[dayIndex(pool.data.length)] : null;
-  const book = pick ? (books.data?.find((b) => b.key === pick.book) ?? null) : null;
-  const h: Hadith | null = pick ? { book: pick.book, number: pick.number, arabicNumber: null, section: pick.section, text: pick.text, grades: [] } : null;
-  return { h, book, isPending: pool.isPending || books.isPending, isError: pool.isError || books.isError };
-}
 
 export default function HadithHome() {
   const { t } = useTranslation();
@@ -33,9 +19,9 @@ export default function HadithHome() {
 
   return (
     <section className="pt-10 sm:pt-14">
-      <title>{`${t("nav.hadith")} | ${t("site.name")}`}</title>
+      <title>{`${t("nav.hadithFull")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("hadith.metaDescription")} />
-      <PageHeader title={<>{t("hadith.heading")}</>} />
+      <PageHeader title={<>{t("nav.hadithFull")}</>} />
       <p className="mt-1 text-[14px] text-muted">{t("hadith.intro")}</p>
 
       {lastBook && last && (

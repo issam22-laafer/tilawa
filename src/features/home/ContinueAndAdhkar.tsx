@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Fwd } from "@/components/ui/Fwd";
+import { BookOpen, Moon, Sun } from "lucide-react";
 import { useLibrary } from "@/features/library/store";
 import { useLocation } from "@/features/prayer/locationStore";
 import { useChapters } from "@/lib/api/quran";
@@ -8,23 +8,14 @@ import { dateInZone, minutesInZone, toMinutes, useTimings } from "@/lib/api/pray
 import { useNumber } from "@/lib/format";
 import { useNow } from "@/lib/useDebounced";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
-import { buttonClass } from "@/components/ui/Button";
 
-function Column({ label, title, meta, link }: { label: string; title: string; meta: string; link: React.ReactNode }) {
-  return (
-    <div className="py-10">
-      <p className="text-[14px] text-muted">{label}</p>
-      <p className="mt-2 font-display text-[30px] font-bold leading-snug">{title}</p>
-      <p className="mt-1 text-[14px] text-muted">{meta}</p>
-      <p className="mt-4 text-[15px]">{link}</p>
-    </div>
-  );
-}
+const CARD = "press flex min-w-0 flex-col rounded-[12px] border border-rule bg-surface p-4 hover:bg-ink/[.03]";
 
 export function ContinueAndAdhkar() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const lastRead = useLibrary((s) => s.lastRead);
+  const progress = useLibrary((s) => s.progress);
   const plan = useKhatma((s) => s.plan);
   const { data: chapters } = useChapters();
   const place = useLocation((s) => s.current);
@@ -41,50 +32,36 @@ export function ContinueAndAdhkar() {
 
   const chName = ch && (lang === "ar" ? ch.name_arabic : ch.name_simple);
 
-  const continueMeta = lastRead
-    ? [
-        lastRead.juz ? t("home.juz", { n: n(lastRead.juz) }) : null,
-        plan ? t("home.khatma", { p: n(khatmaPercent(plan)) }) : null,
-      ]
+  const meta = lastRead
+    ? [t("quran.ayahN", { n: n(lastRead.ayah) }), lastRead.juz ? t("home.juz", { n: n(lastRead.juz) }) : null, plan ? t("home.khatma", { p: n(khatmaPercent(plan)) }) : null]
         .filter(Boolean)
         .join(" · ")
     : t("home.startHint");
+  const pct = lastRead && ch ? Math.min(100, Math.round(((progress[lastRead.surah] ?? lastRead.ayah) / ch.verses_count) * 100)) : 0;
+  const Icon = morning ? Sun : Moon;
 
+  // Two compact cards side by side, so both sit on the first screen of a phone.
   return (
-    <section className="mt-[72px] grid border-y border-rule md:grid-cols-2">
-      <div className="md:pe-12">
-        <Column
-          label={t("home.continueLabel")}
-          title={chName ? (lastRead ? `${chName} · ${n(lastRead.ayah)}` : chName) : " "}
-          meta={continueMeta || " "}
-          link={
-            lastRead ? (
-              <Link to={`/surah/${lastRead.surah}/${lastRead.ayah}`} className={buttonClass("primary", "sm")}>
-                {t("home.continue")}
-                <Fwd />
-              </Link>
-            ) : (
-              <Link to="/surah/1" className={buttonClass("primary", "sm")}>
-                {t("home.start")}
-                <Fwd />
-              </Link>
-            )
-          }
-        />
-      </div>
-      <div className="border-t border-rule md:border-s md:border-t-0 md:ps-12">
-        <Column
-          label={t("home.adhkarLabel")}
-          title={morning ? t("home.morning") : t("home.evening")}
-          meta={morning ? t("home.morningHint") : t("home.eveningHint")}
-          link={
-            <Link to={`/adhkar/${morning ? "morning" : "evening"}`} className={buttonClass("secondary", "sm")}>
-              {t("home.startAdhkar")}
-              <Fwd />
-            </Link>
-          }
-        />
-      </div>
+    <section className="mt-3 grid grid-cols-2 gap-3">
+      <Link to={lastRead ? `/surah/${lastRead.surah}/${lastRead.ayah}` : "/surah/1"} className={CARD}>
+        <span className="flex items-center gap-1.5 text-[13px] text-muted">
+          <BookOpen size={15} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
+          <span className="truncate">{lastRead ? t("home.continue") : t("home.start")}</span>
+        </span>
+        <span className="mt-1.5 line-clamp-2 font-display text-[21px] font-bold leading-snug">{chName ?? "\u00a0"}</span>
+        <span className="mt-0.5 line-clamp-2 text-[13px] text-muted">{meta}</span>
+        <span className="mt-auto block h-1 overflow-hidden rounded-full bg-line/40 pt-0" aria-hidden="true">
+          <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+        </span>
+      </Link>
+      <Link to={`/adhkar/${morning ? "morning" : "evening"}`} className={CARD}>
+        <span className="flex items-center gap-1.5 text-[13px] text-muted">
+          <Icon size={15} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
+          <span className="truncate">{t("home.adhkarLabel")}</span>
+        </span>
+        <span className="mt-1.5 line-clamp-2 font-display text-[21px] font-bold leading-snug">{morning ? t("home.morning") : t("home.evening")}</span>
+        <span className="mt-0.5 line-clamp-2 text-[13px] text-muted">{morning ? t("home.morningHint") : t("home.eveningHint")}</span>
+      </Link>
     </section>
   );
 }

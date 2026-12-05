@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
@@ -19,6 +20,7 @@ import { playSurah, toggle } from "@/features/player/engine";
 import { useChapters, useChapterTranslations, useChapterVerses, useTranslationResources, useVerse, useWordMeanings } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useIsMobile } from "@/lib/useIsMobile";
 import { AyahBlock } from "@/features/quran/reader/AyahBlock";
 import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
@@ -90,6 +92,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const ui = useReaderUi();
   const openPalette = useUi((x) => x.openPalette);
   const setChromeHidden = useChrome((x) => x.set);
+  const setChromeSub = useChrome((x) => x.setSub);
   const playerSurah = usePlayer((x) => x.surah);
   const playerAyah = usePlayer((x) => x.ayah);
   const playerStatus = usePlayer((x) => x.status);
@@ -103,11 +106,17 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const [followPaused, setFollowPaused] = useState(false);
   const [offscreen, setOffscreen] = useState(false);
   const lastManualScroll = useRef(0);
+  // The reader's own jumps (deep link) must not count as "scrolling down to read" and hide the app bar.
+  const jumpedAt = useRef(0);
   const progressRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery("(min-width: 1280px)");
   const desktop = useMediaQuery("(min-width: 768px)");
   const large = useMediaQuery("(min-width: 1024px)");
+  // Phone shell: the reader's actions sit in the app bar (#appbar-actions) instead of a second toolbar.
+  const mobile = useIsMobile();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(mobile ? document.getElementById("appbar-actions") : null), [mobile]);
   // Mode toggle: icon + label; the label becomes screen-reader-only where the row can't fit it.
   const modeLabel = (Icon: typeof Rows3, text: string, short: string) => (
     <span className="inline-flex items-center gap-1.5" title={text}>
@@ -182,16 +191,21 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surah]);
 
+  // Phone app bar subtitle: the juz of the ayah at the top of the screen.
+  const topJuz = verses.data?.[Number(ui.visibleKey?.split(":")[1] ?? 1) - 1]?.juz_number;
+  useEffect(() => setChromeSub(topJuz ? t("home.juz", { n: n(topJuz) }) : ""), [topJuz, setChromeSub, t, n]);
+  useEffect(() => () => setChromeSub(""), [setChromeSub]);
+
   // Sticky toolbar height → scroll-margin for ayahs and anchors.
   useEffect(() => {
     const el = toolbarRef.current;
-    if (!el) return;
-    const apply = () => document.documentElement.style.setProperty("--toolbar-h", `${el.offsetHeight}px`);
+    const apply = () => document.documentElement.style.setProperty("--toolbar-h", `${el?.offsetHeight ?? 0}px`);
     apply();
+    if (!el) return;
     const ro = new ResizeObserver(apply);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [slot]);
 
   // Deep link: bring the ayah fully into view under the toolbar and highlight it for 2 s.
   useEffect(() => {
@@ -202,9 +216,14 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         const el = document.querySelector<HTMLElement>(`[data-key="${key}"]`);
         if (!el) return;
         const r = el.getBoundingClientRect();
-        const top = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--toolbar-h")) || 56;
+        // Everything fixed or sticky above the text: the phone app bar (--header-h) and the reading toolbar.
+        const css = getComputedStyle(document.documentElement);
+        const top = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0);
         // Already fully visible (e.g. tafsir next/prev) → don't move the page.
-        if (r.top < top + 8 || r.bottom > innerHeight - 80) el.scrollIntoView({ block: "start" });
+        if (r.top < top + 8 || r.bottom > innerHeight - 80) {
+          jumpedAt.current = Date.now();
+          el.scrollIntoView({ block: "start" });
+        }
         setFlashKey(key);
       }),
     );
@@ -222,7 +241,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = scrollY;
-        if (y > lastY + 8 && y > 240) setChromeHidden(true);
+        if (y > lastY + 8 && y > 240 && Date.now() - jumpedAt.current > 600) setChromeHidden(true);
         else if (y < lastY - 8) setChromeHidden(false);
         lastY = y;
         const h = document.documentElement;
@@ -442,7 +461,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     <Popover.Root open={playChoice != null} onOpenChange={(o) => !o && setPlayChoice(null)}>
       <Popover.Anchor asChild>
         <span className="inline-flex">
-          {desktop ? (
+          {desktop && !slot ? (
             <Button variant="ghost" size="sm" icon={playing ? <Pause size={18} strokeWidth={1.6} /> : <Play size={18} strokeWidth={1.6} />} onClick={startPlay}>
               {playing ? t("player.pause") : t("reader.listen")}
             </Button>
@@ -472,6 +491,43 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   );
 
   const jumpLabel = visibleVerse ? t("reader.juzPage", { juz: n(visibleVerse.juz_number), page: n(visibleVerse.page_number) }) : t("jump.title");
+
+  const moreMenu = (
+    <Dropdown.Root>
+      <Dropdown.Trigger asChild>
+        <IconButton label={t("reader.more")}>
+          <MoreHorizontal {...ICON} />
+        </IconButton>
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-52 rounded-[8px] p-1">
+          {[
+            // Phones have no reading toolbar: the ayah/mushaf switch lives here.
+            ...(slot
+              ? [
+                  s.readerMode === "ayah"
+                    ? { label: t("reader.mushafMode"), icon: BookOpenText, run: () => s.set({ readerMode: "mushaf" }) }
+                    : { label: t("reader.ayahMode"), icon: Rows3, run: () => s.set({ readerMode: "ayah" }) },
+                ]
+              : []),
+            { label: t("reader.display"), icon: SlidersHorizontal, run: () => ui.set({ settingsOpen: true }) },
+            { label: jumpLabel, icon: Navigation, run: () => setJumpOpen(true) },
+            ...(s.autoScrollSpeed > 0 ? [{ label: autoScrolling ? t("reader.stopScroll") : t("reader.startScroll"), icon: CornerDownLeft, run: () => setAutoScrolling((x) => !x) }] : []),
+          ].map((x) => (
+            <Dropdown.Item key={x.label} onSelect={x.run} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[14px] outline-none data-[highlighted]:bg-ink/[.06] pointer-coarse:min-h-11">
+              <x.icon size={18} strokeWidth={1.6} aria-hidden="true" />
+              {x.label}
+            </Dropdown.Item>
+          ))}
+          {chapter && (
+            <div className="border-t border-rule px-2 pt-1">
+              <SurahDownload surah={surah} surahName={name} labeled />
+            </div>
+          )}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
 
   return (
     // ≥1280px the tafsir opens as a split view: the text column (and header) make room instead of being covered.
@@ -517,7 +573,17 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         )}
       </header>
 
-      {/* Sticky reading toolbar */}
+      {slot &&
+        createPortal(
+          <>
+            {playButton}
+            {moreMenu}
+          </>,
+          slot,
+        )}
+
+      {/* Sticky reading toolbar (desktop and tablets; phones use the app bar) */}
+      {!slot && (
       <div ref={toolbarRef} className="sticky top-[var(--header-h,0px)] z-30 -mx-[var(--page-pad)] mt-6 border-b border-rule bg-surface px-[var(--page-pad)]">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -557,32 +623,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                 </Button>
               </>
             ) : (
-              <Dropdown.Root>
-                <Dropdown.Trigger asChild>
-                  <IconButton label={t("reader.more")}>
-                    <MoreHorizontal {...ICON} />
-                  </IconButton>
-                </Dropdown.Trigger>
-                <Dropdown.Portal>
-                  <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-52 rounded-[8px] p-1">
-                    {[
-                      { label: t("reader.display"), icon: SlidersHorizontal, run: () => ui.set({ settingsOpen: true }) },
-                      { label: jumpLabel, icon: Navigation, run: () => setJumpOpen(true) },
-                      ...(s.autoScrollSpeed > 0 ? [{ label: autoScrolling ? t("reader.stopScroll") : t("reader.startScroll"), icon: CornerDownLeft, run: () => setAutoScrolling((x) => !x) }] : []),
-                    ].map((x) => (
-                      <Dropdown.Item key={x.label} onSelect={x.run} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[14px] outline-none data-[highlighted]:bg-ink/[.06] pointer-coarse:min-h-11">
-                        <x.icon size={18} strokeWidth={1.6} aria-hidden="true" />
-                        {x.label}
-                      </Dropdown.Item>
-                    ))}
-                    {chapter && (
-                      <div className="border-t border-rule px-2 pt-1">
-                        <SurahDownload surah={surah} surahName={name} labeled />
-                      </div>
-                    )}
-                  </Dropdown.Content>
-                </Dropdown.Portal>
-              </Dropdown.Root>
+              moreMenu
             )}
             {desktop && (
               <IconButton label={t("keys.title")} onClick={() => setKeysOpen(true)} className="hidden lg:inline-flex">
@@ -592,6 +633,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           </div>
         </div>
       </div>
+      )}
 
       {/* Basmala: separate header for every surah except 1 (where it is ayah 1) and 9 (none). */}
       {chapter?.bismillah_pre && (

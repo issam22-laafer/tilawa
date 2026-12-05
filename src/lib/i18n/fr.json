@@ -21,7 +21,9 @@
     "sections": "Sections",
     "prayerShort": "Prière",
     "libraryShort": "Biblio",
-    "hadith": "Hadiths"
+    "hadith": "Hadiths",
+    "quranFull": "Le Saint Coran",
+    "hadithFull": "Hadiths"
   },
   "hero": {
     "label": "Verset du jour",
@@ -112,7 +114,16 @@
     "evening": "Adhkar du soir",
     "morningHint": "À dire après Fajr",
     "eveningHint": "À dire après Asr",
-    "startAdhkar": "Commencer les adhkar"
+    "startAdhkar": "Commencer les adhkar",
+    "greetingMorning": "Bonjour",
+    "greetingEvening": "Bonsoir",
+    "nextPrayer": "Prochaine prière",
+    "setLocation": "Indiquez votre position pour voir les horaires",
+    "locate": "Définir",
+    "quick": "Accès rapide",
+    "recent": "Lues récemment",
+    "popular": "Souvent lues",
+    "allSurahs": "Toutes les sourates"
   },
   "index": {
     "surahs": "Sourates",
@@ -518,7 +529,12 @@
     "digitsPreview": "Exemple : {{example}}",
     "all": "Tous les réglages",
     "haptics": "Vibration",
-    "hapticsHint": "Une légère vibration au toucher et au comptage (Android)"
+    "hapticsHint": "Une légère vibration au toucher et au comptage (Android)",
+    "appearance": "Apparence et langue",
+    "prayerCalc": "Méthode de calcul des horaires",
+    "selectedN": "Choisies : {{n}}",
+    "noTranslation": "Aucune",
+    "sections": "Sections des réglages"
   },
   "tasbih": {
     "title": "Tasbih",
@@ -719,12 +735,22 @@
     "sanad": "Chaîne des narrateurs (sanad)"
   },
   "mobile": {
-    "prayer": "Prière",
     "worship": "Adoration",
     "app": "Application",
     "downloads": "Téléchargements",
     "install": "Installer l’application",
     "about": "À propos",
     "back": "Retour"
+  },
+  "juz": {
+    "start": "Commencer la lecture",
+    "surahsIn": "Sourates de ce juz",
+    "ayahRange": "Versets {{from}}–{{to}}",
+    "prev": "Juz précédent",
+    "next": "Juz suivant"
+  },
+  "search": {
+    "title": "Recherche",
+    "hint": "Cherchez par nom ou numéro de sourate, une référence comme 2:255, ou un mot des versets."
   }
 }

@@ -8,9 +8,7 @@ import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { usePlayer } from "@/features/player/store";
 import { useUi } from "@/components/ui/uiStore";
-import { IosInstallHint, SmartInstallPrompt, UpdatePrompt } from "@/features/pwa/PwaLines";
-import { TabBar } from "@/components/layout/Header";
-import { useChrome } from "@/components/layout/nav";
+import { IosInstallHint, UpdatePrompt } from "@/features/pwa/PwaLines";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
 import { useIsMobile } from "@/lib/useIsMobile";
 import MobileShell from "@/components/mobile/MobileShell";
@@ -94,7 +92,7 @@ export function OfflineBanner({ className = "" }: { className?: string }) {
 
 export function RouteFallback() {
   return (
-    <div className="min-h-screen space-y-4 pt-[72px]" aria-hidden="true">
+    <div className="min-h-[100dvh] space-y-4 pt-[72px]" aria-hidden="true">
       <div className="skeleton h-8 w-48" />
       <div className="skeleton h-4 w-72" />
     </div>
@@ -102,12 +100,11 @@ export function RouteFallback() {
 }
 
 /**
- * The one fixed bottom container: mini player (when active) above the mobile tab bar, then the
- * safe area. Its height goes to --dock-h so content and toasts never hide behind it.
+ * Desktop's fixed bottom container: the mini player (when active), then the safe area.
+ * Its height goes to --dock-h so content and toasts never hide behind it.
  */
 function BottomDock() {
   const ref = useRef<HTMLDivElement>(null);
-  const hidden = useChrome((s) => s.hidden);
   useEffect(() => {
     const el = ref.current!;
     const apply = () => document.documentElement.style.setProperty("--dock-h", `${el.offsetHeight}px`);
@@ -119,7 +116,6 @@ function BottomDock() {
   return (
     <div ref={ref} className="fixed inset-x-0 bottom-0 z-40 bg-bg">
       <PlayerBar />
-      {!hidden && <TabBar />}
       <div className="pb-safe" />
     </div>
   );
@@ -157,7 +153,6 @@ function DesktopLayout() {
       <BottomDock />
       <Overlays />
       <UpdatePrompt />
-      <SmartInstallPrompt />
       <InstallDialog />
       <Toaster />
       <AdhanScheduler />

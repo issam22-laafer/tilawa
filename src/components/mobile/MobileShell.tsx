@@ -1,33 +1,36 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Search, Settings } from "lucide-react";
 import { Toaster } from "@/components/ui/Toast";
-import { useUi } from "@/components/ui/uiStore";
-import { useChrome } from "@/components/layout/nav";
+import { create } from "zustand";
+import { isFocusScreen, isReaderPath, isTabRoot, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
-import { SmartInstallPrompt, UpdatePrompt } from "@/features/pwa/PwaLines";
+import { UpdatePrompt } from "@/features/pwa/PwaLines";
 import { haptic } from "@/lib/haptics";
-import { isFocusScreen, isReaderScreen, isTabRoot, parentOf, screenId, TABS, tabOf, useTabMemory } from "./tabs";
 
 const APPBAR = 56; // px, plus the safe area on top
 const rtl = () => document.documentElement.dir === "rtl";
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Back: in-app history when there is some, otherwise the screen's parent. Never leaves the app. */
-function useGoBack() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  return () => {
-    const idx = (history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate(parentOf(pathname), { replace: true });
-  };
-}
+/** Identity of a screen for transitions: the reader is one screen whatever ayah is in the URL. */
+const screenId = (pathname: string) => pathname.match(/^\/surah\/[^/]+/)?.[0] ?? pathname;
+
+/** Last path (with query) visited in each tab this session: a tab tap returns there. */
+const savedLast = JSON.parse(sessionStorage.getItem("tab-last") || "{}") as Record<string, string>;
+const useTabLast = create<{ last: Record<string, string>; set: (tab: string, path: string) => void }>()((set) => ({
+  last: savedLast,
+  set: (tab, path) =>
+    set((s) => {
+      const last = { ...s.last, [tab]: path };
+      sessionStorage.setItem("tab-last", JSON.stringify(last));
+      return { last };
+    }),
+}));
 
 /** The page's title from <title>. */
 function usePageTitle() {
@@ -40,34 +43,6 @@ function usePageTitle() {
     return () => mo.disconnect();
   }, []);
   return title;
-}
-
-/** True once the page's own heading (its first h1) has scrolled under the app bar (reader only). */
-function useHeadingGone(pathname: string, enabled: boolean) {
-  const [gone, setGone] = useState(false);
-  useEffect(() => {
-    setGone(false);
-    if (!enabled) return;
-    let io: IntersectionObserver | null = null;
-    let watched: Element | null = null;
-    const attach = () => {
-      const h1 = document.querySelector("#main h1");
-      if (!h1 || h1 === watched) return;
-      watched = h1;
-      io?.disconnect();
-      io = new IntersectionObserver(([e]) => setGone(!e.isIntersecting && e.boundingClientRect.top < APPBAR), { rootMargin: `-${APPBAR}px 0px 0px 0px` });
-      io.observe(h1);
-    };
-    attach();
-    const mo = new MutationObserver(attach);
-    const main = document.getElementById("main");
-    if (main) mo.observe(main, { childList: true, subtree: true });
-    return () => {
-      mo.disconnect();
-      io?.disconnect();
-    };
-  }, [pathname, enabled]);
-  return gone;
 }
 
 /**
@@ -96,32 +71,30 @@ function useTitleInBar(pathname: string, enabled: boolean) {
   }, [pathname, enabled]);
 }
 
-const iconBtn = "press inline-flex h-10 w-10 items-center justify-center rounded-full";
+const iconBtn = "press inline-flex h-11 w-11 items-center justify-center rounded-full";
 
 /**
  * Top app bar: one compact row on every screen.
  *  Tab roots: app mark on the start side, centred title, search (and settings on Home) on the end.
- *  Sub-screens: round back button, centred title, nothing duplicated below.
- *  Reader: back + the title once the surah heading scrolls away; slides up while reading.
+ *  Sub-screens: round back button on the start side, centred title.
+ *  Reader: back · surah + juz · the reader's own actions (portalled into #appbar-actions); slides up while reading.
  * Same colour as the page at the top; surface + blur + hairline once content scrolls under it.
  */
 function AppBar() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const goBack = useGoBack();
-  const openPalette = useUi((s) => s.openPalette);
   const chromeHidden = useChrome((s) => s.hidden);
+  const sub = useChrome((s) => s.sub);
   const root = isTabRoot(pathname);
-  const reader = isReaderScreen(pathname);
+  const reader = isReaderPath(pathname);
   const hidden = reader && chromeHidden;
   const pageTitle = usePageTitle();
-  const headingGone = useHeadingGone(pathname, reader);
   useTitleInBar(pathname, !reader);
   const [scrolled, setScrolled] = useState(false);
   const ref = useRef<HTMLElement>(null);
-  const title = pathname === "/" ? t("site.name") : root ? pageTitle || t(tabOf(pathname).label) : pageTitle;
-  const showSmall = reader ? headingGone : true;
+  const tab = tabOf(pathname);
+  const title = pathname === "/" ? t("site.name") : root && tab ? t(tab.label) : pageTitle;
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 8);
@@ -148,46 +121,35 @@ function AppBar() {
       } ${hidden ? "-translate-y-full" : ""}`}
     >
       <div className="relative flex h-14 items-center gap-1 px-2">
-        {!root && (
+        {root ? (
+          // Main tabs: the app mark on the start side (back to Home from any tab).
+          <Link to="/" aria-label={t("site.name")} className="press inline-flex h-11 w-11 items-center justify-center rounded-full">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent pb-1 font-display text-[19px] font-bold leading-none text-on-accent" aria-hidden="true">
+              {t("site.name").trim()[0]}
+            </span>
+          </Link>
+        ) : (
           <button type="button" onClick={goBack} aria-label={t("mobile.back")} className={`${iconBtn} bg-ink/[.06] text-ink`}>
             <Chevron size={24} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
 
-        {/* Main tabs: the app mark on the start side (back to Home from any tab). */}
-        {root && (
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            aria-label={t("site.name")}
-            className="press inline-flex h-10 w-10 items-center justify-center rounded-full"
-          >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent pb-1 font-display text-[19px] font-bold leading-none text-on-accent" aria-hidden="true">
-              {t("site.name").trim()[0]}
-            </span>
-          </button>
-        )}
-
-        {/* One small centred title on every screen (the reader shows it after its heading scrolls away). */}
-        <p
-          className={`pointer-events-none absolute inset-x-[104px] truncate text-center text-[17px] font-semibold transition-[opacity,transform] duration-200 ${
-            showSmall ? "opacity-100" : "translate-y-1 opacity-0"
-          }`}
-          aria-hidden={!showSmall}
-        >
-          {title}
+        <p className="pointer-events-none absolute inset-x-[104px] text-center leading-tight" aria-hidden="true">
+          <span className="block truncate text-[17px] font-semibold">{title}</span>
+          {reader && sub && <span className="block truncate text-[12px] text-muted">{sub}</span>}
         </p>
 
         <div className="ms-auto flex items-center gap-1">
+          {reader && <div id="appbar-actions" className="flex items-center" />}
           {root && (
-            <button type="button" onClick={() => openPalette()} aria-label={t("nav.search")} className={`${iconBtn} text-muted hover:text-ink`}>
+            <Link to="/search" aria-label={t("nav.search")} className={`${iconBtn} text-muted`}>
               <Search size={22} strokeWidth={1.75} aria-hidden="true" />
-            </button>
+            </Link>
           )}
           {pathname === "/" && (
-            <button type="button" onClick={() => navigate("/settings")} aria-label={t("nav.settings")} className={`${iconBtn} text-muted hover:text-ink`}>
+            <Link to="/settings" aria-label={t("nav.settings")} className={`${iconBtn} text-muted`}>
               <Settings size={22} strokeWidth={1.75} aria-hidden="true" />
-            </button>
+            </Link>
           )}
         </div>
       </div>
@@ -208,45 +170,41 @@ function useKeyboardOpen() {
   return open;
 }
 
+/** Phone tab bar: real links; the highlighted tab comes from the URL alone (tabOf). */
 function TabBar({ hidden }: { hidden: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const ctx = useTabMemory((s) => s.current);
-  const current = TABS.find((x) => x.key === ctx) ?? tabOf(pathname);
-  const last = useTabMemory((s) => s.last);
+  const { pathname, search } = useLocation();
+  const current = tabOf(pathname);
+  const last = useTabLast((s) => s.last);
   // A dot on the prayer tab when an adhan alert is on but notifications are blocked.
   const adhanOn = usePrayerSettings((s) => FIVE.some((k) => s.adhan.enabled[k]));
   const blocked = adhanOn && typeof Notification !== "undefined" && Notification.permission === "denied";
 
-  const press = (key: string) => {
-    const tab = TABS.find((x) => x.key === key)!;
-    haptic("light");
-    if (tab.key === current.key) {
-      // Native behaviour: first tap scrolls to the top, the next one returns to the tab's root.
-      if (scrollY > 8) scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
-      else if (pathname !== tab.root) navigate(tab.root);
-      return;
-    }
-    // Back to that tab's last screen — unless that is the screen already open (reached from another
-    // tab, e.g. Settings via Home's gear), in which case the tab's root, so the tap always does something.
-    const here = pathname + location.search;
-    const target = last[tab.key] && last[tab.key] !== here ? last[tab.key] : tab.root;
-    navigate(target, { state: { restorePath: true } });
-  };
-
   return (
     <nav aria-label={t("nav.sections")} className={`chrome border-t border-rule bg-surface transition-transform duration-200 ${hidden ? "pointer-events-none translate-y-full" : ""}`} aria-hidden={hidden}>
-      <ul className="grid h-14 grid-cols-6">
+      <ul className="grid h-14 grid-cols-5">
         {TABS.map((tab) => {
-          const active = tab.key === current.key;
+          const active = tab.key === current?.key;
+          // Another tab: back to its last screen, unless that is the screen already open (e.g. Settings
+          // reached from Home's gear), so the tap always does something.
+          const here = pathname + search;
+          const to = !active && last[tab.key] && last[tab.key] !== here ? last[tab.key] : tab.root;
           return (
             <li key={tab.key}>
-              <button
-                type="button"
-                onClick={() => press(tab.key)}
+              <Link
+                to={to}
+                state={{ restorePath: true }}
+                onClick={(e) => {
+                  haptic("light");
+                  if (!active || e.metaKey || e.ctrlKey) return;
+                  // Native behaviour: first tap scrolls to the top, the next one returns to the tab's root.
+                  e.preventDefault();
+                  if (scrollY > 8) scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+                  else if (pathname !== tab.root) navigate(tab.root);
+                }}
                 aria-current={active ? "page" : undefined}
-                tabIndex={hidden ? -1 : 0}
+                tabIndex={hidden ? -1 : undefined}
                 className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? "text-ink" : "text-muted"}`}
               >
                 {active && <span className="absolute top-0 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-b-full bg-accent" aria-hidden="true" />}
@@ -255,7 +213,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
                   {tab.key === "prayer" && blocked && <span className="absolute -end-1 -top-0.5 h-2 w-2 rounded-full bg-warn" aria-hidden="true" />}
                 </span>
                 <span className="max-w-full truncate px-0.5">{t(tab.label)}</span>
-              </button>
+              </Link>
             </li>
           );
         })}
@@ -397,20 +355,15 @@ function Screen() {
 }
 
 export default function MobileShell() {
-  const { pathname, search, state } = useLocation();
+  const { pathname, search } = useLocation();
   const keyboard = useKeyboardOpen();
-  const remember = useTabMemory((s) => s.set);
+  const remember = useTabLast((s) => s.set);
   const focus = isFocusScreen(pathname);
 
-  // The active tab is the one the user is in: tab bar switches and tab roots set it; a screen
-  // opened from another tab (e.g. Qibla from More) stays in that tab's stack, so its tab button
-  // isn't hijacked and keeps opening its own last screen.
   useEffect(() => {
-    const s = useTabMemory.getState();
-    const viaTabBar = !!(state as { restorePath?: boolean } | null)?.restorePath;
-    const tab = viaTabBar || isTabRoot(pathname) || !s.current ? tabOf(pathname).key : s.current;
-    remember(tab, pathname + search);
-  }, [pathname, search, state, remember]);
+    const tab = tabOf(pathname);
+    if (tab) remember(tab.key, pathname + search);
+  }, [pathname, search, remember]);
 
   return (
     <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
@@ -419,7 +372,6 @@ export default function MobileShell() {
       <Dock tabsHidden={focus || keyboard} />
       <Overlays />
       <UpdatePrompt />
-      <SmartInstallPrompt />
       <InstallDialog />
       <Toaster />
       <AdhanScheduler />

@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconButton, ICON } from "./IconButton";
 import { keepOpenWhileClearing } from "./SearchField";
@@ -21,6 +21,32 @@ interface Props {
   widthClass?: string;
   /** Non-blocking (no backdrop, page stays usable) — desktop split views. */
   modal?: boolean;
+  /** Phones: the sheet owns a history entry, so the Back button closes it first. Off for sheets already in the URL. */
+  backCloses?: boolean;
+}
+
+let sheetSeq = 0;
+
+/** While open on a phone, push a same-URL history entry; Back pops it and closes the sheet. */
+export function useBackCloses(open: boolean, enabled: boolean, close: () => void) {
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    if (!open || !enabled) return;
+    const id = ++sheetSeq;
+    history.pushState({ ...history.state, sheet: id }, "");
+    let popped = false;
+    const onPop = () => {
+      popped = true;
+      closeRef.current();
+    };
+    addEventListener("popstate", onPop);
+    return () => {
+      removeEventListener("popstate", onPop);
+      // Closed from the UI: drop our entry — unless a link inside the sheet already navigated on top of it.
+      if (!popped && (history.state as { sheet?: number } | null)?.sheet === id) history.back();
+    };
+  }, [open, enabled]);
 }
 
 const DESKTOP = {
@@ -29,9 +55,10 @@ const DESKTOP = {
   center: "md:inset-x-4 md:top-[8vh] md:bottom-auto md:mx-auto md:max-h-[84vh] md:max-w-[560px] md:rounded-[8px]",
 };
 
-export function Sheet({ open, onOpenChange, title, children, variant = "side", headerExtra, footer, widthClass, modal = true }: Props) {
+export function Sheet({ open, onOpenChange, title, children, variant = "side", headerExtra, footer, widthClass, modal = true, backCloses = true }: Props) {
   const { t } = useTranslation();
   const phone = useMediaQuery("(max-width: 767px)");
+  useBackCloses(open, phone && backCloses, () => onOpenChange(false));
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; dy: number } | null>(null);
 

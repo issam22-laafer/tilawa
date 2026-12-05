@@ -1,0 +1,100 @@
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { EXTRAS, SECTIONS } from "@/components/layout/nav";
+import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
+import { normalizeArabic } from "@/lib/arabic-normalize";
+import { useNumber } from "@/lib/format";
+
+export interface SearchItem {
+  id: string;
+  group: "ayah" | "surahs" | "juzs" | "text" | "pages";
+  title: string;
+  meta?: string;
+  to: string;
+}
+
+const toLatinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+
+/** Ayah text search only for real Arabic words (not numbers or references). */
+export const textQueryOf = (q: string) => (/[ء-ي]{3,}/.test(q) ? q.trim() : "");
+
+/**
+ * Results shared by the Ctrl K palette and the /search page: an ayah reference, surahs, a juz,
+ * the first ayah-text matches (when `textQ` is given) and app pages.
+ */
+export function useSearchItems(q: string, textQ: string) {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const { data: chapters } = useChapters();
+  const { data: juzs } = useJuzs();
+  const textSearch = useQuranSearch(textQ);
+
+  const items = useMemo<SearchItem[]>(() => {
+    const raw = toLatinDigits(q.trim());
+    const out: SearchItem[] = [];
+    if (!chapters) return out;
+
+    const ref = raw.match(/^(\d{1,3})\s*[:：/.]\s*(\d{1,3})$/);
+    if (ref) {
+      const s = Number(ref[1]);
+      const a = Number(ref[2]);
+      const ch = chapters[s - 1];
+      if (ch && a >= 1 && a <= ch.verses_count)
+        out.push({
+          id: `ayah-${s}-${a}`,
+          group: "ayah",
+          title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }),
+          to: `/surah/${s}/${a}`,
+        });
+    }
+
+    const nq = normalizeArabic(raw);
+    const surahs = chapters.filter((c) => {
+      if (!nq) return true;
+      if (/^\d+$/.test(nq)) return String(c.id) === nq;
+      return normalizeArabic(c.name_arabic).includes(nq) || normalizeArabic(c.name_simple).includes(nq);
+    });
+    for (const c of surahs.slice(0, nq ? 20 : 8))
+      out.push({
+        id: `s-${c.id}`,
+        group: "surahs",
+        title: c.name_arabic,
+        meta: `${n(c.id)} · ${c.name_simple}`,
+        to: `/surah/${c.id}`,
+      });
+
+    const juzMatch = nq.match(/^(?:جزء|الجزء|juz|j)?\s*(\d{1,2})$/);
+    if (juzs && juzMatch) {
+      const j = juzs.find((x) => x.juz_number === Number(juzMatch[1]));
+      if (j) out.push({ id: `j-${j.juz_number}`, group: "juzs", title: t("index.juzName", { n: n(j.juz_number) }), to: `/juz/${j.juz_number}` });
+    }
+
+    if (textQ && textSearch.data) {
+      for (const m of textSearch.data.matches.slice(0, 5)) {
+        const ch = chapters[m.surah - 1];
+        out.push({
+          id: `t-${m.surah}-${m.ayah}`,
+          group: "text",
+          title: m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text,
+          meta: `${ch?.name_arabic ?? m.surah} · ${n(m.ayah)}`,
+          to: `/surah/${m.surah}/${m.ayah}`,
+        });
+      }
+      if (textSearch.data.count > 5)
+        out.push({
+          id: "t-all",
+          group: "text",
+          title: t("palette.allResults", { n: n(textSearch.data.count) }),
+          to: `/search?q=${encodeURIComponent(textQ)}`,
+        });
+    }
+
+    for (const p of [...SECTIONS, ...EXTRAS]) {
+      const label = t(p.label);
+      if (!nq || normalizeArabic(label).includes(nq)) out.push({ id: `p-${p.to}`, group: "pages", title: label, to: p.to });
+    }
+    return out;
+  }, [q, chapters, juzs, t, n, textQ, textSearch.data]);
+
+  return items;
+}

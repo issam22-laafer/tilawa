@@ -1,24 +1,20 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation as useRouterLocation } from "react-router-dom";
+import { Link, useLocation as useRouterLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as Dialog from "@radix-ui/react-dialog";
-import { Info, Languages, Moon, MoreHorizontal, Search, Settings, Smartphone, Sun, X } from "lucide-react";
+import * as Dropdown from "@radix-ui/react-dropdown-menu";
+import { ChevronDown, Moon, Search, Settings, Smartphone, Sun } from "lucide-react";
 import { IconButton, ICON } from "@/components/ui/IconButton";
-import { SegmentedControl } from "@/components/ui/Controls";
 import { useUi } from "@/components/ui/uiStore";
 import { isDarkTheme, useSettings, type Lang } from "@/features/settings/store";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { usePwa } from "@/features/pwa/pwa";
-import { activeSection, isReaderPath, SECTIONS } from "./nav";
+import { activeSection, EXTRAS, isReaderPath, SECTIONS } from "./nav";
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "ar", label: "العربية" },
   { code: "en", label: "English" },
   { code: "fr", label: "Français" },
 ];
-
-/** Kept for other modules that list the sections. */
-export const NAV = SECTIONS.map((s) => ({ to: s.to, key: s.label }));
 
 const QuickSettings = lazy(() => import("./QuickSettings").then((m) => ({ default: m.QuickSettings })));
 
@@ -56,103 +52,42 @@ function SearchPill() {
   );
 }
 
-/** "المزيد" (mobile): settings, theme, language, install, about. */
-function MoreMenu({ open, onOpenChange, onSettings }: { open: boolean; onOpenChange: (o: boolean) => void; onSettings: () => void }) {
+/** Desktop "المزيد" menu: the secondary destinations from the nav config, plus install. */
+function MoreMenu({ active }: { active: boolean }) {
   const { t } = useTranslation();
-  const lang = useSettings((s) => s.lang);
-  const setLang = useSettings((s) => s.setLang);
-  const theme = useSettings((s) => s.theme);
-  const setTheme = useSettings((s) => s.setTheme);
   const installed = usePwa((s) => s.installed);
-  const row = "flex min-h-14 w-full items-center gap-4 border-b border-rule text-start text-[17px]";
+  const item = "flex min-h-10 cursor-pointer items-center gap-3 rounded-[6px] px-3 text-[14px] text-ink outline-none data-[highlighted]:bg-ink/[.06]";
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Content
-          className="fixed inset-0 z-50 overflow-y-auto bg-bg outline-none"
-          aria-describedby={undefined}
-          // Focus the panel itself: no button tooltip pops open on arrival.
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            (e.currentTarget as HTMLElement).focus();
-          }}
-          tabIndex={-1}
-        >
-          <div className="container-page flex h-14 items-center justify-between">
-            <Dialog.Title className="font-display text-[24px] font-bold">{t("nav.more")}</Dialog.Title>
-            <Dialog.Close asChild>
-              <IconButton label={t("nav.close")} className="-me-2">
-                <X {...ICON} />
-              </IconButton>
-            </Dialog.Close>
-          </div>
-          <div className="container-page mt-2 pb-[calc(2rem+env(safe-area-inset-bottom))]">
-            <Link to="/" onClick={() => onOpenChange(false)} className={row}>
-              <span className="font-display text-[19px] font-bold">{t("site.name")}</span>
-              <span className="text-[14px] text-muted">{t("nav.home")}</span>
-            </Link>
-            {SECTIONS.filter((x) => !x.tab).map((x) => (
-              <Link key={x.key} to={x.to} onClick={() => onOpenChange(false)} className={row}>
-                <x.icon {...ICON} className="text-muted" aria-hidden="true" />
-                {t(x.label)}
-              </Link>
-            ))}
-            <button
-              type="button"
-              className={row}
-              onClick={() => {
-                onOpenChange(false);
-                onSettings();
-              }}
-            >
-              <Settings {...ICON} className="text-muted" aria-hidden="true" />
-              {t("nav.settings")}
-            </button>
-            <div className={`${row} flex-wrap justify-between gap-y-2 py-2`}>
-              <span className="flex items-center gap-4">
-                <Moon {...ICON} className="text-muted" aria-hidden="true" />
-                {t("settings.theme")}
-              </span>
-              <SegmentedControl
-                size="sm"
-                label={t("settings.theme")}
-                value={theme}
-                onChange={setTheme}
-                options={[
-                  { value: "light", label: t("settings.light") },
-                  { value: "dark", label: t("settings.dark") },
-                  { value: "system", label: t("settings.system") },
-                ]}
-              />
+    <Dropdown.Root modal={false}>
+      <Dropdown.Trigger
+        className={`relative flex h-14 items-center gap-1 whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
+      >
+        {t("nav.more")}
+        <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
+        {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="start" sideOffset={4} collisionPadding={12} className="surface z-50 min-w-52 rounded-[8px] p-1">
+          {EXTRAS.map((x, i) => (
+            <div key={x.key}>
+              {i > 0 && EXTRAS[i - 1].group !== x.group && <Dropdown.Separator className="my-1 h-px bg-rule" />}
+              <Dropdown.Item asChild className={item}>
+                <Link to={x.to}>
+                  <x.icon size={18} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
+                  {t(x.label)}
+                </Link>
+              </Dropdown.Item>
             </div>
-            <div className={`${row} flex-wrap justify-between gap-y-2 py-2`}>
-              <span className="flex items-center gap-4">
-                <Languages {...ICON} className="text-muted" aria-hidden="true" />
-                {t("footer.language")}
-              </span>
-              <SegmentedControl size="sm" label={t("footer.language")} value={lang} onChange={setLang} options={LANGS.map((l) => ({ value: l.code, label: l.label }))} />
-            </div>
-            {!installed && (
-              <button
-                type="button"
-                className={row}
-                onClick={() => {
-                  onOpenChange(false);
-                  startInstall();
-                }}
-              >
-                <Smartphone {...ICON} className="text-muted" aria-hidden="true" />
-                {t("pwa.install")}
-              </button>
-            )}
-            <Link to="/about" onClick={() => onOpenChange(false)} className={row}>
-              <Info {...ICON} className="text-muted" aria-hidden="true" />
-              {t("footer.about")}
-            </Link>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+          ))}
+          {!installed && (
+            <Dropdown.Item className={item} onSelect={startInstall}>
+              <Smartphone size={18} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
+              {t("pwa.install")}
+            </Dropdown.Item>
+          )}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
   );
 }
 
@@ -160,7 +95,6 @@ export function Header() {
   const { t } = useTranslation();
   const { pathname } = useRouterLocation();
   const openPalette = useUi((s) => s.openPalette);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const current = activeSection(pathname);
   const reader = isReaderPath(pathname);
@@ -194,11 +128,11 @@ export function Header() {
           {t("site.name")}
         </Link>
 
-        <nav aria-label={t("nav.menu")} className="hidden min-w-0 flex-1 items-center gap-0.5 text-[14px] md:flex lg:gap-1 lg:text-[15px] xl:gap-3">
+        <nav aria-label={t("nav.menu")} className="flex min-w-0 flex-1 items-center gap-0.5 text-[14px] lg:gap-1 lg:text-[15px] xl:gap-3">
           {SECTIONS.map((s) => {
             const active = current === s.key;
             return (
-              <NavLink
+              <Link
                 key={s.key}
                 to={s.to}
                 aria-current={active ? "page" : undefined}
@@ -208,9 +142,10 @@ export function Header() {
                 <span className="xl:hidden [.tafsir-split_&]:inline">{t(s.short)}</span>
                 <span className="hidden xl:inline [.tafsir-split_&]:hidden">{t(s.label)}</span>
                 {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
-              </NavLink>
+              </Link>
             );
           })}
+          <MoreMenu active={current === null && EXTRAS.some((x) => pathname === x.to.split("?")[0] || pathname.startsWith(`${x.to}/`))} />
         </nav>
 
         <div className="-me-2 flex items-center gap-1">
@@ -220,56 +155,18 @@ export function Header() {
           <IconButton label={t("nav.search")} onClick={() => openPalette()} className="lg:hidden [.tafsir-split_&]:inline-flex">
             <Search {...ICON} />
           </IconButton>
-          <span className="hidden md:inline-flex">
-            <ThemeToggle />
-          </span>
-          <span className="hidden md:inline-flex">
-            <IconButton label={t("nav.settings")} onClick={() => setSettingsOpen(true)}>
-              <Settings {...ICON} />
-            </IconButton>
-          </span>
-          <IconButton label={t("nav.more")} onClick={() => setMoreOpen(true)} className="md:hidden">
-            <MoreHorizontal {...ICON} />
+          <ThemeToggle />
+          <IconButton label={t("nav.settings")} onClick={() => setSettingsOpen(true)}>
+            <Settings {...ICON} />
           </IconButton>
         </div>
       </div>
 
-      <MoreMenu open={moreOpen} onOpenChange={setMoreOpen} onSettings={() => setSettingsOpen(true)} />
       {settingsOpen && (
         <Suspense fallback={null}>
           <QuickSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
         </Suspense>
       )}
     </header>
-  );
-}
-
-/** Mobile bottom tab bar (inside the BottomDock). */
-export function TabBar() {
-  const { t } = useTranslation();
-  const { pathname } = useRouterLocation();
-  const current = activeSection(pathname);
-  return (
-    <nav aria-label={t("nav.sections")} className="border-t border-rule bg-surface md:hidden">
-      <ul className="grid h-14 grid-cols-6">
-        {SECTIONS.filter((s) => s.tab).map((s) => {
-          const active = current === s.key;
-          return (
-            <li key={s.key}>
-              <Link
-                to={s.to}
-                aria-current={active ? "page" : undefined}
-                className={`relative flex h-full min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
-              >
-                {/* Current section: a 24×3 accent bar above the icon, the icon in accent, the label in ink. */}
-                {active && <span className="absolute top-0 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-b-full bg-accent" aria-hidden="true" />}
-                <s.icon size={21} strokeWidth={active ? 2 : 1.6} className={active ? "text-accent" : ""} aria-hidden="true" />
-                <span className="max-w-full truncate px-0.5">{t(s.short)}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
   );
 }
