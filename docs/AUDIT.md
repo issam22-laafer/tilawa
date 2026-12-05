@@ -105,12 +105,12 @@ Sections, in this order everywhere (header, footer, More, palette, manifest):
 | prayer | `/prayer-times` | الصلاة | مواقيت الصلاة | tab |
 | adhkar | `/adhkar` | الأذكار | الأذكار | tab |
 | listen | `/listen` | الاستماع | الاستماع | More (top) + Home tile |
-| hadith | `/hadith` | الأحاديث | الأحاديث | More (top) + Home tile |
+| hadith | `/hadith` | الأحاديث | الأحاديث النبوية | tab |
 | library | `/library` | مكتبتي | مكتبتي | More + Home tile |
 
 Overflow (desktop "المزيد" dropdown, phone More page): السبحة, القبلة, الختمة, التحميلات, الإعدادات, عن التطبيق.
 
-Phone tab bar: الرئيسية · القرآن · الصلاة · الأذكار · المزيد.
+Phone tab bar: الرئيسية · القرآن · الصلاة · الأذكار · الأحاديث · المزيد (hadith added on request; the tab bar and header are identical on every page, nothing hides while reading).
 
 Route → tab (the only table; `tabOf()`):
 
@@ -120,7 +120,8 @@ Route → tab (the only table; `tabOf()`):
 | `/quran`, `/surah`, `/juz`, `/search` | quran |
 | `/prayer-times` | prayer |
 | `/adhkar`, `/tasbih` | adhkar |
-| `/more`, `/listen`, `/hadith`, `/library`, `/settings`, `/about` | more |
+| `/hadith` | hadith |
+| `/more`, `/listen`, `/library`, `/settings`, `/about` | more |
 | anything else (404) | none |
 
 Back rule (`useGoBack`): if the previous history entry is inside the app, go back; otherwise replace

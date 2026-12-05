@@ -454,13 +454,11 @@
   font-family: var(--font-quran) !important;
 }
 
-/* Tafsir split view (≥1280px): the reader column and the header make room for the 440px panel. */
+/* Tafsir split view (≥1280px): the reader column makes room for the 440px panel, which opens below the
+   header — the header itself stays exactly as on every other page. */
 @media (min-width: 1280px) {
   html.tafsir-split .split-shift {
     margin-inline-end: max(0px, calc(440px - (100vw - 1080px) / 2 + 16px));
-  }
-  html.tafsir-split header > .container-page {
-    padding-inline-end: max(16px, calc(440px - (100vw - 1080px) / 2 + 32px));
   }
 }
 

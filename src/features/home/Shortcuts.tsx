@@ -8,7 +8,7 @@ import { useLibrary } from "@/features/library/store";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 
-const TILE_KEYS = ["listen", "hadith", "tasbih", "qibla", "library"];
+const TILE_KEYS = ["listen", "tasbih", "qibla", "khatma", "library"];
 const TILES = TILE_KEYS.map((k) => [...SECTIONS, ...EXTRAS].find((x) => x.key === k)!);
 
 /** Home's quick tiles: the destinations that are not in the phone tab bar. */

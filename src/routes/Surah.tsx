@@ -94,7 +94,6 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const toggleBookmark = useLibrary((x) => x.toggleBookmark);
   const ui = useReaderUi();
   const openPalette = useUi((x) => x.openPalette);
-  const setChromeHidden = useChrome((x) => x.set);
   const setChromeSub = useChrome((x) => x.setSub);
   const playerSurah = usePlayer((x) => x.surah);
   const playerAyah = usePlayer((x) => x.ayah);
@@ -109,8 +108,6 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const [followPaused, setFollowPaused] = useState(false);
   const [offscreen, setOffscreen] = useState(false);
   const lastManualScroll = useRef(0);
-  // The reader's own jumps (deep link) must not count as "scrolling down to read" and hide the app bar.
-  const jumpedAt = useRef(0);
   const progressRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const wide = useMediaQuery("(min-width: 1280px)");
@@ -124,9 +121,15 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const modeLabel = (Icon: typeof Rows3, text: string, short: string) => (
     <span className="inline-flex items-center gap-1.5" title={text}>
       <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
-      {/* Full label from 640px, a short one on phones, icon only below 360px (name kept for screen readers). */}
-      <span className="max-sm:hidden">{text}</span>
-      <span className="sm:hidden max-[359px]:sr-only">{short}</span>
+      {/* Full label from 640px, a short one on phones and beside the tafsir panel, icon only below 360px. */}
+      {splitOpen ? (
+        <span>{short}</span>
+      ) : (
+        <>
+          <span className="max-sm:hidden">{text}</span>
+          <span className="sm:hidden max-[359px]:sr-only">{short}</span>
+        </>
+      )}
     </span>
   );
   const splitOpen = wide && !!ui.tafsirKey;
@@ -188,7 +191,6 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   useEffect(() => {
     ui.set({ visibleKey: null, sheet: null });
     return () => {
-      setChromeHidden(false);
       useReaderUi.getState().set({ sheet: null });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -223,10 +225,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         const css = getComputedStyle(document.documentElement);
         const top = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0);
         // Already fully visible (e.g. tafsir next/prev) → don't move the page.
-        if (r.top < top + 8 || r.bottom > innerHeight - 80) {
-          jumpedAt.current = Date.now();
-          el.scrollIntoView({ block: "start" });
-        }
+        if (r.top < top + 8 || r.bottom > innerHeight - 80) el.scrollIntoView({ block: "start" });
         setFlashKey(key);
       }),
     );
@@ -239,14 +238,9 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     if (!verses.data) return;
     let raf = 0;
     let saveTimer: ReturnType<typeof setTimeout>;
-    let lastY = scrollY;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const y = scrollY;
-        if (y > lastY + 8 && y > 240 && Date.now() - jumpedAt.current > 600) setChromeHidden(true);
-        else if (y < lastY - 8) setChromeHidden(false);
-        lastY = y;
         const h = document.documentElement;
         const p = h.scrollHeight > h.clientHeight ? h.scrollTop / (h.scrollHeight - h.clientHeight) : 0;
         if (progressRef.current) progressRef.current.style.transform = `scaleX(${p})`;
@@ -283,7 +277,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       clearTimeout(saveTimer);
       cancelAnimationFrame(raf);
     };
-  }, [verses.data, surah, setLastRead, s.readerMode, setChromeHidden]);
+  }, [verses.data, surah, setLastRead, s.readerMode]);
 
   /* ---------- Follow the recitation (pauses 5 s after a manual scroll) ---------- */
   useEffect(() => {
@@ -609,7 +603,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             {playButton}
             {desktop ? (
               <>
-                {chapter && <SurahDownload surah={surah} surahName={name} labeled={large} />}
+                {/* Beside the tafsir panel the column is narrower than the screen: icon-only actions. */}
+                {chapter && <SurahDownload surah={surah} surahName={name} labeled={large && !splitOpen} />}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -618,7 +613,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                   aria-label={t("reader.display")}
                   title={large ? undefined : t("reader.display")}
                 >
-                  <span className="max-lg:sr-only">{t("reader.display")}</span>
+                  <span className={splitOpen ? "sr-only" : "max-lg:sr-only"}>{t("reader.display")}</span>
                 </Button>
               </>
             ) : (

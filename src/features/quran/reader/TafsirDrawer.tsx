@@ -90,10 +90,11 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
           </Button>
           <div className="flex gap-1">
             <Button size="sm" variant="ghost" icon={<Copy size={16} strokeWidth={1.6} />} disabled={!q.data} onClick={() => void copy()} aria-label={t("reader.copy")}>
-              <span className="max-sm:sr-only">{t("reader.copy")}</span>
+              {/* Labels only in the wide bottom sheet (640–767px); phones and the 440px side panel get icons. */}
+              <span className="max-sm:sr-only md:sr-only">{t("reader.copy")}</span>
             </Button>
             <Button size="sm" variant="ghost" icon={<Link2 size={16} strokeWidth={1.6} />} onClick={() => void share()} aria-label={t("reader.share")}>
-              <span className="max-sm:sr-only">{t("reader.share")}</span>
+              <span className="max-sm:sr-only md:sr-only">{t("reader.share")}</span>
             </Button>
           </div>
           <Button size="sm" className="justify-self-end" disabled={ayah >= chapter.verses_count} onClick={() => go(ayah + 1)}>

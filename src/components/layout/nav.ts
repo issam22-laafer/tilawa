@@ -49,10 +49,10 @@ export interface Tab {
   match: string[];
 }
 
-const TAB_SECTIONS = ["quran", "prayer", "adhkar"];
+const TAB_SECTIONS = ["quran", "prayer", "adhkar", "hadith"];
 const section = (key: string) => SECTIONS.find((s) => s.key === key)!;
 
-/** Phone tab bar (five). Sections without a tab, and every settings-like page, live under More. */
+/** Phone tab bar (six). Sections without a tab, and every settings-like page, live under More. */
 export const TABS: Tab[] = [
   { key: "home", root: "/", label: "nav.home", icon: Home, match: [] },
   ...TAB_SECTIONS.map((k) => ({ key: k, root: section(k).to, label: section(k).short, icon: section(k).icon, match: section(k).match })),
@@ -81,16 +81,13 @@ export function activeSection(pathname: string): string | null {
 export const isTabRoot = (pathname: string) => TABS.some((t) => t.root === pathname);
 export const isReaderPath = (pathname: string) => pathname.startsWith("/surah/");
 
-/** Full-screen task screens: no tab bar (reader, hadith reader, tasbih focus mode). */
-export const isFocusScreen = (pathname: string) => isReaderPath(pathname) || /^\/hadith\/[^/]+\/section\//.test(pathname) || pathname === "/tasbih";
-
 /** Where "back" goes when there is no in-app history (a deep link opened in a fresh tab). */
 export function parentOf(pathname: string): string {
   if (isReaderPath(pathname)) return "/quran";
   if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
   if (pathname === "/tasbih") return "/adhkar";
   if (pathname === "/search") return "/";
-  if (["/library", "/settings", "/about", "/listen", "/hadith"].includes(pathname)) return "/more";
+  if (["/library", "/settings", "/about", "/listen"].includes(pathname)) return "/more";
   const m = pathname.match(/^\/hadith\/([^/]+)\/(section\/[^/]+|[^/]+)$/);
   if (m) return `/hadith/${m[1]}`;
   return pathname.replace(/\/[^/]+$/, "") || "/";
@@ -110,10 +107,8 @@ export function useGoBack() {
   };
 }
 
-/** Reading focus: the reader hides the mobile chrome while scrolling down; `sub` is its app-bar subtitle (juz). */
-export const useChrome = create<{ hidden: boolean; sub: string; set: (hidden: boolean) => void; setSub: (sub: string) => void }>()((set) => ({
-  hidden: false,
+/** The reader's app-bar subtitle (current juz). The chrome itself never hides: it is the same on every page. */
+export const useChrome = create<{ sub: string; setSub: (sub: string) => void }>()((set) => ({
   sub: "",
-  set: (hidden) => set({ hidden }),
   setSub: (sub) => set({ sub }),
 }));

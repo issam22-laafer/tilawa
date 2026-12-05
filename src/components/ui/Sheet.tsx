@@ -101,7 +101,10 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
             const el = e.currentTarget as HTMLElement;
             (el.querySelector<HTMLElement>("[data-autofocus]") ?? el).focus();
           }}
-          className={`surface fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-[12px] rounded-b-none outline-none ${DESKTOP[variant]} ${widthClass ?? ""}`}
+          className={`surface fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-[12px] rounded-b-none outline-none ${DESKTOP[variant]} ${
+            // A non-blocking side panel (tafsir split view) opens below the header, which stays as on every page.
+            !blocking ? "md:top-[var(--header-h,0px)]! md:h-[calc(100dvh-var(--header-h,0px))]!" : ""
+          } ${widthClass ?? ""}`}
         >
           <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="shrink-0 touch-none border-b border-rule md:touch-auto">
             {phone && <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-rule" aria-hidden="true" />}

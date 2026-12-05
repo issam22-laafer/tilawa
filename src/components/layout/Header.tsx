@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation as useRouterLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
@@ -9,7 +9,7 @@ import { isDarkTheme, useSettings, type Lang } from "@/features/settings/store";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { usePwa } from "@/features/pwa/pwa";
 import { MENU, MENU_ITEM, MENU_SEPARATOR } from "@/components/ui/menuStyle";
-import { activeSection, EXTRAS, isReaderPath, SECTIONS } from "./nav";
+import { activeSection, EXTRAS, SECTIONS } from "./nav";
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "ar", label: "العربية" },
@@ -91,21 +91,57 @@ function MoreMenu({ active }: { active: boolean }) {
   );
 }
 
+/**
+ * The header fits whatever room it has, in every language and beside the tafsir split view:
+ * 0 = full labels + search box, 1 = short labels + search box, 2 = short labels + search icon.
+ * It steps down only while the nav actually overflows, and starts again from 0 when the room or the
+ * language changes, so the nav never runs under the search box.
+ */
+function useFit() {
+  const row = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const lang = useSettings((s) => s.lang);
+  const [fit, setFit] = useState(0);
+  const [room, setRoom] = useState(0);
+  const [fonts, setFonts] = useState(0);
+  const last = useRef("");
+
+  useLayoutEffect(() => {
+    const ro = new ResizeObserver(([e]) => setRoom(Math.round(e.contentRect.width)));
+    ro.observe(row.current!);
+    // Web fonts change label widths after the first measure.
+    void document.fonts?.ready.then(() => setFonts(1));
+    return () => ro.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    const key = `${room}|${lang}|${fonts}`;
+    if (last.current !== key) {
+      last.current = key;
+      if (fit !== 0) return setFit(0);
+    }
+    const el = nav.current;
+    if (el && fit < 2 && el.scrollWidth > el.clientWidth + 1) setFit(fit + 1);
+  });
+
+  return { row, nav, fit };
+}
+
 export function Header() {
   const { t } = useTranslation();
   const { pathname } = useRouterLocation();
   const openPalette = useUi((s) => s.openPalette);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const current = activeSection(pathname);
-  const reader = isReaderPath(pathname);
   const ref = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  const { row, nav, fit } = useFit();
 
-  // --header-h feeds scroll-margin for anchors; 0 in the reader, where the header scrolls away.
+  // --header-h: sticky toolbars and anchors sit below the header (pinned on every page, the reader included).
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const apply = () => document.documentElement.style.setProperty("--header-h", reader ? "0px" : `${el.offsetHeight}px`);
+    const apply = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(el);
@@ -116,19 +152,19 @@ export function Header() {
       ro.disconnect();
       removeEventListener("scroll", onScroll);
     };
-  }, [reader]);
+  }, []);
 
   return (
     <header
       ref={ref}
-      className={`z-30 bg-bg transition-colors ${reader ? "relative" : "sticky top-0"} ${scrolled && !reader ? "border-b border-rule" : "border-b border-transparent"}`}
+      className={`sticky top-0 z-30 bg-bg transition-colors ${scrolled ? "border-b border-rule" : "border-b border-transparent"}`}
     >
-      <div className="container-page flex h-14 items-center justify-between gap-4">
+      <div ref={row} className="container-page flex h-14 items-center justify-between gap-4">
         <Link to="/" className="font-display text-[28px] font-bold leading-none text-ink">
           {t("site.name")}
         </Link>
 
-        <nav aria-label={t("nav.menu")} className="flex min-w-0 flex-1 items-center gap-0.5 text-[14px] lg:gap-1 lg:text-[15px] xl:gap-3">
+        <nav ref={nav} aria-label={t("nav.menu")} className="flex min-w-0 flex-1 items-center gap-0.5 text-[14px] lg:gap-1 lg:text-[15px]">
           {SECTIONS.map((s) => {
             const active = current === s.key;
             return (
@@ -138,9 +174,7 @@ export function Header() {
                 aria-current={active ? "page" : undefined}
                 className={`relative flex h-14 items-center whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
               >
-                {/* Short labels until there's room for the full ones. */}
-                <span className="xl:hidden [.tafsir-split_&]:inline">{t(s.short)}</span>
-                <span className="hidden xl:inline [.tafsir-split_&]:hidden">{t(s.label)}</span>
+                {fit === 0 ? t(s.label) : t(s.short)}
                 {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
               </Link>
             );
@@ -149,12 +183,13 @@ export function Header() {
         </nav>
 
         <div className="-me-2 flex items-center gap-1">
-          <span className="hidden lg:block [.tafsir-split_&]:hidden">
+          {fit < 2 ? (
             <SearchPill />
-          </span>
-          <IconButton label={t("nav.search")} onClick={() => openPalette()} className="lg:hidden [.tafsir-split_&]:inline-flex">
-            <Search {...ICON} />
-          </IconButton>
+          ) : (
+            <IconButton label={t("nav.search")} onClick={() => openPalette()}>
+              <Search {...ICON} />
+            </IconButton>
+          )}
           <ThemeToggle />
           <IconButton label={t("nav.settings")} onClick={() => setSettingsOpen(true)}>
             <Settings {...ICON} />

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Search, Settings } from "lucide-react";
 import { Toaster } from "@/components/ui/Toast";
 import { create } from "zustand";
-import { isFocusScreen, isReaderPath, isTabRoot, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
+import { isReaderPath, isTabRoot, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
@@ -84,11 +84,9 @@ function AppBar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const goBack = useGoBack();
-  const chromeHidden = useChrome((s) => s.hidden);
   const sub = useChrome((s) => s.sub);
   const root = isTabRoot(pathname);
   const reader = isReaderPath(pathname);
-  const hidden = reader && chromeHidden;
   const pageTitle = usePageTitle();
   useTitleInBar(pathname, !reader);
   const [scrolled, setScrolled] = useState(false);
@@ -105,12 +103,12 @@ function AppBar() {
   // Sticky things inside pages sit under the bar (--header-h), and slide up with it in the reader.
   useEffect(() => {
     const el = ref.current!;
-    const apply = () => document.documentElement.style.setProperty("--header-h", hidden ? "0px" : `${el.offsetHeight}px`);
+    const apply = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [hidden]);
+  }, []);
 
   const Chevron = rtl() ? ChevronRight : ChevronLeft;
   return (
@@ -118,7 +116,7 @@ function AppBar() {
       ref={ref}
       className={`chrome fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[transform,background-color,border-color] duration-200 ${
         scrolled ? "border-b border-rule bg-surface/90 backdrop-blur-md" : "border-b border-transparent bg-bg"
-      } ${hidden ? "-translate-y-full" : ""}`}
+      }`}
     >
       <div className="relative flex h-14 items-center gap-1 px-2">
         {root ? (
@@ -134,7 +132,8 @@ function AppBar() {
           </button>
         )}
 
-        <p className="pointer-events-none absolute inset-x-[104px] text-center leading-tight" aria-hidden="true">
+        {/* Room for the widest side: two end buttons on Home and in the reader, one button elsewhere. */}
+        <p className={`pointer-events-none absolute text-center leading-tight ${reader || pathname === "/" ? "inset-x-[104px]" : "inset-x-[60px]"}`} aria-hidden="true">
           <span className="block truncate text-[17px] font-semibold">{title}</span>
           {reader && sub && <span className="block truncate text-[12px] text-muted">{sub}</span>}
         </p>
@@ -183,7 +182,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
 
   return (
     <nav aria-label={t("nav.sections")} className={`chrome border-t border-rule bg-surface transition-transform duration-200 ${hidden ? "pointer-events-none translate-y-full" : ""}`} aria-hidden={hidden}>
-      <ul className="grid h-14 grid-cols-5">
+      <ul className="grid h-14" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
         {TABS.map((tab) => {
           const active = tab.key === current?.key;
           // Another tab: back to its last screen, unless that is the screen already open (e.g. Settings
@@ -358,7 +357,6 @@ export default function MobileShell() {
   const { pathname, search } = useLocation();
   const keyboard = useKeyboardOpen();
   const remember = useTabLast((s) => s.set);
-  const focus = isFocusScreen(pathname);
 
   useEffect(() => {
     const tab = tabOf(pathname);
@@ -369,7 +367,8 @@ export default function MobileShell() {
     <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
       <AppBar />
       <Screen />
-      <Dock tabsHidden={focus || keyboard} />
+      {/* The tab bar is on every page; it only steps aside for the on-screen keyboard. */}
+      <Dock tabsHidden={keyboard} />
       <Overlays />
       <UpdatePrompt />
       <InstallDialog />
