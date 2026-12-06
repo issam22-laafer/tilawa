@@ -1,0 +1,119 @@
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Play, X } from "lucide-react";
+import { Sheet } from "@/components/ui/Sheet";
+import { Button } from "@/components/ui/Button";
+import { SegmentedControl, Switch } from "@/components/ui/Controls";
+import { Fwd } from "@/components/ui/Fwd";
+import { useSettings } from "@/features/settings/store";
+import { getReciter, playSurah } from "@/features/player/engine";
+import { usePlayer } from "@/features/player/store";
+import { RepeatControls } from "@/features/player/RepeatControls";
+import { useReaderUi } from "./readerUi";
+import type { MemoStyle } from "./memo";
+
+/**
+ * وضع الحفظ والمراجعة: one panel for everything memorization needs — on/off, how ayahs are hidden,
+ * hiding the ayah being recited (tasmee'), repeat range with a pause, and the self-check.
+ */
+export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count: number; visibleAyah: number }) {
+  const { t } = useTranslation();
+  const open = useReaderUi((u) => u.memoOpen);
+  const setUi = useReaderUi((u) => u.set);
+  const s = useSettings();
+  const repeat = usePlayer((p) => p.repeat);
+  const timed = usePlayer((p) => getReciter(p.reciterId).engine !== "surah");
+  const close = () => setUi({ memoOpen: false });
+
+  const start = () => {
+    s.set({ hideText: true });
+    void playSurah(surah, repeat.mode === "range" ? repeat.from : visibleAyah);
+    close();
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={(o) => setUi({ memoOpen: o })} title={t("memo.title")}>
+      <div data-section="adhkar">
+        <div className="border-b border-rule">
+          <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("memo.on")} hint={t("memo.onHint")} />
+        </div>
+        <div className="border-b border-rule py-4">
+          <p className="mb-2 text-[14px] text-muted">{t("memo.style")}</p>
+          <SegmentedControl<MemoStyle>
+            stretch
+            size="sm"
+            label={t("memo.style")}
+            value={s.memoStyle}
+            onChange={(memoStyle) => s.set({ memoStyle })}
+            options={[
+              { value: "all", label: t("memo.styleAll") },
+              { value: "firstWord", label: t("memo.styleFirstWord") },
+              { value: "firstLetters", label: t("memo.styleFirstLetters") },
+              { value: "blur", label: t("memo.styleBlur") },
+            ]}
+          />
+        </div>
+        <div className="border-b border-rule">
+          <Switch
+            checked={s.memoHideWhileReciting}
+            onChange={(v) => s.set({ memoHideWhileReciting: v })}
+            label={t("memo.hideWhileReciting")}
+            hint={t("memo.hideWhileRecitingHint")}
+          />
+        </div>
+        {/* Repeat range lives here too, so hide-while-reciting and repetition are set up together. */}
+        {timed && <RepeatControls count={count} />}
+        <div className="border-b border-rule">
+          <Switch checked={s.memoSelfCheck} onChange={(v) => s.set({ memoSelfCheck: v })} label={t("memo.selfCheck")} />
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <Link to="/library?tab=review" onClick={close} className="link text-[15px]">
+          {t("memo.reviewList")}
+          <Fwd />
+        </Link>
+        <div className="flex flex-wrap gap-3">
+          {s.hideText && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                s.set({ hideText: false });
+                close();
+              }}
+            >
+              {t("memo.exit")}
+            </Button>
+          )}
+          <Button variant="primary" icon={<Play size={16} strokeWidth={1.75} />} onClick={start}>
+            {t("memo.startRecitation")}
+          </Button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/** The visible state: "وضع الحفظ" with a one-tap exit (plum, the worship hue; gold stays for recitation). */
+export function MemoChip({ className = "" }: { className?: string }) {
+  const { t } = useTranslation();
+  const on = useSettings((s) => s.hideText);
+  const set = useSettings((s) => s.set);
+  if (!on) return null;
+  return (
+    <span data-section="adhkar" className={`inline-flex items-center rounded-full bg-accent-tint text-[13px] font-medium text-on-tint ${className}`}>
+      <button type="button" className="min-h-9 ps-3 pe-1 pointer-coarse:min-h-11" onClick={() => useReaderUi.getState().set({ memoOpen: true })}>
+        {t("memo.chip")}
+      </button>
+      <button
+        type="button"
+        aria-label={t("memo.exit")}
+        title={t("memo.exit")}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-ink/[.08] pointer-coarse:h-11 pointer-coarse:w-11"
+        onClick={() => set({ hideText: false })}
+      >
+        <X size={16} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </span>
+  );
+}

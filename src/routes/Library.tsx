@@ -15,7 +15,7 @@ import { useChapters } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
-import { Bookmark, Headphones, History as HistoryIcon, NotebookPen, Plus } from "lucide-react";
+import { Bookmark, Headphones, History as HistoryIcon, NotebookPen, Plus, RotateCcw } from "lucide-react";
 import { EmptyState, PageHeader, SectionHeader } from "@/components/ui/Page";
 
 function useSurahName() {
@@ -161,6 +161,40 @@ function History() {
   );
 }
 
+/** Ayahs marked "تحتاج مراجعة" in memorization mode, newest first; each opens the reader there in that mode. */
+function Review() {
+  const { t } = useTranslation();
+  const { n, lang } = useNumber();
+  const name = useSurahName();
+  const review = useLibrary((s) => s.review);
+  const setReview = useLibrary((s) => s.setReview);
+  const items = Object.entries(review)
+    .filter(([, v]) => v.state === "review")
+    .sort((a, b) => b[1].at - a[1].at);
+  const fmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" });
+  if (!items.length)
+    return <EmptyState icon={RotateCcw} title={t("memo.reviewEmpty")} text={t("memo.reviewEmptyHint")} action={{ to: "/continue?memo=1", label: t("memo.openMemo") }} />;
+  return (
+    <ul className={`py-4 ${ROWS_GRID}`}>
+      {items.map(([key, v]) => {
+        const [s, a] = key.split(":").map(Number);
+        return (
+          <li key={key} className="list-row items-center justify-between">
+            <Link to={`/surah/${s}/${a}?memo=1`} className="group min-w-0 flex-1">
+              <span className="list-title group-hover:text-accent">{name(s)}</span>
+              <span className="text-[13px] text-muted"> · {n(a)}</span>
+              <span className="block text-[13px] text-muted">{fmt.format(v.at)}</span>
+            </Link>
+            <button type="button" className={buttonClass("ghost", "sm", "text-muted")} onClick={() => setReview(key, "ok")}>
+              {t("memo.ok")}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Reciters() {
   const { t } = useTranslation();
   const { lang } = useNumber();
@@ -217,7 +251,7 @@ export default function Library() {
 
       <Tabs.Root value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="mt-8">
         <Tabs.List ref={tabsRef} onScroll={updateFade} className={TAB_LIST} aria-label={t("nav.library")}>
-          {(["saved", "notes", "history", "reciters", "khatma"] as const).map((v) => (
+          {(["saved", "notes", "history", "review", "reciters", "khatma"] as const).map((v) => (
             <Tabs.Trigger key={v} value={v} className={TAB}>
               {t(`library.${v}`)}
             </Tabs.Trigger>
@@ -234,6 +268,9 @@ export default function Library() {
         </Tabs.Content>
         <Tabs.Content value="reciters" className="outline-none">
           <Reciters />
+        </Tabs.Content>
+        <Tabs.Content value="review" className="outline-none">
+          <Review />
         </Tabs.Content>
         <Tabs.Content value="khatma" className="outline-none">
           <KhatmaPlanner />

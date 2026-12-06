@@ -62,31 +62,7 @@ export const gradeLabel = (g: Grade, lang: string) => ({
   grade: lang === "ar" ? (GRADE_AR[g.grade] ?? g.grade) : g.grade,
   name: lang === "ar" ? (GRADER_AR[g.name] ?? g.name) : g.name,
 });
-/** Tone of a grade badge from its leading term (sahih / hasan → accent, da'if-type → muted). */
-export function gradeTone(grade: string): "good" | "weak" | "neutral" {
-  const g = grade.toLowerCase();
-  if (/^(sahih|hasan)/.test(g)) return "good";
-  if (/(daif|da'if|mawdu|munkar|shadh)/.test(g)) return "weak";
-  return "neutral";
-}
-
-// Tolerant of harakat between letters, so "قال رسول الله" matches "قَالَ رَسُولُ اللَّهِ".
-const HARAKA = "[\\u064B-\\u0652\\u0670\\u0640]*";
-const fuzzy = (s: string) =>
-  [...s]
-    .map((c) => (c === " " ? "\\s+" : c === "ا" ? `[اأإآٱ]${HARAKA}` : c === "ه" ? `[هة]${HARAKA}` : `${c}${HARAKA}`))
-    .join("");
-const MARKERS = new RegExp(["قال رسول الله", "عن النبي", "ان رسول الله", "ان النبي", "عن رسول الله", "سمعت رسول الله", "قال النبي"].map(fuzzy).join("|"));
-
-/**
- * Split at the first marker of the Prophet's words so the chain can be shown muted. Nothing is removed:
- * isnad + matn === text. No marker (or one at the very start) → the whole text is the matn.
- */
-export function splitIsnad(text: string): { isnad: string; matn: string } {
-  const m = MARKERS.exec(text);
-  if (!m || m.index < 12) return { isnad: "", matn: text };
-  return { isnad: text.slice(0, m.index), matn: text.slice(m.index) };
-}
+export { gradeTone, splitIsnad, splitQuotes, type GradeTone } from "./parse";
 
 /** "صحيح البخاري · رقم ١" */
 export const sourceLine = (b: HadithBook, number: number, lang: string, n: (x: number) => string, t: TFunction) =>

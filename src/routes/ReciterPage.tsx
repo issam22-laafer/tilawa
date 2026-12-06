@@ -114,7 +114,7 @@ export default function ReciterPage() {
           return (
             <li key={s} className="list-row items-center gap-3 py-2">
               <span className="list-num">{n(s)}</span>
-              <span className={`min-w-0 flex-1 truncate font-display text-[20px] font-bold ${isCurrent ? "text-accent" : ""}`}>
+              <span className={`min-w-0 flex-1 truncate font-display text-[20px] font-bold ${isCurrent ? "text-recite-text" : ""}`}>
                 {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s}
               </span>
               {pr != null && <span className="text-[12px] text-muted tabular-nums">{t("khatma.percent", { n: n(Math.round(pr * 100)) })}</span>}

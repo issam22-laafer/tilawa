@@ -21,7 +21,14 @@ interface SettingsState {
   translations: (number | string)[]; // 0–2: quran.com ids (online) or "aq:<edition>" (downloaded, offline)
   showTranslation: boolean;
   wordByWord: boolean;
-  hideText: boolean; // hifz self-test
+  /** Memorization mode (وضع الحفظ): ayahs hidden until tapped. */
+  hideText: boolean;
+  /** How hidden ayahs look: all words, all but the first word, first letters only, or blurred. */
+  memoStyle: "all" | "firstWord" | "firstLetters" | "blur";
+  /** Keep the ayah being recited hidden and reveal it once it has been recited (tasmee'). */
+  memoHideWhileReciting: boolean;
+  /** "أتقنتها / تحتاج مراجعة" under each revealed ayah. */
+  memoSelfCheck: boolean;
   autoScrollSpeed: number; // px per second, 0 = off
   tafsirId: TafsirId | null; // null = default for language
   readerMode: "ayah" | "mushaf";
@@ -59,6 +66,10 @@ export const useSettings = create<SettingsState>()(
       digits: "auto",
       clock: "24h",
       ...READER_DEFAULTS,
+      // Memorization preferences are remembered apart from the display "reset to defaults".
+      memoStyle: "firstWord",
+      memoHideWhileReciting: false,
+      memoSelfCheck: true,
       translations: [],
       tafsirId: null,
       readerMode: "ayah",

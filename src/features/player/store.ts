@@ -7,6 +7,8 @@ export interface Repeat {
   times: number; // total plays per cycle (1 = no repeat)
   from: number;
   to: number;
+  /** Seconds of silence before each repeat (memorization: time to recite it back). */
+  gap?: number;
 }
 
 export interface QueueItem {
@@ -69,6 +71,8 @@ export const usePlayer = create<PlayerState>()(
         speed: s.speed,
         volume: s.volume,
         autoContinue: s.autoContinue,
+        // Remember range, count and pause for next time, but always start with repeat off.
+        repeat: { ...s.repeat, mode: "off" as const },
       }),
     },
   ),

@@ -68,7 +68,7 @@ export function PrayerRow() {
   const timings = q.data?.timings;
 
   return (
-    <section aria-labelledby="today-h">
+    <section aria-labelledby="today-h" data-section="prayer">
       <p id="today-h" className="text-[14px] text-muted">
         <span className="font-semibold text-ink">{d.getHours() < 12 ? t("home.greetingMorning") : t("home.greetingEvening")}</span>
         <span aria-hidden="true"> · </span>

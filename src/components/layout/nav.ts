@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenText, Bookmark, CircleDot, Clock, Compass, Download, HandHeart, Headphones, Home, Info, LayoutGrid, Settings, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, Bookmark, CircleDot, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, Settings, Target, type LucideIcon } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { create } from "zustand";
 
@@ -31,14 +31,18 @@ export interface Extra {
   label: string;
   icon: LucideIcon;
   group: "worship" | "library" | "app";
+  /** Hue it takes (data-section): the section it belongs to, or neutral for app pages. */
+  section: string;
 }
 export const EXTRAS: Extra[] = [
-  { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: CircleDot, group: "worship" },
-  { key: "qibla", to: "/prayer-times/qibla", label: "prayer.qibla", icon: Compass, group: "worship" },
-  { key: "khatma", to: "/library?tab=khatma", label: "library.khatma", icon: Target, group: "worship" },
-  { key: "downloads", to: "/settings/offline", label: "mobile.downloads", icon: Download, group: "library" },
-  { key: "settings", to: "/settings", label: "nav.settings", icon: Settings, group: "app" },
-  { key: "about", to: "/about", label: "mobile.about", icon: Info, group: "app" },
+  // Memorization: opens the reader where you left off, with the mode on and its panel open.
+  { key: "memo", to: "/continue?memo=1", label: "memo.tile", icon: EyeOff, group: "worship", section: "adhkar" },
+  { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: CircleDot, group: "worship", section: "adhkar" },
+  { key: "qibla", to: "/prayer-times/qibla", label: "prayer.qibla", icon: Compass, group: "worship", section: "prayer" },
+  { key: "khatma", to: "/library?tab=khatma", label: "library.khatma", icon: Target, group: "worship", section: "library" },
+  { key: "downloads", to: "/settings/offline", label: "mobile.downloads", icon: Download, group: "library", section: "neutral" },
+  { key: "settings", to: "/settings", label: "nav.settings", icon: Settings, group: "app", section: "neutral" },
+  { key: "about", to: "/about", label: "mobile.about", icon: Info, group: "app", section: "neutral" },
 ];
 
 export interface Tab {

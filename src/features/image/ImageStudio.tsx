@@ -26,11 +26,19 @@ export interface TextStyle {
   lineHeight: number; // × font size
 }
 
-const PALETTES: Record<Template, Record<Tone | "bg" | "rule", string>> = {
-  paper: { bg: "#F6F2EA", ink: "#1E1C18", muted: "#8A8276", accent: "#2B5D4A", rule: "#E2DACB" },
-  night: { bg: "#141412", ink: "#ECE6D9", muted: "#8F897D", accent: "#86BFA2", rule: "#2B2925" },
-  white: { bg: "#FFFFFF", ink: "#1E1C18", muted: "#8A8276", accent: "#2B5D4A", rule: "#E2DACB" },
-};
+/** Image palettes live in the tokens file (--img-*); white is the paper palette on a white page. */
+function palette(template: Template): Record<Tone | "bg" | "rule", string> {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(`--img-${name}`).trim();
+  const base = template === "night" ? "night" : "paper";
+  return {
+    bg: v(template === "white" ? "white-bg" : `${base}-bg`),
+    ink: v(`${base}-ink`),
+    muted: v(`${base}-muted`),
+    accent: v(`${base}-accent`),
+    rule: v(`${base}-rule`),
+  };
+}
 const SIZES: Record<Size, [number, number]> = { square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920] };
 
 function wrap(ctx: CanvasRenderingContext2D, tokens: Token[], maxWidth: number): Token[][] {
@@ -78,7 +86,7 @@ function draw(
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  const p = PALETTES[o.template];
+  const p = palette(o.template);
   ctx.fillStyle = p.bg;
   ctx.fillRect(0, 0, W, H);
 

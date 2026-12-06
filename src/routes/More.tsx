@@ -22,26 +22,26 @@ export default function More() {
 
       <Group title={t("nav.sections")}>
         {SECTIONS.filter((s) => !inTabBar.has(s.key) && s.key !== "library").map((s) => (
-          <Row key={s.key} icon={s.icon} title={t(s.label)} to={s.to} />
+          <Row key={s.key} icon={s.icon} title={t(s.label)} to={s.to} section={s.key} />
         ))}
       </Group>
 
       <Group title={t("mobile.worship")}>
         {extras("worship").map((x) => (
-          <Row key={x.key} icon={x.icon} title={t(x.label)} to={x.to} />
+          <Row key={x.key} icon={x.icon} title={t(x.label)} to={x.to} section={x.section} />
         ))}
       </Group>
 
-      <Group title={t(library.label)}>
+      <Group title={t(library.label)} section="library">
         <Row icon={Bookmark} title={t("library.saved")} to="/library?tab=saved" />
         <Row icon={NotebookPen} title={t("library.notes")} to="/library?tab=notes" />
         <Row icon={History} title={t("library.history")} to="/library?tab=history" />
         {extras("library").map((x) => (
-          <Row key={x.key} icon={x.icon} title={t(x.label)} to={x.to} />
+          <Row key={x.key} icon={x.icon} title={t(x.label)} to={x.to} section={x.section} />
         ))}
       </Group>
 
-      <Group title={t("mobile.app")}>
+      <Group title={t("mobile.app")} section="neutral">
         {extras("app").map((x) => (
           <Row key={x.key} icon={x.icon} title={t(x.label)} to={x.to} />
         ))}

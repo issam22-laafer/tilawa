@@ -116,7 +116,7 @@ export default function Settings() {
             </div>
           )}
 
-          <Group id="appearance" title={groupTitle.appearance}>
+          <Group id="appearance" title={groupTitle.appearance} section="neutral">
             <ControlRow icon={Globe} title={t("footer.language")}>
               <TextToggle<Lang> stretch label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: l.label }))} />
             </ControlRow>
@@ -172,7 +172,7 @@ export default function Settings() {
             )}
           </Group>
 
-          <Group id="reading" title={groupTitle.reading}>
+          <Group id="reading" title={groupTitle.reading} section="quran">
             <ControlRow icon={Type} title={t("settings.quranFont")} inline>
               <TextToggle<QuranFont>
                 label={t("settings.quranFont")}
@@ -209,7 +209,7 @@ export default function Settings() {
             />
           </Group>
 
-          <Group id="listening" title={groupTitle.listening}>
+          <Group id="listening" title={groupTitle.listening} section="listen">
             <Row icon={Headphones} title={t("settings.defaultReciter")} subtitle={reciterName(getReciter(reciterId), lang)} onClick={() => setPlayer({ pickerOpen: true })} />
             <Row
               icon={Download}
@@ -219,12 +219,12 @@ export default function Settings() {
             />
           </Group>
 
-          <Group id="prayer" title={groupTitle.prayer}>
+          <Group id="prayer" title={groupTitle.prayer} section="prayer">
             <Row icon={Calculator} title={t("settings.prayerCalc")} subtitle={methodName(method ?? methodForCountry(countryCode), lang)} to="/prayer-times#calc" />
             <Row icon={Bell} title={t("prayer.adhan")} to="/prayer-times#adhan" />
           </Group>
 
-          <Group id="app" title={groupTitle.app}>
+          <Group id="app" title={groupTitle.app} section="neutral">
             {installed ? (
               <Row icon={Smartphone} title={t("pwa.installed")} />
             ) : (
@@ -232,7 +232,7 @@ export default function Settings() {
             )}
           </Group>
 
-          <Group id="data" title={groupTitle.data} footer={t("settings.dataHint")}>
+          <Group id="data" title={groupTitle.data} footer={t("settings.dataHint")} section="library">
             <Row icon={FileDown} title={t("settings.export")} onClick={exportFile} chevron={false} />
             <Row icon={FileUp} title={t("settings.import")} onClick={() => fileRef.current?.click()} chevron={false} />
             <Row icon={Trash2} title={t("settings.clear")} onClick={() => setConfirmClear(true)} chevron={false} danger />

@@ -35,6 +35,16 @@ let pendingSeekMs: number | null = null;
 let rafId = 0;
 let sleepTimer: ReturnType<typeof setTimeout> | undefined;
 let loadToken = 0;
+let gapTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Run the jump back for a repeat, after the optional pause between repeats (silence, then go on). */
+function afterGap(jump: () => void) {
+  const gap = get().repeat.gap ?? 0;
+  clearTimeout(gapTimer);
+  if (!gap) return jump();
+  audio.pause();
+  gapTimer = setTimeout(jump, gap * 1000);
+}
 
 const get = usePlayer.getState;
 const set = (p: Parameters<ReturnType<typeof usePlayer.getState>["set"]>[0]) => get().set(p);
@@ -178,7 +188,15 @@ function trackSegments() {
     const end = timestamps[endAyah - 1];
     if (end && ms >= end.timestamp_to - 40 && curAyah === endAyah) {
       set({ repeatLeft: repeatLeft - 1 });
-      audio.currentTime = timestamps[startAyah - 1].timestamp_from / 1000;
+      const from = timestamps[startAyah - 1].timestamp_from / 1000;
+      if (!(get().repeat.gap ?? 0)) {
+        audio.currentTime = from;
+        return;
+      }
+      afterGap(() => {
+        audio.currentTime = from;
+        void audio.play();
+      });
       return;
     }
   }
@@ -285,19 +303,22 @@ async function onEnded() {
   if (r.engine === "ayah" && ayah) {
     if (repeat.mode === "ayah" && repeatLeft > 1) {
       set({ repeatLeft: repeatLeft - 1 });
-      return void playAyahFile(ayah);
+      return afterGap(() => void playAyahFile(ayah));
     }
     if (repeat.mode === "range" && ayah === repeat.to && repeatLeft > 1) {
       set({ repeatLeft: repeatLeft - 1 });
-      return void playAyahFile(repeat.from);
+      return afterGap(() => void playAyahFile(repeat.from));
     }
     if (repeat.mode === "ayah") set({ repeatLeft: repeat.times });
     if (ayah < (await versesCount(surah))) return void playAyahFile(ayah + 1);
   }
   if (r.engine === "segments" && repeat.mode === "range" && repeatLeft > 1 && timestamps) {
     set({ repeatLeft: repeatLeft - 1 });
-    audio.currentTime = timestamps[repeat.from - 1].timestamp_from / 1000;
-    return void audio.play();
+    const from = timestamps[repeat.from - 1].timestamp_from / 1000;
+    return afterGap(() => {
+      audio.currentTime = from;
+      void audio.play();
+    });
   }
   await onSurahEnd();
 }
@@ -328,6 +349,7 @@ async function onSurahEnd() {
 /* ---------------- Controls ---------------- */
 
 export function toggle() {
+  clearTimeout(gapTimer); // the user's own play/pause wins over a pending repeat
   if (!audio.src) {
     const { surah } = get();
     if (surah) void playSurah(surah, get().ayah ?? 1);
@@ -338,6 +360,7 @@ export function toggle() {
 }
 
 export function pause() {
+  clearTimeout(gapTimer);
   audio.pause();
 }
 

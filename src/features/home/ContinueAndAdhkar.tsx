@@ -43,7 +43,7 @@ export function ContinueAndAdhkar() {
   // Two compact cards side by side, so both sit on the first screen of a phone.
   return (
     <section className="mt-3 grid grid-cols-2 gap-3">
-      <Link to={lastRead ? `/surah/${lastRead.surah}/${lastRead.ayah}` : "/surah/1"} className={CARD}>
+      <Link to={lastRead ? `/surah/${lastRead.surah}/${lastRead.ayah}` : "/surah/1"} className={CARD} data-section="quran">
         <span className="flex items-center gap-1.5 text-[13px] text-muted">
           <BookOpen size={15} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
           <span className="truncate">{lastRead ? t("home.continue") : t("home.start")}</span>
@@ -54,7 +54,7 @@ export function ContinueAndAdhkar() {
           <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
         </span>
       </Link>
-      <Link to={`/adhkar/${morning ? "morning" : "evening"}`} className={CARD}>
+      <Link to={`/adhkar/${morning ? "morning" : "evening"}`} className={CARD} data-section="adhkar">
         <span className="flex items-center gap-1.5 text-[13px] text-muted">
           <Icon size={15} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
           <span className="truncate">{t("home.adhkarLabel")}</span>

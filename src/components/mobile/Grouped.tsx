@@ -6,9 +6,10 @@ import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
  * iOS-style "inset grouped" list: a small muted section header, rows on a rounded surface card,
  * hairlines inset from the start (they begin after the icon). Rows are 56px+, full-width targets.
  */
-export function Group({ id, title, children, footer }: { id?: string; title?: ReactNode; children: ReactNode; footer?: ReactNode }) {
+/** `section` gives the group's icons that section's hue (data-section in index.css). */
+export function Group({ id, title, children, footer, section }: { id?: string; title?: ReactNode; children: ReactNode; footer?: ReactNode; section?: string }) {
   return (
-    <section id={id} className="mt-6 first:mt-2">
+    <section id={id} data-section={section} className="mt-6 first:mt-2">
       {title && <h2 className="mb-2 px-4 text-[13px] font-semibold text-muted">{title}</h2>}
       <ul className="overflow-hidden card">{children}</ul>
       {footer && <p className="mt-2 px-4 text-[13px] leading-[1.6] text-faint">{footer}</p>}
@@ -25,9 +26,11 @@ interface RowProps {
   onClick?: () => void;
   chevron?: boolean;
   danger?: boolean;
+  /** This row's own hue, when the group mixes sections (More page). */
+  section?: string;
 }
 
-export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevron = !!(to || onClick), danger }: RowProps) {
+export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevron = !!(to || onClick), danger, section }: RowProps) {
   const Chevron = typeof document !== "undefined" && document.documentElement.dir === "rtl" ? ChevronLeft : ChevronRight;
   const body = (
     <>
@@ -49,7 +52,7 @@ export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevro
   );
   const cls = "press flex w-full items-center gap-3 ps-4 text-start";
   return (
-    <li>
+    <li data-section={section}>
       {to ? (
         <Link to={to} className={cls}>
           {body}

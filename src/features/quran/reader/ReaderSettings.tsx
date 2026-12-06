@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { Sheet } from "@/components/ui/Sheet";
@@ -144,8 +145,16 @@ export function ReaderSettings() {
       <div className="border-b border-rule">
         <Switch checked={s.wordTap} onChange={(v) => s.set({ wordTap: v })} label={t("reader.wordTap")} hint={t("reader.wordTapHint")} />
       </div>
-      <div className="border-b border-rule">
-        <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("reader.hideText")} hint={t("reader.hideTextHint")} />
+      {/* Memorization has its own panel (hide styles, tasmee', repeat, self-check); this row opens it. */}
+      <div className="border-b border-rule py-3">
+        <Button
+          variant="ghost"
+          className="-ms-3"
+          icon={<EyeOff size={18} strokeWidth={1.6} />}
+          onClick={() => useReaderUi.getState().set({ settingsOpen: false, memoOpen: true })}
+        >
+          {t("memo.title")}
+        </Button>
       </div>
       <div className="border-b border-rule">
         <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />

@@ -12,7 +12,7 @@ const SIZE: Record<ButtonSize, string> = {
   lg: "h-12 px-5 text-[16px]",
 };
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-hover",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover", // always Quran green, whatever the section
   secondary: "border border-line text-ink hover:bg-ink/[.06]",
   ghost: "text-ink hover:bg-ink/[.06]",
   danger: "border border-error text-error hover:bg-error/[.08]",

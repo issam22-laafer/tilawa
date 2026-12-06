@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, Search, Settings } from "lucide-react";
 import { Toaster } from "@/components/ui/Toast";
 import { create } from "zustand";
-import { isReaderPath, isTabRoot, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
+import { activeSection, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
@@ -122,7 +122,7 @@ function AppBar() {
         {root ? (
           // Main tabs: the app mark on the start side (back to Home from any tab).
           <Link to="/" aria-label={t("site.name")} className="press inline-flex h-11 w-11 items-center justify-center rounded-full">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent pb-1 font-display text-[19px] font-bold leading-none text-on-accent" aria-hidden="true">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-primary pb-1 font-display text-[19px] font-bold leading-none text-on-primary" aria-hidden="true">
               {t("site.name").trim()[0]}
             </span>
           </Link>
@@ -132,8 +132,14 @@ function AppBar() {
           </button>
         )}
 
-        {/* Room for the widest side: two end buttons on Home and in the reader, one button elsewhere. */}
-        <p className={`pointer-events-none absolute text-center leading-tight ${reader || pathname === "/" ? "inset-x-[104px]" : "inset-x-[60px]"}`} aria-hidden="true">
+        {/* Centred, with room for the widest side (two end buttons on Home, one elsewhere). The reader has
+            three actions, so its title sits next to the back button instead, as in native apps. */}
+        <p
+          className={`pointer-events-none leading-tight ${
+            reader ? "min-w-0 flex-1 ps-1 text-start" : `absolute text-center ${pathname === "/" ? "inset-x-[104px]" : "inset-x-[60px]"}`
+          }`}
+          aria-hidden="true"
+        >
           <span className="block truncate text-[17px] font-semibold">{title}</span>
           {reader && sub && <span className="block truncate text-[12px] text-muted">{sub}</span>}
         </p>
@@ -194,6 +200,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
               <Link
                 to={to}
                 state={{ restorePath: true }}
+                data-section={SECTIONS.some((s) => s.key === tab.key) ? tab.key : undefined}
                 onClick={(e) => {
                   haptic("light");
                   if (!active || e.metaKey || e.ctrlKey) return;
@@ -344,7 +351,7 @@ function Screen() {
   return (
     <div ref={ref} className="min-h-[100dvh] bg-bg" style={{ paddingTop: `calc(${APPBAR}px + env(safe-area-inset-top))` }}>
       <OfflineBanner className="-mx-0" />
-      <main id="main" className="container-page" tabIndex={-1}>
+      <main id="main" className="container-page" tabIndex={-1} data-section={activeSection(loc.pathname) ?? undefined}>
         <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>

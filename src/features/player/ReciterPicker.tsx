@@ -51,7 +51,7 @@ function Row({ r, active, onPick }: { r: Reciter; active: boolean; onPick: () =>
   return (
     <li className="flex items-center gap-2 border-b border-rule">
       <button type="button" onClick={onPick} className="min-w-0 flex-1 py-3 text-start" aria-current={active || undefined}>
-        <span className={`block ${active ? "text-accent" : needsNet ? "text-muted" : "text-ink"}`}>{reciterName(r, lang)}</span>
+        <span className={`block ${active ? "font-semibold text-recite-text" : needsNet ? "text-muted" : "text-ink"}`}>{reciterName(r, lang)}</span>
         <span className="block text-[13px] text-muted">
           {styleLabel(r)}
           {r.engine === "segments" && <span> · {t("player.wordSync")}</span>}
@@ -125,7 +125,7 @@ export function ReciterPicker() {
                 key={r.id}
                 type="button"
                 onClick={() => pick(r)}
-                className={`link ${r.id === current ? "text-accent" : ""}`}
+                className={`link ${r.id === current ? "text-recite-text" : ""}`}
               >
                 {SHORT[r.id]?.[lang === "ar" ? 0 : 1] ?? reciterName(r, lang)}
               </button>

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { activeSection } from "@/components/layout/nav";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -133,6 +134,8 @@ export function Layout() {
 
 function DesktopLayout() {
   const { t } = useTranslation();
+  // The page takes its section's hue (see data-section in index.css).
+  const section = activeSection(useLocation().pathname) ?? undefined;
   return (
     <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
       <a
@@ -144,7 +147,7 @@ function DesktopLayout() {
       <OfflineBanner />
       <IosInstallHint />
       <Header />
-      <main id="main" className="container-page" tabIndex={-1}>
+      <main id="main" className="container-page" tabIndex={-1} data-section={section}>
         <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>

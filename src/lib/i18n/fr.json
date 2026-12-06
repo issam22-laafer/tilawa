@@ -138,7 +138,7 @@
     "showAll": "Voir toutes les sourates ({{n}})",
     "juzName": "Juz {{n}}",
     "juzFrom": "depuis {{surah}} {{ayah}}",
-    "savedEmpty": "Aucun verset enregistré",
+    "savedEmpty": "Enregistrez votre premier verset",
     "savedEmptyHint": "Touchez le signet à côté d'un verset dans le lecteur pour le retrouver ici."
   },
   "palette": {
@@ -304,14 +304,15 @@
     "add": "Ajouter",
     "searchNotes": "Rechercher dans les notes",
     "noNotes": "Aucune note. Ajoutez-en une depuis le menu d'un verset.",
-    "noHistory": "Aucune lecture pour l'instant.",
+    "noHistory": "Commencez à lire : vos lectures apparaîtront ici",
     "noReciters": "Ajoutez vos récitateurs préférés depuis la page Écouter.",
     "useReciter": "Par défaut",
     "hifz": "Aide à la mémorisation",
     "hifzBody": "Pour mémoriser : ouvrez la sourate, choisissez « Passage » dans la répétition du lecteur, indiquez les versets et le nombre de répétitions. Activez ensuite « Masquer le texte » dans les réglages de lecture pour vous tester ; touchez un verset pour l'afficher.",
     "openMushaf": "Ouvrir le mushaf",
-    "noNotesTitle": "Pas encore de notes",
-    "noRecitersTitle": "Pas encore de récitateurs favoris"
+    "noNotesTitle": "Écrivez votre première note",
+    "noRecitersTitle": "Choisissez vos récitateurs préférés",
+    "review": "À revoir"
   },
   "listen": {
     "intro": "Bibliothèque de récitateurs de mp3quran, en plusieurs riwayat.",
@@ -387,7 +388,10 @@
       "muallim": "Enseignement"
     },
     "needsInternet": "Cette sourate n'est pas téléchargée pour ce récitateur et nécessite une connexion Internet.",
-    "ayahOf": "Verset {{n}} sur {{total}}"
+    "ayahOf": "Verset {{n}} sur {{total}}",
+    "gap": "Pause entre les répétitions",
+    "seconds": "{{n}} s",
+    "noGap": "Aucune"
   },
   "qibla": {
     "aria": "Direction de la qibla : {{n}} degrés depuis le nord",
@@ -715,8 +719,8 @@
     "display": "Affichage",
     "showTranslation": "Afficher la traduction",
     "showTranslationHint": "En français si disponible, sinon en anglais",
-    "showIsnad": "Mettre en couleur la chaîne (sanad)",
-    "showIsnadHint": "La chaîne des narrateurs s’affiche dans une couleur distincte du texte ; désactivée, elle est atténuée. Rien n’est supprimé",
+    "showIsnad": "Afficher la chaîne (sanad)",
+    "showIsnadHint": "Désactivée, la chaîne des narrateurs est repliée et seul le texte du hadith s’affiche, avec un bouton pour l’ouvrir. Rien n’est supprimé.",
     "textSize": "Taille du texte",
     "prevSection": "Livre précédent",
     "nextSection": "Livre suivant",
@@ -734,7 +738,9 @@
     "share": "Partager",
     "readInContext": "Lire dans son contexte",
     "image": "Image du hadith",
-    "sanad": "Chaîne des narrateurs (sanad)"
+    "sanad": "Chaîne des narrateurs (sanad)",
+    "showSanad": "Afficher l'isnad",
+    "hideSanad": "Masquer l'isnad"
   },
   "mobile": {
     "worship": "Adoration",
@@ -754,5 +760,31 @@
   "search": {
     "title": "Recherche",
     "hint": "Cherchez par nom ou numéro de sourate, une référence comme 2:255, ou un mot des versets."
+  },
+  "memo": {
+    "title": "Mode mémorisation",
+    "chip": "Mémorisation",
+    "exit": "Quitter la mémorisation",
+    "on": "Activer le mode mémorisation",
+    "onHint": "Les versets sont masqués. Touchez un verset pour l'afficher, ou maintenez pour l'afficher mot par mot.",
+    "style": "Masquer",
+    "styleAll": "Tout",
+    "styleFirstWord": "1er mot",
+    "styleFirstLetters": "Initiales",
+    "styleBlur": "Flou",
+    "hideWhileReciting": "Masquer le verset récité",
+    "hideWhileRecitingHint": "Pour le tasmî' : chaque verset apparaît une fois récité.",
+    "selfCheck": "Auto-évaluation après chaque verset",
+    "ok": "Maîtrisé",
+    "review": "À revoir",
+    "startRecitation": "Commencer la récitation",
+    "revealWord": "Afficher le mot suivant",
+    "revealAyah": "Afficher le verset",
+    "testFromHere": "Tester ma mémorisation ici",
+    "reviewList": "À revoir",
+    "reviewEmpty": "Commencez à réviser : les versets à consolider apparaîtront ici",
+    "reviewEmptyHint": "En mode mémorisation, marquez un verset « À revoir » pour le retrouver ici.",
+    "tile": "Mémoriser",
+    "openMemo": "Commencer la révision"
   }
 }

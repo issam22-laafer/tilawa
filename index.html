@@ -8,8 +8,8 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/amiri-quran-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://api.quran.com" crossorigin />
-    <meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="__BG_LIGHT__" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="__BG_DARK__" media="(prefers-color-scheme: dark)" />
     <meta name="description" data-static content="__APP_NAME_AR__: قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="__APP_NAME_AR__" />
@@ -48,7 +48,7 @@
           var root = document.documentElement;
           if (dark) root.classList.add("dark");
           // Status bar follows the chosen theme from the first paint, not only the OS setting.
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = dark ? "#141412" : "#F6F2EA"; });
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = dark ? "__BG_DARK__" : "__BG_LIGHT__"; });
           var lang = s.lang || "ar";
           root.lang = lang;
           root.dir = lang === "ar" ? "rtl" : "ltr";

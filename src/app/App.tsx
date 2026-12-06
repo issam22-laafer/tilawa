@@ -34,7 +34,8 @@ const Search = lazy(() => import("@/routes/Search"));
 /** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
 function ContinueRedirect() {
   const last = useLibrary((s) => s.lastRead);
-  return <Navigate to={last ? `/surah/${last.surah}/${last.ayah}` : "/surah/1"} replace />;
+  const { search } = useLocation(); // e.g. ?memo=1 from the memorization tile
+  return <Navigate to={`${last ? `/surah/${last.surah}/${last.ayah}` : "/surah/1"}${search}`} replace />;
 }
 
 function SorahRedirect() {
@@ -51,8 +52,10 @@ function useThemeAndLang() {
     const apply = () => {
       const dark = isDarkTheme(theme);
       document.documentElement.classList.toggle("dark", dark);
+      // The status bar matches the page background token of the theme just applied (manual or system).
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
       document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
-        m.content = dark ? "#141412" : "#F6F2EA";
+        m.content = bg;
       });
     };
     apply();

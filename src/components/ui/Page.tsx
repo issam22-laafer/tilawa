@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { activeSection, SECTIONS } from "@/components/layout/nav";
 import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { buttonClass } from "./Button";
 import { BackArrow, Fwd } from "./Fwd";
@@ -8,10 +9,15 @@ const isRtl = () => typeof document !== "undefined" && document.documentElement.
 
 /** Every page's title block: Amiri 32/40, optional muted subtitle, actions on the end side. */
 export function PageHeader({ title, subtitle, actions, className = "" }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; className?: string }) {
+  // The section's icon, in the section hue (the page sits inside its data-section).
+  const Icon = SECTIONS.find((s) => s.key === activeSection(useLocation().pathname))?.icon;
   return (
     <header data-bare={!subtitle && !actions ? "" : undefined} className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3 ${className}`}>
       <div className="min-w-0">
-        <h1 className="page-title">{title}</h1>
+        <h1 className="page-title flex items-center gap-3">
+          {Icon && <Icon size={28} strokeWidth={1.6} className="shrink-0 text-accent" aria-hidden="true" />}
+          <span className="min-w-0">{title}</span>
+        </h1>
         {subtitle && <p className="mt-1 text-[15px] leading-[1.7] text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

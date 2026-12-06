@@ -8,7 +8,7 @@ import { useLibrary } from "@/features/library/store";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 
-const TILE_KEYS = ["listen", "tasbih", "qibla", "khatma", "library"];
+const TILE_KEYS = ["memo", "listen", "tasbih", "qibla", "khatma", "library"];
 const TILES = TILE_KEYS.map((k) => [...SECTIONS, ...EXTRAS].find((x) => x.key === k)!);
 
 /** Home's quick tiles: the destinations that are not in the phone tab bar. */
@@ -16,9 +16,9 @@ export function QuickTiles() {
   const { t } = useTranslation();
   return (
     <nav className="mt-6" aria-label={t("home.quick")}>
-      <ul className="grid grid-cols-5 gap-2">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {TILES.map((x) => (
-          <li key={x.key}>
+          <li key={x.key} data-section={"section" in x ? x.section : x.key}>
             <Link to={x.to} className="press flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 text-center hover:bg-ink/[.04]">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent/10 text-accent">
                 <x.icon size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -39,7 +39,7 @@ export function DailyHadith() {
   const { h, book, isError } = useHadithOfTheDay();
   if (isError) return null;
   return (
-    <section className="mt-12" aria-labelledby="daily-hadith-h">
+    <section className="mt-12" aria-labelledby="daily-hadith-h" data-section="hadith">
       <SectionHeader id="daily-hadith-h" title={t("hadith.ofTheDay")} more={{ to: "/hadith", label: t("nav.hadith") }} />
       {h && book ? (
         <Link to={`/hadith/${h.book}/${h.number}`} className="press mt-3 block card p-4 hover:bg-ink/[.03]">

@@ -72,8 +72,8 @@ function MoreMenu({ active }: { active: boolean }) {
             <div key={x.key}>
               {i > 0 && EXTRAS[i - 1].group !== x.group && <Dropdown.Separator className={MENU_SEPARATOR} />}
               <Dropdown.Item asChild className={MENU_ITEM}>
-                <Link to={x.to}>
-                  <x.icon size={18} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
+                <Link to={x.to} data-section={x.section}>
+                  <x.icon size={18} strokeWidth={1.6} className="text-accent" aria-hidden="true" />
                   {t(x.label)}
                 </Link>
               </Dropdown.Item>
@@ -171,6 +171,7 @@ export function Header() {
               <Link
                 key={s.key}
                 to={s.to}
+                data-section={s.key}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex h-14 items-center whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
               >

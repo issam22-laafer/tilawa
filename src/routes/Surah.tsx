@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useParam
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { BookOpenText, CornerDownLeft, Keyboard, MoreHorizontal, Navigation, Pause, Play, Rows3, SlidersHorizontal } from "lucide-react";
+import { BookOpenText, CornerDownLeft, EyeOff, Keyboard, MoreHorizontal, Navigation, Pause, Play, Rows3, SlidersHorizontal } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -28,6 +28,7 @@ import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
 import { NoteDialog } from "@/features/quran/reader/NoteDialog";
 import { ReaderSettings } from "@/features/quran/reader/ReaderSettings";
+import { MemoChip, MemoSheet } from "@/features/quran/reader/MemoSheet";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
 import { AyahSheet, type AyahRef } from "@/features/quran/reader/AyahActions";
 import { SurahDownload } from "@/features/quran/reader/SurahDownload";
@@ -172,6 +173,17 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const translationOffline = trQueries.some((q) => q.isError) && !navigator.onLine;
 
   /* ---------- Tafsir ⇄ URL (Back closes it) ---------- */
+  /* ---------- Memorization: ?memo=1 (Home tile, More row) turns the mode on and opens its panel ---------- */
+  useEffect(() => {
+    if (params.get("memo") !== "1") return;
+    useSettings.getState().set({ hideText: true });
+    ui.set({ memoOpen: true });
+    const p = new URLSearchParams(params);
+    p.delete("memo");
+    navigate({ search: p.toString() }, { replace: true, state: location.state });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
   const tafsirParam = params.get("tafsir");
   useEffect(() => {
     ui.set({ tafsirKey: tafsirParam && target ? `${surah}:${target}` : null });
@@ -300,7 +312,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     const el = document.querySelector<HTMLElement>(`[data-key="${surah}:${usePlayer.getState().ayah}"]`);
     if (!el) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    // Keep the recited ayah about 30% down the screen, and never under the app bar + reading toolbar.
+    const css = getComputedStyle(document.documentElement);
+    const bars = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0);
+    const top = el.getBoundingClientRect().top + scrollY - Math.max(bars + 12, innerHeight * 0.3);
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   }, [surah]);
 
   useEffect(() => {
@@ -450,6 +466,23 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const playing = isThisPlaying && playerStatus === "playing";
   const pushedTafsir = (location.state as { tafsirPushed?: boolean } | null)?.tafsirPushed;
 
+  // Memorization: one tap from the reader on every screen size. Pressed (plum tint) while the mode is on.
+  const memoButton = (
+    <span data-section="adhkar" className="inline-flex">
+      <IconButton
+        label={t("memo.title")}
+        aria-pressed={s.hideText}
+        className={s.hideText ? "bg-accent-tint !text-on-tint" : ""}
+        onClick={() => {
+          if (!s.hideText) s.set({ hideText: true });
+          ui.set({ memoOpen: true });
+        }}
+      >
+        <EyeOff {...ICON} />
+      </IconButton>
+    </span>
+  );
+
   const playButton = (
     <Popover.Root open={playChoice != null} onOpenChange={(o) => !o && setPlayChoice(null)}>
       <Popover.Anchor asChild>
@@ -536,6 +569,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {/* Header */}
       <header className="pt-6 text-center sm:pt-10">
+        {/* The visible memorization state with a one-tap exit (desktop also shows it in the toolbar). */}
+        <MemoChip className="mb-4 lg:hidden" />
         <nav className="flex items-baseline justify-between text-[14px]" aria-label={t("reader.surahNav")}>
           {prev ? (
             <Link to={`/surah/${surah - 1}`} className={buttonClass("ghost", "sm", "text-muted")} rel="prev">
@@ -569,6 +604,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {slot &&
         createPortal(
           <>
+            {memoButton}
             {playButton}
             {moreMenu}
           </>,
@@ -600,6 +636,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                 {autoScrolling ? t("reader.stopScroll") : t("reader.startScroll")}
               </Button>
             )}
+            <MemoChip className="max-lg:hidden" />
+            {memoButton}
             {playButton}
             {desktop ? (
               <>
@@ -720,6 +758,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           <AyahSheet resolve={resolveAyah} />
           <NoteDialog surahName={name} />
           <ReaderSettings />
+          <MemoSheet surah={surah} count={chapter.verses_count} visibleAyah={visibleVerse?.verse_number ?? 1} />
           <JumpSheet open={jumpOpen} onOpenChange={setJumpOpen} surah={surah} ayah={visibleVerse?.verse_number ?? 1} />
           <ShortcutsSheet open={keysOpen} onOpenChange={setKeysOpen} />
           <Suspense fallback={null}>

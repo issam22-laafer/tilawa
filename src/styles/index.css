@@ -20,70 +20,170 @@
 /* Devices with a real hover pointer (mouse/trackpad). Touch tablets don't get hover-only UI. */
 @custom-variant hoverable (@media (hover: hover) and (pointer: fine));
 
-/* ---- Design tokens. Nothing else defines colour; ratios are against --bg (scripts/check-contrast.ts). ---- */
+/*
+ * ---- Design tokens: the only place colours are defined (light "paper", dark "night"). ----
+ * Paper and ink dominate; each section owns one hue used for accents only (active tab, chips, badges,
+ * progress, links in that section). Gold (--recite*) means "being recited now" and nothing else
+ * (plus the mushaf ayah ornaments). Pairs are checked by scripts/check-contrast.ts.
+ */
 :root {
-  --bg: #f6f2ea;
-  --surface: #fbf8f2; /* sheets, popovers, sticky bars: a subtle lift */
-  --ink: #1e1c18; /* 15.2 primary text, active nav, selected options */
-  --muted: #6e675d; /* 5.0 secondary text, inactive nav, labels, icons */
-  --faint: #756e62; /* 4.5 meta text (≥13px) */
-  --rule: #e2dacb; /* decorative dividers only */
-  --line: #8f8571; /* 3.3 input borders, control outlines, link underlines */
-  --accent: #2b5d4a; /* 6.8 primary action, now/next/current, progress */
-  --accent-hover: #234d3d;
-  --on-accent: #f6f2ea;
-  --accent-tint: #2b5d4a; /* selected / current backgrounds: solid dark green, as in dark mode */
-  --on-tint: #f6f2ea; /* 6.8 text on the tint */
-  --tint-accent: #b9e2cb; /* 5.35 accent text and bars on the tint */
-  --tint-muted: #cfddd3; /* 5.4 secondary text on the tint */
-  --highlight: #ece3cf; /* deep-linked ayah, search matches */
-  --error: #9c3d2e;
+  --bg: #f7f3ec;
+  --surface: #fffdf8;
+  --surface-2: #efe8dc; /* selected ayah, pressed rows, deep-link highlight */
+  --rule: #e3dacb; /* decorative dividers only */
+  --line: #8f8571; /* 3:1 input borders, control outlines */
+  --ink: #1f1d1a;
+  --muted: #6b645a;
+
+  --quran: #2e6b55;
+  --quran-tint: #dcebe2;
+  --on-quran-tint: #1f4d3c;
+  --recite: #a9791c; /* the playing bar, mini-player progress (3:1) */
+  --recite-text: #7a5812;
+  --recite-wash: #f3dfa2;
+  --hadith: #3b5b92;
+  --hadith-tint: #dfe6f2;
+  --on-hadith-tint: #22385e;
+  --prayer: #25697a;
+  --prayer-tint: #d9ecef;
+  --on-prayer-tint: #25697a;
+  --adhkar: #7b4f7f;
+  --adhkar-tint: #ede0ee;
+  --on-adhkar-tint: #7b4f7f;
+  --library: #a04e3a;
+  --library-tint: #f4dfd8;
+  --on-library-tint: #8c4433;
+  --isnad: #5c6478;
+  --ornament: var(--recite-text); /* ﴿ ﴾ ayah numbers */
+
+  --primary: var(--quran);
+  --on-primary: #ffffff;
+  --primary-hover: color-mix(in oklab, var(--primary) 85%, var(--ink));
+  --success: #2e6b55;
   --warn: #8a5a00;
-  --toast-accent: #86bfa2; /* action colour on the inverted (ink) toast */
+  --warn-tint: #f5e6c8;
+  --error: #9c3d2e;
+  --error-tint: #f4ddd8;
   --backdrop: rgb(0 0 0 / 0.35);
+
+  /* Exported ayah / hadith images (canvas): fixed palettes, whatever the UI theme. */
+  --img-paper-bg: #f7f3ec;
+  --img-paper-ink: #1f1d1a;
+  --img-paper-muted: #6b645a;
+  --img-paper-accent: #7a5812;
+  --img-paper-rule: #e3dacb;
+  --img-night-bg: #131311;
+  --img-night-ink: #ece6da;
+  --img-night-muted: #a39c8e;
+  --img-night-accent: #e2b860;
+  --img-night-rule: #2e2b26;
+  --img-white-bg: #ffffff;
   color-scheme: light;
 }
 .dark {
-  --bg: #141412;
-  --surface: #1c1b18;
-  --ink: #ece6d9;
-  --muted: #a49d8f;
-  --faint: #9a9386;
-  --rule: #2b2925;
+  --bg: #131311;
+  --surface: #1b1a17;
+  --surface-2: #24221e;
+  --rule: #2e2b26;
   --line: #736c60;
-  --accent: #86bfa2;
-  --accent-hover: #9acbb1;
-  --on-accent: #141412;
-  --accent-tint: #1b2a23;
-  --on-tint: #ece6d9;
-  --tint-accent: #86bfa2;
-  --tint-muted: #a49d8f;
-  --highlight: #26231d;
-  --error: #e08a7a;
+  --ink: #ece6da;
+  --muted: #a39c8e;
+
+  --quran: #7fc3a4;
+  --quran-tint: #1c2e26;
+  --on-quran-tint: #a9dcc3;
+  --recite: #e2b860;
+  --recite-text: #e2b860;
+  --recite-wash: #43361a;
+  --hadith: #9ab5e4;
+  --hadith-tint: #1c2536;
+  --on-hadith-tint: #c9d8f2;
+  --prayer: #7cc4d2;
+  --prayer-tint: #18292d;
+  --on-prayer-tint: #7cc4d2;
+  --adhkar: #cda6d1;
+  --adhkar-tint: #2b2030;
+  --on-adhkar-tint: #cda6d1;
+  --library: #e79f89;
+  --library-tint: #33221d;
+  --on-library-tint: #e79f89;
+  --isnad: #9aa3b8;
+  --ornament: var(--recite);
+
+  --on-primary: #131311;
+  --success: #7fc3a4;
   --warn: #e0b060;
-  --toast-accent: #2b5d4a;
+  --warn-tint: #33291a;
+  --error: #e08a7a;
+  --error-tint: #3a211d;
   --backdrop: rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
-/* More contrast on request: secondary text becomes ink, meta becomes muted, control lines become ink. */
+
+/*
+ * Section scope: data-section on a container re-points the accent to that section's hue, so every chip,
+ * active tab, progress bar and "now" cell inside follows. No attribute = Quran green.
+ * Old names stay as aliases so existing classes (text-accent, bg-accent-tint, .tint…) keep working.
+ */
+:root,
+[data-section="quran"],
+[data-section="listen"] {
+  --accent: var(--quran);
+  --accent-tint: var(--quran-tint);
+  --on-tint: var(--on-quran-tint);
+}
+[data-section="hadith"] {
+  --accent: var(--hadith);
+  --accent-tint: var(--hadith-tint);
+  --on-tint: var(--on-hadith-tint);
+}
+[data-section="prayer"] {
+  --accent: var(--prayer);
+  --accent-tint: var(--prayer-tint);
+  --on-tint: var(--on-prayer-tint);
+}
+[data-section="adhkar"] {
+  --accent: var(--adhkar);
+  --accent-tint: var(--adhkar-tint);
+  --on-tint: var(--on-adhkar-tint);
+}
+[data-section="library"] {
+  --accent: var(--library);
+  --accent-tint: var(--library-tint);
+  --on-tint: var(--on-library-tint);
+}
+[data-section="neutral"] {
+  --accent: var(--ink);
+  --accent-tint: var(--surface-2);
+  --on-tint: var(--ink);
+}
+:root {
+  --faint: var(--muted);
+  --highlight: var(--surface-2);
+  --on-accent: var(--on-primary);
+  --toast-accent: var(--quran-tint);
+}
+:root,
+[data-section] {
+  --accent-hover: color-mix(in oklab, var(--accent) 85%, var(--ink));
+}
+.dark {
+  --toast-accent: var(--quran-tint);
+}
+
+/* More contrast on request: secondary text becomes ink, control lines become ink. */
 @media (prefers-contrast: more) {
   :root,
   .dark {
     --line: var(--ink);
-  }
-  :root {
-    --muted: #1e1c18;
-    --faint: #6e675d;
-  }
-  .dark {
-    --muted: #ece6d9;
-    --faint: #a49d8f;
+    --muted: var(--ink);
   }
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
@@ -95,8 +195,31 @@
   --color-accent-tint: var(--accent-tint);
   --color-on-tint: var(--on-tint);
   --color-highlight: var(--highlight);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-recite: var(--recite);
+  --color-recite-text: var(--recite-text);
+  --color-recite-wash: var(--recite-wash);
+  --color-ornament: var(--ornament);
+  --color-quran: var(--quran);
+  --color-quran-tint: var(--quran-tint);
+  --color-on-quran-tint: var(--on-quran-tint);
+  --color-prayer-tint: var(--prayer-tint);
+  --color-on-prayer-tint: var(--on-prayer-tint);
+  --color-hadith: var(--hadith);
+  --color-hadith-tint: var(--hadith-tint);
+  --color-on-hadith-tint: var(--on-hadith-tint);
+  --color-prayer: var(--prayer);
+  --color-adhkar: var(--adhkar);
+  --color-adhkar-tint: var(--adhkar-tint);
+  --color-library: var(--library);
+  --color-isnad: var(--isnad);
+  --color-success: var(--success);
   --color-error: var(--error);
+  --color-error-tint: var(--error-tint);
   --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
   --color-toast-accent: var(--toast-accent);
 
   --font-display: "Amiri", "Noto Naskh Arabic", serif;
@@ -303,23 +426,52 @@
       background-color: var(--highlight);
     }
   }
-  /* Selected / current surfaces. The tokens are re-pointed inside, so ink, accent, muted and faint
-     utilities (and accent bars) stay readable on the solid tint in both themes. */
-  .tint,
-  .ayah-playing {
+  /* Selected / current surfaces (selected option, next prayer): the section tint. The tokens are re-pointed
+     inside, so ink, accent and muted utilities stay readable on the tint in both themes. */
+  .tint {
     background-color: var(--accent-tint);
     color: var(--on-tint);
     --ink: var(--on-tint);
-    --accent: var(--tint-accent);
-    --muted: var(--tint-muted);
-    --faint: var(--tint-muted);
+    --accent: var(--on-tint);
+    --muted: var(--on-tint);
+    --faint: var(--on-tint);
   }
-  /* Ayah being recited (ayah-by-ayah view): tint + a 3px accent bar on the inline-start edge. */
+
+  /*
+   * Recitation: gold, and only here. Ayah view: the gold wash + a 4px gold bar on the inline-start edge
+   * (square on that side); the text stays ink. Continuous view: the same wash inline (.recite-inline).
+   */
   .ayah-playing {
-    box-shadow: inset 3px 0 0 var(--accent);
+    background-color: var(--recite-wash);
+    box-shadow: inset 4px 0 0 var(--recite);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    transition: background-color 200ms ease, box-shadow 200ms ease;
   }
   [dir="rtl"] .ayah-playing {
-    box-shadow: inset -3px 0 0 var(--accent);
+    box-shadow: inset -4px 0 0 var(--recite);
+  }
+  .recite-inline {
+    background-color: var(--recite-wash);
+    border-radius: 4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-color 200ms ease;
+  }
+  /* Memorization: a hidden word keeps its width as a quiet bar; tapping reveals it (see reader/memo.tsx). */
+  .memo-hidden {
+    color: transparent;
+    background-color: var(--surface-2);
+    border-radius: 4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .ayah-playing .memo-hidden {
+    background-color: color-mix(in oklab, var(--recite) 25%, transparent);
+  }
+  /* The ayah whose menu is open: neutral, so it never reads as "playing" or "saved". */
+  .ayah-selected {
+    background-color: var(--surface-2);
   }
 
   /* Page titles (PageHeader): one size and weight everywhere. */

@@ -5,7 +5,7 @@ import { persist } from "zustand/middleware";
 interface HadithState {
   /** null = by UI language (on for en/fr, off for ar). */
   showTranslation: boolean | null;
-  /** Show the chain of narrators at full contrast; off = muted up to the Prophet's words. */
+  /** Show the chain of narrators; off = folded away, matn only (a button on each hadith opens it). */
   showIsnad: boolean;
   size: number;
   last: { book: string; section?: number; number?: number; at: number } | null;

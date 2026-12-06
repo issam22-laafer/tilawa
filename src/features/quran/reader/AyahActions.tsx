@@ -1,11 +1,12 @@
 import { useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
-import { Bookmark, BookOpen, ChevronDown, Copy, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
+import { Bookmark, BookOpen, ChevronDown, Copy, EyeOff, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
 import { playSurah } from "@/features/player/engine";
+import { usePlayer } from "@/features/player/store";
 import { useSettings } from "@/features/settings/store";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -42,6 +43,18 @@ export function useAyahActions(a: AyahRef): Action[] {
 
   const actions: Action[] = [
     { id: "play", label: t("reader.playFrom"), icon: Play, run: () => void playSurah(a.surah, a.ayah) },
+    {
+      // Memorization from this ayah: mode on, the repeat range starts here, the panel opens.
+      id: "memo",
+      label: t("memo.testFromHere"),
+      icon: EyeOff,
+      run: () => {
+        const repeat = usePlayer.getState().repeat;
+        usePlayer.getState().set({ repeat: { ...repeat, from: a.ayah, to: Math.max(a.ayah, repeat.to, a.ayah + 4) } });
+        useSettings.getState().set({ hideText: true });
+        ui({ memoOpen: true });
+      },
+    },
     {
       id: "bookmark",
       label: bookmarked ? t("reader.unbookmark") : t("reader.bookmark"),

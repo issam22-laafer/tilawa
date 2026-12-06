@@ -20,21 +20,26 @@ English and French as well. It has:
 
 ### Design rules
 
-The look is that of a printed mushaf: paper and ink colours, lots of space, 1px rules instead of
-boxes, plain underlined links, and **one accent colour (green) used only for "now" or "active"**.
-Examples are the next prayer, the active tab, ayah numbers and the ayah being recited.
+The look is that of a printed mushaf: paper and ink colours, lots of space and plain underlined links.
+**Paper and ink stay dominant; each section owns one hue, used only for accents** (active tab, page
+icon, chips, badges, progress, links in that section). Full palette and contrast pairs:
+[`docs/UI-REFACTOR.md`](UI-REFACTOR.md#3-tokens).
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | `#F6F2EA` | `#141412` | page background |
-| `--ink` | `#1E1C18` | `#ECE6D9` | text, Quran text |
-| `--muted` | `#6E675D` | `#A49D8F` | secondary text |
-| `--faint` | `#8A8377` | `#8F897D` | placeholders, inactive tabs |
-| `--rule` | `#E2DACB` | `#2B2925` | 1px dividers |
-| `--underline` | `#CFC6B4` | `#4D483F` | link underline |
-| `--accent` | `#2B5D4A` | `#86BFA2` | now / active only |
-| `--error` | `#9C3D2E` | `#E08A7A` | errors only |
+| Section | Hue | Covers |
+|---|---|---|
+| Quran (+ Listen, primary buttons) | green `--quran` | reader, index, juz, search, reciters |
+| Hadith | lapis `--hadith` | books, sections, the Prophet's quoted words |
+| Prayer | teal `--prayer` | times, next prayer, calendar, qibla |
+| Adhkar | plum `--adhkar` | adhkar, tasbih, memorization mode |
+| Library | terracotta `--library` | saved (bookmark markers), notes, history, review, khatma |
+| Recitation | gold `--recite*` | **only** what is being recited now (playing ayah, mini-player progress, active reciter) and the ayah-number ornaments |
 
+- **How a page gets its hue:** `data-section="…"` on a container re-points `--accent`, `--accent-tint`
+  and `--on-tint` (`<main>` takes it from the URL; tabs, header links, Home cards, More and Settings
+  groups set their own). Use `text-accent` / `bg-accent-tint` and the hue follows. Primary buttons use
+  `--primary` (always green). Never write a colour in a component: `npm run lint` fails on raw hex.
+- **States on an ayah:** playing = gold wash + gold bar on the inline-start edge; bookmarked = a small
+  terracotta marker; menu open / deep link = `--surface-2`. They never share a colour.
 - **Fonts:**
   - Amiri for headings and surah names
   - Amiri Quran for the Quran text
@@ -43,7 +48,8 @@ Examples are the next prayer, the active tab, ayah numbers and the ayah being re
 
   All fonts are self-hosted.
 - **Where the rules live:** the tokens are CSS variables in [`src/styles/index.css`](../src/styles/index.css),
-  mapped into Tailwind (`bg-bg`, `text-ink`, `text-accent`…).
+  mapped into Tailwind (`bg-bg`, `text-ink`, `text-accent`, `bg-recite-wash`…). The status bar, the
+  manifest and the icon generator read them from the same file (`scripts/tokens.mjs`).
 - **Icons:** used only where words don't fit, at stroke 1.6, never inside a container.
 - **Motion:** colour and opacity transitions of 250ms or less.
 
@@ -161,10 +167,23 @@ Every route except Home is lazy-loaded. The shared layout in `app/Layout.tsx` pr
   - Quran font and size
   - translations (0–2)
   - word-by-word
-  - hide text (for memorisation)
+  - a row that opens memorization mode
   - follow the recitation
   - auto-scroll
   - digits
+- **Memorization mode (وضع الحفظ والمراجعة)** — `features/quran/reader/MemoSheet.tsx`, `memo.tsx`.
+  Entry points: the eye-off button in the reader toolbar / phone app bar (one tap), "اختبر حفظك من
+  هنا" in the ayah menu, the الحفظ tile on Home and row on More (`/continue?memo=1`), and a switch in
+  the player sheet. One panel holds:
+  - hide style: all · first word · first letters · blur (tap an ayah to reveal it; press and hold or
+    the word button reveals word by word)
+  - hide while reciting (tasmee'): the recited ayah stays hidden and is revealed once recited
+  - repeat ayah / range with a pause between repeats (`features/player/RepeatControls.tsx`, shared
+    with the player sheet)
+  - self-check "أتقنتها / تحتاج مراجعة" under each revealed ayah, saved per ayah; "needs review" ayahs
+    are listed in Library → للمراجعة
+  The state shows as a plum "وضع الحفظ ×" chip with a one-tap exit. Settings persist (`useSettings`:
+  `hideText`, `memoStyle`, `memoHideWhileReciting`, `memoSelfCheck`).
 - **Keyboard:**
   - ←/→ for previous/next surah
   - J/K for next/previous ayah

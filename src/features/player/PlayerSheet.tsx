@@ -31,13 +31,13 @@ import {
   prevAyah,
   prevSurah,
   seek,
-  setRepeat,
   setSleep,
   setSpeed,
   setVolume,
   toggle,
 } from "./engine";
 import { reciterName } from "./reciters";
+import { RepeatControls } from "./RepeatControls";
 
 function useClock() {
   const { s } = useNumber();
@@ -54,6 +54,7 @@ export function PlayerSheet() {
   const clock = useClock();
   const p = usePlayer();
   const autoFollow = useSettings((s) => s.autoFollow);
+  const memoOn = useSettings((s) => s.hideText);
   const setSettings = useSettings((s) => s.set);
   const { data: chapters } = useChapters();
   const [now, setNow] = useState(Date.now());
@@ -71,8 +72,6 @@ export function PlayerSheet() {
   if (!p.surah) return null;
   const count = ch?.verses_count ?? 1;
   const sleepLeft = p.sleep.mode === "time" && p.sleep.until ? Math.max(0, Math.ceil((p.sleep.until - now) / 60000)) : 0;
-  const numberInput =
-    "h-9 w-16 rounded-[8px] border border-line bg-transparent text-center tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
   const playing = p.status === "playing";
   const surahName = ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : "";
   const row = "flex flex-col gap-2 border-b border-rule py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
@@ -160,76 +159,7 @@ export function PlayerSheet() {
           />
         </div>
 
-        {timed && (
-          <div className="border-b border-rule py-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-              <span className={rowLabel}>{t("player.repeat")}</span>
-              <SegmentedControl
-                size="sm"
-                stretch
-                label={t("player.repeat")}
-                value={p.repeat.mode}
-                onChange={(mode) =>
-                  setRepeat({
-                    ...p.repeat,
-                    mode,
-                    from: mode === "range" ? (p.ayah ?? 1) : p.repeat.from,
-                    to: mode === "range" ? Math.min(count, (p.ayah ?? 1) + 4) : p.repeat.to,
-                  })
-                }
-                options={[
-                  { value: "off", label: t("player.repeatOff") },
-                  { value: "ayah", label: t("player.repeatAyah") },
-                  { value: "range", label: t("player.repeatRange") },
-                ]}
-              />
-            </div>
-            {p.repeat.mode !== "off" && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-[14px] sm:justify-end">
-                {p.repeat.mode === "range" && (
-                  <>
-                    <label className="flex items-center gap-2">
-                      {t("player.from")}
-                      <input
-                        type="number"
-                        min={1}
-                        max={count}
-                        value={p.repeat.from}
-                        className={numberInput}
-                        onChange={(e) => {
-                          const from = Math.max(1, Math.min(count, Number(e.target.value) || 1));
-                          setRepeat({ ...p.repeat, from, to: Math.max(from, p.repeat.to) });
-                        }}
-                      />
-                    </label>
-                    <label className="flex items-center gap-2">
-                      {t("player.to")}
-                      <input
-                        type="number"
-                        min={p.repeat.from}
-                        max={count}
-                        value={p.repeat.to}
-                        className={numberInput}
-                        onChange={(e) => setRepeat({ ...p.repeat, to: Math.max(p.repeat.from, Math.min(count, Number(e.target.value) || 1)) })}
-                      />
-                    </label>
-                  </>
-                )}
-                <label className="flex items-center gap-2">
-                  {t("player.times")}
-                  <input
-                    type="number"
-                    min={2}
-                    max={50}
-                    value={p.repeat.times}
-                    className={numberInput}
-                    onChange={(e) => setRepeat({ ...p.repeat, times: Math.max(2, Math.min(50, Number(e.target.value) || 2)) })}
-                  />
-                </label>
-              </div>
-            )}
-          </div>
-        )}
+        {timed && <RepeatControls count={count} />}
 
         <div className="border-b border-rule py-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
@@ -260,6 +190,9 @@ export function PlayerSheet() {
         </div>
         <div className="border-b border-rule">
           <Switch checked={autoFollow} onChange={(v) => setSettings({ autoFollow: v })} label={t("reader.autoFollow")} />
+        </div>
+        <div className="border-b border-rule">
+          <Switch checked={memoOn} onChange={(v) => setSettings({ hideText: v })} label={t("memo.on")} hint={t("memo.hideWhileRecitingHint")} />
         </div>
       </div>
 

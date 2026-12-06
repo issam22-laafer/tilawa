@@ -4,11 +4,15 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
 import app from "./src/config/app.json";
+import { readTokens } from "./scripts/tokens.mjs";
 import ar from "./src/lib/i18n/ar.json";
 
 const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.";
 
-/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ in index.html and emits sitemap + robots. */
+// Status bar / manifest colours come from the tokens file, so the CSS stays the only source.
+const tokens = readTokens();
+
+/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ / __BG_LIGHT__ / __BG_DARK__ in index.html and emits sitemap + robots. */
 function brand(siteUrl) {
   const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
     "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about",
@@ -17,7 +21,12 @@ function brand(siteUrl) {
   return {
     name: "brand",
     transformIndexHtml: (html) =>
-      html.replaceAll("__APP_NAME_AR__", app.nameAr).replaceAll("__APP_NAME_LATIN__", app.nameLatin).replaceAll("__SITE_URL__", siteUrl),
+      html
+        .replaceAll("__APP_NAME_AR__", app.nameAr)
+        .replaceAll("__APP_NAME_LATIN__", app.nameLatin)
+        .replaceAll("__SITE_URL__", siteUrl)
+        .replaceAll("__BG_LIGHT__", tokens.light.bg)
+        .replaceAll("__BG_DARK__", tokens.dark.bg),
     generateBundle() {
       const urls = [
         ...pages.map((p) => `  <url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : "0.8"}</priority></url>`),
@@ -74,8 +83,8 @@ export default defineConfig(({ mode }) => {
           start_url: "/",
           scope: "/",
           display: "standalone",
-          background_color: "#F6F2EA",
-          theme_color: "#F6F2EA",
+          background_color: tokens.light.bg,
+          theme_color: tokens.light.bg,
           categories: ["books", "education", "lifestyle"],
           icons: [
             { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

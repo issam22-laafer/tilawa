@@ -31,6 +31,9 @@ interface LibraryState {
   collections: string[];
   notes: Record<string, Note>;
   favoriteReciters: string[];
+  /** Memorization self-check per ayah ("2:255"): mastered, or needs review (the "للمراجعة" list). */
+  review: Record<string, { state: "ok" | "review"; at: number }>;
+  setReview: (key: string, state: "ok" | "review" | null) => void;
   setLastRead: (r: Omit<LastRead, "at">) => void;
   toggleBookmark: (key: string) => void;
   setBookmarkCollection: (key: string, collection: string) => void;
@@ -51,6 +54,14 @@ export const useLibrary = create<LibraryState>()(
       collections: [DEFAULT_COLLECTION],
       notes: {},
       favoriteReciters: [],
+      review: {},
+      setReview: (key, state) =>
+        set((s) => {
+          const review = { ...s.review };
+          if (state) review[key] = { state, at: Date.now() };
+          else delete review[key];
+          return { review };
+        }),
       setLastRead: (r) =>
         set((s) => {
           const entry = { ...r, at: Date.now() };

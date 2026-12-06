@@ -13,15 +13,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { readTokens } from "./tokens.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const app = JSON.parse(readFileSync(join(ROOT, "src/config/app.json"), "utf8"));
 const NM = join(ROOT, "node_modules/@fontsource");
 const OUT = join(ROOT, "public");
-const PAPER = "#F6F2EA";
-const INK = "#1E1C18";
-const ACCENT = "#2B5D4A";
-const MUTED = "#6E675D";
+const { light } = readTokens();
+const PAPER = light.bg;
+const INK = light.ink;
+const ACCENT = light.quran;
+const MUTED = light.muted;
 
 const css = `
 @font-face{font-family:Amiri;font-weight:700;src:url(file://${NM}/amiri/files/amiri-arabic-700-normal.woff2)}

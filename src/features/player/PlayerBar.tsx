@@ -30,8 +30,8 @@ export function PlayerBar() {
   return (
     <div className="border-t border-rule bg-surface" role="region" aria-label={t("player.label")}>
       {/* The top rule doubles as the progress line. */}
-      <div className="-mt-px h-[2px] w-full bg-line/40">
-        <div className="h-[2px] bg-accent" style={{ width: `${pct}%`, marginInlineStart: 0 }} />
+      <div className="-mt-px h-[3px] w-full bg-line/40">
+        <div className="h-[3px] bg-recite" style={{ width: `${pct}%`, marginInlineStart: 0 }} />
       </div>
       <div className="container-page flex h-16 items-center gap-3">
         <button
@@ -42,7 +42,7 @@ export function PlayerBar() {
         >
           <span className="block truncate font-display text-[18px] font-bold leading-tight">
             {name}
-            {ayah ? <span className="text-accent"> · {n(ayah)}</span> : null}
+            {ayah ? <span className="text-recite-text"> · {n(ayah)}</span> : null}
           </span>
           <span className="block truncate text-[13px] text-muted">{reciterName(getReciter(reciterId), lang)}</span>
         </button>
