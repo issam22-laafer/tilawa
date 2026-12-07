@@ -42,7 +42,7 @@ function SearchPill() {
       onClick={() => openPalette()}
       aria-label={t("nav.search")}
       aria-keyshortcuts="Control+K Meta+K"
-      className="flex h-9 w-44 items-center gap-2 rounded-[8px] border border-line px-3 text-[14px] text-muted transition-colors hover:bg-ink/[.06] hover:text-ink xl:w-60"
+      className="flex h-10 w-44 items-center gap-2 rounded-[12px] border border-rule bg-surface px-3 text-[14px] text-muted transition-colors hover:border-line hover:text-ink xl:w-60"
     >
       <Search size={16} strokeWidth={1.6} aria-hidden="true" />
       <span className="flex-1 text-start">{t("nav.search")}</span>
@@ -60,11 +60,10 @@ function MoreMenu({ active }: { active: boolean }) {
   return (
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger
-        className={`relative flex h-14 items-center gap-1 whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
+        className={`flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-2.5 lg:px-3 ${active ? "bg-surface-2 font-semibold text-ink" : "text-muted hover:bg-ink/[.05] hover:text-ink"}`}
       >
         {t("nav.more")}
         <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
-        {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="start" sideOffset={4} collisionPadding={12} className={MENU}>
@@ -173,10 +172,9 @@ export function Header() {
                 to={s.to}
                 data-section={s.key}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-14 items-center whitespace-nowrap px-1.5 lg:px-2 ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
+                className={`flex h-9 items-center whitespace-nowrap rounded-full px-2.5 lg:px-3 ${active ? "bg-accent-tint font-semibold text-on-tint" : "text-muted hover:bg-ink/[.05] hover:text-ink"}`}
               >
                 {fit === 0 ? t(s.label) : t(s.short)}
-                {active && <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-accent" aria-hidden="true" />}
               </Link>
             );
           })}

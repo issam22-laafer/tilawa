@@ -74,6 +74,12 @@ export default function ReciterPage() {
       <BackLink to="/listen" label={t("nav.listen")} />
       <PageHeader
         title={name}
+        subtitle={
+          <>
+            {rec.moshaf.length === 1 && <span className="block">{m.moshafName}</span>}
+            <span className="block text-[13px]">{t("listen.available", { count: m.surahs.length, n: n(m.surahs.length) })}</span>
+          </>
+        }
         actions={
           <IconButton
             label={fav ? t("player.unfavorite") : t("player.favorite")}
@@ -88,7 +94,7 @@ export default function ReciterPage() {
           </IconButton>
         }
       />
-      {rec.moshaf.length > 1 ? (
+      {rec.moshaf.length > 1 && (
         <TextToggle<number>
           className="mt-3 text-[14px]"
           label={t("listen.moshaf")}
@@ -96,10 +102,7 @@ export default function ReciterPage() {
           onChange={setMoshafIdx}
           options={rec.moshaf.map((x, i) => ({ value: i, label: x.moshafName }))}
         />
-      ) : (
-        <p className="mt-1 text-[14px] text-muted">{m.moshafName}</p>
       )}
-      <p className="mt-2 text-[13px] text-muted">{t("listen.available", { count: m.surahs.length, n: n(m.surahs.length) })}</p>
 
       <ul className="mt-8 grid gap-x-12 [grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))]">
         {m.surahs.map((s) => {

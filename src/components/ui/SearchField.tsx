@@ -20,9 +20,9 @@ export function keepOpenWhileClearing(e: KeyboardEvent | globalThis.KeyboardEven
 }
 
 /**
- * The platform's one search input: underline only (ink → accent on focus), a 1.6-stroke search icon at
- * the start, and a quiet clear button at the end once there is text. Escape clears first; a second
- * Escape is left to the surrounding dialog. The browser's own clear/decoration UI is hidden in CSS.
+ * The platform's one search input: a filled, rounded field (the card surface, hairline, a focus ring in
+ * the section hue), a search icon at the start, and a quiet clear button at the end once there is text.
+ * Escape clears first; a second Escape is left to the surrounding dialog.
  */
 export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchField(
   { value, onValueChange, label, size = "md", placeholder, className = "", onKeyDown, ...rest },
@@ -44,7 +44,7 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
 
   return (
     <div
-      className={`flex items-center gap-3 border-b border-ink transition-colors focus-within:border-accent ${className}`}
+      className={`flex items-center gap-2.5 rounded-full border border-rule bg-surface px-4 transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_18%,transparent)] ${lg ? "h-12" : "h-11"} ${className}`}
       role="search"
     >
       <Search size={lg ? 20 : 18} strokeWidth={1.6} className="shrink-0 text-muted" aria-hidden="true" />
@@ -59,7 +59,7 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
-        className={`search-input min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-faint ${lg ? "py-3 text-[17px]" : "py-2.5 text-[16px]"}`}
+        className={`search-input h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-faint ${lg ? "text-[17px]" : "text-[16px]"}`}
         {...rest}
       />
       {value && (
@@ -71,7 +71,7 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
             onValueChange("");
             input.current?.focus();
           }}
-          className="-me-2 inline-flex h-9 w-9 shrink-0 items-center justify-center text-muted hover:text-ink"
+          className="-me-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-ink/[.06] hover:text-ink"
         >
           <X size={lg ? 18 : 16} strokeWidth={1.6} aria-hidden="true" />
         </button>

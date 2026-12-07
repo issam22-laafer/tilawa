@@ -244,7 +244,8 @@
     "sourceOnly": "Source",
     "resetDone": "Progress reset",
     "completeTitle": "You completed {{title}}",
-    "backToAll": "All adhkar"
+    "backToAll": "All adhkar",
+    "tasbihHint": "Tasbih counter"
   },
   "image": {
     "template": "Template",
@@ -417,7 +418,8 @@
     "scopeText": "In the Quran text",
     "ayahN": "Ayah {{n}}",
     "surahCount_one": "{{n}} surah",
-    "surahCount_other": "{{n}} surahs"
+    "surahCount_other": "{{n}} surahs",
+    "searchInText": "Search the Quran text for “{{q}}”"
   },
   "reader": {
     "metaDescription_one": "Surah {{name}}: {{n}} ayah, with tafsir and recitation",

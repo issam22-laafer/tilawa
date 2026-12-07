@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
-import { Switch, TextToggle } from "@/components/ui/Controls";
+import { Switch } from "@/components/ui/Controls";
+import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { localDay, useTasbih } from "@/features/adhkar/store";
@@ -92,20 +93,17 @@ export default function Tasbih() {
       <BackLink to="/adhkar" label={t("nav.adhkar")} />
       <PageHeader title={<>{t("tasbih.title")}</>} />
 
-      <TextToggle<string>
-        className="mt-6 text-[15px]"
-        label={t("tasbih.presets")}
-        value={s.preset}
-        onChange={(v) => s.set({ preset: v, count: 0 })}
-        options={[
-          ...PRESETS.map((p) => ({ value: p.id, label: `${p.ar} ${n(p.target)}` })),
-          { value: "custom", label: t("tasbih.custom") },
-        ]}
-      />
+      <ChipRow label={t("tasbih.presets")} className="mt-6">
+        {[...PRESETS.map((p) => ({ value: p.id, label: `${p.ar} · ${n(p.target)}` })), { value: "custom", label: t("tasbih.custom") }].map((o) => (
+          <Chip key={o.value} role="radio" selected={s.preset === o.value} onClick={() => s.set({ preset: o.value, count: 0 })}>
+            {o.label}
+          </Chip>
+        ))}
+      </ChipRow>
       {s.preset === "custom" && (
-        <div className="mt-4 flex flex-wrap gap-6">
+        <div className="mt-4 flex flex-wrap gap-3">
           <input
-            className="field max-w-[260px]"
+            className="input w-full max-w-[260px]"
             placeholder={t("tasbih.customLabel")}
             aria-label={t("tasbih.customLabel")}
             value={s.customLabel}
@@ -115,7 +113,7 @@ export default function Tasbih() {
             type="number"
             min={1}
             max={10000}
-            className="field w-28"
+            className="input w-28 text-center tabular-nums"
             aria-label={t("tasbih.target")}
             value={s.customTarget}
             onChange={(e) => s.set({ customTarget: Math.max(1, Number(e.target.value) || 1) })}
@@ -124,7 +122,7 @@ export default function Tasbih() {
       )}
 
       {inSet && (
-        <div className="mt-4 max-w-[420px] border-y border-rule">
+        <div className="card mt-4 max-w-[480px] px-4">
           <Switch checked={s.autoAdvance} onChange={(v) => s.set({ autoAdvance: v })} label={t("tasbih.autoAdvance")} hint={t("tasbih.autoAdvanceHint", { n: n(33) })} />
         </div>
       )}
@@ -133,7 +131,7 @@ export default function Tasbih() {
         type="button"
         data-tap
         onClick={tap}
-        className="mt-6 flex min-h-[60vh] w-full select-none flex-col items-center justify-center rounded-[12px] border-2 border-line transition-colors active:bg-ink/[.04]"
+        className="card mt-4 flex min-h-[56vh] w-full select-none flex-col items-center justify-center transition-colors active:bg-ink/[.03]"
         aria-label={t("tasbih.tap", { label, n: n(s.count) })}
         style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
       >
@@ -141,17 +139,17 @@ export default function Tasbih() {
         {/* Ring fills with accent toward the target; full accent once reached. */}
         <span className={`relative mt-4 flex h-[min(62vw,280px)] w-[min(62vw,280px)] flex-col items-center justify-center rounded-full ${reached ? "tint" : ""}`}>
           <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
-            <circle cx="50" cy="50" r="47" fill="none" stroke="var(--line)" strokeWidth="1.2" />
+            <circle cx="50" cy="50" r="46" fill="none" stroke="var(--accent-tint)" strokeWidth="4" />
             <circle
               cx="50"
               cy="50"
-              r="47"
+              r="46"
               fill="none"
               stroke="var(--accent)"
-              strokeWidth="2.4"
+              strokeWidth="4"
               strokeLinecap="round"
-              strokeDasharray={2 * Math.PI * 47}
-              strokeDashoffset={2 * Math.PI * 47 * (1 - Math.min(1, s.count / Math.max(1, target)))}
+              strokeDasharray={2 * Math.PI * 46}
+              strokeDashoffset={2 * Math.PI * 46 * (1 - Math.min(1, s.count / Math.max(1, target)))}
               className="transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
             />
           </svg>
@@ -164,8 +162,8 @@ export default function Tasbih() {
         </span>
         <span className="mt-6 hidden text-[13px] text-muted pointer-fine:block">{t("tasbih.keysHint")}</span>
       </button>
-      <div className="mt-4">
-        <Button variant="danger" size="sm" icon={<RotateCcw size={16} strokeWidth={1.6} />} disabled={!s.count} onClick={resetWithUndo}>
+      <div className="mt-3 flex justify-center">
+        <Button variant="ghost" size="sm" className="text-muted" icon={<RotateCcw size={16} strokeWidth={1.6} />} disabled={!s.count} onClick={resetWithUndo}>
           {t("tasbih.reset")}
         </Button>
       </div>

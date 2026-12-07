@@ -71,7 +71,7 @@ export default function Listen() {
         const cls = "press mt-6 flex w-full max-w-[560px] items-center gap-4 card p-4 text-start hover:bg-ink/[.03]";
         const body = (
           <>
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 font-display text-[20px] font-bold text-accent" aria-hidden="true">
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-tint font-display text-[20px] font-bold text-accent" aria-hidden="true">
               {reciterName(current, lang).replace(/^(ال|الشيخ\s)/, "").trim()[0]}
             </span>
             <span className="min-w-0 flex-1">

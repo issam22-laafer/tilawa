@@ -30,7 +30,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; 
     onOpenChange(false);
     navigate(to);
   };
-  const input = "h-10 w-full rounded-[8px] border border-line bg-transparent px-3 text-[16px] tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
+  const input = "input w-full text-[16px] tabular-nums";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} variant="center" title={t("jump.title")}>

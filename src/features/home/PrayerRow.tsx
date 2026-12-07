@@ -8,6 +8,7 @@ import { useUi } from "@/components/ui/uiStore";
 import { useNumber } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
 import { LocateFixed, MapPin } from "lucide-react";
+import { IconBadge } from "@/components/ui/IconBadge";
 import { Countdown } from "@/features/prayer/Countdown";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
 import { useSettings } from "@/features/settings/store";
@@ -28,8 +29,11 @@ export function LocationPrompt() {
           ? t("prayer.geoUnsupported")
           : null;
   return (
-    <div className="mt-5 border-y border-rule py-6 text-[16px]">
-      <p className="text-muted">{t("prayer.noLocation")}</p>
+    <div className="card mt-5 max-w-[560px] p-5 text-[16px]">
+      <p className="flex items-center gap-3 text-muted">
+        <IconBadge icon={MapPin} />
+        {t("prayer.noLocation")}
+      </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className={buttonClass("primary", "sm")} onClick={geo.locate}>
           <LocateFixed size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -98,21 +102,21 @@ export function PrayerRow() {
 
       {place && !(q.isError && !q.data) && (
         <>
-          <Link to="/prayer-times" className="press mt-3 flex items-center gap-4 card p-4 hover:bg-ink/[.03]">
+          <Link to="/prayer-times" className="hero-surface press mt-3 flex items-center gap-4 rounded-[24px] p-5 sm:px-8 sm:py-7">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] text-muted">
                 {t("home.nextPrayer")} · {place.name}
               </span>
               {timings && next ? (
                 <span className="flex items-baseline gap-2">
-                  <span className="font-display text-[26px] font-bold leading-snug text-accent">{t(`prayer.${next.key.toLowerCase()}`)}</span>
+                  <span className="font-display text-[28px] font-bold leading-snug text-accent sm:text-[36px]">{t(`prayer.${next.key.toLowerCase()}`)}</span>
                   <span className="text-[18px] font-medium tabular-nums">{formatClock(timings[next.key], clock, digits, lang)}</span>
                 </span>
               ) : (
                 <span className="skeleton mt-1 block h-8 w-40" aria-hidden="true" />
               )}
             </span>
-            {timings && <Countdown timings={timings} tz={place.timezone} className="shrink-0 text-[20px] font-medium text-ink" />}
+            {timings && <Countdown timings={timings} tz={place.timezone} className="shrink-0 text-[20px] font-medium text-ink sm:text-[30px]" />}
           </Link>
           {/* Wide screens have room for the whole day under the card. */}
           <div className="max-md:hidden">

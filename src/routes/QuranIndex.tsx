@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowDownUp, BookOpen, ListOrdered, TextSearch } from "lucide-react";
+import { ArrowDownUp, BookOpen, TextSearch } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { Fwd } from "@/components/ui/Fwd";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -12,10 +12,10 @@ import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
 import { SavedRows } from "@/features/quran/SavedRows";
 import { useChapters, useJuzs } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
-import { TextSearchResults } from "@/features/quran/TextSearchResults";
 import { useNumber } from "@/lib/format";
 import { useDebounced } from "@/lib/useDebounced";
 import { PageHeader } from "@/components/ui/Page";
+import { IconBadge } from "@/components/ui/IconBadge";
 import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
@@ -33,7 +33,7 @@ export default function QuranIndex() {
   const { n, lang } = useNumber();
   const [q, setQ] = useState(params.get("q") ?? "");
   const dq = useDebounced(q, 350);
-  const [mode, setMode] = useState<"surah" | "text">(params.get("mode") === "text" ? "text" : "surah");
+  const textQuery = /[ء-ي]{3,}/.test(dq) && !/^\d+$/.test(dq.trim()) ? dq.trim() : "";
   // Filters live in the URL (?type=meccan|medinan, ?order=revelation) so they survive Back and can be shared.
   const place = ({ meccan: "makkah", medinan: "madinah" } as Record<string, "makkah" | "madinah" | undefined>)[params.get("type") ?? ""] ?? "all";
   const order = params.get("order") === "revelation" ? "revelation" : "mushaf";
@@ -54,17 +54,20 @@ export default function QuranIndex() {
     return (chapters.data ?? [])
       .filter((c) => place === "all" || c.revelation_place === place)
       .filter((c) => {
-        if (!nq || mode === "text") return true;
+        if (!nq) return true;
         if (/^\d+$/.test(latin)) return String(c.id) === latin;
         return normalizeArabic(c.name_arabic).includes(nq) || normalizeArabic(c.name_simple).includes(nq);
       })
       .sort((a, b) => (order === "mushaf" ? a.id - b.id : a.revelation_order - b.revelation_order));
-  }, [chapters.data, dq, place, order, mode]);
+  }, [chapters.data, dq, place, order]);
 
   const setTab = (v: string) => setParam("tab", v);
 
   const lastCh = lastRead ? chapters.data?.[lastRead.surah - 1] : undefined;
   const lastPct = lastRead && lastCh ? Math.min(100, Math.round(((progress[lastRead.surah] ?? lastRead.ayah) / lastCh.verses_count) * 100)) : 0;
+
+  // Old links (?mode=text&q=…) open the search page, which now owns the Quran text search.
+  if (params.get("mode") === "text") return <Navigate to={`/search?q=${encodeURIComponent(params.get("q") ?? "")}`} replace />;
 
   return (
     <section className="page">
@@ -76,11 +79,9 @@ export default function QuranIndex() {
       {lastRead && lastCh && (
         <Link
           to={`/surah/${lastRead.surah}/${lastRead.ayah}`}
-          className="press mt-6 flex max-w-[560px] items-center gap-4 card p-4 hover:bg-ink/[.03]"
+          className="hero-surface press mt-4 flex max-w-[560px] items-center gap-4 rounded-[24px] p-4"
         >
-          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-            <BookOpen size={22} strokeWidth={1.75} aria-hidden="true" />
-          </span>
+          <IconBadge icon={BookOpen} size="lg" />
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] text-muted">{t("home.continueLabel")}</span>
             <span className="block truncate font-display text-[19px] font-bold leading-snug">
@@ -99,38 +100,19 @@ export default function QuranIndex() {
         </Link>
       )}
 
-      {/* Search, with its scope as two chips right under the field. */}
-      <div className="mt-8 max-w-[560px]">
-        <SearchField size="lg" value={q} onValueChange={setQ} label={mode === "text" ? t("quran.searchText") : t("quran.searchSurah")} />
-        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("quran.searchMode")}>
-          {(
-            [
-              ["surah", t("quran.scopeSurahs"), ListOrdered],
-              ["text", t("quran.scopeText"), TextSearch],
-            ] as const
-          ).map(([v, label, Icon]) => (
-            <Chip
-              key={v}
-              selected={mode === v}
-              role="radio"
-              onClick={() => {
-                setMode(v);
-                if (v === "text") setTab("surahs");
-              }}
-            >
-              <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-              {label}
-            </Chip>
-          ))}
-        </div>
+      {/* One field: it filters the surahs; a word also offers a search in the Quran text (/search). */}
+      <div className="mt-6 max-w-[560px]">
+        <SearchField size="lg" value={q} onValueChange={setQ} label={t("quran.searchSurah")} />
+        {textQuery && (
+          <Link to={`/search?q=${encodeURIComponent(textQuery)}`} className="press mt-2 flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-[15px] text-accent hover:bg-accent-tint">
+            <TextSearch size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">{t("quran.searchInText", { q: textQuery })}</span>
+            <Fwd />
+          </Link>
+        )}
       </div>
 
-      {mode === "text" ? (
-        <div className="mt-10">
-          <TextSearchResults q={dq} />
-        </div>
-      ) : (
-        <Tabs.Root value={tab} onValueChange={setTab} className="mt-10">
+        <Tabs.Root value={tab} onValueChange={setTab} className="mt-8">
           {/* Sticky under the app bar: section switch, then the filters for that section. */}
           <div className="sticky-bar pb-3">
             <Tabs.List className={TAB_LIST} aria-label={t("nav.quran")}>
@@ -197,7 +179,6 @@ export default function QuranIndex() {
             <SavedRows />
           </Tabs.Content>
         </Tabs.Root>
-      )}
     </section>
   );
 }

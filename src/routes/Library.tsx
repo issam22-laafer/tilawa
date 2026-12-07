@@ -15,8 +15,10 @@ import { useChapters } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { buttonClass } from "@/components/ui/Button";
-import { Bookmark, Headphones, History as HistoryIcon, NotebookPen, Plus, RotateCcw } from "lucide-react";
-import { EmptyState, PageHeader, SectionHeader } from "@/components/ui/Page";
+import { Bookmark, EyeOff, Headphones, History as HistoryIcon, NotebookPen, Plus, RotateCcw } from "lucide-react";
+import { EmptyState, PageHeader } from "@/components/ui/Page";
+import { IconBadge } from "@/components/ui/IconBadge";
+import { Fwd } from "@/components/ui/Fwd";
 
 function useSurahName() {
   const { lang } = useNumber();
@@ -39,6 +41,8 @@ function Bookmarks() {
 
   return (
     <div className="py-4">
+      {/* Collections only matter once something is saved; the empty state stays uncluttered. */}
+      {lib.bookmarks.length > 0 && (
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <TextToggle<string>
           className="text-[14px]"
@@ -56,7 +60,7 @@ function Bookmarks() {
           }}
         >
           <input
-            className="field w-40 py-2 text-[14px]"
+            className="input h-9 w-40 text-[14px]"
             placeholder={t("library.newCollection")}
             aria-label={t("library.newCollection")}
             value={newName}
@@ -68,6 +72,7 @@ function Bookmarks() {
           </button>
         </form>
       </div>
+      )}
       {list.length === 0 ? (
         <EmptyState icon={Bookmark} title={t("index.savedEmpty")} text={t("index.savedEmptyHint")} action={{ to: "/surah/1", label: t("library.openMushaf") }} />
       ) : (
@@ -274,10 +279,15 @@ export default function Library() {
         </Tabs.Content>
         <Tabs.Content value="khatma" className="outline-none">
           <KhatmaPlanner />
-          <div className="mt-12 max-w-[640px]">
-            <SectionHeader title={t("library.hifz")} />
-            <p className="mt-2 leading-[1.8] text-muted">{t("library.hifzBody")}</p>
-          </div>
+          {/* Memorization has its own mode now: one card that opens it where you left off. */}
+          <Link to="/continue?memo=1" data-section="adhkar" className="card press group mt-12 flex max-w-[640px] items-center gap-4 p-4 hover:bg-ink/[.03]">
+            <IconBadge icon={EyeOff} />
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[19px] font-bold group-hover:text-accent">{t("memo.title")}</span>
+              <span className="block text-[14px] text-muted">{t("memo.onHint")}</span>
+            </span>
+            <Fwd />
+          </Link>
         </Tabs.Content>
       </Tabs.Root>
     </section>

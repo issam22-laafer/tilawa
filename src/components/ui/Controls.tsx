@@ -50,7 +50,7 @@ export function SegmentedControl<T extends string | number>({
         role="radiogroup"
         aria-label={label}
         onKeyDown={onKey}
-        className={`min-w-max rounded-[8px] border border-line p-0.5 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
+        className={`min-w-max rounded-full bg-surface-2 p-1 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
       >
         {options.map((o) => {
           const active = o.value === value;
@@ -63,9 +63,9 @@ export function SegmentedControl<T extends string | number>({
               disabled={o.disabled}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(o.value)}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-[6px] px-3 transition-colors ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-3.5 transition-colors ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
                 size === "sm" ? "h-7 text-[13px]" : "h-8 text-[14px]"
-              } pointer-coarse:h-10 ${active ? "tint font-semibold" : "text-muted hover:bg-ink/[.06] hover:text-ink"}`}
+              } pointer-coarse:h-10 ${active ? "bg-surface font-semibold text-accent shadow-[0_1px_3px_rgb(0_0_0/0.14)]" : "text-muted hover:text-ink"}`}
             >
               {o.label}
             </button>

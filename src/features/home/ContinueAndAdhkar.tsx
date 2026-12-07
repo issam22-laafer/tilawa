@@ -9,7 +9,8 @@ import { useNumber } from "@/lib/format";
 import { useNow } from "@/lib/useDebounced";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 
-const CARD = "press flex min-w-0 flex-col card p-4 hover:bg-ink/[.03]";
+// Glazed tiles in their section hue (green for reading, plum for adhkar).
+const CARD = "hero-surface press flex min-h-[148px] min-w-0 flex-col rounded-[24px] p-4";
 
 export function ContinueAndAdhkar() {
   const { t } = useTranslation();

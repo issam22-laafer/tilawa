@@ -45,32 +45,6 @@ function usePageTitle() {
   return title;
 }
 
-/**
- * The bar shows the screen's title, so the page's own first h1 is kept for screen readers only
- * (marked data-in-bar; see .is-mobile h1[data-in-bar] in index.css). The reader keeps its heading.
- */
-function useTitleInBar(pathname: string, enabled: boolean) {
-  useEffect(() => {
-    if (!enabled) return;
-    let marked: Element | null = null;
-    const mark = () => {
-      const h1 = document.querySelector("#main h1");
-      if (h1 === marked) return;
-      marked?.removeAttribute("data-in-bar");
-      h1?.setAttribute("data-in-bar", "");
-      marked = h1;
-    };
-    mark();
-    const mo = new MutationObserver(mark);
-    const main = document.getElementById("main");
-    if (main) mo.observe(main, { childList: true, subtree: true });
-    return () => {
-      mo.disconnect();
-      marked?.removeAttribute("data-in-bar");
-    };
-  }, [pathname, enabled]);
-}
-
 const iconBtn = "press inline-flex h-11 w-11 items-center justify-center rounded-full";
 
 /**
@@ -88,14 +62,19 @@ function AppBar() {
   const root = isTabRoot(pathname);
   const reader = isReaderPath(pathname);
   const pageTitle = usePageTitle();
-  useTitleInBar(pathname, !reader);
   const [scrolled, setScrolled] = useState(false);
+  // Large titles: the page's own tile shows its title; the bar's small title fades in once it scrolls away.
+  const [past, setPast] = useState(false);
+  const showTitle = pathname === "/" || reader || past;
   const ref = useRef<HTMLElement>(null);
   const tab = tabOf(pathname);
   const title = pathname === "/" ? t("site.name") : root && tab ? t(tab.label) : pageTitle;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(scrollY > 8);
+    const onScroll = () => {
+      setScrolled(scrollY > 8);
+      setPast(scrollY > 96);
+    };
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     return () => removeEventListener("scroll", onScroll);
@@ -135,7 +114,7 @@ function AppBar() {
         {/* Centred, with room for the widest side (two end buttons on Home, one elsewhere). The reader has
             three actions, so its title sits next to the back button instead, as in native apps. */}
         <p
-          className={`pointer-events-none leading-tight ${
+          className={`pointer-events-none leading-tight transition-[opacity,transform] duration-200 ${showTitle ? "opacity-100" : "translate-y-1 opacity-0"} ${
             reader ? "min-w-0 flex-1 ps-1 text-start" : `absolute text-center ${pathname === "/" ? "inset-x-[104px]" : "inset-x-[60px]"}`
           }`}
           aria-hidden="true"
@@ -187,8 +166,13 @@ function TabBar({ hidden }: { hidden: boolean }) {
   const blocked = adhanOn && typeof Notification !== "undefined" && Notification.permission === "denied";
 
   return (
-    <nav aria-label={t("nav.sections")} className={`chrome border-t border-rule bg-surface transition-transform duration-200 ${hidden ? "pointer-events-none translate-y-full" : ""}`} aria-hidden={hidden}>
-      <ul className="grid h-14" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
+    // A floating capsule: the active tab gets a pill in its own section hue behind the icon.
+    <nav
+      aria-label={t("nav.sections")}
+      className="chrome mx-3 rounded-[28px] border border-rule bg-surface/95 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] backdrop-blur-md"
+      aria-hidden={hidden}
+    >
+      <ul className="grid h-[62px] px-1" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
         {TABS.map((tab) => {
           const active = tab.key === current?.key;
           // Another tab: back to its last screen, unless that is the screen already open (e.g. Settings
@@ -211,11 +195,10 @@ function TabBar({ hidden }: { hidden: boolean }) {
                 }}
                 aria-current={active ? "page" : undefined}
                 tabIndex={hidden ? -1 : undefined}
-                className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? "text-ink" : "text-muted"}`}
+                className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-semibold text-ink" : "font-medium text-muted"}`}
               >
-                {active && <span className="absolute top-0 left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-b-full bg-accent" aria-hidden="true" />}
-                <span className="relative">
-                  <tab.icon size={22} strokeWidth={active ? 2.1 : 1.75} className={active ? "text-accent" : ""} aria-hidden="true" />
+                <span className={`relative inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200 ${active ? "bg-accent-tint" : ""}`}>
+                  <tab.icon size={21} strokeWidth={active ? 2.1 : 1.75} className={active ? "text-accent" : ""} aria-hidden="true" />
                   {tab.key === "prayer" && blocked && <span className="absolute -end-1 -top-0.5 h-2 w-2 rounded-full bg-warn" aria-hidden="true" />}
                 </span>
                 <span className="max-w-full truncate px-0.5">{t(tab.label)}</span>
@@ -233,17 +216,24 @@ function Dock({ tabsHidden }: { tabsHidden: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current!;
-    const apply = () => document.documentElement.style.setProperty("--dock-h", `${el.offsetHeight - (tabsHidden ? 56 : 0)}px`);
+    const apply = () => document.documentElement.style.setProperty("--dock-h", tabsHidden ? "0px" : `${el.offsetHeight}px`);
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(el);
     return () => ro.disconnect();
   }, [tabsHidden]);
   return (
-    <div ref={ref} className={`fixed inset-x-0 bottom-0 z-40 transition-transform duration-200 ${tabsHidden ? "translate-y-14" : ""}`}>
-      <PlayerBar />
+    // Floating: the mini-player card above the capsule tab bar, both inset from the edges and the safe area.
+    <div
+      ref={ref}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(8px,env(safe-area-inset-bottom))] transition-transform duration-200 [&>*]:pointer-events-auto ${
+        tabsHidden ? "translate-y-full" : ""
+      }`}
+    >
+      <div className="mx-3 mb-2 overflow-hidden rounded-[22px] border border-rule shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] empty:hidden">
+        <PlayerBar />
+      </div>
       <TabBar hidden={tabsHidden} />
-      <div className="pb-safe bg-surface" />
     </div>
   );
 }

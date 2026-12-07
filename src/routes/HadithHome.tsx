@@ -8,6 +8,8 @@ import { bookAuthor, bookName } from "@/features/hadith/meta";
 import { useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
+import { IconBadge } from "@/components/ui/IconBadge";
+import { BookOpenText } from "lucide-react";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 export default function HadithHome() {
@@ -60,6 +62,7 @@ export default function HadithHome() {
           {(books.data ?? []).map((b) => (
             <li key={b.key} className="h-full">
               <Link to={`/hadith/${b.key}`} className="press group flex h-full flex-col card p-5 hover:bg-ink/[.03]">
+                <IconBadge icon={BookOpenText} size="sm" className="mb-3" />
                 <span className="line-clamp-2 font-display text-[21px] font-bold leading-snug group-hover:text-accent">{bookName(b, lang)}</span>
                 {bookAuthor(b, lang) && <span className="mt-1 text-[14px] text-muted">{bookAuthor(b, lang)}</span>}
                 <span className="truncate text-[13px] text-faint" dir={lang === "ar" ? "ltr" : undefined}>

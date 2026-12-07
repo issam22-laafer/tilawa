@@ -5,7 +5,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "link" | "danger
 export type ButtonSize = "sm" | "md" | "lg";
 
 const BASE =
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[8px] font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-[.98] disabled:pointer-events-none aria-disabled:pointer-events-none";
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-[.98] disabled:pointer-events-none aria-disabled:pointer-events-none";
 const SIZE: Record<ButtonSize, string> = {
   sm: "h-8 px-3 text-[14px]",
   md: "h-10 px-4 text-[15px]",

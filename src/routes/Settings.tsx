@@ -42,9 +42,9 @@ import { usePwa } from "@/features/pwa/pwa";
 import { LANGS } from "@/components/layout/Header";
 import { useDigitOptions } from "@/components/layout/QuickSettings";
 import { PageHeader } from "@/components/ui/Page";
+import { IconBadge } from "@/components/ui/IconBadge";
 import { buttonClass } from "@/components/ui/Button";
 
-const ICON_DOT = "my-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent";
 
 /**
  * A grouped-list row that holds a control (the house Row only holds text). `inline` puts the control
@@ -53,9 +53,7 @@ const ICON_DOT = "my-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-cente
 function ControlRow({ icon: Icon, title, hint, inline, children }: { icon: LucideIcon; title?: ReactNode; hint?: ReactNode; inline?: boolean; children: ReactNode }) {
   return (
     <li className="flex gap-3 ps-4">
-      <span className={ICON_DOT}>
-        <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-      </span>
+      <IconBadge icon={Icon} className="my-2" />
       <div className={`min-w-0 flex-1 pe-4 [li+li_&]:border-t [li+li_&]:border-rule ${title ? "py-3" : ""} ${inline ? "flex flex-wrap items-center justify-between gap-x-4 gap-y-2" : ""}`}>
         {title && (
           <div className="min-w-0">

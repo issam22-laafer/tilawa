@@ -24,18 +24,19 @@ function CounterRing({ count, total, done, onTap, label }: { count: number; tota
       onClick={onTap}
       aria-label={label}
       aria-pressed={done}
-      className={`relative inline-flex h-16 w-16 shrink-0 select-none items-center justify-center rounded-full tabular-nums transition-transform active:scale-95 ${done ? "bg-accent text-on-accent" : "text-ink hover:bg-ink/[.04]"}`}
+      className={`relative inline-flex h-16 w-16 shrink-0 select-none items-center justify-center rounded-full tabular-nums transition-transform active:scale-95 ${done ? "bg-accent-tint text-on-tint" : "bg-surface text-ink hover:bg-ink/[.04]"}`}
       style={{ touchAction: "manipulation" }}
     >
       <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="32" cy="32" r={r} fill="none" stroke={done ? "var(--accent)" : "var(--line)"} strokeWidth="2.5" />
+        {/* Same ring as the tasbih: a tint track, the section hue filling toward the count. */}
+        <circle cx="32" cy="32" r={r} fill="none" stroke="var(--accent-tint)" strokeWidth="3.5" />
         <circle
           cx="32"
           cy="32"
           r={r}
           fill="none"
           stroke="var(--accent)"
-          strokeWidth="2.5"
+          strokeWidth="3.5"
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - Math.min(1, count / total))}

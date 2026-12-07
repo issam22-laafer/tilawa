@@ -43,7 +43,7 @@ export function KhatmaPlanner() {
           {days === "custom" && (
             <input
               type="date"
-              className="field mt-4 max-w-[220px]"
+              className="input mt-4 w-full max-w-[220px]"
               min={addDays(localDay(), 1)}
               value={custom}
               onChange={(e) => setCustom(e.target.value)}

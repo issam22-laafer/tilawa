@@ -53,8 +53,8 @@ export function Hero() {
   }
 
   return (
-    <section className="mt-12 text-center sm:mt-16" aria-labelledby="hero-label">
-      <p id="hero-label" className="text-[14px] font-medium text-accent">
+    <section className="card mt-10 rounded-[28px] px-5 py-8 text-center sm:mt-12 sm:px-10 sm:py-12" aria-labelledby="hero-label">
+      <p id="hero-label" className="inline-flex rounded-full bg-accent-tint px-3 py-1 text-[13px] font-semibold text-on-tint">
         {t("hero.label")}
       </p>
 

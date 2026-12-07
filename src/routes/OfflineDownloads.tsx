@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { useQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { Check, Download } from "lucide-react";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { getJson } from "@/lib/api/http";
 import { useNumber } from "@/lib/format";
@@ -85,9 +86,9 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
           </>
         )}
         {!item && !active && (
-          <Button size="sm" disabled={!online} onClick={onDownload} title={online ? undefined : t("offline.needsInternet")}>
-            {t("listen.download")}
-          </Button>
+          <IconButton label={online ? t("listen.download") : t("offline.needsInternet")} disabled={!online} onClick={onDownload} className="text-accent">
+            <Download size={18} strokeWidth={1.75} />
+          </IconButton>
         )}
       </span>
     </li>

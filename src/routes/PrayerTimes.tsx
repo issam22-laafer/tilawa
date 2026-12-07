@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation as useRouterLocation } from "react-router-dom";
+import { useLocation as useRouterLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import { CalendarDays, ChevronDown, Compass, Download, Info, LocateFixed, MapPin } from "lucide-react";
-import { ICON } from "@/components/ui/IconButton";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { ICON, IconButton } from "@/components/ui/IconButton";
+import { IconBadge } from "@/components/ui/IconBadge";
+import { Chip, ChipRow } from "@/components/ui/Chip";
+import { Group, Row } from "@/components/mobile/Grouped";
+import { Button } from "@/components/ui/Button";
 import { useUi } from "@/components/ui/uiStore";
 import { useSettings } from "@/features/settings/store";
 import { useLocation } from "@/features/prayer/locationStore";
@@ -30,8 +33,9 @@ function EmptyLocation() {
   const msg =
     geo.status === "locating" ? t("prayer.locating") : geo.status === "denied" ? t("prayer.geoDenied") : geo.status === "unsupported" ? t("prayer.geoUnsupported") : null;
   return (
-    <div className="mt-10 max-w-[520px] border-y border-rule py-10">
-      <p className="text-[17px]">{t("prayer.noLocation")}</p>
+    <div className="card mt-6 max-w-[560px] p-6">
+      <IconBadge icon={MapPin} size="lg" />
+      <p className="mt-4 text-[17px]">{t("prayer.noLocation")}</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Button variant="primary" icon={<LocateFixed size={18} strokeWidth={1.6} />} loading={geo.status === "locating"} onClick={geo.locate}>
           {t("prayer.useMyLocation")}
@@ -85,32 +89,36 @@ export default function PrayerTimes() {
 
       {place && (
         <>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
-            <MapPin size={16} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
-            <span className="text-ink">{place.name}</span>
-            {place.country && <span className="text-muted">{place.country}</span>}
-            <button type="button" className={buttonClass("ghost", "sm")} onClick={() => setCityOpen(true)}>
-              <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-              {t("prayer.change")}
-            </button>
-            <button type="button" className={buttonClass("ghost", "sm")} onClick={geo.locate}>
-              <LocateFixed size={16} strokeWidth={1.75} aria-hidden="true" />
-              {t("prayer.useMyLocation")}
-            </button>
-            {geo.status === "locating" && <span className="text-[13px] text-muted">{t("prayer.locating")}</span>}
-            {geo.status === "denied" && <span className="text-[13px] text-warn">{t("prayer.geoDenied")}</span>}
+          {/* Where and when: one card, with its two actions. */}
+          <div className="card mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
+            <IconBadge icon={MapPin} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[16px] font-medium">
+                {place.name}
+                {place.country && <span className="font-normal text-muted"> · {place.country}</span>}
+              </p>
+              <p className="min-h-[1.5em] text-[13px] text-muted tabular-nums">{dates ? `${dates.greg} · ${dates.hijri}` : null}</p>
+            </div>
+            <div className="-me-2 flex items-center">
+              <Button variant="ghost" size="sm" icon={<Pencil size={16} strokeWidth={1.75} />} onClick={() => setCityOpen(true)}>
+                {t("prayer.change")}
+              </Button>
+              <IconButton label={t("prayer.useMyLocation")} onClick={geo.locate}>
+                <LocateFixed size={18} strokeWidth={1.75} />
+              </IconButton>
+            </div>
+            {geo.status === "locating" && <p className="w-full text-[13px] text-muted">{t("prayer.locating")}</p>}
+            {geo.status === "denied" && <p className="w-full text-[13px] text-warn">{t("prayer.geoDenied")}</p>}
           </div>
           {others.length > 0 && (
-            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
-              {t("prayer.recent")}:
+            <ChipRow label={t("prayer.recent")} className="mt-3">
               {others.map((r) => (
-                <button key={`${r.lat},${r.lng}`} type="button" className="press inline-flex h-8 items-center rounded-full border border-line px-3 text-[13px] text-ink hover:bg-ink/[.06]" onClick={() => setPlace({ ...r, source: "manual" })}>
+                <Chip key={`${r.lat},${r.lng}`} size="sm" selected={false} onClick={() => setPlace({ ...r, source: "manual" })}>
                   {r.name}
-                </button>
+                </Chip>
               ))}
-            </p>
+            </ChipRow>
           )}
-          <p className="mt-1 min-h-[1.7em] text-[14px] text-muted tabular-nums">{dates ? `${dates.greg} · ${dates.hijri}` : null}</p>
 
           {q.isError && !q.data && (
             <p className="mt-8 border-y border-rule py-6 text-error" role="alert">
@@ -121,56 +129,51 @@ export default function PrayerTimes() {
             </p>
           )}
 
-          <div className="mt-10">
-            <p className="text-[14px] text-muted">{t("prayer.next")}</p>
-            {next && q.data ? (
-              <>
-                <p className="mt-1 font-display text-[36px] font-bold leading-tight text-accent sm:text-[40px]" aria-live="polite">
+          {/* The next prayer, as on Home: name and time in the prayer hue, the live countdown beside it. */}
+          <div className="hero-surface mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-[24px] p-5">
+            <div>
+              <p className="text-[14px] text-muted">{t("prayer.next")}</p>
+              {next && q.data ? (
+                <p className="mt-1 font-display text-[34px] font-bold leading-tight text-accent sm:text-[40px]" aria-live="polite">
                   {t(`prayer.${next.key.toLowerCase()}`)}{" "}
-                  <span className="font-ui text-[28px] font-medium tabular-nums sm:text-[32px]">{fmt(q.data.timings[next.key])}</span>
+                  <span className="font-ui text-[26px] font-medium tabular-nums sm:text-[30px]">{fmt(q.data.timings[next.key])}</span>
                 </p>
-                <p className="mt-1 text-[16px] text-muted">
-                  {t("prayer.remaining")} <Countdown timings={q.data.timings} tz={place.timezone} className="text-[18px] text-ink" />
-                </p>
-              </>
-            ) : (
-              <div className="skeleton mt-1 h-[74px] w-56" />
+              ) : (
+                <div className="skeleton mt-1 h-[48px] w-48" />
+              )}
+            </div>
+            {next && q.data && (
+              <p className="text-[14px] text-muted">
+                {t("prayer.remaining")} <Countdown timings={q.data.timings} tz={place.timezone} className="text-[22px] font-medium text-ink" />
+              </p>
             )}
           </div>
 
           <PrayerCells timings={q.data?.timings} nowMin={nowMin} next={next} large bells />
 
-          <dl className="mt-6 grid grid-cols-3 gap-px border-y border-rule bg-rule">
+          <dl className="card mt-3 grid grid-cols-3 gap-px overflow-hidden bg-rule">
             {extras.map((k) => (
-              <div key={k} className="bg-bg px-3 py-3 sm:px-4">
+              <div key={k} className="bg-surface px-3 py-3 sm:px-4">
                 <dt className="text-[13px] text-muted">{t(`prayer.${k}`)}</dt>
                 <dd className="mt-1 text-[17px] text-muted tabular-nums">{fmt(extraValue[k])}</dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link to="/prayer-times/calendar" className={buttonClass("secondary", "sm")}>
-              <CalendarDays size={16} strokeWidth={1.6} aria-hidden="true" />
-              {t("prayer.monthly")}
-            </Link>
-            <Link to="/prayer-times/qibla" className={buttonClass("secondary", "sm")}>
-              <Compass size={16} strokeWidth={1.6} aria-hidden="true" />
-              {t("prayer.qibla")}
-            </Link>
-            {exportIcs && (
-              <Button size="sm" icon={<Download size={16} strokeWidth={1.6} />} onClick={() => exportIcs(0)}>
-                {t("prayer.exportIcsShort")}
-              </Button>
-            )}
-          </div>
+          <Group>
+            <Row icon={CalendarDays} title={t("prayer.monthly")} to="/prayer-times/calendar" />
+            <Row icon={Compass} title={t("prayer.qibla")} to="/prayer-times/qibla" />
+            {exportIcs && <Row icon={Download} title={t("prayer.exportIcsShort")} onClick={() => exportIcs(0)} chevron={false} />}
+          </Group>
 
           <section id="adhan" aria-labelledby="adhan-h" className="mt-12">
             <SectionHeader id="adhan-h" title={t("prayer.adhan")} />
-            <AdhanSettings perPrayer={false} />
+            <div className="card mt-3 px-5 [&>div>*:last-child]:border-b-0">
+              <AdhanSettings perPrayer={false} />
+            </div>
           </section>
 
-          <section id="calc" aria-labelledby="calc-h" className="mt-10 border-y border-rule">
+          <section id="calc" aria-labelledby="calc-h" className="card mt-6 px-5">
             <h2 id="calc-h" className="m-0">
               <button
                 type="button"

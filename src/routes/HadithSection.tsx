@@ -157,7 +157,7 @@ export default function HadithSection() {
             inputMode="decimal"
             aria-label={t("hadith.jumpTo")}
             placeholder={t("hadith.jumpTo")}
-            className="h-8 w-32 rounded-[8px] border border-line bg-transparent px-2.5 text-[13px] outline-none placeholder:text-faint focus:border-accent pointer-coarse:h-10"
+            className="input h-9 w-32 px-3 text-[13px] pointer-coarse:h-11"
           />
         </form>
         <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>

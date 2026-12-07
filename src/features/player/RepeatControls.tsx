@@ -4,8 +4,7 @@ import { useNumber } from "@/lib/format";
 import { setRepeat } from "./engine";
 import { usePlayer } from "./store";
 
-const numberInput =
-  "h-9 w-16 rounded-[8px] border border-line bg-transparent text-center tabular-nums outline-none focus:border-accent pointer-coarse:h-11";
+const numberInput = "input w-20 px-2 text-center tabular-nums";
 const rowLabel = "text-[14px] text-muted";
 const row = "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
 

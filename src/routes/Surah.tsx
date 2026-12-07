@@ -568,9 +568,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       />
 
       {/* Header */}
-      <header className="pt-6 text-center sm:pt-10">
-        {/* The visible memorization state with a one-tap exit (desktop also shows it in the toolbar). */}
-        <MemoChip className="mb-4 lg:hidden" />
+      {/* The visible memorization state with a one-tap exit (desktop also shows it in the toolbar). */}
+      <div className="pt-4 text-center lg:hidden">
+        <MemoChip />
+      </div>
+      {/* The surah's frame: a glazed tile with the khatam lattice, as an illuminated surah heading. */}
+      <header className="hero-surface mt-4 rounded-[28px] px-3 pt-3 pb-8 text-center sm:mt-8 sm:px-6">
         <nav className="flex items-baseline justify-between text-[14px]" aria-label={t("reader.surahNav")}>
           {prev ? (
             <Link to={`/surah/${surah - 1}`} className={buttonClass("ghost", "sm", "text-muted")} rel="prev">
@@ -589,12 +592,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             <span />
           )}
         </nav>
-        <h1 className="mt-6 font-display text-[36px] font-bold leading-tight sm:text-[40px]">
+        <h1 className="mt-4 font-display text-[38px] font-bold leading-tight sm:text-[46px]">
           {chapter ? (lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`) : <span className="skeleton inline-block h-[50px] w-40 align-middle" />}
         </h1>
         {!chapter && <p className="mt-2 h-6" aria-hidden="true" />}
         {chapter && (
-          <p className="mt-2 text-[14px] text-muted">
+          <p className="mx-auto mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full bg-surface px-4 py-1.5 text-[14px]">
             {lang === "ar" ? chapter.name_simple : chapter.name_arabic} · {t(`index.${chapter.revelation_place}`)} ·{" "}
             {t("index.ayahs", { count: chapter.verses_count, n: n(chapter.verses_count) })}
           </p>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { EXTRAS, SECTIONS } from "@/components/layout/nav";
 import { SectionHeader } from "@/components/ui/Page";
+import { IconBadge } from "@/components/ui/IconBadge";
 import { useHadithOfTheDay } from "@/features/hadith/daily";
 import { bookName } from "@/features/hadith/meta";
 import { useLibrary } from "@/features/library/store";
@@ -20,9 +21,7 @@ export function QuickTiles() {
         {TILES.map((x) => (
           <li key={x.key} data-section={"section" in x ? x.section : x.key}>
             <Link to={x.to} className="press flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 text-center hover:bg-ink/[.04]">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-accent/10 text-accent">
-                <x.icon size={22} strokeWidth={1.75} aria-hidden="true" />
-              </span>
+              <IconBadge icon={x.icon} size="lg" />
               <span className="line-clamp-2 w-full text-[12px] font-medium leading-tight sm:text-[13px]">{t("short" in x ? x.short : x.label)}</span>
             </Link>
           </li>

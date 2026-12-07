@@ -40,7 +40,7 @@ export function PrayerCells({
   }
 
   return (
-    <ol className="mt-5 grid grid-cols-3 gap-px border-y border-rule bg-rule md:grid-cols-6">
+    <ol className="card mt-4 grid grid-cols-3 gap-px overflow-hidden bg-rule md:grid-cols-6">
       {SIX.map((k) => {
         const time = timings?.[k];
         const isNext = next?.key === k;
@@ -53,7 +53,7 @@ export function PrayerCells({
         return (
           <li
             key={k}
-            className={`px-3 sm:px-4 ${large ? "py-7" : "py-5"} ${isNext ? "tint shadow-[inset_0_3px_0_var(--accent)]" : "bg-bg"}`}
+            className={`px-3 sm:px-4 ${large ? "py-7" : "py-5"} ${isNext ? "tint shadow-[inset_0_3px_0_var(--accent)]" : "bg-surface"}`}
             aria-current={isNext ? "time" : undefined}
           >
             <div className={`flex items-center justify-between gap-1 ${nameTone} ${large ? "text-[15px]" : "text-[14px]"}`}>

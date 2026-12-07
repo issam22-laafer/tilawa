@@ -251,7 +251,8 @@
     "sourceOnly": "المصدر",
     "resetDone": "صُفّر التقدم",
     "completeTitle": "أتممت {{title}}",
-    "backToAll": "كل الأذكار"
+    "backToAll": "كل الأذكار",
+    "tasbihHint": "عدّاد التسبيح"
   },
   "image": {
     "template": "القالب",
@@ -456,7 +457,8 @@
     "surahCount_two": "سورتان",
     "surahCount_few": "{{n}} سور",
     "surahCount_many": "{{n}} سورة",
-    "surahCount_other": "{{n}} سورة"
+    "surahCount_other": "{{n}} سورة",
+    "searchInText": "ابحث عن «{{q}}» في نص القرآن"
   },
   "reader": {
     "metaDescription_zero": "سورة {{name}}",

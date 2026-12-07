@@ -246,7 +246,8 @@
     "sourceOnly": "Source",
     "resetDone": "Progression réinitialisée",
     "completeTitle": "Vous avez terminé {{title}}",
-    "backToAll": "Tous les adhkar"
+    "backToAll": "Tous les adhkar",
+    "tasbihHint": "Compteur de tasbih"
   },
   "image": {
     "template": "Modèle",
@@ -425,7 +426,8 @@
     "scopeText": "Dans le texte du Coran",
     "ayahN": "Verset {{n}}",
     "surahCount_one": "{{n}} sourate",
-    "surahCount_other": "{{n}} sourates"
+    "surahCount_other": "{{n}} sourates",
+    "searchInText": "Chercher « {{q}} » dans le texte du Coran"
   },
   "reader": {
     "metaDescription_one": "Sourate {{name}} : {{n}} verset, avec tafsir et récitation",

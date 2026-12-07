@@ -105,6 +105,25 @@ states read as invitations ("احفظ أول آية").
 **(f) PWA.** `theme-color` follows the theme from the first paint and on every manual or system switch;
 manifest colours come from the tokens.
 
+### Page-by-page pass (after the colour system)
+
+One icon badge (`IconBadge`), one filled search field, one `.input` style used everywhere; then per page:
+Quran index (one search field; a word offers a Quran-text search; `?mode=text` redirects to /search),
+Adhkar (category + tasbih card grid with progress), Tasbih (preset chips, calm counter card, plum ring),
+Prayer (location card, next-prayer card, times and extras as cards, tools as grouped rows, adhan and
+calculation in cards), Calendar (visible month switcher, quiet export buttons), Library (collections
+only once something is saved; khatma links to memorization mode), Offline (icon download actions),
+Reciter (details in the header subtitle), Hadith books (lapis badges), location prompts as cards.
+
+### Full redesign: "Zellige"
+
+The visual language changed for every page: glazed section tiles with a khatam lattice
+(`.hero-surface`, tokens `--hero` / `--on-hero`, contrast-checked), a tile hero on every page
+(`PageHeader`), Home as a tile wall, the surah title as a tile frame, section headings with a zellige
+diamond, pill buttons / segmented controls / search, 20px cards, 24px sheets, a floating capsule tab
+bar and floating mini-player on phones, pill active states in the desktop header, and large titles
+on phones (the bar title fades in once the page tile scrolls away).
+
 ### Before / after
 
 Reader highlight (old: solid green, inverted text) and hadith card (old: green isnad, plain grades) were

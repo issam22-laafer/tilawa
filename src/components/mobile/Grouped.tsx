@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { IconBadge } from "@/components/ui/IconBadge";
 
 /**
  * iOS-style "inset grouped" list: a small muted section header, rows on a rounded surface card,
@@ -34,11 +35,7 @@ export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevro
   const Chevron = typeof document !== "undefined" && document.documentElement.dir === "rtl" ? ChevronLeft : ChevronRight;
   const body = (
     <>
-      {Icon && (
-        <span className={`my-2.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${danger ? "bg-error/10 text-error" : "bg-accent/10 text-accent"}`}>
-          <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-      )}
+      {Icon && <IconBadge icon={Icon} className={`my-2 ${danger ? "!bg-error-tint !text-error" : ""}`} />}
       {/* The separator lives on this part, so it starts after the icon (inset hairline). */}
       <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pe-4 [li+li_&]:border-t [li+li_&]:border-rule">
         <span className="min-w-0 flex-1 py-3">

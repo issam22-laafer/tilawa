@@ -8,8 +8,10 @@ import { CORE, bundledCategory, useHisnChapters } from "@/features/adhkar/data";
 import { useTodayCounts } from "@/features/adhkar/store";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
-import { buttonClass } from "@/components/ui/Button";
-import { CircleDot } from "lucide-react";
+import { IconBadge } from "@/components/ui/IconBadge";
+import { BedDouble, CircleDot, HandHeart, Moon, Sun, Sunrise, type LucideIcon } from "lucide-react";
+
+const ICONS: Record<string, LucideIcon> = { morning: Sun, evening: Moon, "after-prayer": HandHeart, sleep: BedDouble, waking: Sunrise };
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
 
 export default function Adhkar() {
@@ -22,7 +24,7 @@ export default function Adhkar() {
   const progressFor = (slug: "morning" | "evening") => {
     const cat = bundledCategory(slug, lang, "");
     const done = cat.items.filter((d) => (counts[`${slug}:${d.id}`] ?? 0) >= d.count).length;
-    return t("adhkar.progress", { done: n(done), total: n(cat.items.length) });
+    return { done, total: cat.items.length, label: t("adhkar.progress", { done: n(done), total: n(cat.items.length) }) };
   };
 
   const chapters = useMemo(() => {
@@ -34,27 +36,34 @@ export default function Adhkar() {
     <section className="page">
       <title>{`${t("nav.adhkar")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("adhkar.metaDescription")} />
-      <PageHeader
-        title={t("nav.adhkar")}
-        actions={
-          <Link to="/tasbih" className={buttonClass("secondary", "sm")}>
-              <CircleDot size={16} strokeWidth={1.75} aria-hidden="true" />
-              {t("tasbih.title")}
-            </Link>
-        }
-      />
+      <PageHeader title={t("nav.adhkar")} />
 
-      <ul className={`mt-8 ${ROWS_GRID}`}>
-        {CORE.map((c) => (
-          <li key={c.slug}>
-            <Link to={`/adhkar/${c.slug}`} className="group list-row list-row-link justify-between">
-              <span className="list-title group-hover:text-accent">{t(c.key)}</span>
-              <span className="text-[13px] text-muted">
-                {c.slug === "morning" || c.slug === "evening" ? progressFor(c.slug) : t("adhkar.hisn")}
-              </span>
-            </Link>
-          </li>
-        ))}
+      {/* The daily categories and the tasbih as one grid of cards; morning/evening show today's progress. */}
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {CORE.map((c) => {
+          const progress = c.slug === "morning" || c.slug === "evening" ? progressFor(c.slug) : null;
+          return (
+            <li key={c.slug}>
+              <Link to={`/adhkar/${c.slug}`} className="card press group flex h-full flex-col gap-3 p-4 hover:bg-ink/[.03]">
+                <IconBadge icon={ICONS[c.slug] ?? HandHeart} />
+                <span className="font-display text-[19px] font-bold leading-snug group-hover:text-accent">{t(c.key)}</span>
+                <span className="mt-auto text-[13px] text-muted">{progress ? progress.label : t("adhkar.hisn")}</span>
+                {progress && (
+                  <span className="block h-1 overflow-hidden rounded-full bg-accent-tint" aria-hidden="true">
+                    <span className="block h-full rounded-full bg-accent" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} />
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <Link to="/tasbih" className="card press group flex h-full flex-col gap-3 p-4 hover:bg-ink/[.03]">
+            <IconBadge icon={CircleDot} />
+            <span className="font-display text-[19px] font-bold leading-snug group-hover:text-accent">{t("tasbih.title")}</span>
+            <span className="mt-auto text-[13px] text-muted">{t("adhkar.tasbihHint")}</span>
+          </Link>
+        </li>
       </ul>
 
       <SectionHeader className="mt-12" title={t("adhkar.hisn")} />
@@ -68,7 +77,7 @@ export default function Adhkar() {
             <li key={c.ID}>
               <Link to={`/adhkar/hisn-${c.ID}`} className="group list-row list-row-link">
                 <span className="list-num">{n(c.ID)}</span>
-                <span className="group-hover:text-accent">{c.TITLE}</span>
+                <span className="list-title group-hover:text-accent">{c.TITLE}</span>
               </Link>
             </li>
           ))}

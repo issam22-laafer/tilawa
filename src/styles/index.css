@@ -171,6 +171,22 @@
   --toast-accent: var(--quran-tint);
 }
 
+/*
+ * Zellige tiles (the design's signature): a glazed surface in the section hue with a faint khatam
+ * (8-point star) lattice. Light: the solid hue with white text. Night: the deep tint with its light text.
+ * Inside a tile the tokens are re-pointed, so any text, chip, button or icon placed on it stays readable.
+ */
+:root,
+[data-section] {
+  --hero: var(--accent);
+  --on-hero: #ffffff;
+}
+.dark,
+.dark [data-section] {
+  --hero: var(--accent-tint);
+  --on-hero: var(--on-tint);
+}
+
 /* More contrast on request: secondary text becomes ink, control lines become ink. */
 @media (prefers-contrast: more) {
   :root,
@@ -384,6 +400,25 @@
     color: var(--faint);
   }
 
+  /* Text and number inputs: the same filled, rounded field as SearchField. */
+  .input {
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding-inline: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .input:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+  .input::placeholder {
+    color: var(--faint);
+  }
+
   /* Search inputs use our own icon and clear button (SearchField); hide the browser's versions. */
   .search-input::-webkit-search-cancel-button,
   .search-input::-webkit-search-decoration,
@@ -502,7 +537,7 @@
   .surface {
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 12px;
+    border-radius: 20px;
     box-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.18);
   }
 
@@ -523,7 +558,49 @@
   .card {
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 12px;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  }
+
+  .hero-surface {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--hero);
+    color: var(--on-hero);
+    --ink: var(--on-hero);
+    --muted: var(--on-hero);
+    --faint: var(--on-hero);
+    --accent: var(--on-hero);
+    --accent-tint: color-mix(in oklab, var(--on-hero) 16%, transparent);
+    --on-tint: var(--on-hero);
+    --surface: color-mix(in oklab, var(--on-hero) 10%, transparent);
+    --surface-2: color-mix(in oklab, var(--on-hero) 14%, transparent);
+    --rule: color-mix(in oklab, var(--on-hero) 22%, transparent);
+    --line: color-mix(in oklab, var(--on-hero) 55%, transparent);
+    --primary: var(--on-hero);
+    --on-primary: var(--hero);
+    --primary-hover: color-mix(in oklab, var(--on-hero) 88%, var(--hero));
+  }
+  .hero-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: currentColor;
+    opacity: 0.1;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 56px 56px repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 56px 56px repeat;
+    pointer-events: none;
+  }
+  /* The tile's own icon well: a frosted square in the tile colour. */
+  .hero-well {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background-color: color-mix(in oklab, var(--on-hero) 16%, transparent);
   }
 
   /*

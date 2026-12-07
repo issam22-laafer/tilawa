@@ -11,7 +11,8 @@ import { buildIcs, downloadFile as download } from "@/lib/prayer/ics";
 import { BackLink, PageHeader } from "@/components/ui/Page";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Button } from "@/components/ui/Button";
-import { BackArrow, Fwd } from "@/components/ui/Fwd";
+import { IconButton } from "@/components/ui/IconButton";
+import { CalendarPlus, ChevronLeft, ChevronRight, FileSpreadsheet, Printer } from "lucide-react";
 
 export default function PrayerCalendar() {
   const { t } = useTranslation();
@@ -31,6 +32,10 @@ export default function PrayerCalendar() {
     timeZone: "UTC",
   }).format(Date.UTC(ym.y, ym.m - 1, 1));
 
+  // Previous points to the start of the reading direction (→ in RTL), next to the end.
+  const rtl = lang === "ar";
+  const PrevIcon = rtl ? ChevronRight : ChevronLeft;
+  const NextIcon = rtl ? ChevronLeft : ChevronRight;
   const shift = (d: number) =>
     setYm(({ y, m }) => {
       const nm = m + d;
@@ -43,27 +48,32 @@ export default function PrayerCalendar() {
     <section className="page">
       <title>{`${t("prayer.monthly")} | ${t("site.name")}`}</title>
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
-      <PageHeader title={`${t("prayer.monthly")} · ${monthLabel}`} subtitle={place?.name} />
+      <PageHeader title={t("prayer.monthly")} subtitle={place?.name} />
 
       {!place && <LocationPrompt />}
 
       {place && (
-        <div className="mt-6 flex flex-wrap items-center gap-2 print:hidden">
-          <Button size="sm" onClick={() => shift(-1)}>
-            <BackArrow />
-            {t("prayer.prevMonth")}
-          </Button>
-          <Button size="sm" onClick={() => shift(1)}>
-            {t("prayer.nextMonth")}
-            <Fwd />
-          </Button>
-          {/* Month navigation, then the outputs for this month. */}
-          <span className="mx-1 h-6 w-px bg-rule" aria-hidden="true" />
-          <Button size="sm" onClick={() => window.print()}>
+        <>
+        {/* The month, always visible (the title moves into the app bar on phones), with previous / next. */}
+        <div className="card mt-4 flex max-w-[480px] items-center justify-between px-1 py-1 print:hidden">
+          <IconButton label={t("prayer.prevMonth")} onClick={() => shift(-1)}>
+            <PrevIcon size={20} strokeWidth={1.75} />
+          </IconButton>
+          <p className="font-display text-[19px] font-bold" aria-live="polite">
+            {monthLabel}
+          </p>
+          <IconButton label={t("prayer.nextMonth")} onClick={() => shift(1)}>
+            <NextIcon size={20} strokeWidth={1.75} />
+          </IconButton>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-1 print:hidden">
+          <Button size="sm" variant="ghost" icon={<Printer size={16} strokeWidth={1.6} />} onClick={() => window.print()}>
             {t("prayer.print")}
           </Button>
           <Button
             size="sm"
+            variant="ghost"
+            icon={<CalendarPlus size={16} strokeWidth={1.6} />}
             disabled={!q.data}
             onClick={() =>
               download(
@@ -83,6 +93,8 @@ export default function PrayerCalendar() {
           </Button>
           <Button
             size="sm"
+            variant="ghost"
+            icon={<FileSpreadsheet size={16} strokeWidth={1.6} />}
             disabled={!q.data}
             onClick={() => {
               const head = ["date", ...SIX].join(",");
@@ -93,6 +105,7 @@ export default function PrayerCalendar() {
             {t("prayer.exportCsv")}
           </Button>
         </div>
+        </>
       )}
 
       {place && q.isError && (

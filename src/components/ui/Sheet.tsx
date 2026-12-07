@@ -53,7 +53,7 @@ export function useBackCloses(open: boolean, enabled: boolean, close: () => void
 const DESKTOP = {
   side: "md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[440px] md:rounded-none md:border-y-0 md:border-e-0",
   bottom: "md:mx-auto md:max-w-[640px]",
-  center: "md:inset-x-4 md:top-[8vh] md:bottom-auto md:mx-auto md:max-h-[84vh] md:max-w-[560px] md:rounded-[12px]",
+  center: "md:inset-x-4 md:top-[8vh] md:bottom-auto md:mx-auto md:max-h-[84vh] md:max-w-[560px] md:rounded-[24px]",
 };
 
 export function Sheet({ open, onOpenChange, title, children, variant = "side", headerExtra, footer, widthClass, modal = true, backCloses = true }: Props) {
@@ -101,7 +101,7 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
             const el = e.currentTarget as HTMLElement;
             (el.querySelector<HTMLElement>("[data-autofocus]") ?? el).focus();
           }}
-          className={`surface fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-[12px] rounded-b-none outline-none ${DESKTOP[variant]} ${
+          className={`surface fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-[24px] rounded-b-none outline-none ${DESKTOP[variant]} ${
             // A non-blocking side panel (tafsir split view) opens below the header, which stays as on every page.
             !blocking ? "md:top-[var(--header-h,0px)]! md:h-[calc(100dvh-var(--header-h,0px))]!" : ""
           } ${widthClass ?? ""}`}

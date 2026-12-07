@@ -20,7 +20,13 @@ English and French as well. It has:
 
 ### Design rules
 
-The look is that of a printed mushaf: paper and ink colours, lots of space and plain underlined links.
+**Design language: Zellige.** Moroccan glazed tilework: warm paper and ink for reading, and glazed
+tiles in each section's colour carrying a faint khatam (8-point star) lattice. Every page opens with
+its tile (`PageHeader`), Home is a wall of tiles (next prayer, continue reading, adhkar), the surah
+title is a tile frame, and section headings carry a small zellige diamond. Shapes are soft: 20px
+cards, 24px tiles and sheets, pill buttons, pill segmented controls (a raised white thumb on a sand
+track) and a floating capsule tab bar with a pill behind the active tab. The Quran text itself stays
+calm: paper, ink and the gold ornaments.
 **Paper and ink stay dominant; each section owns one hue, used only for accents** (active tab, page
 icon, chips, badges, progress, links in that section). Full palette and contrast pairs:
 [`docs/UI-REFACTOR.md`](UI-REFACTOR.md#3-tokens).
@@ -67,7 +73,11 @@ first rather than writing one-off classes.
 | Action | `Button` / `buttonClass`: `primary` (one per view), `secondary`, `ghost`, `danger`; sizes `sm`/`md` | `components/ui/Button.tsx` |
 | Icon-only action | `IconButton` (aria-label + tooltip) | `components/ui/IconButton.tsx` |
 | Navigation in text | `.link` (underlined) with `Fwd` / `BackArrow`; never for actions | `styles/index.css`, `components/ui/Fwd.tsx` |
-| Tappable block | `.card` (12px, hairline, surface) | `styles/index.css` |
+| Tappable block | `.card` (20px, hairline, surface) | `styles/index.css` |
+| Glazed tile | `.hero-surface` (section hue + khatam lattice; tokens re-pointed so anything on it stays readable) and `.hero-well` (frosted icon square) | `styles/index.css` |
+| Section icon | `IconBadge` (round, section tint + hue; sizes sm/md/lg): page titles, tiles, rows, category cards | `components/ui/IconBadge.tsx` |
+| Search | `SearchField` (filled rounded field, focus ring in the section hue) | `components/ui/SearchField.tsx` |
+| Text / number input | `.input` (same filled field) | `styles/index.css` |
 | List | `.list-row` (+ `.list-row-link` when the row is a link), `.list-num`, `.list-title`, `.list-meta`, or `ListRow` | `styles/index.css`, `components/ui/Page.tsx` |
 | Settings-style menu | `Group` + `Row` (icon, label, value, chevron) | `components/mobile/Grouped.tsx` |
 | View tabs | `TAB_LIST` + `TAB` (underline tabs) | `components/ui/tabStyle.ts` |
@@ -80,8 +90,8 @@ first rather than writing one-off classes.
 | Load error | `LoadErrorOrOffline` (offline note, or error + Retry button) | `components/ui/OfflineNote.tsx` |
 | Empty state | `EmptyState` | `components/ui/Page.tsx` |
 
-Radii: 6px inside controls · 8px buttons, inputs, menu items · 12px cards and every floating panel ·
-full for pills and circles. Every overlay uses the `--backdrop` colour.
+Radii: 8px menu items · 14px inputs · 20px cards and floating panels · 24px tiles and sheets · full for
+buttons, chips, segmented controls, search and the tab bar. Every overlay uses the `--backdrop` colour.
 
 ---
 
