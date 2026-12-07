@@ -8,7 +8,6 @@ import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { CORE, bundledCategory, useHisnChapters } from "@/features/adhkar/data";
 import { localDay, useTasbih, useTodayCounts } from "@/features/adhkar/store";
 import { useDayPhase } from "@/features/home/Today";
-import { Badge, ProgressBar } from "@/components/ui/Display";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { BedDouble, CircleDot, HandHeart, Moon, Sun, Sunrise, type LucideIcon } from "lucide-react";
@@ -55,14 +54,15 @@ export default function Adhkar() {
               key={c.slug}
               to={`/adhkar/${c.slug}`}
               icon={ICONS[c.slug] ?? HandHeart}
-              badge={c.slug === nowSlug && !finished ? <Badge>{t("prayer.now")}</Badge> : finished ? <Badge>{t("adhkar.doneToday")}</Badge> : null}
+              now={c.slug === nowSlug && !finished}
+              badge={c.slug === nowSlug && !finished ? t("prayer.now") : finished ? t("adhkar.doneToday") : null}
               title={t(c.key)}
-              subtitle={progress ? progress.label : t("adhkar.hisn")}
-              footer={progress && !finished ? <ProgressBar value={(progress.done / Math.max(1, progress.total)) * 100} label={t(c.key)} /> : null}
+              meta={progress ? progress.label : t("adhkar.hisn")}
+              progress={progress ? (progress.done / Math.max(1, progress.total)) * 100 : null}
             />
           );
         })}
-        <TileCard to="/tasbih" icon={CircleDot} title={t("tasbih.title")} subtitle={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
+        <TileCard to="/tasbih" icon={CircleDot} title={t("tasbih.title")} meta={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
       </ul>
 
       <SectionHeader className="mt-10" title={t("adhkar.hisn")} />

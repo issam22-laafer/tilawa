@@ -144,7 +144,7 @@ export default function Tasbih() {
         type="button"
         data-tap
         onClick={tap}
-        className="mt-4 flex min-h-[52vh] w-full select-none flex-col items-center justify-center rounded-[var(--r-lg)]"
+        className="mt-4 flex min-h-[52vh] w-full select-none flex-col items-center justify-center rounded-[var(--r-md)]"
         aria-label={t("tasbih.tap", { label, n: n(s.count) })}
         style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
       >

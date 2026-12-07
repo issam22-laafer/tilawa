@@ -53,7 +53,7 @@ export default function About() {
 
       <section id="sources" className="mt-10 scroll-mt-24" aria-labelledby="sources-h">
         <SectionHeader id="sources-h" title={t("about.sources")} />
-        <ul className="mt-2 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+        <ul className="mt-2 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
           {[...SOURCES.map((s) => ({ name: s.name, url: s.url, note: t(s.key) })), ...FONTS.map((f) => ({ ...f, note: t("about.font") }))].map((s) => (
             <li key={s.name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-3 last:border-b-0">
               <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">

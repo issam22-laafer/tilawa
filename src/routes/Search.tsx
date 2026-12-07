@@ -84,7 +84,7 @@ export default function Search() {
                   {t("search.clearAll")}
                 </Button>
               </div>
-              <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+              <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
                 {recent.map((r) => (
                   <li key={r} className="flex items-center border-b border-border last:border-b-0">
                     <button type="button" onClick={() => setQ(r)} className="flex min-h-12 flex-1 items-center gap-3 px-4 text-start hover:bg-surface-2" dir="auto">
@@ -118,7 +118,7 @@ export default function Search() {
             </Link>
           ))}
           {rest.length > 0 && (
-            <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+            <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
               {rest.map((it) => (
                 <li key={it.id} className="border-b border-border last:border-b-0">
                   <Link to={it.to} className="press flex min-h-14 items-center justify-between gap-3 px-4 hover:bg-surface-2">

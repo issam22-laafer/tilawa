@@ -12,7 +12,7 @@ export function Group({ id, title, children, footer, section }: { id?: string; t
   return (
     <section id={id} data-section={section} className="mt-8 first:mt-2">
       {title && <h2 className="mb-2 px-4 text-[13px] font-medium text-text-3">{title}</h2>}
-      <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">{children}</ul>
+      <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">{children}</ul>
       {footer && <p className="mt-2 px-4 text-[13px] leading-[1.6] text-text-3">{footer}</p>}
     </section>
   );

@@ -5,13 +5,14 @@ import type { ReactNode } from "react";
  * tone="neutral" for states that must not read as good/bad (hadith grades).
  */
 export function Badge({ children, tone = "accent", className = "" }: { children: ReactNode; tone?: "accent" | "neutral" | "warning" | "danger"; className?: string }) {
+  // A small printed tag: outlined, square-ish, never a filled pill.
   const TONE = {
-    accent: "bg-accent-tint text-accent",
-    neutral: "bg-surface-2 text-text-2",
-    warning: "bg-[var(--warning-tint)] text-warning",
-    danger: "bg-[var(--danger-tint)] text-danger",
+    accent: "text-accent border-[color-mix(in_oklab,var(--accent)_40%,transparent)]",
+    neutral: "text-text-2 border-border-strong",
+    warning: "text-warning border-[color-mix(in_oklab,var(--warning)_40%,transparent)]",
+    danger: "text-danger border-[color-mix(in_oklab,var(--danger)_40%,transparent)]",
   };
-  return <span className={`inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap rounded-[var(--r-sm)] px-2 text-[12px] font-medium leading-none ${TONE[tone]} ${className}`}>{children}</span>;
+  return <span className={`inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-[4px] border px-1.5 text-[12px] font-medium leading-none ${TONE[tone]} ${className}`}>{children}</span>;
 }
 
 /** Linear progress: 4px, --surface-3 track, accent fill, rounded ends. Fills in the reading direction. */
@@ -72,11 +73,11 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return <span className={`skeleton block ${className}`} aria-hidden="true" />;
 }
 
-/** Card header row: a 20px icon in its section accent plus a 13px label. */
-export function CardLabel({ icon: Icon, children }: { icon?: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string; "aria-hidden"?: boolean }>; children: ReactNode }) {
+/** Card header: a short accent dash and a small label (no icon tile). The icon prop is accepted and not drawn. */
+export function CardLabel({ children }: { icon?: unknown; children: ReactNode }) {
   return (
-    <span className="flex items-center gap-2 text-[13px] font-medium text-text-2">
-      {Icon && <Icon size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden={true} />}
+    <span className="flex items-center gap-2.5 text-[13px] font-medium text-text-2">
+      <span className="h-0.5 w-4 shrink-0 rounded-full bg-accent" aria-hidden="true" />
       <span className="min-w-0 truncate">{children}</span>
     </span>
   );

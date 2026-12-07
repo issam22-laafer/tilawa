@@ -118,7 +118,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
   const Back = isRtl() ? ChevronRight : ChevronLeft;
   const Fwd = isRtl() ? ChevronLeft : ChevronRight;
   const cls =
-    "press group flex min-h-16 items-center gap-3 rounded-[var(--r-lg)] border border-border bg-surface px-4 py-3 hover:border-border-strong";
+    "press group flex min-h-16 items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface px-4 py-3 hover:border-border-strong";
   return (
     <nav className="mt-12 grid grid-cols-2 gap-3" aria-label={label}>
       {prev ? (
@@ -185,7 +185,7 @@ export function ErrorState({ message, onRetry, offline = typeof navigator !== "u
   const { t } = useTranslation();
   const Icon = offline ? WifiOff : AlertCircle;
   return (
-    <div className="flex items-start gap-3 rounded-[var(--r-lg)] border border-border bg-surface p-4" role={offline ? "status" : "alert"}>
+    <div className="flex items-start gap-3 rounded-[var(--r-md)] border border-border bg-surface p-4" role={offline ? "status" : "alert"}>
       <Icon size={20} strokeWidth={1.5} className={`mt-0.5 shrink-0 ${offline ? "text-warning" : "text-danger"}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="text-text">{offline ? (offlineText ?? t("common.offlineNeedsNet")) : (message ?? t("common.loadError"))}</p>

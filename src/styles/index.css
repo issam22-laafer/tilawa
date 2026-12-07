@@ -730,7 +730,7 @@
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    border-radius: var(--r-md);
   }
 
   /*
@@ -853,50 +853,47 @@
   .list-row-link:active {
     background-color: var(--surface-3);
   }
-  /* The number in a 40px rounded square, accent digits on the section tint. */
+  /* The row number: a plain tabular numeral in its own column, like a printed table of contents. */
   .list-num,
   .star-num {
-    display: inline-grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
+    display: inline-block;
+    width: 2.25rem;
     flex-shrink: 0;
     align-self: center;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 500;
     line-height: 1;
-    color: var(--accent);
-    background: var(--accent-tint);
-    border-radius: var(--r-md);
+    color: var(--text-3);
+    text-align: start;
     font-variant-numeric: tabular-nums;
   }
 
   /*
-   * Tile lists (surahs, juz, adhkar chapters, hadith chapters, saved…): every row is its own card in
-   * a responsive grid. Rows elsewhere keep the hairline.
+   * Ruled lists (surahs, juz, chapters, sections, saved, notes, history, review…): no boxes. Hairlines between
+   * rows, a rule above the list, columns side by side on wide screens with the rules running through them.
    */
   .tile-list {
-    gap: 12px;
+    row-gap: 0 !important;
+    column-gap: var(--sp-8) !important;
+    border-top: 1px solid var(--border);
   }
   .tile-list > li > .list-row,
   .tile-list > .list-row {
     height: 100%;
     align-items: center;
-    gap: 14px;
+    gap: var(--sp-3);
     margin: 0;
-    padding: 14px 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
+    padding: 14px 4px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
   }
   .tile-list .list-row-link:hover {
-    background: var(--surface);
-    border-color: var(--border-strong);
+    background: color-mix(in oklab, var(--surface-2) 70%, transparent);
   }
   .tile-list .list-row-link:active {
-    transform: scale(0.97);
-    background: var(--surface-3);
+    background: var(--surface-2);
   }
   .list-title {
     font-family: var(--font-ui);
@@ -1123,4 +1120,43 @@ html:not(.is-mobile) {
 .eq-bar {
   height: 60%;
   animation: eq 0.9s ease-in-out infinite;
+}
+
+/*
+ * Ledger grid (destination tiles): cells share their hairlines, like a ruled table. No rounded boxes, no
+ * icon squares. A cell that matters now carries a short accent rule along its top edge.
+ */
+.ledger {
+  display: grid;
+  border-block-start: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
+}
+.ledger > li {
+  min-width: 0;
+  border-block-end: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
+}
+.ledger-cell {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  text-align: start;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.ledger-cell:hover {
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+}
+.ledger-cell:active {
+  background: var(--surface-2);
+}
+.ledger-cell[data-now="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: -1px;
+  top: -1px;
+  height: 2px;
+  background: var(--accent);
 }

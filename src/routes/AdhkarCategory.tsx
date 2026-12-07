@@ -109,7 +109,7 @@ function DhikrCard({ d, slug, count, onDone }: { d: Dhikr; slug: string; count: 
   if (done && !open)
     return (
       <article id={`dhikr-${d.id}`} className="scroll-mt-[calc(var(--header-h,0px)+64px)]">
-        <button type="button" onClick={() => setOpen(true)} className="press flex min-h-14 w-full items-center gap-3 rounded-[var(--r-lg)] border border-border bg-surface px-4 py-2 text-start hover:border-border-strong">
+        <button type="button" onClick={() => setOpen(true)} className="press flex min-h-14 w-full items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface px-4 py-2 text-start hover:border-border-strong">
           <Check size={20} strokeWidth={2} className="shrink-0 text-success" aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate font-naskh text-[17px] text-text-2" lang="ar" dir="rtl">
             {d.text}

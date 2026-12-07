@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Check, ChevronDown, Clock, HandHeart, LocateFixed, MapPin, Search, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Clock, HandHeart, LocateFixed, MapPin, Search, Target } from "lucide-react";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
 import { usePrayerDay, useRemaining } from "@/features/prayer/usePrayerDay";
 import { Countdown } from "@/features/prayer/Countdown";
@@ -112,6 +112,12 @@ export function HomeSearch() {
 }
 
 const CARD = "card flex min-w-0 flex-col p-4 md:p-5";
+
+/** "Continue" arrow pointing in the reading direction. */
+function Arrow() {
+  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  return rtl ? <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" /> : <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />;
+}
 const CLICK = "press hover:border-border-strong";
 
 /** A thin day line from Fajr to Isha: five labelled dots, the passed part in the accent, a marker at now. */
@@ -364,8 +370,9 @@ export function KhatmaCard({ slim = false }: { slim?: boolean }) {
         <p id="kh-h" className="mt-3 text-[15px] text-text-2">
           {t("home.khatmaHint")}
         </p>
-        <Link to="/library?tab=khatma" className={buttonClass("tonal", "md", "mt-auto self-start")}>
+        <Link to="/library?tab=khatma" className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-medium text-accent hover:underline">
           {t("home.planKhatma")}
+          <Arrow />
         </Link>
       </section>
     );
@@ -393,8 +400,9 @@ export function KhatmaCard({ slim = false }: { slim?: boolean }) {
       <ProgressBar value={pct} label={t("library.khatma")} className="mt-3" />
       <p className="mt-1.5 text-[13px] tabular-nums text-text-3">{t("home.khatmaMeta", { p: n(pct), d: n(w.daysLeft) })}</p>
       {!w.doneToday && (
-        <Link to="/library?tab=khatma" className={buttonClass("tonal", "md", "mt-auto self-start")}>
+        <Link to="/library?tab=khatma" className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-medium text-accent hover:underline">
           {t("home.readPortion")}
+          <Arrow />
         </Link>
       )}
     </section>

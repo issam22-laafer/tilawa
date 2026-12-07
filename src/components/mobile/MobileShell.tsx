@@ -229,7 +229,7 @@ function Dock({ tabsHidden }: { tabsHidden: boolean }) {
         tabsHidden ? "translate-y-full" : ""
       }`}
     >
-      <div className="mx-2 mb-2 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface shadow-2 empty:hidden">
+      <div className="mx-2 mb-2 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface shadow-2 empty:hidden">
         <PlayerBar />
       </div>
       <TabBar hidden={tabsHidden} />

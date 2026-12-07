@@ -169,7 +169,7 @@ export default function PrayerTimes() {
           </div>
 
           {todayQ.isError && !todayQ.data && (
-            <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--r-lg)] border border-border bg-surface p-4" role="alert">
+            <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface p-4" role="alert">
               <p className="flex-1 text-text">{t("prayer.error")}</p>
               <Button size="sm" onClick={() => todayQ.refetch()}>
                 {t("common.retry")}
@@ -235,7 +235,7 @@ export default function PrayerTimes() {
           </div>
 
           {/* 4. The day's times: one grouped list, 60px rows. Words, not only colour, mark each state. */}
-          <ol className="mt-2 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+          <ol className="mt-2 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
             {SIX.map((k) => {
               const time = timings?.[k];
               const isCurrent = current === k;
@@ -277,7 +277,7 @@ export default function PrayerTimes() {
             <ChevronDown size={18} strokeWidth={1.5} className={`transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
           {moreOpen && (
-            <dl id="more-times" className="mt-1 grid grid-cols-3 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+            <dl id="more-times" className="mt-1 grid grid-cols-3 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
               {(
                 [
                   ["imsak", timings?.Imsak],

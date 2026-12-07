@@ -96,7 +96,7 @@ export function PlayerSheet() {
         {lang !== "ar" && <p className="text-[15px] text-text-2">{surahName}</p>}
         <p className="mt-1 truncate text-[15px] text-text">{reciterName(reciter, lang)}</p>
         {timed && p.ayah ? (
-          <div className="mx-auto mt-4 max-w-[560px] rounded-[var(--r-lg)] bg-surface-2 p-4">
+          <div className="mx-auto mt-4 max-w-[560px] rounded-[var(--r-md)] bg-surface-2 p-4">
             <p className="text-[13px] tabular-nums text-text-3">{t("player.ayahOf", { n: n(p.ayah), total: n(count) })}</p>
             {verse.data && (
               <p className="quran-text mt-1 line-clamp-4 text-[22px] leading-[2] text-text" lang="ar" dir="rtl">

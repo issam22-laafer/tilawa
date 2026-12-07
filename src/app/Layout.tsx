@@ -114,7 +114,7 @@ export function RouteFallback() {
     <div className="min-h-[100dvh] space-y-3 pt-10" aria-hidden="true">
       <div className="skeleton h-9 w-48" />
       <div className="skeleton h-4 w-72" />
-      <div className="skeleton mt-8 h-24 w-full max-w-[var(--w-list)] rounded-[var(--r-lg)]" />
+      <div className="skeleton mt-8 h-24 w-full max-w-[var(--w-list)] rounded-[var(--r-md)]" />
     </div>
   );
 }

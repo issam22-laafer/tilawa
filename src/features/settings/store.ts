@@ -74,7 +74,7 @@ export const useSettings = create<SettingsState>()(
       uiScale: 1,
       reduceMotion: null,
       haptics: true,
-      digits: "auto",
+      digits: "latn", // spec: Western digits by default, Eastern Arabic as an option
       clock: "24h",
       ...READER_DEFAULTS,
       // Memorization preferences are remembered apart from the display "reset to defaults".

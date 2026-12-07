@@ -191,7 +191,7 @@ export default function OfflineDownloads() {
       </div>
 
       <SectionHeader className="mt-10" title={t("offline.texts")} />
-      <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+      <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
         {TEXT_PACKS.map((p) => (
           <DownloadRow key={p.edition} id={`text:${p.edition}`} title={p.key ? t(p.key) : p.label} onDownload={() => downloadText(p.edition, p.key ? t(p.key) : p.label!)} />
         ))}
@@ -221,7 +221,7 @@ export default function OfflineDownloads() {
         )}
         <p className="mt-2 text-[13px] text-text-3">{t("offline.perSurahHint")}</p>
       </div>
-      <ul className="mt-3 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface empty:hidden">
+      <ul className="mt-3 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface empty:hidden">
         {Object.entries(active)
           .filter(([id]) => id.startsWith("audio:") && !items[id])
           .map(([id, a]) => (
@@ -233,7 +233,7 @@ export default function OfflineDownloads() {
       </ul>
 
       <SectionHeader className="mt-10" title={t("offline.adhan")} />
-      <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+      <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
         <DownloadRow
           id="adhan:adhan-2"
           title={t("adhan.sound2")}

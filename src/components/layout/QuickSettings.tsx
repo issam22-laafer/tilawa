@@ -48,7 +48,7 @@ export function QuickSettings({ children }: { children: ReactNode }) {
           align="end"
           sideOffset={12}
           collisionPadding={12}
-          className="z-50 w-[340px] rounded-[var(--r-lg)] border border-border bg-surface p-4 shadow-1"
+          className="z-50 w-[340px] rounded-[var(--r-md)] border border-border bg-surface p-4 shadow-1"
           aria-label={t("nav.settings")}
         >
           <p className="text-[length:var(--fs-heading)] font-semibold">{t("nav.settings")}</p>

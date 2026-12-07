@@ -421,7 +421,7 @@ function Reciters() {
             key={id}
             visual={<Avatar name={name} />}
             title={name}
-            badge={id === current ? <Badge>{t("library.inUse")}</Badge> : null}
+            badge={id === current ? t("library.inUse") : null}
             meta={id === current ? undefined : t("library.useReciter")}
             onClick={() => id !== current && setReciter(id, rec)}
           />

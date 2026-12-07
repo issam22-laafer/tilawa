@@ -38,7 +38,7 @@ export function AdhanBanner() {
   if (!name) return null;
   return (
     <div className="toast-in fixed inset-x-0 top-[calc(env(safe-area-inset-top)+8px)] z-[60] flex justify-center px-4 md:start-[var(--rail-w)]" data-section="prayer" role="status">
-      <div className="flex max-w-[480px] flex-1 items-center gap-3 rounded-[var(--r-lg)] border border-border bg-surface py-2 ps-4 pe-2 shadow-2">
+      <div className="flex max-w-[480px] flex-1 items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface py-2 ps-4 pe-2 shadow-2">
         <BellRing size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
         <p className="min-w-0 flex-1 font-medium text-text">{t("adhan.timeFor", { name })}</p>
         <Button size="sm" variant="secondary" onClick={stopAdhan}>

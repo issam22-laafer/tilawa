@@ -7,9 +7,7 @@ import { bookAuthor, bookName } from "@/features/hadith/meta";
 import { useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
-import { Badge } from "@/components/ui/Display";
 import { TILE_GRID, TileCard, TileSkeleton } from "@/components/ui/Card";
-import { BookOpenText } from "lucide-react";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 export default function HadithHome() {
@@ -66,14 +64,15 @@ export default function HadithHome() {
         <section key={g.id} className="mt-10" aria-labelledby={`g-${g.id}`}>
           <SectionHeader id={`g-${g.id}`} title={g.title} />
           <ul className={`mt-2 ${TILE_GRID}`}>
-            {g.items.map((b) => (
+            {g.items.map((b, i) => (
               <TileCard
                 key={b.key}
                 to={`/hadith/${b.key}`}
-                icon={BookOpenText}
-                badge={!b.hasSections && <Badge>{t("hadith.offlineBadge")}</Badge>}
-                title={bookName(b, lang)}
-                subtitle={bookAuthor(b, lang) || (lang !== "ar" ? b.ar : undefined)}
+                index={n(i + 1)}
+                badge={!b.hasSections ? t("hadith.offlineBadge") : null}
+                title={b.ar}
+                titleLang="ar"
+                subtitle={lang === "ar" ? bookAuthor(b, lang) : bookName(b, lang)}
                 meta={t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })}
               />
             ))}

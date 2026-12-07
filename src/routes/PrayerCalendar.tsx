@@ -137,7 +137,7 @@ export default function PrayerCalendar() {
       )}
 
       {place && (
-        <div className="mt-6 overflow-clip rounded-[var(--r-lg)] border border-border bg-surface print:border-0">
+        <div className="mt-6 overflow-clip rounded-[var(--r-md)] border border-border bg-surface print:border-0">
           {/* Phones: Hijri date sits under the day so all six times fit without sideways scrolling. */}
           <table className="w-full table-fixed border-collapse text-[13px] tabular-nums sm:table-auto sm:text-[14px]">
             <thead>
