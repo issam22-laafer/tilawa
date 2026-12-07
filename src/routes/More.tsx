@@ -1,74 +1,51 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Bookmark, History, NotebookPen, Smartphone, type LucideIcon } from "lucide-react";
+import { Info, Mail, Settings, Share2, Smartphone } from "lucide-react";
+import { QUICK_GRID, TileCard } from "@/components/ui/Card";
 import { Group, Row } from "@/components/mobile/Grouped";
-import { EXTRAS, SECTIONS, TABS, type Extra } from "@/components/layout/nav";
+import { EXTRAS, SECTIONS } from "@/components/layout/nav";
+import { toast } from "@/components/ui/Toast";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { usePwa } from "@/features/pwa/pwa";
 import { PageHeader } from "@/components/ui/Page";
+import { APP_VERSION } from "@/config/app";
 
-const inTabBar = new Set(TABS.map((t) => t.key));
-const extras = (group: Extra["group"]) => EXTRAS.filter((x) => x.group === group);
+const pick = (key: string) => [...SECTIONS, ...EXTRAS].find((x) => x.key === key)!;
+const TILES = ["hadith", "listen", "library", "memo", "tasbih", "qibla", "khatma", "downloads"].map(pick);
 
-/** Destinations as coloured tiles (the same tint tiles as Home's quick access). */
-function Tiles({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-6 first:mt-2">
-      <h2 className="mb-2 px-1 text-[13px] font-semibold text-muted">{title}</h2>
-      <ul className="grid grid-cols-3 gap-3">{children}</ul>
-    </section>
-  );
-}
-function Tile({ icon: Icon, title, to, section }: { icon: LucideIcon; title: string; to: string; section?: string }) {
-  return (
-    <li data-section={section}>
-      <Link to={to} className="tint-tile press flex h-full min-h-[96px] flex-col justify-between gap-3 p-3.5">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-accent text-bg">
-          <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        <span className="line-clamp-2 text-[14px] font-semibold leading-tight">{title}</span>
-      </Link>
-    </li>
-  );
-}
-
-/** "More" tab: destinations only, built from the nav config (sections not in the tab bar first). */
+/** Phone "More" tab: the destinations without a tab, then the app pages. */
 export default function More() {
   const { t } = useTranslation();
   const installed = usePwa((s) => s.installed);
-  const library = SECTIONS.find((s) => s.key === "library")!;
+  const share = async () => {
+    const url = location.origin;
+    if (navigator.share) await navigator.share({ title: t("site.name"), url }).catch(() => {});
+    else {
+      await navigator.clipboard.writeText(url);
+      toast(t("common.copied"));
+    }
+  };
 
   return (
     <section className="page pb-6">
       <title>{`${t("nav.more")} | ${t("site.name")}`}</title>
-      <PageHeader title={<>{t("nav.more")}</>} />
+      <PageHeader title={t("nav.more")} />
 
-      <div className="mt-6">
-        <Tiles title={t("mobile.worship")}>
-          {SECTIONS.filter((s) => !inTabBar.has(s.key) && s.key !== "library").map((s) => (
-            <Tile key={s.key} icon={s.icon} title={t(s.label)} to={s.to} section={s.key} />
-          ))}
-          {extras("worship").map((x) => (
-            <Tile key={x.key} icon={x.icon} title={t(x.label)} to={x.to} section={x.section} />
-          ))}
-        </Tiles>
-        <Tiles title={t(library.label)}>
-          <Tile icon={Bookmark} title={t("library.saved")} to="/library?tab=saved" section="library" />
-          <Tile icon={NotebookPen} title={t("library.notes")} to="/library?tab=notes" section="library" />
-          <Tile icon={History} title={t("library.history")} to="/library?tab=history" section="library" />
-          {extras("library").map((x) => (
-            <Tile key={x.key} icon={x.icon} title={t(x.label)} to={x.to} section={x.section} />
-          ))}
-        </Tiles>
-      </div>
-
-      <Group title={t("mobile.app")} section="neutral">
-        {extras("app").map((x) => (
-          <Row key={x.key} icon={x.icon} title={t(x.label)} to={x.to} />
+      <ul className={`mt-4 ${QUICK_GRID}`}>
+        {TILES.map((x) => (
+          <TileCard key={x.key} compact icon={x.icon} title={t(x.label)} to={x.to} section={"section" in x ? x.section : x.key} />
         ))}
+      </ul>
+
+      <Group section="neutral">
+        <Row icon={Settings} title={t("nav.settings")} to="/settings" />
+        <Row icon={Info} title={t("mobile.about")} to="/about" />
+        <Row icon={Share2} title={t("mobile.shareApp")} onClick={() => void share()} />
         {!installed && <Row icon={Smartphone} title={t("mobile.install")} onClick={startInstall} />}
+        <Row icon={Mail} title={t("settings.feedback")} onClick={() => (location.href = "mailto:issamlaafer509@gmail.com")} />
       </Group>
+      <p className="mt-6 px-4 text-[13px] text-text-3">
+        {t("footer.localOnly")} · {t("footer.version", { v: APP_VERSION })}
+      </p>
     </section>
   );
 }

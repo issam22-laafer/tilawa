@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MapPin } from "lucide-react";
+import { distanceKm } from "@/lib/cities";
+import { haptic } from "@/lib/haptics";
+import { useUi } from "@/components/ui/uiStore";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "@/features/prayer/locationStore";
 import { LocationPrompt } from "@/features/home/PrayerRow";
@@ -14,6 +18,7 @@ export default function Qibla() {
   const { t } = useTranslation();
   const { n } = useNumber();
   const place = useLocation((s) => s.current);
+  const setCityOpen = useUi((s) => s.setCityOpen);
   const [heading, setHeading] = useState<number | null>(null);
   const [state, setState] = useState<"off" | "on" | "denied" | "unsupported">("off");
   const bearing = place ? qiblaBearing(place.lat, place.lng) : 0;
@@ -47,55 +52,94 @@ export default function Qibla() {
     } else setState("on");
   }
 
-  // Needle angle: qibla relative to where the phone points; without a compass, relative to north.
-  const needle = heading == null ? bearing : (bearing - heading + 360) % 360;
-  const aligned = heading != null && (needle < 4 || needle > 356);
+  // The ring rotates with the phone (north follows the real north); the Kaaba marker sits on it at the bearing.
+  const ring = heading == null ? 0 : -heading;
+  const rel = heading == null ? bearing : (bearing - heading + 360) % 360;
+  const aligned = heading != null && (rel <= 3 || rel >= 357);
+  const km = place ? Math.round(distanceKm(place.lat, place.lng, 21.4225, 39.8262) / 10) * 10 : 0;
+  // A short pulse when the phone comes in line with the Qibla.
+  const wasAligned = useRef(false);
+  useEffect(() => {
+    if (aligned && !wasAligned.current) haptic("success");
+    wasAligned.current = aligned;
+  }, [aligned]);
+  // Unstable readings (big swings between events): suggest calibrating.
+  const [unstable, setUnstable] = useState(false);
+  const lastHeading = useRef<number | null>(null);
+  useEffect(() => {
+    if (heading == null) return;
+    const prev = lastHeading.current;
+    lastHeading.current = heading;
+    if (prev != null) {
+      const d = Math.abs(((heading - prev + 540) % 360) - 180);
+      if (d > 40) setUnstable(true);
+    }
+  }, [heading]);
+
+  const DIRS = [
+    { a: 0, k: "qibla.n" },
+    { a: 90, k: "qibla.e" },
+    { a: 180, k: "qibla.s" },
+    { a: 270, k: "qibla.w" },
+  ];
 
   return (
-    <section className="page">
+    <section className="page mx-auto max-w-[var(--w-list)]">
       <title>{`${t("prayer.qibla")} | ${t("site.name")}`}</title>
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
-      <PageHeader title={<>{t("prayer.qibla")}</>} />
+      <PageHeader title={t("prayer.qibla")} />
 
       {!place && <LocationPrompt />}
 
       {place && (
-        <div className="mt-10 flex flex-col items-center text-center">
-          <svg viewBox="0 0 200 200" className="h-[260px] w-[260px]" role="img" aria-label={t("qibla.aria", { n: n(Math.round(bearing)) })}>
-            <circle cx="100" cy="100" r="92" fill="none" stroke="var(--rule)" strokeWidth="1" />
-            {/* North tick rotates with the phone when the compass is on. */}
-            <g transform={`rotate(${heading == null ? 0 : -heading} 100 100)`}>
-              <line x1="100" y1="8" x2="100" y2="20" stroke="var(--muted)" strokeWidth="1.5" />
-              <text x="100" y="34" textAnchor="middle" fontSize="11" fill="var(--muted)">
-                {t("qibla.north")}
-              </text>
+        <div className="mt-6 flex flex-col items-center text-center">
+          <svg viewBox="0 0 200 200" className="h-[280px] w-[280px] md:h-[360px] md:w-[360px]" role="img" aria-label={t("qibla.aria", { n: n(Math.round(bearing)) })}>
+            {/* Fixed marker: where the phone points. */}
+            <path d="M100 2 L94 12 L106 12 Z" fill="var(--text)" />
+            <g transform={`rotate(${ring} 100 100)`} style={{ transition: "transform 120ms linear" }}>
+              <circle cx="100" cy="100" r="84" fill="var(--surface)" stroke={aligned ? "var(--accent)" : "var(--border-strong)"} strokeWidth={aligned ? 3 : 1.5} />
+              {Array.from({ length: 72 }, (_, i) => (
+                <line key={i} x1="100" y1="18" x2="100" y2={i % 18 === 0 ? 28 : i % 2 === 0 ? 23 : 21} stroke="var(--border-strong)" strokeWidth={i % 18 === 0 ? 1.5 : 0.75} transform={`rotate(${i * 5} 100 100)`} />
+              ))}
+              {DIRS.map((d) => (
+                <text key={d.k} x="100" y="42" textAnchor="middle" fontSize="11" fontWeight={d.a === 0 ? 600 : 400} fill={d.a === 0 ? "var(--text)" : "var(--text-2)"} transform={`rotate(${d.a} 100 100)`}>
+                  {t(d.k)}
+                </text>
+              ))}
+              {/* Kaaba marker on the ring at the Qibla bearing, with the direction line. */}
+              <g transform={`rotate(${bearing} 100 100)`}>
+                <line x1="100" y1="100" x2="100" y2="34" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+                <rect x="93" y="9" width="14" height="14" rx="2" fill="var(--text)" />
+                <rect x="93" y="12" width="14" height="2.5" fill="var(--gold)" />
+              </g>
             </g>
-            <g transform={`rotate(${needle} 100 100)`}>
-              <line x1="100" y1="100" x2="100" y2="22" stroke={aligned ? "var(--accent)" : "var(--ink)"} strokeWidth="1.6" />
-              <path d="M100 14 L94 28 L106 28 Z" fill="var(--accent)" />
-            </g>
-            <circle cx="100" cy="100" r="3" fill="var(--ink)" />
+            <circle cx="100" cy="100" r="4" fill="var(--text)" />
           </svg>
 
-          <p className="mt-6 font-display text-[30px] font-bold text-accent">{t("qibla.degrees", { n: n(Math.round(bearing)) })}</p>
-          <p className="mt-1 text-[14px] text-muted">{t("qibla.fromNorth", { place: place.name })}</p>
+          <p className="mt-6 text-[32px] font-semibold leading-none tabular-nums text-text">{t("qibla.degrees", { n: n(Math.round(bearing)) })}</p>
+          <p className="mt-2 text-[15px] text-text-2">{t("qibla.distance", { n: n(km) })}</p>
 
-          <div className="mt-6 text-[15px]">
+          <div className="mt-6 min-h-12 text-[15px]" aria-live="polite">
             {state === "off" && hasSensor && (
-              <Button onClick={enable}>
+              <Button variant="primary" onClick={enable}>
                 {t("qibla.enableCompass")}
               </Button>
             )}
-            {state === "on" && heading == null && (
-              <p className="text-muted">
-                {t("qibla.waiting")}
-                <br />
-                {t("qibla.desktop")}
-              </p>
+            {state === "on" && heading == null && <p className="text-text-2">{t("qibla.noCompass", { n: n(Math.round(bearing)) })}</p>}
+            {state === "on" && heading != null && (
+              <p className={aligned ? "text-[17px] font-semibold text-accent" : "text-text-2"}>{aligned ? t("qibla.aligned") : t("qibla.turn")}</p>
             )}
-            {state === "on" && heading != null && <p className={aligned ? "text-accent" : "text-muted"}>{aligned ? t("qibla.aligned") : t("qibla.turn")}</p>}
-            {state === "denied" && <p className="text-error">{t("qibla.denied")}</p>}
-            {(state === "unsupported" || !hasSensor) && <p className="text-muted">{t("qibla.desktop")}</p>}
+            {state === "on" && unstable && <p className="mt-2 text-[14px] text-text-3">{t("qibla.calibrate")}</p>}
+            {state === "denied" && <p className="max-w-sm text-text-2">{t("qibla.deniedSoft")}</p>}
+            {(state === "unsupported" || !hasSensor) && <p className="text-text-2">{t("qibla.noCompass", { n: n(Math.round(bearing)) })}</p>}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-[15px] text-text-2" data-section="prayer">
+            <MapPin size={18} strokeWidth={1.5} className="text-accent" aria-hidden="true" />
+            {place.name}
+            <Button variant="ghost" size="sm" onClick={() => setCityOpen(true)}>
+              {t("prayer.change")}
+            </Button>
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "sepia" | "dark" | "system";
 export type Lang = "ar" | "en" | "fr";
 export type Digits = "arab" | "latn";
 /** "auto" = Arabic-Indic for the Arabic UI, Western for en/fr (avoids mixed scripts). */
@@ -37,6 +37,12 @@ interface SettingsState {
   /** Play button when scrolled into a surah: ask, or always from the visible ayah / from the start. */
   playStart: "ask" | "visible" | "start";
   autoFollow: boolean; // scroll the reader to the ayah being recited
+  /** Interface text size, 0.9–1.3 (100% = 1). */
+  uiScale: number;
+  /** Reduce motion: null follows the system setting. */
+  reduceMotion: boolean | null;
+  /** Quran line spacing in the reader. */
+  lineSpacing: "compact" | "normal" | "relaxed";
   set: (patch: Partial<Omit<SettingsState, "set" | "setTheme" | "setLang" | "setDigits">>) => void;
   setTheme: (t: Theme) => void;
   setLang: (l: Lang) => void;
@@ -54,14 +60,19 @@ export const READER_DEFAULTS = {
   wordTap: typeof window !== "undefined" ? matchMedia("(pointer: fine)").matches : true,
   playStart: "ask" as "ask" | "visible" | "start",
   autoFollow: true,
+  lineSpacing: "normal" as "compact" | "normal" | "relaxed",
 };
+
+export const LINE_HEIGHT = { compact: 2, normal: 2.2, relaxed: 2.5 } as const;
 
 // Key name is read by the inline script in index.html — keep in sync.
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
-      theme: "light",
+      theme: "system",
       lang: "ar",
+      uiScale: 1,
+      reduceMotion: null,
       haptics: true,
       digits: "auto",
       clock: "24h",
@@ -84,6 +95,11 @@ export const useSettings = create<SettingsState>()(
 
 export function isDarkTheme(theme: Theme): boolean {
   return theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+/** The palette on <html data-theme>: "system" resolves to light or dark. */
+export function resolveTheme(theme: Theme): "light" | "sepia" | "dark" {
+  return theme === "sepia" ? "sepia" : isDarkTheme(theme) ? "dark" : "light";
 }
 
 export function resolveDigits(pref: DigitPref, lang: Lang): Digits {

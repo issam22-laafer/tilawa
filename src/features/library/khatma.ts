@@ -12,7 +12,7 @@ export interface KhatmaPlan {
 
 interface KhatmaState {
   plan: KhatmaPlan | null;
-  start: (target: string) => void;
+  start: (target: string, fromPage?: number) => void;
   markToday: () => void;
   undoToday: () => void;
   cancel: () => void;
@@ -48,7 +48,7 @@ export const useKhatma = create<KhatmaState>()(
   persist(
     (set, get) => ({
       plan: null,
-      start: (target) => set({ plan: { start: localDay(), target, page: 1, done: {} } }),
+      start: (target, fromPage = 1) => set({ plan: { start: localDay(), target, page: Math.max(1, Math.min(TOTAL_PAGES, fromPage)), done: {} } }),
       markToday: () => {
         const plan = get().plan;
         if (!plan) return;

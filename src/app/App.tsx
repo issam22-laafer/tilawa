@@ -4,7 +4,7 @@ import { DirectionProvider } from "@radix-ui/react-direction";
 import { Layout } from "./Layout";
 import Home from "@/routes/Home";
 import NotFound from "@/routes/NotFound";
-import { isDarkTheme, useSettings } from "@/features/settings/store";
+import { resolveTheme, useSettings } from "@/features/settings/store";
 import { applyLang } from "@/lib/i18n";
 import { useLibrary } from "@/features/library/store";
 
@@ -28,6 +28,7 @@ const HadithBook = lazy(() => import("@/routes/HadithBook"));
 const HadithSection = lazy(() => import("@/routes/HadithSection"));
 const HadithItem = lazy(() => import("@/routes/HadithItem"));
 const More = lazy(() => import("@/routes/More"));
+const Gallery = import.meta.env.DEV ? lazy(() => import("@/dev/Gallery")) : () => null;
 const Juz = lazy(() => import("@/routes/Juz"));
 const Search = lazy(() => import("@/routes/Search"));
 
@@ -46,17 +47,33 @@ function SorahRedirect() {
 function useThemeAndLang() {
   const theme = useSettings((s) => s.theme);
   const lang = useSettings((s) => s.lang);
+  const uiScale = useSettings((s) => s.uiScale);
+  const reduceMotion = useSettings((s) => s.reduceMotion);
+
+  // Interface text size (Settings › Appearance) and the in-app "Reduce motion".
+  useEffect(() => {
+    const root = document.getElementById("root");
+    if (root) root.style.setProperty("zoom", uiScale && uiScale !== 1 ? String(uiScale) : "");
+  }, [uiScale]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("reduce-motion", reduceMotion === true);
+  }, [reduceMotion]);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const dark = isDarkTheme(theme);
-      document.documentElement.classList.toggle("dark", dark);
-      // The status bar matches the page background token of the theme just applied (manual or system).
-      const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+      const root = document.documentElement;
+      const resolved = resolveTheme(theme);
+      // Instant switch: no colour transitions for the frame the palette changes in.
+      root.classList.add("theme-switching");
+      root.dataset.theme = resolved;
+      root.classList.toggle("dark", resolved === "dark");
+      // The status bar matches the app bar (--surface) of the theme just applied (manual or system).
+      const surface = getComputedStyle(root).getPropertyValue("--surface").trim();
       document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
-        m.content = bg;
+        m.content = surface;
       });
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
     };
     apply();
     mq.addEventListener("change", apply);
@@ -158,6 +175,8 @@ export default function App() {
         <Route path="settings" element={<Settings />} />
         <Route path="settings/offline" element={<OfflineDownloads />} />
         <Route path="about" element={<About />} />
+        {/* Development builds only: the component gallery is never part of production routes. */}
+        {import.meta.env.DEV && <Route path="dev/ui" element={<Gallery />} />}
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="continue" element={<ContinueRedirect />} />

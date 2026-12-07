@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { DAY, nextInterval, type Grade, type ReviewEntry } from "./review";
 
 export interface LastRead {
   surah: number;
@@ -32,8 +33,10 @@ interface LibraryState {
   notes: Record<string, Note>;
   favoriteReciters: string[];
   /** Memorization self-check per ayah ("2:255"): mastered, or needs review (the "للمراجعة" list). */
-  review: Record<string, { state: "ok" | "review"; at: number }>;
+  review: Record<string, ReviewEntry>;
   setReview: (key: string, state: "ok" | "review" | null) => void;
+  /** Self-grading in memorization: schedules the ayah in the review queue (Library › Review). */
+  grade: (key: string, g: Grade) => void;
   setLastRead: (r: Omit<LastRead, "at">) => void;
   toggleBookmark: (key: string) => void;
   setBookmarkCollection: (key: string, collection: string) => void;
@@ -43,6 +46,8 @@ interface LibraryState {
 }
 
 export const DEFAULT_COLLECTION = "default";
+
+export { nextInterval, type Grade, type ReviewEntry } from "./review";
 
 export const useLibrary = create<LibraryState>()(
   persist(
@@ -61,6 +66,12 @@ export const useLibrary = create<LibraryState>()(
           if (state) review[key] = { state, at: Date.now() };
           else delete review[key];
           return { review };
+        }),
+      grade: (key, g) =>
+        set((s) => {
+          const interval = nextInterval(s.review[key], g);
+          const now = Date.now();
+          return { review: { ...s.review, [key]: { state: g === "good" ? "ok" : "review", at: now, due: now + interval * DAY, interval, last: g } } };
         }),
       setLastRead: (r) =>
         set((s) => {

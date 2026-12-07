@@ -8,6 +8,8 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "o
   /** Accessible name; also used as the placeholder unless one is given. */
   label: string;
   size?: "md" | "lg";
+  /** Desktop key hint shown at the end while empty (e.g. "Ctrl K"). */
+  kbd?: string;
 }
 
 /**
@@ -25,7 +27,7 @@ export function keepOpenWhileClearing(e: KeyboardEvent | globalThis.KeyboardEven
  * Escape clears first; a second Escape is left to the surrounding dialog.
  */
 export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchField(
-  { value, onValueChange, label, size = "md", placeholder, className = "", onKeyDown, ...rest },
+  { value, onValueChange, label, size = "md", placeholder, className = "", onKeyDown, kbd, ...rest },
   ref,
 ) {
   const { t } = useTranslation();
@@ -44,13 +46,14 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
 
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-full border border-rule bg-surface px-4 transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_18%,transparent)] ${lg ? "h-12" : "h-11"} ${className}`}
+      className={`flex items-center gap-2.5 rounded-[var(--r-md)] border border-border-input bg-surface ps-3.5 pe-2 transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--accent-tint)] ${lg ? "h-[52px]" : "h-12"} ${className}`}
       role="search"
     >
-      <Search size={lg ? 20 : 18} strokeWidth={1.6} className="shrink-0 text-muted" aria-hidden="true" />
+      <Search size={20} strokeWidth={1.5} className="shrink-0 text-text-2" aria-hidden="true" />
       <input
         ref={input}
         type="search"
+        inputMode="search"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
         onKeyDown={handleKey}
@@ -59,9 +62,14 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
-        className={`search-input h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-faint ${lg ? "text-[17px]" : "text-[16px]"}`}
+        className="search-input h-full min-w-0 flex-1 bg-transparent text-[16px] text-text outline-none placeholder:text-text-3"
         {...rest}
       />
+      {!value && kbd && (
+        <kbd className="me-1.5 hidden shrink-0 rounded-[6px] border border-border px-1.5 py-0.5 font-ui text-[12px] text-text-3 hoverable:inline" dir="ltr">
+          {kbd}
+        </kbd>
+      )}
       {value && (
         <button
           type="button"
@@ -71,9 +79,9 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
             onValueChange("");
             input.current?.focus();
           }}
-          className="-me-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-ink/[.06] hover:text-ink"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2 hover:bg-surface-2 hover:text-text"
         >
-          <X size={lg ? 18 : 16} strokeWidth={1.6} aria-hidden="true" />
+          <X size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
       )}
     </div>

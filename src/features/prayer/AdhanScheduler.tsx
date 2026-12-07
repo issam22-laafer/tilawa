@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { create } from "zustand";
+import { BellRing } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { useTranslation } from "react-i18next";
 import { toMinutes } from "@/lib/api/prayer";
 import { usePrayerDay } from "./usePrayerDay";
@@ -6,17 +9,44 @@ import { FIVE, usePrayerSettings } from "./prayerStore";
 
 let adhanAudio: HTMLAudioElement | null = null;
 
-export function playAdhan(sound: "adhan-1" | "adhan-2" | "none", onEnd?: () => void) {
+/** The prayer whose adhan is playing right now (drives the banner). */
+const useAdhanNow = create<{ name: string | null }>()(() => ({ name: null }));
+
+export function playAdhan(sound: "adhan-1" | "adhan-2" | "none", onEnd?: () => void, bannerName?: string) {
   if (sound === "none") return;
   stopAdhan();
   adhanAudio = new Audio(`/audio/${sound}.mp3`);
-  adhanAudio.addEventListener("ended", () => onEnd?.());
-  void adhanAudio.play().catch(() => onEnd?.());
+  const end = () => {
+    useAdhanNow.setState({ name: null });
+    onEnd?.();
+  };
+  adhanAudio.addEventListener("ended", end);
+  if (bannerName) useAdhanNow.setState({ name: bannerName });
+  void adhanAudio.play().catch(end);
 }
 
 export function stopAdhan() {
   adhanAudio?.pause();
   adhanAudio = null;
+  useAdhanNow.setState({ name: null });
+}
+
+/** Non-blocking banner at the top while an adhan plays with the app open: "It's time for Dhuhr" + Stop. */
+export function AdhanBanner() {
+  const { t } = useTranslation();
+  const name = useAdhanNow((s) => s.name);
+  if (!name) return null;
+  return (
+    <div className="toast-in fixed inset-x-0 top-[calc(env(safe-area-inset-top)+8px)] z-[60] flex justify-center px-4 md:start-[var(--rail-w)]" data-section="prayer" role="status">
+      <div className="flex max-w-[480px] flex-1 items-center gap-3 rounded-[var(--r-lg)] border border-border bg-surface py-2 ps-4 pe-2 shadow-2">
+        <BellRing size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
+        <p className="min-w-0 flex-1 font-medium text-text">{t("adhan.timeFor", { name })}</p>
+        <Button size="sm" variant="secondary" onClick={stopAdhan}>
+          {t("adhan.stop")}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function notify(title: string, body: string) {
@@ -80,7 +110,7 @@ export function AdhanScheduler() {
       // Within the 2 minutes after the time — never fire hours late after the tab wakes up.
       if (nowMin >= at && nowMin < at + 2)
         fire(`${date}|${k}|adhan`, () => {
-          playAdhan(adhan.sound);
+          if (!adhan.silent?.[k]) playAdhan(adhan.sound, undefined, name);
           notify(t("adhan.timeFor", { name }), place.name);
         });
       const r = adhan.remindBefore;
@@ -89,5 +119,5 @@ export function AdhanScheduler() {
     }
   }, [q.data, nowMin, date, place, adhan, t]);
 
-  return null;
+  return <AdhanBanner />;
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env -S node --experimental-strip-types
 /**
- * WCAG contrast check for the colour tokens in src/styles/index.css (both themes).
- * Text pairs must reach 4.5:1, controls / icons / bars 3:1. Exits 1 on any failure.
- * Follows var() aliases, so --accent, --ornament, --primary… are checked through what they point to.
+ * WCAG contrast check for the colour tokens in src/styles/index.css (light, dark, sepia).
+ * Text pairs must reach 4.5:1, controls / icons / bars / decoration 3:1. Exits 1 on any failure.
+ * Follows var() aliases, so --success, --toast-accent… are checked through what they point to.
  *
  *   npm run check:contrast
  */
@@ -11,7 +11,9 @@ import { fileURLToPath } from "node:url";
 
 const css = readFileSync(fileURLToPath(new URL("../src/styles/index.css", import.meta.url)), "utf8")
   .replace(/\r\n/g, "\n")
-  .replace(/\/\*[\s\S]*?\*\//g, "");
+  .replace(/\/\*[\s\S]*?\*\//g, "")
+  // Media-query overrides (prefers-contrast, breakpoints) are not the base themes.
+  .replace(/@media[^{;]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
 
 /** Declarations of every top-level rule whose selector list contains `selector`, in source order. */
 function declarations(selector: string): Record<string, string> {
@@ -25,6 +27,7 @@ function declarations(selector: string): Record<string, string> {
 }
 const light = declarations(":root");
 const dark = { ...light, ...declarations(".dark") };
+const sepia = { ...light, ...declarations('[data-theme="sepia"]') };
 
 function resolve(t: Record<string, string>, name: string, depth = 0): string | null {
   const v = t[name];
@@ -46,47 +49,41 @@ const ratio = (a: string, b: string) => {
 type Pair = [string, string, number, string];
 const TEXT = 4.5;
 const UI = 3;
-const SECTIONS = ["quran", "hadith", "prayer", "adhkar", "library"];
+const SURFACES = ["bg", "surface", "surface-2"];
+const HUES = ["green", "teal", "plum", "lapis", "terra"];
 const PAIRS: Pair[] = [
-  ["ink", "bg", TEXT, "body text"],
-  ["muted", "bg", TEXT, "secondary text, labels"],
-  ["ink", "surface", TEXT, "text on cards and sheets"],
-  ["muted", "surface", TEXT, "secondary text on cards and sheets"],
-  ["ink", "surface-2", TEXT, "selected ayah, deep-link highlight"],
-  ["muted", "surface-2", TEXT, "secondary text on a selected row"],
-  ["ink", "recite-wash", TEXT, "playing ayah text"],
-  ["recite-text", "recite-wash", TEXT, "recited words on the playing ayah"],
-  ["ornament", "bg", TEXT, "ayah-number ornaments"],
-  ["ornament", "recite-wash", TEXT, "ornament inside the playing ayah"],
-  ["isnad", "bg", TEXT, "chain of narrators"],
-  ["on-primary", "primary", TEXT, "primary button text"],
-  ["success", "bg", TEXT, "success text"],
-  ["warn", "bg", TEXT, "warning text"],
-  ["error", "bg", TEXT, "error text"],
-  ["warn", "warn-tint", TEXT, "weak-grade badge"],
-  ["error", "error-tint", TEXT, "fabricated-grade badge, danger"],
-  ["bg", "ink", TEXT, "toast text (inverted)"],
-  ["on-primary", "ink", TEXT, "text on the neutral tile (light theme)"],
-  ["toast-accent", "ink", TEXT, "toast action (inverted)"],
-  ...SECTIONS.flatMap((s): Pair[] => [
-    [s, "bg", TEXT, `${s}: text, links, active labels`],
-    [s, "surface", TEXT, `${s}: text on cards`],
-    [`on-${s}-tint`, `${s}-tint`, TEXT, `${s}: selected chip, current row, badge`],
-    ["ink", `${s}-tint`, TEXT, `${s}: body text on the tint`],
-    ["on-primary", s, TEXT, `${s}: text on the glazed tile (light theme)`],
+  ...SURFACES.flatMap((s): Pair[] => [
+    ["text", s, TEXT, `body text on ${s}`],
+    ["text-2", s, TEXT, `secondary text on ${s}`],
+    ["text-3", s, TEXT, `captions on ${s}`],
   ]),
-  ["line", "bg", UI, "input borders, control outlines"],
-  ["line", "surface", UI, "control outlines on sheets"],
-  ["muted", "bg", UI, "icons"],
-  ["recite", "bg", UI, "playing-ayah bar"],
-  ["recite", "surface", UI, "mini-player progress"],
-  ["primary", "bg", UI, "switch on, slider fill, focus ring"],
+  // Inputs sit on the page or on cards and sheets, never on the --surface-2 track.
+  ["border-input", "bg", UI, "input outlines"],
+  ["border-input", "surface", UI, "input outlines on cards and sheets"],
+  ["text", "surface-3", TEXT, "text on pressed rows"],
+  ["text", "mark", TEXT, "search match"],
+  ["gold", "bg", UI, "ornaments (decoration only)"],
+  ["success", "bg", TEXT, "success text"],
+  ["warning", "bg", TEXT, "warning text"],
+  ["danger", "bg", TEXT, "error text"],
+  ["danger", "surface", TEXT, "error text in fields"],
+  ["warning", "warning-tint", TEXT, "weak-grade badge"],
+  ["danger", "danger-tint", TEXT, "danger badge"],
+  ["bg", "text", TEXT, "toast text (inverted)"],
+  ["toast-accent", "text", TEXT, "toast action (inverted)"],
+  ...HUES.flatMap((h): Pair[] => [
+    ...SURFACES.map((s): Pair => [h, s, TEXT, `${h}: text, links, active labels on ${s}`]),
+    [h, `${h}-tint`, TEXT, `${h}: selected chip, tonal button, badge`],
+    ["text", `${h}-tint`, TEXT, `${h}: body text on the tint`],
+    ["on-accent", h, TEXT, `${h}: filled button label`],
+  ]),
 ];
 
 let failed = 0;
 for (const [name, t] of [
   ["light", light],
   ["dark", dark],
+  ["sepia", sepia],
 ] as const) {
   console.log(`\n${name}`);
   for (const [fg, bg, min, what] of PAIRS) {
@@ -109,7 +106,7 @@ for (const file of readdirSync(SRC, { recursive: true, encoding: "utf8" })) {
   if (!/\.(tsx?|css)$/.test(file) || file.replace(/\\/g, "/") === "styles/index.css") continue;
   for (const [i, line] of readFileSync(`${SRC}/${file}`, "utf8").split("\n").entries()) {
     // A colour stands alone; anchors such as "/prayer-times#calc" are glued to a word or path.
-    if (/(?<![\w/-])#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b/.test(line)) {
+    if (/(?<![\w/-])#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b/.test(line) || /rgba?\(/.test(line)) {
       console.log(`  FAIL raw colour in src/${file}:${i + 1}`);
       failed++;
     }

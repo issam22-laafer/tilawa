@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { useLocation } from "@/features/prayer/locationStore";
@@ -24,6 +24,22 @@ export default function PrayerCalendar() {
   const [, tm, ty] = today.split("-").map(Number);
   const [ym, setYm] = useState({ y: ty, m: tm });
   const q = useCalendar(place, ym.y, ym.m);
+  const thisMonth = ym.y === ty && ym.m === tm;
+  // Open on today's row.
+  useEffect(() => {
+    if (q.data && thisMonth) requestAnimationFrame(() => document.querySelector('tr[aria-current="date"]')?.scrollIntoView({ block: "center" }));
+  }, [q.data, thisMonth]);
+  // The Hijri months this Gregorian month spans ("Jumada II – Rajab 1448").
+  const hijriSpan = (() => {
+    try {
+      const f = new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura`, { month: "long", year: "numeric", numberingSystem: digits });
+      const a = f.format(new Date(ym.y, ym.m - 1, 1));
+      const b = f.format(new Date(ym.y, ym.m, 0));
+      return a === b ? a : `${a} – ${b}`;
+    } catch {
+      return "";
+    }
+  })();
 
   const monthLabel = new Intl.DateTimeFormat(lang === "ar" ? (place?.countryCode ? `ar-${place.countryCode}` : "ar") : lang, {
     month: "long",
@@ -45,7 +61,7 @@ export default function PrayerCalendar() {
   const names = Object.fromEntries(SIX.map((k) => [k, t(`prayer.${k.toLowerCase()}`)]));
 
   return (
-    <section className="page">
+    <section className="page mx-auto max-w-[var(--w-list)]">
       <title>{`${t("prayer.monthly")} | ${t("site.name")}`}</title>
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
       <PageHeader title={t("prayer.monthly")} subtitle={place?.name} />
@@ -55,18 +71,25 @@ export default function PrayerCalendar() {
       {place && (
         <>
         {/* The month, always visible (the title moves into the app bar on phones), with previous / next. */}
-        <div className="card mt-4 flex max-w-[480px] items-center justify-between px-1 py-1 print:hidden">
-          <IconButton label={t("prayer.prevMonth")} onClick={() => shift(-1)}>
-            <PrevIcon size={20} strokeWidth={1.75} />
-          </IconButton>
-          <p className="font-display text-[19px] font-bold" aria-live="polite">
-            {monthLabel}
-          </p>
-          <IconButton label={t("prayer.nextMonth")} onClick={() => shift(1)}>
-            <NextIcon size={20} strokeWidth={1.75} />
-          </IconButton>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-1 print:hidden">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1">
+            <IconButton label={t("prayer.prevMonth")} onClick={() => shift(-1)} className="print:hidden">
+              <PrevIcon size={20} strokeWidth={1.5} />
+            </IconButton>
+            <div className="min-w-[10rem] text-center" aria-live="polite">
+              <p className="text-[18px] font-semibold text-text">{monthLabel}</p>
+              {hijriSpan && <p className="text-[13px] text-text-2">{hijriSpan}</p>}
+            </div>
+            <IconButton label={t("prayer.nextMonth")} onClick={() => shift(1)} className="print:hidden">
+              <NextIcon size={20} strokeWidth={1.5} />
+            </IconButton>
+            {!thisMonth && (
+              <Button size="sm" variant="ghost" className="print:hidden" onClick={() => setYm({ y: ty, m: tm })}>
+                {t("prayer.thisMonth")}
+              </Button>
+            )}
+          </div>
+        <div className="flex flex-wrap items-center gap-1 print:hidden">
           <Button size="sm" variant="ghost" icon={<Printer size={16} strokeWidth={1.6} />} onClick={() => window.print()}>
             {t("prayer.print")}
           </Button>
@@ -105,6 +128,7 @@ export default function PrayerCalendar() {
             {t("prayer.exportCsv")}
           </Button>
         </div>
+        </div>
         </>
       )}
 
@@ -113,16 +137,17 @@ export default function PrayerCalendar() {
       )}
 
       {place && (
-        <div className="mt-8">
+        <div className="mt-6 overflow-clip rounded-[var(--r-lg)] border border-border bg-surface print:border-0">
           {/* Phones: Hijri date sits under the day so all six times fit without sideways scrolling. */}
-          <table className="w-full table-fixed border-collapse text-[12.5px] tabular-nums sm:table-auto sm:text-[14px]">
+          <table className="w-full table-fixed border-collapse text-[13px] tabular-nums sm:table-auto sm:text-[14px]">
             <thead>
-              <tr className="border-b border-ink text-start text-[13px] text-muted [&>th]:sticky [&>th]:top-[var(--header-h,0px)] [&>th]:z-10 [&>th]:bg-surface">
-                <th className="w-11 py-2 text-start font-normal sm:w-auto">{t("prayer.day")}</th>
-                <th className="hidden py-2 text-start font-normal sm:table-cell">{t("prayer.hijri")}</th>
+              <tr className="border-b border-border-strong text-start text-[12px] text-text-2 sm:text-[13px] [&>th]:sticky [&>th]:top-[var(--header-h,0px)] [&>th]:z-10 [&>th]:bg-surface">
+                <th className="w-12 py-2.5 ps-3 text-start font-medium sm:w-auto sm:ps-4">{t("prayer.day")}</th>
+                <th className="hidden py-2.5 text-start font-medium sm:table-cell">{t("prayer.hijri")}</th>
                 {SIX.map((k) => (
-                  <th key={k} className="px-0.5 py-2 text-start align-bottom text-[11px] font-normal leading-tight sm:px-0 sm:text-[13px]">
-                    {names[k]}
+                  <th key={k} className="px-0.5 py-2.5 text-start align-bottom font-medium leading-tight sm:px-0">
+                    <span className="sm:hidden">{t(`prayer.short_${k.toLowerCase()}`)}</span>
+                    <span className="max-sm:hidden">{names[k]}</span>
                   </th>
                 ))}
               </tr>
@@ -130,7 +155,7 @@ export default function PrayerCalendar() {
             <tbody>
               {q.isPending &&
                 Array.from({ length: 10 }, (_, i) => (
-                  <tr key={i} className="border-b border-rule">
+                  <tr key={i} className="border-b border-border">
                     <td colSpan={8} className="py-3">
                       <div className="skeleton h-4 w-full" />
                     </td>
@@ -143,16 +168,16 @@ export default function PrayerCalendar() {
                 return (
                   <tr
                     key={d.date.gregorian.date}
-                    className={`border-b border-rule ${isToday ? "tint font-semibold shadow-[inset_3px_0_0_var(--accent)] rtl:shadow-[inset_-3px_0_0_var(--accent)]" : friday ? "bg-rule/50" : ""}`}
+                    className={`border-b border-border last:border-b-0 ${isToday ? "bg-accent-tint font-semibold" : friday ? "bg-surface-2" : ""}`}
                     aria-current={isToday ? "date" : undefined}
                   >
-                    <td className="py-2.5 align-top">
+                    <td className="py-2.5 ps-3 align-top sm:ps-4">
                       {n(Number(d.date.gregorian.day))}
-                      <span className={`block text-[10.5px] leading-tight sm:hidden ${isToday ? "" : "text-muted"}`}>
+                      <span className={`block text-[12px] leading-tight sm:hidden ${isToday ? "" : "text-text-2"}`}>
                         {hijriDate(d.date.gregorian.date, hijriOffset, lang, digits).split(" ").slice(0, 2).join(" ")}
                       </span>
                     </td>
-                    <td className={`hidden py-2.5 sm:table-cell ${isToday ? "" : "text-muted"}`}>{hijriDate(d.date.gregorian.date, hijriOffset, lang, digits)}</td>
+                    <td className={`hidden py-2.5 sm:table-cell ${isToday ? "" : "text-text-2"}`}>{hijriDate(d.date.gregorian.date, hijriOffset, lang, digits)}</td>
                     {SIX.map((k) => (
                       <td key={k} className="px-0.5 py-2.5 align-top sm:px-0">
                         {formatClock(d.timings[k], clock, digits, lang)}

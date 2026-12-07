@@ -1,30 +1,46 @@
 import { useMemo, useState } from "react";
-import { Chip } from "@/components/ui/Chip";
-import { ArrowDownUp, BookOpen, TextSearch } from "lucide-react";
-import { buttonClass } from "@/components/ui/Button";
-import { Fwd } from "@/components/ui/Fwd";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { SearchField } from "@/components/ui/SearchField";
-import * as Tabs from "@radix-ui/react-tabs";
+import { ChevronLeft, ChevronRight, TextSearch } from "lucide-react";
+import { FilterBar, SortMenu } from "@/components/ui/Filters";
+import { Chip, ChipRow } from "@/components/ui/Chip";
+import { SegmentedControl } from "@/components/ui/Controls";
+import { PageHeader } from "@/components/ui/Page";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { useLibrary } from "@/features/library/store";
 import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
 import { SavedRows } from "@/features/quran/SavedRows";
-import { useChapters, useJuzs } from "@/lib/api/quran";
+import { useChapters, useJuzs, type Chapter } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { useDebounced } from "@/lib/useDebounced";
-import { PageHeader } from "@/components/ui/Page";
-import { IconBadge } from "@/components/ui/IconBadge";
-import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
-import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
+type Order = "mushaf" | "revelation" | "length" | "length-asc";
+const ORDERS: Order[] = ["mushaf", "revelation", "length", "length-asc"];
+
+/** Latin surah-name key: "Al-Baqarah", "al baqarah", "baqara" all reduce to a comparable stem. */
+const latinKey = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/^(al|an|ar|as|at|ad|adh|az|ash)[\s-]+/, "")
+    .replace(/[\s'’-]/g, "");
+
+function matches(c: Chapter, raw: string) {
+  const nq = normalizeArabic(raw).trim();
+  if (!nq) return true;
+  const digits = nq.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  if (/^\d+$/.test(digits)) return String(c.id) === digits;
+  if (/[ء-ي]/.test(nq)) return normalizeArabic(c.name_arabic).includes(nq.replace(/^سورة\s*/, ""));
+  const k = latinKey(nq);
+  return k.length > 0 && latinKey(c.name_simple).includes(k);
+}
 
 export default function QuranIndex() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   // ?tab=juz is accepted as an alias of juzs.
-  const tab = { juz: "juzs" }[params.get("tab") ?? ""] ?? params.get("tab") ?? "surahs";
+  const tab = ({ juz: "juzs" } as Record<string, string>)[params.get("tab") ?? ""] ?? params.get("tab") ?? "surahs";
   const chapters = useChapters();
   const juzs = useJuzs();
   const progress = useLibrary((s) => s.progress);
@@ -32,11 +48,10 @@ export default function QuranIndex() {
   const lastRead = useLibrary((s) => s.lastRead);
   const { n, lang } = useNumber();
   const [q, setQ] = useState(params.get("q") ?? "");
-  const dq = useDebounced(q, 350);
-  const textQuery = /[ء-ي]{3,}/.test(dq) && !/^\d+$/.test(dq.trim()) ? dq.trim() : "";
-  // Filters live in the URL (?type=meccan|medinan, ?order=revelation) so they survive Back and can be shared.
+  const dq = useDebounced(q, 150);
+  // Filters live in the URL (?type=meccan|medinan, ?order=revelation|length|length-asc): they survive Back and can be shared.
   const place = ({ meccan: "makkah", medinan: "madinah" } as Record<string, "makkah" | "madinah" | undefined>)[params.get("type") ?? ""] ?? "all";
-  const order = params.get("order") === "revelation" ? "revelation" : "mushaf";
+  const order: Order = (ORDERS as string[]).includes(params.get("order") ?? "") ? (params.get("order") as Order) : "mushaf";
   const setParam = (key: string, value: string | null) => {
     const p = new URLSearchParams(params);
     if (value) p.set(key, value);
@@ -44,141 +59,143 @@ export default function QuranIndex() {
     setParams(p, { replace: true });
   };
   const setPlace = (v: "all" | "makkah" | "madinah") => setParam("type", v === "all" ? null : v === "makkah" ? "meccan" : "medinan");
-  const setOrder = (v: "mushaf" | "revelation") => setParam("order", v === "mushaf" ? null : v);
+  const setOrder = (v: Order) => setParam("order", v === "mushaf" ? null : v);
+  const reset = () => {
+    const p = new URLSearchParams(params);
+    p.delete("type");
+    p.delete("order");
+    setParams(p, { replace: true });
+    setQ("");
+  };
 
   const saved = useMemo(() => new Set(bookmarks.map((b) => Number(b.key.split(":")[0]))), [bookmarks]);
 
   const list = useMemo(() => {
-    const nq = normalizeArabic(dq);
-    const latin = nq.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    const sorters: Record<Order, (a: Chapter, b: Chapter) => number> = {
+      mushaf: (a, b) => a.id - b.id,
+      revelation: (a, b) => a.revelation_order - b.revelation_order,
+      length: (a, b) => b.verses_count - a.verses_count,
+      "length-asc": (a, b) => a.verses_count - b.verses_count,
+    };
     return (chapters.data ?? [])
       .filter((c) => place === "all" || c.revelation_place === place)
-      .filter((c) => {
-        if (!nq) return true;
-        if (/^\d+$/.test(latin)) return String(c.id) === latin;
-        return normalizeArabic(c.name_arabic).includes(nq) || normalizeArabic(c.name_simple).includes(nq);
-      })
-      .sort((a, b) => (order === "mushaf" ? a.id - b.id : a.revelation_order - b.revelation_order));
+      .filter((c) => matches(c, dq))
+      .sort(sorters[order]);
   }, [chapters.data, dq, place, order]);
 
-  const setTab = (v: string) => setParam("tab", v);
-
+  const textQuery = dq.trim() && !/^[\d٠-٩]+$/.test(dq.trim()) ? dq.trim() : "";
+  const orderLabel = (o: Order) => t(`index.order_${o}`);
+  const filtered = place !== "all" || order !== "mushaf";
   const lastCh = lastRead ? chapters.data?.[lastRead.surah - 1] : undefined;
-  const lastPct = lastRead && lastCh ? Math.min(100, Math.round(((progress[lastRead.surah] ?? lastRead.ayah) / lastCh.verses_count) * 100)) : 0;
+  const Chevron = lang === "ar" ? ChevronLeft : ChevronRight;
 
-  // Old links (?mode=text&q=…) open the search page, which now owns the Quran text search.
+  // Old links (?mode=text&q=…) open the search page, which owns the Quran text search.
   if (params.get("mode") === "text") return <Navigate to={`/search?q=${encodeURIComponent(params.get("q") ?? "")}`} replace />;
 
   return (
-    <section className="page">
+    <section className="page mx-auto max-w-[var(--w-grid)]">
       <title>{`${t("nav.quranFull")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("quran.metaDescription")} />
-      <PageHeader title={<>{t("nav.quranFull")}</>} />
+      <PageHeader title={t("nav.quranFull")} subtitle={t("quran.subtitle", { s: n(114), j: n(30), p: n(604) })} />
 
-      {/* Continue reading: the one primary action on this screen, when there is a last position. */}
       {lastRead && lastCh && (
         <Link
-          to={`/surah/${lastRead.surah}/${lastRead.ayah}`}
-          className="hero-surface press mt-4 flex max-w-[560px] items-center gap-4 rounded-[24px] p-4"
+          to="/continue"
+          className="press mt-4 flex min-h-12 max-w-[560px] items-center gap-3 rounded-[var(--r-md)] bg-accent-tint px-4 text-[15px] text-accent hover:bg-[color-mix(in_oklab,var(--accent-tint)_85%,var(--accent))]"
         >
-          <IconBadge icon={BookOpen} size="lg" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13px] text-muted">{t("home.continueLabel")}</span>
-            <span className="block truncate font-display text-[19px] font-bold leading-snug">
-              {lang === "ar" ? `سورة ${lastCh.name_arabic}` : lastCh.name_simple}
-              <span className="font-ui text-[14px] font-normal text-muted"> · {t("quran.ayahN", { n: n(lastRead.ayah) })}</span>
-            </span>
-            <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line/40" aria-hidden="true">
-              <span className="block h-full rounded-full bg-accent" style={{ width: `${lastPct}%` }} />
-            </span>
+          <span className="min-w-0 flex-1 truncate">
+            <span className="font-semibold">{t("home.continueShort")}</span>
+            <span aria-hidden="true"> · </span>
+            {t("quran.continueAt", { surah: lang === "ar" ? lastCh.name_arabic : lastCh.name_simple, ayah: n(lastRead.ayah) })}
           </span>
-          {/* The whole card is the link; phones show a chevron, wider screens the labelled button. */}
-          <span className={buttonClass("primary", "sm", "shrink-0 max-sm:hidden")}>{t("home.continue")}</span>
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent sm:hidden" aria-hidden="true">
-            <Fwd />
-          </span>
+          <Chevron size={20} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
         </Link>
       )}
 
-      {/* One field: it filters the surahs; a word also offers a search in the Quran text (/search). */}
-      <div className="mt-6 max-w-[560px]">
-        <SearchField size="lg" value={q} onValueChange={setQ} label={t("quran.searchSurah")} />
-        {textQuery && (
-          <Link to={`/search?q=${encodeURIComponent(textQuery)}`} className="press mt-2 flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-[15px] text-accent hover:bg-accent-tint">
-            <TextSearch size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate">{t("quran.searchInText", { q: textQuery })}</span>
-            <Fwd />
-          </Link>
-        )}
-      </div>
-
-        <Tabs.Root value={tab} onValueChange={setTab} className="mt-8">
-          {/* Sticky under the app bar: section switch, then the filters for that section. */}
-          <div className="sticky-bar pb-3">
-            <Tabs.List className={TAB_LIST} aria-label={t("nav.quran")}>
+      <FilterBar
+        search={tab === "surahs" ? { value: q, onChange: setQ, label: t("quran.searchSurah") } : undefined}
+        view={
+          <SegmentedControl
+            stretch
+            label={t("nav.quran")}
+            value={tab}
+            onChange={(v) => setParam("tab", v === "surahs" ? null : v)}
+            options={[
+              { value: "surahs", label: t("index.surahs") },
+              { value: "juzs", label: t("index.juzs") },
+              { value: "saved", label: bookmarks.length ? `${t("index.saved")} · ${n(bookmarks.length)}` : t("index.saved") },
+            ]}
+          />
+        }
+        summary={
+          tab === "surahs" && (filtered || dq) && chapters.data
+            ? {
+                text: [t("quran.surahCount", { count: list.length, n: n(list.length) }), place !== "all" ? t(`index.${place}`) : null, order !== "mushaf" ? orderLabel(order) : null].filter(Boolean).join(" · "),
+                onReset: reset,
+              }
+            : null
+        }
+      >
+        {tab === "surahs" && (
+          <>
+            <ChipRow label={t("quran.filter")}>
               {(
                 [
-                  ["surahs", t("index.surahs"), null],
-                  ["juzs", t("index.juzs"), null],
-                  ["saved", t("index.saved"), bookmarks.length || null],
+                  ["all", t("quran.all")],
+                  ["makkah", t("index.makkah")],
+                  ["madinah", t("index.madinah")],
                 ] as const
-              ).map(([v, label, count]) => (
-                <Tabs.Trigger
-                  key={v}
-                  value={v}
-                  className={TAB}
-                >
+              ).map(([v, label]) => (
+                <Chip key={v} selected={place === v} role="radio" onClick={() => setPlace(v)} check={v !== "all"}>
                   {label}
-                  {count != null && (
-                    <span className="min-w-5 rounded-full bg-current/15 px-1.5 text-[11px] leading-5 tabular-nums">{n(count)}</span>
-                  )}
-                </Tabs.Trigger>
+                </Chip>
               ))}
-            </Tabs.List>
+            </ChipRow>
+            <SortMenu label={t("quran.sort")} value={order} onChange={setOrder} options={ORDERS.map((o) => ({ value: o, label: orderLabel(o) }))} />
+          </>
+        )}
+      </FilterBar>
 
-            {tab === "surahs" && (
-              <div className="mt-3 flex items-center gap-2">
-                <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none]" role="radiogroup" aria-label={t("quran.filter")}>
-                  {(
-                    [
-                      ["all", t("quran.all")],
-                      ["makkah", t("index.makkah")],
-                      ["madinah", t("index.madinah")],
-                    ] as const
-                  ).map(([v, label]) => (
-                    <Chip key={v} selected={place === v} role="radio" onClick={() => setPlace(v)}>
-                      {label}
-                    </Chip>
-                  ))}
-                  <Chip
-                    selected={order === "revelation"}
-                    onClick={() => setOrder(order === "mushaf" ? "revelation" : "mushaf")}
-                    aria-label={`${t("quran.sort")}: ${order === "mushaf" ? t("index.mushafOrder") : t("quran.revelationOrder")}`}
-                  >
-                    <ArrowDownUp size={15} strokeWidth={1.75} aria-hidden="true" />
-                    {order === "mushaf" ? t("index.mushafOrder") : t("quran.revelationOrder")}
-                  </Chip>
-                </div>
-                <span className="shrink-0 text-[13px] text-faint tabular-nums max-sm:hidden">{t("quran.surahCount", { count: list.length, n: n(list.length) })}</span>
+      {tab === "surahs" && (
+        <div className="pt-3">
+          {chapters.isPending && <RowsSkeleton count={12} />}
+          {chapters.isError && <LoadErrorOrOffline onRetry={() => chapters.refetch()} />}
+          {chapters.data && list.length === 0 && (
+            <div className="py-10 text-center">
+              <p className="text-text">{t("quran.noMatch", { q: dq })}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {textQuery && (
+                  <Link to={`/search?q=${encodeURIComponent(textQuery)}`} className={buttonClass("primary", "sm")}>
+                    {t("quran.searchTextInstead")}
+                  </Link>
+                )}
+                <Button variant="ghost" size="sm" onClick={() => setQ("")}>
+                  {t("quran.clearFilter")}
+                </Button>
               </div>
-            )}
-          </div>
-          <Tabs.Content value="surahs" className="outline-none">
-            {chapters.isPending && <RowsSkeleton count={18} />}
-            {chapters.isError && (
-              <LoadErrorOrOffline onRetry={() => chapters.refetch()} />
-            )}
-            {chapters.data && list.length === 0 && <p className="py-6 text-muted">{t("palette.noResults")}</p>}
-            {chapters.data && <SurahRows chapters={list} progress={progress} saved={saved} />}
-          </Tabs.Content>
-          <Tabs.Content value="juzs" className="outline-none">
-            {(juzs.isPending || chapters.isPending) && <RowsSkeleton count={18} />}
-            {juzs.data && chapters.data && <JuzRows juzs={juzs.data} chapters={chapters.data} />}
-          </Tabs.Content>
-          <Tabs.Content value="saved" className="outline-none">
-            <SavedRows />
-          </Tabs.Content>
-        </Tabs.Root>
+            </div>
+          )}
+          {chapters.data && <SurahRows chapters={list} progress={progress} saved={saved} order={order} />}
+          {textQuery && list.length > 0 && (
+            <Link to={`/search?q=${encodeURIComponent(textQuery)}`} className="press mt-3 flex min-h-12 items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface px-4 text-[15px] text-accent hover:bg-surface-2">
+              <TextSearch size={20} strokeWidth={1.5} aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate">{t("quran.searchInText", { q: textQuery })}</span>
+              <Chevron size={18} strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      )}
+      {tab === "juzs" && (
+        <div className="pt-3">
+          {(juzs.isPending || chapters.isPending) && <RowsSkeleton count={12} />}
+          {juzs.data && chapters.data && <JuzRows juzs={juzs.data} chapters={chapters.data} progress={progress} />}
+        </div>
+      )}
+      {tab === "saved" && (
+        <div className="pt-3">
+          <SavedRows />
+        </div>
+      )}
     </section>
   );
 }

@@ -1,11 +1,13 @@
 import { memo, useEffect, useRef, useState, Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { Bookmark, Check, MoreHorizontal, RotateCcw, WholeWord } from "lucide-react";
+import { BookOpenText, Bookmark, MoreHorizontal, Play, WholeWord } from "lucide-react";
+import { playSurah } from "@/features/player/engine";
+import { toast } from "@/components/ui/Toast";
+import { Button } from "@/components/ui/Button";
 import type { Verse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { useLibrary } from "@/features/library/store";
-import { useSettings } from "@/features/settings/store";
-import { Chip } from "@/components/ui/Chip";
+import { LINE_HEIGHT, useSettings } from "@/features/settings/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { openAyahSheet, useReaderUi } from "./readerUi";
 import { MemoWord, wordHidden } from "./memo";
@@ -46,10 +48,12 @@ export const AyahBlock = memo(function AyahBlock({
   // The ayah open in the tafsir drawer or the action sheet: neutral "selected" surface.
   const selected = useReaderUi((u) => u.tafsirKey === verse.verse_key || u.sheet?.key === verse.verse_key);
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
-  const hasNote = useLibrary((s) => !!s.notes[verse.verse_key]);
-  const review = useLibrary((s) => s.review[verse.verse_key]?.state);
-  const setReview = useLibrary((s) => s.setReview);
+  const note = useLibrary((s) => s.notes[verse.verse_key]);
+  const toggleBookmark = useLibrary((s) => s.toggleBookmark);
+  const lastGrade = useLibrary((s) => s.review[verse.verse_key]?.last);
+  const grade = useLibrary((s) => s.grade);
   const style = useSettings((s) => s.memoStyle);
+  const lineSpacing = useSettings((s) => s.lineSpacing) ?? "normal";
   const hideWhileReciting = useSettings((s) => s.memoHideWhileReciting);
   const selfCheck = useSettings((s) => s.memoSelfCheck);
   const words = verse.words.filter((w) => w.char_type_name === "word");
@@ -92,7 +96,7 @@ export const AyahBlock = memo(function AyahBlock({
       }
     : {};
 
-  // Recitation is gold: with word timing, the words already recited take the gold text colour.
+  // With word timing, the words already recited take the accent colour.
   const wordTone = (pos: number) => (playing > 0 && pos <= playing ? "text-recite-text" : "");
 
   // Tapping the ayah-number marker opens the ayah's actions too, but only "⋯" is exposed to keyboards
@@ -104,57 +108,81 @@ export const AyahBlock = memo(function AyahBlock({
         e.stopPropagation();
         openAyahSheet(verse.verse_key, e.currentTarget);
       }}
-      className="cursor-pointer whitespace-nowrap rounded-[6px] text-ornament hover:bg-surface-2"
+      className="cursor-pointer whitespace-nowrap rounded-[6px] text-gold hover:bg-surface-2"
     >
       ﴿{ayahNumber(verse.verse_number)}﴾
     </span>
   );
 
-  const tail = (
-    <span className="absolute top-5 end-0 flex flex-col items-center gap-0.5 font-ui">
-      {/* Saved: a terracotta marker, never the recitation gold or the selected surface. */}
-      {bookmarked && <Bookmark size={16} strokeWidth={1.6} fill="currentColor" className="text-library" aria-label={t("reader.bookmarked")} />}
-      {hasNote && (
+  const stop = (fn: () => void) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    fn();
+  };
+  const iconBtn =
+    "inline-flex h-9 w-9 items-center justify-center rounded-full text-text-2 hover:bg-surface-2 hover:text-text pointer-coarse:h-11 pointer-coarse:w-11";
+  // Top row: the reference on the start side; Play, Bookmark, Tafsir and ⋯ on the end side (desktop: on hover
+  // and keyboard focus; a saved ayah always shows its filled bookmark). Phones: ⋯ (or tap the ayah).
+  const topRow = (
+    <div className="mb-1 flex min-h-9 items-center justify-between gap-2 font-ui">
+      <span className="text-[13px] tabular-nums text-text-3" dir="ltr">
+        {n(surah)}:{n(verse.verse_number)}
+      </span>
+      <span className="-me-2 flex items-center">
+        <span className="flex items-center hoverable:opacity-0 hoverable:group-hover/ayah:opacity-100 hoverable:group-focus-within/ayah:opacity-100 pointer-coarse:hidden">
+          <button type="button" onClick={stop(() => void playSurah(surah, verse.verse_number))} aria-label={t("reader.playFrom")} title={t("reader.playFrom")} className={iconBtn}>
+            <Play size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+          {!bookmarked && (
+            <button
+              type="button"
+              onClick={stop(() => {
+                toggleBookmark(verse.verse_key);
+                toast(t("reader.bookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(verse.verse_key) } });
+              })}
+              aria-label={t("reader.bookmark")}
+              title={t("reader.bookmark")}
+              className={iconBtn}
+            >
+              <Bookmark size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          )}
+          <button type="button" onClick={stop(() => useReaderUi.getState().set({ tafsirRequest: verse.verse_key }))} aria-label={t("hero.tafsir")} title={t("hero.tafsir")} className={iconBtn}>
+            <BookOpenText size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        </span>
+        {bookmarked && (
+          <button
+            type="button"
+            onClick={stop(() => {
+              toggleBookmark(verse.verse_key);
+              toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(verse.verse_key) } });
+            })}
+            aria-label={t("reader.unbookmark")}
+            title={t("reader.unbookmark")}
+            className={`${iconBtn} !text-accent`}
+          >
+            <Bookmark size={18} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />
+          </button>
+        )}
+        {anyHidden && !recitedHidden && (
+          <button type="button" onClick={stop(revealNextWord)} aria-label={t("memo.revealWord")} title={t("memo.revealWord")} className={iconBtn}>
+            <WholeWord size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            useReaderUi.getState().set({ noteKey: verse.verse_key });
+            openAyahSheet(verse.verse_key, e.currentTarget);
           }}
-          aria-label={t("reader.editNote")}
-          title={t("reader.editNote")}
-          className="inline-flex h-8 w-8 items-center justify-center pointer-coarse:h-10 pointer-coarse:w-10"
+          aria-label={ayahLabel}
+          title={ayahLabel}
+          className={iconBtn}
         >
-          <span className="h-2 w-2 rounded-full bg-library" />
+          <MoreHorizontal size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
-      )}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          openAyahSheet(verse.verse_key, e.currentTarget);
-        }}
-        aria-label={ayahLabel}
-        title={ayahLabel}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-muted hover:bg-ink/[.06] hover:text-ink focus-visible:opacity-100 pointer-coarse:h-10 pointer-coarse:w-10 hoverable:opacity-0 hoverable:group-hover/ayah:opacity-100"
-      >
-        <MoreHorizontal size={18} strokeWidth={1.6} aria-hidden="true" />
-      </button>
-      {anyHidden && !recitedHidden && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            revealNextWord();
-          }}
-          aria-label={t("memo.revealWord")}
-          title={t("memo.revealWord")}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-muted hover:bg-ink/[.06] hover:text-ink pointer-coarse:h-10 pointer-coarse:w-10"
-        >
-          <WholeWord size={18} strokeWidth={1.6} aria-hidden="true" />
-        </button>
-      )}
-    </span>
+      </span>
+    </div>
   );
 
   const state = playing >= 0 ? "ayah-playing" : selected ? "ayah-selected" : "";
@@ -162,13 +190,14 @@ export const AyahBlock = memo(function AyahBlock({
     <article
       data-key={verse.verse_key}
       id={`ayah-${verse.verse_number}`}
-      className={`ayah group/ayah relative -mx-3 rounded-[6px] border-b border-rule ps-3 pe-12 py-5 ${state} ${flash ? "ayah-flash" : ""}`}
+      className={`ayah group/ayah relative -mx-3 border-b border-border px-3 pt-3 pb-6 ${state} ${flash ? "ayah-flash" : ""}`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={playing >= 0 ? "true" : undefined}
     >
+      {topRow}
       <div
-        className={`quran-text text-ink ${anyHidden ? "cursor-pointer select-none" : ""} ${blurred ? "blur-md" : ""}`}
-        style={{ fontFamily, fontSize, lineHeight: 2.1 }}
+        className={`quran-text text-text ${anyHidden ? "cursor-pointer select-none" : ""} ${blurred ? "blur-md" : ""}`}
+        style={{ fontFamily, fontSize, lineHeight: LINE_HEIGHT[lineSpacing] }}
         lang="ar"
         dir="rtl"
         title={anyHidden ? t("reader.reveal") : undefined}
@@ -181,7 +210,7 @@ export const AyahBlock = memo(function AyahBlock({
                 <span className={wordTone(w.position)}>
                   <MemoWord text={w.text_uthmani} hidden={isHidden(i)} style={style} />
                 </span>
-                <span className={`font-ui text-[12px] leading-snug text-muted ${isHidden(i) ? "invisible" : ""}`} dir="ltr">
+                <span className={`font-ui text-[12px] leading-snug text-text-2 ${isHidden(i) ? "invisible" : ""}`} dir="ltr">
                   {w.translation?.text}
                 </span>
               </span>
@@ -198,33 +227,52 @@ export const AyahBlock = memo(function AyahBlock({
               </Fragment>
             ))}
             {marker}
-            {verse.sajdah_number && <span className="ms-2 align-middle font-ui text-[13px] text-accent">{t("reader.sajda")}</span>}
+            {verse.sajdah_number && (
+              <span className="ms-2 inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-accent-tint px-2 align-middle font-ui text-[12px] font-medium text-accent">{t("reader.sajda")}</span>
+            )}
           </p>
         )}
       </div>
 
-      {tail}
       {translations.map(
         (tr, i) =>
           tr.text && (
-            <p key={i} className={`mt-2 text-[16px] leading-[1.7] text-muted ${anyHidden ? "blur-sm" : ""}`} dir={tr.rtl ? "rtl" : "ltr"}>
-              {tr.text}
-              {translations.length > 1 && <span className="ms-2 text-[13px] text-faint">— {tr.name}</span>}
-            </p>
+            <div key={i} className={`mt-3 max-w-[68ch] font-ui ${anyHidden ? "blur-sm" : ""}`} dir={tr.rtl ? "rtl" : "ltr"}>
+              {translations.length > 1 && <p className="text-[12px] font-medium text-text-3">{tr.name}</p>}
+              <p className="text-[16px] leading-[1.65] text-text-2 lg:text-[17px]">{tr.text}</p>
+            </div>
           ),
       )}
 
-      {/* Self-check once the ayah is revealed: saved per ayah; "needs review" feeds the Library list. */}
+      {note && (
+        <button
+          type="button"
+          onClick={stop(() => useReaderUi.getState().set({ noteKey: verse.verse_key }))}
+          className="mt-3 block w-full rounded-[var(--r-md)] bg-accent-tint px-3 py-2 text-start font-ui"
+          aria-label={t("reader.editNote")}
+          dir="auto"
+        >
+          <span className="line-clamp-2 text-[15px] text-text">{note.text}</span>
+        </button>
+      )}
+
+      {/* Self-grading once the ayah is revealed: Missed tomorrow, Hard in 3 days, Got it in 7 (then doubling). */}
       {memoOn && selfCheck && !anyHidden && (
-        <div className="mt-3 flex flex-wrap gap-2 font-ui" data-section="library">
-          <Chip size="sm" selected={review === "ok"} onClick={() => setReview(verse.verse_key, review === "ok" ? null : "ok")}>
-            <Check size={15} strokeWidth={1.75} aria-hidden="true" />
-            {t("memo.ok")}
-          </Chip>
-          <Chip size="sm" selected={review === "review"} onClick={() => setReview(verse.verse_key, review === "review" ? null : "review")}>
-            <RotateCcw size={15} strokeWidth={1.75} aria-hidden="true" />
-            {t("memo.review")}
-          </Chip>
+        <div className="mt-3 flex flex-wrap gap-2 font-ui" role="group" aria-label={t("memo.gradeLabel")}>
+          {(["missed", "hard", "good"] as const).map((g) => (
+            <Button
+              key={g}
+              size="sm"
+              variant={lastGrade === g ? "tonal" : "secondary"}
+              aria-pressed={lastGrade === g}
+              onClick={(e) => {
+                e.stopPropagation();
+                grade(verse.verse_key, g);
+              }}
+            >
+              {t(`memo.grade_${g}`)}
+            </Button>
+          ))}
         </div>
       )}
     </article>

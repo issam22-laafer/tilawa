@@ -12,7 +12,7 @@ const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع 
 // Status bar / manifest colours come from the tokens file, so the CSS stays the only source.
 const tokens = readTokens();
 
-/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ / __BG_LIGHT__ / __BG_DARK__ in index.html and emits sitemap + robots. */
+/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --surface) in index.html and emits sitemap + robots. */
 function brand(siteUrl) {
   const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
     "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about",
@@ -25,8 +25,9 @@ function brand(siteUrl) {
         .replaceAll("__APP_NAME_AR__", app.nameAr)
         .replaceAll("__APP_NAME_LATIN__", app.nameLatin)
         .replaceAll("__SITE_URL__", siteUrl)
-        .replaceAll("__BG_LIGHT__", tokens.light.bg)
-        .replaceAll("__BG_DARK__", tokens.dark.bg),
+        .replaceAll("__THEME_LIGHT__", tokens.light.surface)
+        .replaceAll("__THEME_DARK__", tokens.dark.surface)
+        .replaceAll("__THEME_SEPIA__", tokens.sepia.surface),
     generateBundle() {
       const urls = [
         ...pages.map((p) => `  <url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : "0.8"}</priority></url>`),
@@ -42,6 +43,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const siteUrl = env.VITE_SITE_URL || app.siteUrl;
   return {
+    // Shown in the footer, More, About and Settings: the build date (no separate release numbering).
+    define: { __APP_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 10).replaceAll("-", ".")) },
     plugins: [
       react(),
       tailwindcss(),
@@ -84,7 +87,7 @@ export default defineConfig(({ mode }) => {
           scope: "/",
           display: "standalone",
           background_color: tokens.light.bg,
-          theme_color: tokens.light.bg,
+          theme_color: tokens.light.surface,
           categories: ["books", "education", "lifestyle"],
           icons: [
             { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -102,6 +105,7 @@ export default defineConfig(({ mode }) => {
             { name: ar.nav.prayer, short_name: ar.nav.prayerShort, url: "/prayer-times", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
             { name: ar.nav.adhkar, url: "/adhkar", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
             { name: ar.home.continue, short_name: ar.home.continue, url: "/continue", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: ar.tasbih.title, url: "/tasbih", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
           ],
         },
       }),

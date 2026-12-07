@@ -1,5 +1,10 @@
 import { useTranslation } from "react-i18next";
+import { Check } from "lucide-react";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
+import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
+import { usePwa } from "@/features/pwa/pwa";
+import { APP_VERSION } from "@/config/app";
 
 const SOURCES = [
   { name: "Quran.com API", url: "https://api.quran.com", key: "about.srcQuran" },
@@ -18,25 +23,58 @@ const SOURCES = [
   { name: "Wikimedia Commons (CC0)", url: "https://commons.wikimedia.org/wiki/File:Adhan.ogg", key: "about.srcAdhan" },
 ];
 
+const FONTS = [
+  { name: "Amiri Quran (SIL OFL 1.1)", url: "https://github.com/aliftype/amiri" },
+  { name: "IBM Plex Sans Arabic (SIL OFL 1.1)", url: "https://github.com/IBM/plex" },
+  { name: "Noto Naskh Arabic (SIL OFL 1.1)", url: "https://fonts.google.com/noto/specimen/Noto+Naskh+Arabic" },
+];
+
 export default function About() {
   const { t } = useTranslation();
+  const updateReady = usePwa((p) => p.updateReady);
+  const applyUpdate = usePwa((p) => p.applyUpdate);
   return (
-    <section className="page max-w-[760px]">
+    <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("footer.about")} | ${t("site.name")}`}</title>
-      <PageHeader title={<>{t("footer.about")}</>} />
-      <p className="mt-6 leading-[1.9]">{t("about.body", { name: t("site.name") })}</p>
-      <p className="mt-4 leading-[1.9] text-muted">{t("about.privacy")}</p>
-      <SectionHeader className="mt-12" title={t("about.sources")} />
-      <ul className="mt-4">
-        {SOURCES.map((s) => (
-          <li key={s.name} className="list-row flex-wrap justify-between gap-y-1">
-            <a href={s.url} target="_blank" rel="noopener noreferrer" className="link">
-              {s.name}
-            </a>
-            <span className="text-[14px] text-muted">{t(s.key)}</span>
-          </li>
-        ))}
-      </ul>
+      <PageHeader title={t("site.name")} subtitle={t("about.purpose")} />
+      <p className="mt-4 leading-[1.8] text-text">{t("about.body", { name: t("site.name") })}</p>
+
+      <section id="privacy" className="mt-10 scroll-mt-24" aria-labelledby="privacy-h">
+        <SectionHeader id="privacy-h" title={t("footer.privacy")} />
+        <ul className="mt-2 space-y-2 text-text">
+          {(["privacy1", "privacy2", "privacy3"] as const).map((k) => (
+            <li key={k} className="flex gap-3">
+              <Check size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+              {t(`about.${k}`)}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="sources" className="mt-10 scroll-mt-24" aria-labelledby="sources-h">
+        <SectionHeader id="sources-h" title={t("about.sources")} />
+        <ul className="mt-2 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+          {[...SOURCES.map((s) => ({ name: s.name, url: s.url, note: t(s.key) })), ...FONTS.map((f) => ({ ...f, note: t("about.font") }))].map((s) => (
+            <li key={s.name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-3 last:border-b-0">
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
+                {s.name}
+              </a>
+              <span className="text-[14px] text-text-2">{s.note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="mt-10 flex flex-wrap items-center gap-3 text-[14px] text-text-2">
+        {t("footer.version", { v: APP_VERSION })}
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => (updateReady && applyUpdate ? applyUpdate() : void navigator.serviceWorker?.getRegistration().then((r) => r?.update()).then(() => toast(t("settings.upToDate"))))}
+        >
+          {updateReady ? t("pwa.update") : t("settings.checkUpdates")}
+        </Button>
+      </div>
     </section>
   );
 }

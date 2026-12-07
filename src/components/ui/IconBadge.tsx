@@ -9,8 +9,8 @@ const SIZE = { sm: ["h-8 w-8", 16], md: ["h-10 w-10", 20], lg: ["h-12 w-12", 24]
 export function IconBadge({ icon: Icon, size = "md", className = "" }: { icon: LucideIcon; size?: keyof typeof SIZE; className?: string }) {
   const [box, px] = SIZE[size];
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center rounded-[34%] bg-accent-tint text-accent ${box} ${className}`} aria-hidden="true">
-      <Icon size={px} strokeWidth={1.75} />
+    <span className={`inline-flex shrink-0 items-center justify-center rounded-[var(--r-md)] bg-accent-tint text-accent ${box} ${className}`} aria-hidden="true">
+      <Icon size={px} strokeWidth={1.5} />
     </span>
   );
 }

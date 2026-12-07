@@ -2,13 +2,12 @@ import { Fragment, lazy, memo, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useNumber } from "@/lib/format";
 import type { Hadith, HadithBook } from "./api";
-import { bookName, copyText, gradeLabel, gradeTone, sourceLine, splitIsnad, splitQuotes, type GradeTone } from "./meta";
+import { bookName, copyText, gradeLabel, gradeTone, sourceLine, splitIsnad, splitQuotes } from "./meta";
 import { useHadithSettings } from "./store";
 
 const HadithImage = lazy(() => import("./HadithImage"));
@@ -16,21 +15,13 @@ const HadithImage = lazy(() => import("./HadithImage"));
 const hadithPath = (h: Pick<Hadith, "book" | "number">) => `/hadith/${h.book}/${h.number}`;
 
 /** Grade colours: sahih green, hasan teal, weak amber, fabricated / very weak red, unknown neutral. */
-const GRADE: Record<GradeTone, string> = {
-  sahih: "bg-quran-tint text-on-quran-tint",
-  hasan: "bg-prayer-tint text-on-prayer-tint",
-  weak: "bg-warn-tint text-warn",
-  fabricated: "bg-error-tint text-error",
-  neutral: "border border-line text-muted",
-};
-
 /** Status from the data: "Sahih" for Bukhari/Muslim as a collection; otherwise each grader's grade. */
 export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   if (book.collectionStatus === "sahih")
     return (
-      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-medium ${GRADE.sahih}`} title={t("hadith.sahihCollectionHint")}>
+      <span className="inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-surface-2 px-2 text-[12px] font-medium text-text-2" title={t("hadith.sahihCollectionHint")}>
         {t("hadith.sahih")}
       </span>
     );
@@ -41,7 +32,8 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
         const l = gradeLabel(g, lang);
         const tone = gradeTone(g.grade);
         return (
-          <li key={i} className={`inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-[13px] ${GRADE[tone]}`}>
+          // Every grade in the same neutral badge: no green-good / red-bad colouring.
+          <li key={i} data-tone={tone} className="inline-flex min-h-[22px] items-baseline gap-1 rounded-[var(--r-sm)] bg-surface-2 px-2 py-0.5 text-[12px] text-text-2">
             <span className="font-medium">{l.grade}</span>
             <span>· {l.name}</span>
           </li>
@@ -103,7 +95,7 @@ export function HadithActions({
     close();
     await shareRaw();
   };
-  const row = "flex min-h-12 w-full items-center gap-3 rounded-[8px] px-3 text-start text-[15px] hover:bg-ink/[.05]";
+  const row = "flex min-h-12 w-full items-center gap-3 rounded-[var(--r-md)] px-3 text-start text-[15px] hover:bg-surface-2";
   return (
     <Sheet open={open} onOpenChange={onOpenChange} variant="center" title={sourceLine(book, h.number, lang, n, t)}>
       <div className="-mx-3">
@@ -180,86 +172,82 @@ export const HadithCard = memo(function HadithCard({
     <article
       data-hadith={h.number}
       aria-labelledby={`${id}-src`}
-      className={`border-b border-rule py-6 ${highlight ? "ayah-flash" : ""}`}
+      className={`card p-4 md:p-5 ${highlight ? "ayah-flash" : ""}`}
       style={{ scrollMarginTop: "calc(var(--header-h, 0px) + var(--toolbar-h, 0px) + 12px)" }}
     >
       <div className="flex items-center justify-between gap-3">
-        <p id={`${id}-src`} className="flex min-w-0 items-baseline gap-2 text-[14px] font-semibold text-hadith">
+        {/* Same header as every content card: a 20px icon in the section accent and a small label. */}
+        <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
+          <BookOpenText size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
           {link ? (
-            <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="truncate hover:underline">
+            <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="truncate hover:text-accent hover:underline">
               {source}
             </Link>
           ) : (
             <span className="truncate">{source}</span>
           )}
-          {showArabicNo && <span className="shrink-0 text-[13px] font-normal text-muted">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
+          {showArabicNo && <span className="shrink-0 text-[13px] font-normal text-text-3">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
         </p>
-        <IconButton label={t("hadith.actionsN", { n: n(h.number) })} className="-me-2" onClick={() => setOpen(true)}>
-          <MoreHorizontal {...ICON} />
-        </IconButton>
+        <span className="flex items-center gap-1">
+          <GradeBadges h={h} book={book} />
+          <IconButton label={t("hadith.actionsN", { n: n(h.number) })} className="-me-2" onClick={() => setOpen(true)}>
+            <MoreHorizontal {...ICON} />
+          </IconButton>
+        </span>
       </div>
 
       {h.text.trim() ? (
         <>
+          {/* Isnad: one quiet line ending with "…" and a toggle; expanded, the full chain. */}
           {isnad && (
-            <button
-              type="button"
-              aria-expanded={showIsnad}
-              onClick={() => setHadith({ showIsnad: !showIsnad })}
-              className="mt-2 min-h-8 text-[13px] text-isnad underline decoration-line underline-offset-4 hover:decoration-current pointer-coarse:min-h-11"
-            >
-              {showIsnad ? t("hadith.hideSanad") : t("hadith.showSanad")}
-            </button>
-          )}
-          <p className="mt-1 font-naskh leading-[2.1] text-ink" style={{ fontSize: size }} lang="ar" dir="rtl">
-            {isnad && showIsnad && (
-              <span className="text-[0.85em] text-isnad" title={t("hadith.sanad")}>
+            <div className="mt-2 flex items-baseline gap-2">
+              <p className={`min-w-0 flex-1 font-naskh text-[16px] leading-[1.9] text-text-2 ${showIsnad ? "" : "truncate"}`} lang="ar" dir="rtl" title={t("hadith.sanad")}>
                 {isnad}
-              </span>
-            )}
+              </p>
+              <button type="button" aria-expanded={showIsnad} onClick={() => setHadith({ showIsnad: !showIsnad })} className="shrink-0 rounded-[var(--r-sm)] text-[13px] font-medium text-accent hover:underline pointer-coarse:min-h-11">
+                {showIsnad ? t("hadith.hideSanad") : t("hadith.showSanad")}
+              </button>
+            </div>
+          )}
+          <p className="mt-2 font-naskh leading-[1.95] text-text" style={{ fontSize: size }} lang="ar" dir="rtl">
             {parts.map((p, i) =>
               !p.quote ? (
                 <Fragment key={i}>{p.text}</Fragment>
               ) : p.text.length > 160 ? (
                 // A long saying gets a rule on the start side instead of a tinted block of text.
-                <span key={i} className="my-2 block border-s-[3px] border-hadith ps-3 text-on-hadith-tint">
+                <span key={i} className="my-2 block border-s-[3px] border-accent ps-3">
                   {p.text}
                 </span>
               ) : (
-                <span key={i} className="rounded-[4px] bg-hadith-tint px-1 text-on-hadith-tint [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">
-                  {p.text}
-                </span>
+                <Fragment key={i}>{p.text}</Fragment>
               ),
             )}
           </p>
         </>
       ) : (
-        <p className="mt-3 text-[15px] text-muted">{t("hadith.textMissing")}</p>
+        <p className="mt-3 text-[15px] text-text-2">{t("hadith.textMissing")}</p>
       )}
-      {h.plain && <p className="mt-1 text-[13px] text-faint">{t("hadith.plainEdition")}</p>}
+      {h.plain && <p className="mt-1 text-[13px] text-text-3">{t("hadith.plainEdition")}</p>}
 
       {h.translation && (
-        <p className="hadith-tr mt-3 text-[15px] leading-[1.8] text-muted" dir="ltr" lang={lang === "fr" ? "fr" : "en"}>
+        <p className="hadith-tr mt-3 max-w-[68ch] border-t border-border pt-3 text-[16px] leading-[1.65] text-text-2" dir="ltr" lang={lang === "fr" ? "fr" : "en"}>
           {h.translation}
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <GradeBadges h={h} book={book} />
-        {h.text.trim() && (
-          <div className="-me-3 ms-auto flex items-center gap-1">
-            <Button variant="ghost" size="sm" icon={<Copy size={16} strokeWidth={1.6} />} aria-label={t("hadith.copyWithSource")} onClick={() => void copy(true)}>
-              <span className="max-md:sr-only">{t("reader.copy")}</span>
-            </Button>
-            <Button variant="ghost" size="sm" icon={<Link2 size={16} strokeWidth={1.6} />} aria-label={t("hadith.share")} onClick={() => void share()}>
-              <span className="max-md:sr-only">{t("hadith.share")}</span>
-            </Button>
-            <Button variant="ghost" size="sm" icon={<ImageIcon size={16} strokeWidth={1.6} />} aria-label={t("hadith.image")} onClick={() => setImageOpen(true)}>
-              <span className="max-md:sr-only">{t("hadith.image")}</span>
-            </Button>
-          </div>
-        )}
-      </div>
+      {h.text.trim() && (
+        <div className="-mx-2 mt-3 flex items-center gap-0.5">
+          <IconButton label={t("hadith.copyWithSource")} onClick={() => void copy(true)}>
+            <Copy size={20} strokeWidth={1.5} />
+          </IconButton>
+          <IconButton label={t("hadith.share")} onClick={() => void share()}>
+            <Link2 size={20} strokeWidth={1.5} />
+          </IconButton>
+          <IconButton label={t("hadith.image")} onClick={() => setImageOpen(true)}>
+            <ImageIcon size={20} strokeWidth={1.5} />
+          </IconButton>
+        </div>
+      )}
 
       {open && <HadithActions h={h} book={book} open={open} onOpenChange={setOpen} onImage={() => setImageOpen(true)} contextLink={contextLink} />}
       {imageOpen && (

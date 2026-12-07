@@ -1,13 +1,14 @@
 import * as RSlider from "@radix-ui/react-slider";
 import * as Popover from "@radix-ui/react-popover";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Minus, Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { haptic } from "@/lib/haptics";
 
 /**
- * SegmentedControl (role="radiogroup"): one outlined group, the selected item tinted ink.
+ * SegmentedControl (role="radiogroup"): a --surface-2 track, the selected segment raised on --surface
+ * (dark: --surface-3).
  * Arrow keys move the selection (RTL-aware); only the selected item is in the tab order.
  */
 export function SegmentedControl<T extends string | number>({
@@ -30,6 +31,17 @@ export function SegmentedControl<T extends string | number>({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const enabled = options.filter((o) => !o.disabled);
+  // Keep the selected segment visible when the control scrolls sideways (many views on a phone).
+  // Only the control's own scroller moves (never the page), and only when it overflows.
+  useEffect(() => {
+    const wrap = ref.current?.parentElement;
+    const btn = ref.current?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!wrap || !btn || wrap.scrollWidth <= wrap.clientWidth) return;
+    const w = wrap.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    if (b.left < w.left) wrap.scrollLeft -= w.left - b.left + 8;
+    else if (b.right > w.right) wrap.scrollLeft += b.right - w.right + 8;
+  }, [value]);
 
   function onKey(e: KeyboardEvent) {
     const rtl = getComputedStyle(ref.current!).direction === "rtl";
@@ -50,7 +62,7 @@ export function SegmentedControl<T extends string | number>({
         role="radiogroup"
         aria-label={label}
         onKeyDown={onKey}
-        className={`min-w-max rounded-full bg-surface-2 p-1 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
+        className={`min-w-max rounded-[var(--r-md)] bg-surface-2 p-1 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
       >
         {options.map((o) => {
           const active = o.value === value;
@@ -63,9 +75,9 @@ export function SegmentedControl<T extends string | number>({
               disabled={o.disabled}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(o.value)}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-3.5 transition-colors ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
-                size === "sm" ? "h-7 text-[13px]" : "h-8 text-[14px]"
-              } pointer-coarse:h-10 ${active ? "bg-surface font-semibold text-accent shadow-[0_1px_3px_rgb(0_0_0/0.14)]" : "text-muted hover:text-ink"}`}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-[var(--r-sm)] px-3.5 font-medium ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
+                size === "sm" ? "h-7 text-[13px] pointer-coarse:h-9" : "h-8 text-[14px] pointer-coarse:h-10"
+              } ${active ? "bg-surface text-text shadow-1 dark:bg-surface-3 dark:shadow-none" : "text-text-2 hover:text-text"}`}
             >
               {o.label}
             </button>
@@ -103,23 +115,30 @@ export function Switch({
         haptic("light");
         onChange(!checked);
       }}
-      className="flex min-h-12 w-full items-center justify-between gap-6 py-2.5 text-start"
+      className="flex min-h-14 w-full items-center justify-between gap-6 py-2.5 text-start"
     >
       <span className="min-w-0">
-        <span className="block">{label}</span>
-        {hint && <span className="block text-[13px] text-muted">{hint}</span>}
+        <span className="block text-text">{label}</span>
+        {hint && <span className="block text-[14px] text-text-3">{hint}</span>}
       </span>
-      <span
-        aria-hidden="true"
-        className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full border transition-colors ${checked ? "border-accent bg-accent" : "border-line bg-transparent"}`}
-      >
-        <span
-          className={`absolute top-[1px] h-5 w-5 rounded-full transition-[inset-inline-start] ${
-            checked ? "start-[17px] bg-on-accent" : "start-[1px] bg-muted"
-          }`}
-        />
-      </span>
+      <SwitchTrack checked={checked} />
     </button>
+  );
+}
+
+/** The 52×32 switch track alone (for rows that own the role="switch"). On = accent track. */
+export function SwitchTrack({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-full border-2 ${checked ? "border-accent bg-accent" : "border-border-input bg-surface-2"}`}
+    >
+      <span
+        className={`absolute top-[2px] h-6 w-6 rounded-full shadow-1 transition-[inset-inline-start] duration-[var(--dur-fast)] ${
+          checked ? "start-[22px] bg-on-accent" : "start-[2px] bg-border-input"
+        }`}
+      />
+    </span>
   );
 }
 
@@ -142,7 +161,7 @@ export function Slider({
 }) {
   return (
     <RSlider.Root
-      className="relative flex h-8 w-full touch-none select-none items-center pointer-coarse:h-11"
+      className="relative flex h-11 w-full touch-none select-none items-center"
       value={[value]}
       min={min}
       max={max}
@@ -151,18 +170,18 @@ export function Slider({
       onValueChange={([v]) => onChange(v)}
       aria-label={label}
     >
-      <RSlider.Track className="relative h-[3px] grow rounded-full bg-line">
+      <RSlider.Track className="relative h-1 grow rounded-full bg-surface-3">
         <RSlider.Range className="absolute h-full rounded-full bg-accent" />
       </RSlider.Track>
-      <RSlider.Thumb aria-label={label} className="block h-4 w-4 rounded-full bg-accent ring-2 ring-bg pointer-coarse:h-5 pointer-coarse:w-5" />
+      <RSlider.Thumb aria-label={label} className="block h-6 w-6 rounded-full border-2 border-accent bg-surface shadow-1" />
     </RSlider.Root>
   );
 }
 
 export function Field({ label, children, id }: { label: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <div className="border-b border-rule py-4" id={id}>
-      <div className="mb-2 text-[13px] text-muted">{label}</div>
+    <div className="border-b border-border py-4" id={id}>
+      <div className="mb-2 text-[14px] font-medium text-text-2">{label}</div>
       {children}
     </div>
   );
@@ -257,7 +276,7 @@ export function Select<T extends string | number>({
     e.stopPropagation();
   };
 
-  const h = size === "sm" ? "h-8 text-[13px] ps-2.5 pe-8" : "h-10 text-[15px] ps-3 pe-9 pointer-coarse:h-11";
+  const h = size === "sm" ? "h-9 text-[14px] ps-3 pe-9 pointer-coarse:h-11" : "h-12 text-[16px] ps-3.5 pe-10";
 
   return (
     <Popover.Root open={open} onOpenChange={show}>
@@ -275,7 +294,7 @@ export function Select<T extends string | number>({
               show(true);
             }
           }}
-          className={`relative inline-flex w-full min-w-0 cursor-pointer items-center rounded-[8px] border bg-transparent text-start text-ink transition-colors hover:border-ink/40 focus-visible:border-accent data-[state=open]:border-accent ${open ? "border-accent" : "border-line"} ${h} ${className}`}
+          className={`relative inline-flex w-full min-w-0 cursor-pointer items-center rounded-[var(--r-md)] border bg-surface text-start text-text hover:bg-surface-2 focus-visible:border-accent data-[state=open]:border-accent ${open ? "border-accent" : "border-border-input"} ${h} ${className}`}
         >
           <span className="truncate">{current?.label ?? "—"}</span>
           <ChevronDown
@@ -295,7 +314,7 @@ export function Select<T extends string | number>({
             e.preventDefault();
             (canSearch ? searchRef.current : listRef.current)?.focus();
           }}
-          className="surface z-[60] flex max-h-[min(360px,var(--radix-popover-content-available-height))] min-w-[12rem] flex-col overflow-hidden p-1"
+          className="z-[60] flex max-h-[min(360px,var(--radix-popover-content-available-height))] min-w-[12rem] flex-col overflow-hidden rounded-[var(--r-md)] border border-border bg-surface p-1 shadow-1"
           style={{ width: "var(--radix-popover-trigger-width)" }}
         >
           {canSearch && (
@@ -317,7 +336,7 @@ export function Select<T extends string | number>({
                 aria-activedescendant={list.length ? `${id}-${idx}` : undefined}
                 autoComplete="off"
                 placeholder={t("nav.search")}
-                className="h-9 w-full rounded-[6px] border border-line bg-transparent ps-8 pe-2 text-[14px] text-ink outline-none placeholder:text-faint focus:border-accent"
+                className="h-10 w-full rounded-[var(--r-sm)] border border-border-input bg-surface ps-8 pe-2 text-[16px] text-text outline-none placeholder:text-text-3 focus:border-accent"
               />
             </div>
           )}
@@ -342,19 +361,194 @@ export function Select<T extends string | number>({
                   aria-selected={selected}
                   onPointerMove={() => i !== idx && setActive(i)}
                   onClick={() => choose(o)}
-                  className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[14px] pointer-coarse:min-h-11 ${
-                    i === idx ? "bg-ink/[.06]" : ""
-                  } ${selected ? "tint font-semibold" : "text-ink"}`}
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--r-sm)] px-3 py-1.5 text-[15px] ${
+                    i === idx ? "bg-surface-2" : ""
+                  } ${selected ? "font-medium text-accent" : "text-text"}`}
                 >
                   <span className="min-w-0 flex-1">{o.label}</span>
                   {selected && <Check size={15} strokeWidth={2} className="shrink-0" aria-hidden="true" />}
                 </li>
               );
             })}
-            {list.length === 0 && <li className="px-2.5 py-3 text-[14px] text-muted">—</li>}
+            {list.length === 0 && <li className="px-3 py-3 text-[14px] text-text-3">—</li>}
           </ul>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+/**
+ * Stepper: [−] value [+], 44px buttons; the value is typeable; holding a button repeats every 120ms.
+ * role="spinbutton" with min/max, arrow keys step.
+ */
+export function Stepper({
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  label,
+  format = String,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  min: number;
+  max: number;
+  step?: number;
+  label: string;
+  format?: (v: number) => string;
+}) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const latest = useRef(value);
+  latest.current = value;
+  const clamp = (v: number) => Math.min(max, Math.max(min, v));
+  const bump = (d: number) => {
+    const next = clamp(latest.current + d);
+    if (next !== latest.current) {
+      latest.current = next;
+      onChange(next);
+    }
+  };
+  const hold = (d: number) => {
+    bump(d);
+    const repeat = (delay: number) => {
+      timer.current = setTimeout(() => {
+        bump(d);
+        repeat(120);
+      }, delay);
+    };
+    repeat(400);
+  };
+  const release = () => clearTimeout(timer.current);
+  useEffect(() => release, []);
+  const btn = "press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--r-md)] text-text hover:bg-surface-2 disabled:opacity-40";
+  return (
+    <div className="inline-flex items-center gap-1 rounded-[var(--r-md)] border border-border-input bg-surface p-0.5">
+      <button
+        type="button"
+        className={btn}
+        aria-label={t("common.decrease")}
+        disabled={value <= min}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          hold(-step);
+        }}
+        onPointerUp={release}
+        onPointerLeave={release}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), bump(-step))}
+      >
+        <Minus size={18} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+      <input
+        role="spinbutton"
+        aria-label={label}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        inputMode="numeric"
+        value={draft ?? format(value)}
+        onFocus={() => setDraft(String(value))}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          const v = parseInt((draft ?? "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))), 10);
+          if (!Number.isNaN(v)) onChange(clamp(v));
+          setDraft(null);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowUp") (e.preventDefault(), bump(step));
+          else if (e.key === "ArrowDown") (e.preventDefault(), bump(-step));
+          else if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+        }}
+        className="h-11 w-14 min-w-0 bg-transparent text-center text-[16px] font-medium tabular-nums text-text outline-none"
+      />
+      <button
+        type="button"
+        className={btn}
+        aria-label={t("common.increase")}
+        disabled={value >= max}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          hold(step);
+        }}
+        onPointerUp={release}
+        onPointerLeave={release}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), bump(step))}
+      >
+        <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+/** Checkbox row: a 22px box (accent fill + tick when checked), label beside it; the whole row toggles. */
+export function Checkbox({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; hint?: ReactNode }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+      <span
+        aria-hidden="true"
+        className={`inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px] border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
+          checked ? "border-accent bg-accent text-on-accent" : "border-border-input bg-surface"
+        }`}
+      >
+        {checked && <Check size={15} strokeWidth={2.5} />}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-text">{label}</span>
+        {hint && <span className="block text-[14px] text-text-3">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+/** Radio list (iOS style): rows with a check mark on the end side for the chosen one. Arrow keys move. */
+export function RadioList<T extends string | number>({
+  value,
+  onChange,
+  options,
+  label,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: ReactNode; hint?: ReactNode; lang?: string }[];
+  label: string;
+}) {
+  const ref = useRef<HTMLUListElement>(null);
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const i = options.findIndex((o) => o.value === value);
+    const j = (i + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+    onChange(options[j].value);
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
+  }
+  return (
+    <ul ref={ref} role="radiogroup" aria-label={label} onKeyDown={onKey} className="divide-y divide-border">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <li key={String(o.value)}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={on}
+              tabIndex={on ? 0 : -1}
+              lang={o.lang}
+              onClick={() => onChange(o.value)}
+              className="press flex min-h-14 w-full items-center gap-3 py-2 text-start"
+            >
+              <span className="min-w-0 flex-1">
+                <span className={`block ${on ? "font-medium text-text" : "text-text"}`}>{o.label}</span>
+                {o.hint && <span className="block text-[14px] text-text-3">{o.hint}</span>}
+              </span>
+              {on && <Check size={20} strokeWidth={2} className="shrink-0 text-accent" aria-hidden="true" />}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

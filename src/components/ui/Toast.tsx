@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { X } from "lucide-react";
+import i18n from "i18next";
 
 export interface ToastAction {
   label: string;
@@ -53,7 +54,7 @@ export function Toaster() {
     >
       {t && (
         <div
-          className="pointer-events-auto flex max-w-[560px] touch-pan-y items-center gap-3 rounded-[12px] bg-ink py-2 ps-4 pe-2 text-[14px] text-bg shadow-[0_12px_40px_-16px_rgb(0_0_0/0.35)]"
+          className="toast-in pointer-events-auto flex max-w-[560px] touch-pan-y items-center gap-3 rounded-[var(--r-md)] bg-text py-1.5 ps-4 pe-1.5 text-[15px] text-bg shadow-2"
           // Swipe sideways to dismiss.
           onPointerDown={(e) => {
             const el = e.currentTarget;
@@ -80,7 +81,7 @@ export function Toaster() {
           {t.secondary && (
             <button
               type="button"
-              className="h-9 shrink-0 rounded-[6px] px-3 text-bg hover:bg-bg/10 pointer-coarse:h-11"
+              className="h-11 shrink-0 rounded-[var(--r-sm)] px-3 text-bg hover:bg-bg/10"
               onClick={() => {
                 dismiss(t.id);
                 t.secondary!.run();
@@ -92,7 +93,7 @@ export function Toaster() {
           {t.action && (
             <button
               type="button"
-              className="h-9 shrink-0 rounded-[6px] px-3 font-semibold text-toast-accent hover:bg-bg/10 pointer-coarse:h-11"
+              className="h-11 shrink-0 rounded-[var(--r-sm)] px-3 font-semibold text-toast-accent hover:bg-bg/10"
               onClick={() => {
                 dismiss(t.id);
                 t.action!.run();
@@ -102,7 +103,7 @@ export function Toaster() {
             </button>
           )}
           {!t.action && !t.secondary && (
-            <button type="button" aria-label="×" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-bg hover:bg-bg/10" onClick={() => dismiss(t.id)}>
+            <button type="button" aria-label={i18n.t("nav.close")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-bg hover:bg-bg/10" onClick={() => dismiss(t.id)}>
               <X size={16} strokeWidth={1.6} />
             </button>
           )}

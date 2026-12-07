@@ -1,0 +1,83 @@
+import type { ReactNode } from "react";
+
+/**
+ * Badge: 22px, a word on the section tint ("Meccan", "Now", "Sahih", "Offline"). Never colour alone.
+ * tone="neutral" for states that must not read as good/bad (hadith grades).
+ */
+export function Badge({ children, tone = "accent", className = "" }: { children: ReactNode; tone?: "accent" | "neutral" | "warning" | "danger"; className?: string }) {
+  const TONE = {
+    accent: "bg-accent-tint text-accent",
+    neutral: "bg-surface-2 text-text-2",
+    warning: "bg-[var(--warning-tint)] text-warning",
+    danger: "bg-[var(--danger-tint)] text-danger",
+  };
+  return <span className={`inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap rounded-[var(--r-sm)] px-2 text-[12px] font-medium leading-none ${TONE[tone]} ${className}`}>{children}</span>;
+}
+
+/** Linear progress: 4px, --surface-3 track, accent fill, rounded ends. Fills in the reading direction. */
+export function ProgressBar({ value, label, className = "" }: { value: number; label: string; className?: string }) {
+  const v = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <span role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} className={`block h-1 overflow-hidden rounded-full bg-surface-3 ${className}`}>
+      <span className="block h-full rounded-full bg-accent transition-[width] duration-[var(--dur-base)]" style={{ width: `${v}%` }} />
+    </span>
+  );
+}
+
+/** Progress ring (40–160px) with the value as text in the middle. */
+export function ProgressRing({ value, size = 48, stroke, label, children }: { value: number; size?: number; stroke?: number; label: string; children?: ReactNode }) {
+  const v = Math.max(0, Math.min(100, value));
+  const w = stroke ?? (size >= 120 ? 8 : size >= 64 ? 6 : 4);
+  const r = (size - w) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <span role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v)} className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-3)" strokeWidth={w} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth={w}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - v / 100)}
+          className="transition-[stroke-dashoffset] duration-[var(--dur-base)]"
+        />
+      </svg>
+      {children != null && <span className="relative text-center text-[13px] font-medium leading-tight tabular-nums text-text">{children}</span>}
+    </span>
+  );
+}
+
+/** Reciters have no photos: a circle on the accent tint with one or two initials in the current script. */
+export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
+  const words = name.replace(/^(ال|al-|el-)/i, "").split(/[\s-]+/).filter(Boolean);
+  const initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] ?? "").slice(0, 1)).toUpperCase();
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent-tint font-semibold text-accent"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
+      aria-hidden="true"
+    >
+      {initials}
+    </span>
+  );
+}
+
+/** A skeleton block with the final layout's size. */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <span className={`skeleton block ${className}`} aria-hidden="true" />;
+}
+
+/** Card header row: a 20px icon in its section accent plus a 13px label. */
+export function CardLabel({ icon: Icon, children }: { icon?: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string; "aria-hidden"?: boolean }>; children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-2 text-[13px] font-medium text-text-2">
+      {Icon && <Icon size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden={true} />}
+      <span className="min-w-0 truncate">{children}</span>
+    </span>
+  );
+}

@@ -1,6 +1,18 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Gauge,
+  Info,
+  Mail,
+  MapPin,
+  Navigation,
+  RefreshCw,
+  Rows3,
+  Shield,
+  SkipForward,
+  Tag,
+  WholeWord,
+  Wind,
   ALargeSmall,
   Bell,
   BookOpenText,
@@ -36,11 +48,16 @@ import { methodForCountry, methodName } from "@/lib/prayer/methods";
 import { TAFSIRS } from "@/lib/api/quran";
 import { formatBytes, useDownloads } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
-import { APP_SLUG } from "@/config/app";
+import { APP_SLUG, APP_VERSION } from "@/config/app";
+import { useUi } from "@/components/ui/uiStore";
+import { setSpeed } from "@/features/player/engine";
+
+// Feedback goes to the project contact (the same address the footer used).
+const FEEDBACK = "issamlaafer509@gmail.com";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { usePwa } from "@/features/pwa/pwa";
 import { LANGS } from "@/components/layout/Header";
-import { useDigitOptions } from "@/components/layout/QuickSettings";
+import { useDigitOptions, useThemeOptions } from "@/components/layout/QuickSettings";
 import { PageHeader } from "@/components/ui/Page";
 import { IconBadge } from "@/components/ui/IconBadge";
 import { buttonClass } from "@/components/ui/Button";
@@ -54,11 +71,11 @@ function ControlRow({ icon: Icon, title, hint, inline, children }: { icon: Lucid
   return (
     <li className="flex gap-3 ps-4">
       <IconBadge icon={Icon} className="my-2" />
-      <div className={`min-w-0 flex-1 pe-4 [li+li_&]:border-t [li+li_&]:border-rule ${title ? "py-3" : ""} ${inline ? "flex flex-wrap items-center justify-between gap-x-4 gap-y-2" : ""}`}>
+      <div className={`min-w-0 flex-1 pe-4 [li+li_&]:border-t [li+li_&]:border-border ${title ? "py-3" : ""} ${inline ? "flex flex-wrap items-center justify-between gap-x-4 gap-y-2" : ""}`}>
         {title && (
           <div className="min-w-0">
-            <p className="text-[16px]">{title}</p>
-            {hint && <p className="text-[13px] text-muted">{hint}</p>}
+            <p className="text-[16px] text-text">{title}</p>
+            {hint && <p className="text-[14px] text-text-3">{hint}</p>}
           </div>
         )}
         <div className={title && !inline ? "mt-2.5" : ""}>{children}</div>
@@ -67,27 +84,32 @@ function ControlRow({ icon: Icon, title, hint, inline, children }: { icon: Lucid
   );
 }
 
-const GROUPS = ["appearance", "reading", "listening", "prayer", "app", "data"] as const;
+const GROUPS = ["appearance", "reading", "listening", "prayer", "data", "app"] as const;
 
-/** One column of inset-grouped rows (same pattern as the More page); a section index on wide screens. */
+/** Grouped rows on phones; a sticky group menu on the start side on desktop. Every row shows its current value. */
 export default function Settings() {
   const { t } = useTranslation();
   const { n, lang, s: digitsOf } = useNumber();
   const s = useSettings();
   const reciterId = usePlayer((p) => p.reciterId);
+  const autoContinue = usePlayer((p) => p.autoContinue);
+  const speed = usePlayer((p) => p.speed);
   const setPlayer = usePlayer((p) => p.set);
   const downloads = useDownloads((d) => d.items);
   const method = usePrayerSettings((p) => p.method);
-  const countryCode = useLocation((l) => l.current?.countryCode);
+  const place = useLocation((l) => l.current);
+  const setCityOpen = useUi((u) => u.setCityOpen);
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [translationsOpen, setTranslationsOpen] = useState(false);
   const total = Object.values(downloads).reduce((a, d) => a + d.size, 0);
   const digitOptions = useDigitOptions();
+  const themes = useThemeOptions();
   const installed = usePwa((p) => p.installed);
   const updateReady = usePwa((p) => p.updateReady);
   const applyUpdate = usePwa((p) => p.applyUpdate);
-  const groupTitle = { appearance: t("settings.appearance"), reading: t("settings.reading"), listening: t("settings.listening"), prayer: t("nav.prayer"), app: t("pwa.section"), data: t("settings.data") };
+  const systemReduce = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const groupTitle = { appearance: t("settings.appearance"), reading: t("settings.reading"), listening: t("settings.listening"), prayer: t("nav.prayer"), data: t("settings.data"), app: t("settings.app") };
 
   function exportFile() {
     const url = URL.createObjectURL(new Blob([exportBackup()], { type: "application/json" }));
@@ -96,17 +118,31 @@ export default function Settings() {
     a.download = `${APP_SLUG}-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(t("settings.exported"));
   }
 
   return (
-    <section className="page">
+    <section className="page mx-auto max-w-[var(--w-list)]">
       <title>{`${t("nav.settings")} | ${t("site.name")}`}</title>
-      <PageHeader title={<>{t("nav.settings")}</>} subtitle={t("library.localOnly")} />
+      <PageHeader title={t("nav.settings")} subtitle={t("library.localOnly")} />
 
-      <div className="mt-8 gap-16 lg:grid lg:grid-cols-[minmax(0,640px)_200px]">
-        <div className="max-w-[640px]">
+      <div className="mt-6 gap-12 lg:grid lg:grid-cols-[180px_minmax(0,1fr)]">
+        {/* Wide screens: the group menu on the start side; a click scrolls and updates the hash. */}
+        <nav aria-label={t("settings.sections")} className="sticky top-[calc(var(--header-h,0px)+24px)] hidden self-start lg:block">
+          <ul className="space-y-0.5 text-[15px]">
+            {GROUPS.map((g) => (
+              <li key={g}>
+                <a href={`#${g}`} className="block rounded-[var(--r-md)] px-3 py-2 text-text-2 hover:bg-surface-2 hover:text-text">
+                  {groupTitle[g]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="min-w-0 max-w-[680px]">
           {updateReady && applyUpdate && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 card p-4">
+            <div className="card mb-6 flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">
               <span className="text-[15px]">{t("pwa.updateReady")}</span>
               <button type="button" className={buttonClass("primary", "sm")} onClick={applyUpdate}>
                 {t("pwa.update")}
@@ -114,25 +150,14 @@ export default function Settings() {
             </div>
           )}
 
-          <Group id="appearance" title={groupTitle.appearance} section="neutral">
-            <ControlRow icon={Globe} title={t("footer.language")}>
-              <TextToggle<Lang> stretch label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: l.label }))} />
-            </ControlRow>
+          <Group id="appearance" title={groupTitle.appearance}>
             <ControlRow icon={SunMoon} title={t("settings.theme")}>
-              <TextToggle<Theme>
-                stretch
-                label={t("settings.theme")}
-                value={s.theme}
-                onChange={s.setTheme}
-                options={[
-                  { value: "light", label: t("settings.light") },
-                  { value: "dark", label: t("settings.dark") },
-                  { value: "system", label: t("settings.system") },
-                ]}
-              />
+              <TextToggle<Theme> stretch label={t("settings.theme")} value={s.theme} onChange={s.setTheme} options={themes} />
+            </ControlRow>
+            <ControlRow icon={ALargeSmall} title={t("settings.uiSize")} hint={`${n(Math.round((s.uiScale ?? 1) * 100))}${lang === "ar" ? "٪" : "%"}`}>
+              <Slider label={t("settings.uiSize")} value={s.uiScale ?? 1} min={0.9} max={1.3} step={0.05} onChange={(v) => s.set({ uiScale: Math.round(v * 100) / 100 })} dir={lang === "ar" ? "rtl" : "ltr"} />
             </ControlRow>
             <ControlRow icon={Hash} title={t("settings.digits")} hint={t("settings.digitsPreview", { example: digitsOf("12:24 · 114") })}>
-              {/* The numerals say it all on narrow rows; the full names stay for screen readers. */}
               <TextToggle<DigitPref>
                 stretch
                 label={t("settings.digits")}
@@ -152,16 +177,8 @@ export default function Settings() {
                 }))}
               />
             </ControlRow>
-            <ControlRow icon={Clock} title={t("prayer.clock")} inline>
-              <TextToggle
-                label={t("prayer.clock")}
-                value={s.clock}
-                onChange={(v) => s.set({ clock: v })}
-                options={[
-                  { value: "24h", label: t("prayer.h24", { n: n(24) }) },
-                  { value: "12h", label: t("prayer.h12", { n: n(12) }) },
-                ]}
-              />
+            <ControlRow icon={Wind}>
+              <Switch checked={s.reduceMotion ?? systemReduce} onChange={(v) => s.set({ reduceMotion: v })} label={t("settings.reduceMotion")} hint={s.reduceMotion == null ? t("settings.followsSystem") : undefined} />
             </ControlRow>
             {typeof navigator !== "undefined" && "vibrate" in navigator && (
               <ControlRow icon={Vibrate}>
@@ -182,14 +199,26 @@ export default function Settings() {
                 ]}
               />
             </ControlRow>
-            <ControlRow icon={ALargeSmall} title={`${t("settings.quranSize")} · ${n(s.quranSize)}`}>
+            <ControlRow icon={ALargeSmall} title={t("settings.quranSize")} hint={n(s.quranSize)}>
               <div className="flex items-center gap-4">
-                <Slider label={t("settings.quranSize")} value={s.quranSize} min={24} max={48} step={2} onChange={(v) => s.set({ quranSize: v })} dir={lang === "ar" ? "rtl" : "ltr"} />
-                {/* Fixed-width preview so the slider doesn't jump while the marker grows. */}
-                <span className="quran-text w-16 shrink-0 text-center text-accent" style={{ fontSize: s.quranSize, lineHeight: 1.4 }} lang="ar" aria-hidden="true">
+                <Slider label={t("settings.quranSize")} value={s.quranSize} min={20} max={56} step={2} onChange={(v) => s.set({ quranSize: v })} dir={lang === "ar" ? "rtl" : "ltr"} />
+                <span className="quran-text w-16 shrink-0 text-center text-gold" style={{ fontSize: Math.min(s.quranSize, 40), lineHeight: 1.4 }} lang="ar" aria-hidden="true">
                   ﴿١﴾
                 </span>
               </div>
+            </ControlRow>
+            <ControlRow icon={Rows3} title={t("settings.lineSpacing")}>
+              <TextToggle
+                stretch
+                label={t("settings.lineSpacing")}
+                value={s.lineSpacing ?? "normal"}
+                onChange={(v) => s.set({ lineSpacing: v })}
+                options={[
+                  { value: "compact", label: t("settings.spacing_compact") },
+                  { value: "normal", label: t("settings.spacing_normal") },
+                  { value: "relaxed", label: t("settings.spacing_relaxed") },
+                ]}
+              />
             </ControlRow>
             <ControlRow icon={BookOpenText} title={t("settings.defaultTafsir")}>
               <Select<TafsirId>
@@ -205,33 +234,44 @@ export default function Settings() {
               trailing={s.translations.length ? t("settings.selectedN", { n: n(s.translations.length) }) : t("settings.noTranslation")}
               onClick={() => setTranslationsOpen(true)}
             />
+            <ControlRow icon={WholeWord}>
+              <Switch checked={s.wordByWord} onChange={(v) => s.set({ wordByWord: v })} label={t("reader.wordByWord")} />
+            </ControlRow>
+            <ControlRow icon={Navigation}>
+              <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
+            </ControlRow>
           </Group>
 
           <Group id="listening" title={groupTitle.listening} section="listen">
-            <Row icon={Headphones} title={t("settings.defaultReciter")} subtitle={reciterName(getReciter(reciterId), lang)} onClick={() => setPlayer({ pickerOpen: true })} />
-            <Row
-              icon={Download}
-              title={t("offline.title")}
-              subtitle={Object.keys(downloads).length ? t("settings.downloadsTotal", { size: formatBytes(total, n) }) : t("offline.summaryEmpty")}
-              to="/settings/offline"
-            />
+            <Row icon={Headphones} title={t("settings.defaultReciter")} trailing={reciterName(getReciter(reciterId), lang)} onClick={() => setPlayer({ pickerOpen: true })} />
+            <ControlRow icon={SkipForward}>
+              <Switch checked={autoContinue} onChange={(v) => setPlayer({ autoContinue: v })} label={t("player.continue")} />
+            </ControlRow>
+            <ControlRow icon={Gauge} title={t("player.speed")} inline>
+              <TextToggle<number> label={t("player.speed")} value={speed} onChange={setSpeed} options={[0.75, 1, 1.25, 1.5].map((v) => ({ value: v, label: `${n(v)}×` }))} />
+            </ControlRow>
           </Group>
 
           <Group id="prayer" title={groupTitle.prayer} section="prayer">
-            <Row icon={Calculator} title={t("settings.prayerCalc")} subtitle={methodName(method ?? methodForCountry(countryCode), lang)} to="/prayer-times#calc" />
+            <Row icon={MapPin} title={t("prayer.cityTitle")} trailing={place?.name ?? t("prayer.chooseCity")} onClick={() => setCityOpen(true)} />
+            <Row icon={Calculator} title={t("settings.prayerCalc")} trailing={methodName(method ?? methodForCountry(place?.countryCode), lang)} to="/prayer-times#calc" />
             <Row icon={Bell} title={t("prayer.adhan")} to="/prayer-times#adhan" />
-          </Group>
-
-          <Group id="app" title={groupTitle.app} section="neutral">
-            {installed ? (
-              <Row icon={Smartphone} title={t("pwa.installed")} />
-            ) : (
-              <Row icon={Smartphone} title={t("pwa.install")} subtitle={(t("install.benefits", { returnObjects: true, n: n(5) }) as string[])[0]} onClick={startInstall} />
-            )}
+            <ControlRow icon={Clock} title={t("prayer.clock")} inline>
+              <TextToggle
+                label={t("prayer.clock")}
+                value={s.clock}
+                onChange={(v) => s.set({ clock: v })}
+                options={[
+                  { value: "24h", label: t("prayer.h24", { n: n(24) }) },
+                  { value: "12h", label: t("prayer.h12", { n: n(12) }) },
+                ]}
+              />
+            </ControlRow>
           </Group>
 
           <Group id="data" title={groupTitle.data} footer={t("settings.dataHint")} section="library">
-            <Row icon={FileDown} title={t("settings.export")} onClick={exportFile} chevron={false} />
+            <Row icon={Download} title={t("offline.title")} trailing={Object.keys(downloads).length ? formatBytes(total, n) : t("offline.summaryEmpty")} to="/settings/offline" />
+            <Row icon={FileDown} title={t("settings.export")} subtitle={t("settings.exportHint")} onClick={exportFile} chevron={false} />
             <Row icon={FileUp} title={t("settings.import")} onClick={() => fileRef.current?.click()} chevron={false} />
             <Row icon={Trash2} title={t("settings.clear")} onClick={() => setConfirmClear(true)} chevron={false} danger />
           </Group>
@@ -253,20 +293,24 @@ export default function Settings() {
               e.target.value = "";
             }}
           />
-        </div>
 
-        {/* Wide screens: jump to a group. */}
-        <nav aria-label={t("settings.sections")} className="sticky top-[calc(var(--header-h,0px)+24px)] hidden self-start lg:block">
-          <ul className="space-y-1 border-s border-rule ps-4 text-[14px]">
-            {GROUPS.map((g) => (
-              <li key={g}>
-                <a href={`#${g}`} className="block py-1 text-muted hover:text-ink">
-                  {groupTitle[g]}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <Group id="app" title={groupTitle.app}>
+            <ControlRow icon={Globe} title={t("footer.language")}>
+              <TextToggle<Lang> stretch label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: <span lang={l.code}>{l.label}</span> }))} />
+            </ControlRow>
+            {installed ? <Row icon={Smartphone} title={t("pwa.installed")} /> : <Row icon={Smartphone} title={t("pwa.install")} onClick={startInstall} />}
+            <Row
+              icon={RefreshCw}
+              title={t("settings.checkUpdates")}
+              trailing={updateReady ? t("settings.updateAvailable") : t("settings.upToDate")}
+              onClick={() => (updateReady && applyUpdate ? applyUpdate() : void navigator.serviceWorker?.getRegistration().then((r) => r?.update()).then(() => toast(t("settings.upToDate"))))}
+            />
+            <Row icon={Info} title={t("mobile.about")} to="/about" />
+            <Row icon={Shield} title={t("footer.privacy")} to="/about#privacy" />
+            <Row icon={Mail} title={t("settings.feedback")} onClick={() => (location.href = `mailto:${FEEDBACK}`)} />
+            <Row icon={Tag} title={t("settings.version")} trailing={APP_VERSION} chevron={false} />
+          </Group>
+        </div>
       </div>
 
       <Sheet open={translationsOpen} onOpenChange={setTranslationsOpen} title={t("settings.translations")}>

@@ -1,17 +1,19 @@
 @import "@fontsource/amiri/400.css";
 @import "@fontsource/amiri/700.css";
+/* IBM Plex Sans Arabic also carries the IBM Plex Sans Latin glyphs, subset by unicode-range: one family for ar/en/fr. */
 @import "@fontsource/ibm-plex-sans-arabic/400.css";
 @import "@fontsource/ibm-plex-sans-arabic/500.css";
 @import "@fontsource/ibm-plex-sans-arabic/600.css";
 @import "@fontsource/noto-naskh-arabic/400.css";
+@import "@fontsource/noto-naskh-arabic/600.css";
 @import "tailwindcss";
 
-/* Quran font served from /public so index.html can preload it. */
+/* Quran font served from /public so index.html can preload it. block: Uthmani text in a fallback font shows broken marks. */
 @font-face {
   font-family: "Amiri Quran";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
   src: url(/fonts/amiri-quran-arabic.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
@@ -21,188 +23,328 @@
 @custom-variant hoverable (@media (hover: hover) and (pointer: fine));
 
 /*
- * ---- Design tokens: the only place colours are defined (light "paper", dark "night"). ----
- * Paper and ink dominate; each section owns one hue used for accents only (active tab, chips, badges,
- * progress, links in that section). Gold (--recite*) means "being recited now" and nothing else
- * (plus the mushaf ayah ornaments). Pairs are checked by scripts/check-contrast.ts.
+ * ---- Design tokens: the only place colours, type, spacing, radius, shadows and motion are defined. ----
+ * docs/REDESIGN.md §2–4. Three themes on <html data-theme>: light (:root), dark (.dark, also set with
+ * data-theme="dark" for the Tailwind dark: variant), sepia. A warm paper neutral carries the page; five muted
+ * section hues mark where you are (accent only). Gold is decoration only. Pairs are checked by
+ * scripts/check-contrast.ts; scripts/tokens.mjs reads the first :root and .dark blocks at build time.
  */
 :root {
   /* The khatam lattice tile (8-point star), used as a mask by .hero-surface and .ornament-band. */
   --khatam: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-  --bg: #f7f3ec;
-  --surface: #fffdf8;
-  --surface-2: #efe8dc; /* selected ayah, pressed rows, deep-link highlight */
-  --rule: #e3dacb; /* decorative dividers only */
-  --line: #8f8571; /* 3:1 input borders, control outlines */
-  --ink: #1f1d1a;
-  --muted: #6b645a;
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --surface-2: #f3f0e8; /* hover, grouped-list background, segmented track */
+  --surface-3: #eae6db; /* pressed, hidden-word bars, skeletons */
+  --text: #1c211e;
+  --text-2: #55605a;
+  --text-3: #646d67;
+  --border: #e4dfd3;
+  --border-strong: #c9c2b2;
+  --border-input: #878e88; /* 3:1 input, checkbox and switch outlines */
 
-  --quran: #2e6b55;
-  --quran-tint: #dcebe2;
-  --on-quran-tint: #1f4d3c;
-  --recite: #a9791c; /* the playing bar, mini-player progress (3:1) */
-  --recite-text: #7a5812;
-  --recite-wash: #f3dfa2;
-  --hadith: #3b5b92;
-  --hadith-tint: #dfe6f2;
-  --on-hadith-tint: #22385e;
-  --prayer: #25697a;
-  --prayer-tint: #d9ecef;
-  --on-prayer-tint: #25697a;
-  --adhkar: #7b4f7f;
-  --adhkar-tint: #ede0ee;
-  --on-adhkar-tint: #7b4f7f;
-  --library: #a04e3a;
-  --library-tint: #f4dfd8;
-  --on-library-tint: #8c4433;
-  --isnad: #5c6478;
-  --ornament: var(--recite-text); /* ﴿ ﴾ ayah numbers */
+  --green: #1e6a50;
+  --green-tint: #e6f0ea;
+  --teal: #16656e;
+  --teal-tint: #e2eeef;
+  --plum: #7a4769;
+  --plum-tint: #f2e8ef;
+  --lapis: #2d5596;
+  --lapis-tint: #e7ecf6;
+  --terra: #a14d2c;
+  --terra-tint: #f6e9e2;
 
-  --primary: var(--quran);
-  --on-primary: #ffffff;
-  --primary-hover: color-mix(in oklab, var(--primary) 85%, var(--ink));
-  --success: #2e6b55;
-  --warn: #8a5a00;
-  --warn-tint: #f5e6c8;
-  --error: #9c3d2e;
-  --error-tint: #f4ddd8;
-  --backdrop: rgb(0 0 0 / 0.35);
+  --gold: #9a7631; /* decoration only: surah header ornament, ayah marker ring, juz/hizb marks */
+  --mark: #f3e3b3; /* search match background */
+  --on-accent: #ffffff;
+  --warning: #8a5a00;
+  --warning-tint: #f5e6c8;
+  --danger: #b3261e;
+  --danger-tint: #f6dfdc;
+  --backdrop: rgb(0 0 0 / 0.4);
+
+  /* Shadows only on things that float (menus, sheets, tab bar, mini player). */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.1);
 
   /* Exported ayah / hadith images (canvas): fixed palettes, whatever the UI theme. */
-  --img-paper-bg: #f7f3ec;
-  --img-paper-ink: #1f1d1a;
-  --img-paper-muted: #6b645a;
-  --img-paper-accent: #7a5812;
-  --img-paper-rule: #e3dacb;
-  --img-night-bg: #131311;
-  --img-night-ink: #ece6da;
-  --img-night-muted: #a39c8e;
-  --img-night-accent: #e2b860;
-  --img-night-rule: #2e2b26;
+  --img-paper-bg: #faf8f3;
+  --img-paper-ink: #1c211e;
+  --img-paper-muted: #55605a;
+  --img-paper-accent: #1e6a50;
+  --img-paper-rule: #e4dfd3;
+  --img-night-bg: #0f1311;
+  --img-night-ink: #ece9e2;
+  --img-night-muted: #adb3ad;
+  --img-night-accent: #d6b46c;
+  --img-night-rule: #2a312d;
   --img-white-bg: #ffffff;
   color-scheme: light;
 }
 .dark {
-  --bg: #131311;
-  --surface: #1b1a17;
-  --surface-2: #24221e;
-  --rule: #2e2b26;
-  --line: #736c60;
-  --ink: #ece6da;
-  --muted: #a39c8e;
+  --bg: #0f1311;
+  --surface: #161b18;
+  --surface-2: #1e2420;
+  --surface-3: #262d29;
+  --text: #ece9e2;
+  --text-2: #adb3ad;
+  --text-3: #8c938d;
+  --border: #2a312d;
+  --border-strong: #3b443f;
+  --border-input: #646d67;
 
-  --quran: #7fc3a4;
-  --quran-tint: #1c2e26;
-  --on-quran-tint: #a9dcc3;
-  --recite: #e2b860;
-  --recite-text: #e2b860;
-  --recite-wash: #43361a;
-  --hadith: #9ab5e4;
-  --hadith-tint: #1c2536;
-  --on-hadith-tint: #c9d8f2;
-  --prayer: #7cc4d2;
-  --prayer-tint: #18292d;
-  --on-prayer-tint: #7cc4d2;
-  --adhkar: #cda6d1;
-  --adhkar-tint: #2b2030;
-  --on-adhkar-tint: #cda6d1;
-  --library: #e79f89;
-  --library-tint: #33221d;
-  --on-library-tint: #e79f89;
-  --isnad: #9aa3b8;
-  --ornament: var(--recite);
+  --green: #6cc2a0;
+  --green-tint: #1a2b24;
+  --teal: #67bec7;
+  --teal-tint: #182a2d;
+  --plum: #d49ac3;
+  --plum-tint: #2b1f28;
+  --lapis: #93b2ee;
+  --lapis-tint: #1c2433;
+  --terra: #e79c7a;
+  --terra-tint: #2e211b;
 
-  --on-primary: #131311;
-  --success: #7fc3a4;
-  --warn: #e0b060;
-  --warn-tint: #33291a;
-  --error: #e08a7a;
-  --error-tint: #3a211d;
+  --gold: #d6b46c;
+  --mark: #4a3f1f;
+  --on-accent: #0f1311;
+  --warning: #e3b65c;
+  --warning-tint: #33291a;
+  --danger: #f2a29b;
+  --danger-tint: #3a211d;
   --backdrop: rgb(0 0 0 / 0.55);
+
+  /* Shadows barely show on dark: every floating surface also gets a 1px border ring. */
+  --shadow-1: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 0 0 1px var(--border), 0 2px 6px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.55);
   color-scheme: dark;
+}
+[data-theme="sepia"] {
+  --bg: #f5edda;
+  --surface: #fbf6e9;
+  --surface-2: #eee4cc;
+  --surface-3: #e5d8ba;
+  --text: #33291c;
+  --text-2: #5e5140;
+  --text-3: #6b5f4d;
+  --border: #e2d5b7;
+  --border-strong: #cdbd98;
+  --border-input: #8f846d;
+
+  --green-tint: #e6e9d6;
+  --teal-tint: #e1e6d9;
+  --plum-tint: #efe2da;
+  --lapis-tint: #e4e3dc;
+  --terra: #9a4828;
+  --terra-tint: #f1dfcb;
+  --gold: #8a6a2b;
+  color-scheme: light;
+}
+
+/*
+ * Old token names, kept as aliases so components not yet rebuilt keep working. New code uses the names above.
+ * Declared on :root, so they follow the theme blocks (all three sit on <html>).
+ */
+:root {
+  --ink: var(--text);
+  --muted: var(--text-2);
+  --faint: var(--text-3);
+  --rule: var(--border);
+  --line: var(--border-input);
+  --quran: var(--green);
+  --quran-tint: var(--green-tint);
+  --on-quran-tint: var(--green);
+  --prayer: var(--teal);
+  --prayer-tint: var(--teal-tint);
+  --on-prayer-tint: var(--teal);
+  --adhkar: var(--plum);
+  --adhkar-tint: var(--plum-tint);
+  --on-adhkar-tint: var(--plum);
+  --hadith: var(--lapis);
+  --hadith-tint: var(--lapis-tint);
+  --on-hadith-tint: var(--lapis);
+  --library: var(--terra);
+  --library-tint: var(--terra-tint);
+  --on-library-tint: var(--terra);
+  --isnad: var(--text-2);
+  --ornament: var(--gold);
+  --primary: var(--green);
+  --on-primary: var(--on-accent);
+  --primary-hover: color-mix(in oklab, var(--primary) 85%, var(--text));
+  --success: var(--green);
+  --warn: var(--warning);
+  --warn-tint: var(--warning-tint);
+  --error: var(--danger);
+  --error-tint: var(--danger-tint);
+  --toast-accent: var(--green-tint); /* toast action on the inverted (--text) background */
+}
+
+/* ---- Type, spacing, shape, motion, layers (§3–4) ---- */
+:root {
+  /* Arabic glyphs look smaller at the same size: Arabic UI is 6% larger with 0.1 more line height. */
+  --fs-mult: 1;
+  --lh-add: 0;
+  --fs-display-px: 28px;
+  --fs-title-px: 22px;
+  --fs-heading-px: 18px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-full: 999px;
+
+  --dur-press: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 300ms;
+
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-player: 30;
+  --z-sheet: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-palette: 70;
+
+  --w-reading: 760px;
+  --w-list: 960px;
+  --w-grid: 1200px;
+}
+:root:lang(ar) {
+  --fs-mult: 1.06;
+  --lh-add: 0.1;
+}
+@media (min-width: 1024px) {
+  :root {
+    --fs-display-px: 36px;
+    --fs-title-px: 26px;
+    --fs-heading-px: 20px;
+  }
+}
+:root {
+  --fs-display: calc(var(--fs-display-px) * var(--fs-mult));
+  --fs-title: calc(var(--fs-title-px) * var(--fs-mult));
+  --fs-heading: calc(var(--fs-heading-px) * var(--fs-mult));
+  --fs-body: calc(16px * var(--fs-mult));
+  --fs-small: calc(14px * var(--fs-mult));
+  --fs-caption: calc(12px * var(--fs-mult));
+  --lh-display: calc(1.2 + var(--lh-add));
+  --lh-title: calc(1.3 + var(--lh-add));
+  --lh-heading: calc(1.35 + var(--lh-add));
+  --lh-body: calc(1.55 + var(--lh-add));
+  --lh-small: calc(1.5 + var(--lh-add));
+  --lh-caption: calc(1.4 + var(--lh-add));
 }
 
 /*
  * Section scope: data-section on a container re-points the accent to that section's hue, so every chip,
- * active tab, progress bar and "now" cell inside follows. No attribute = Quran green.
- * Old names stay as aliases so existing classes (text-accent, bg-accent-tint, .tint…) keep working.
+ * active tab, progress bar and "now" cell inside follows. No attribute = Quran green (also Home, Settings, More, About).
  */
 :root,
 [data-section="quran"],
 [data-section="listen"] {
-  --accent: var(--quran);
-  --accent-tint: var(--quran-tint);
-  --on-tint: var(--on-quran-tint);
+  --accent: var(--green);
+  --accent-tint: var(--green-tint);
 }
 [data-section="hadith"] {
-  --accent: var(--hadith);
-  --accent-tint: var(--hadith-tint);
-  --on-tint: var(--on-hadith-tint);
+  --accent: var(--lapis);
+  --accent-tint: var(--lapis-tint);
 }
 [data-section="prayer"] {
-  --accent: var(--prayer);
-  --accent-tint: var(--prayer-tint);
-  --on-tint: var(--on-prayer-tint);
+  --accent: var(--teal);
+  --accent-tint: var(--teal-tint);
 }
 [data-section="adhkar"] {
-  --accent: var(--adhkar);
-  --accent-tint: var(--adhkar-tint);
-  --on-tint: var(--on-adhkar-tint);
+  --accent: var(--plum);
+  --accent-tint: var(--plum-tint);
 }
 [data-section="library"] {
-  --accent: var(--library);
-  --accent-tint: var(--library-tint);
-  --on-tint: var(--on-library-tint);
+  --accent: var(--terra);
+  --accent-tint: var(--terra-tint);
 }
 [data-section="neutral"] {
-  --accent: var(--ink);
+  --accent: var(--text);
   --accent-tint: var(--surface-2);
-  --on-tint: var(--ink);
 }
-:root {
-  --faint: var(--muted);
-  --highlight: var(--surface-2);
-  --on-accent: var(--on-primary);
-  --toast-accent: var(--quran-tint);
-}
+/* Resolved per section (they read --accent). */
 :root,
 [data-section] {
-  --accent-hover: color-mix(in oklab, var(--accent) 85%, var(--ink));
+  --on-tint: var(--accent);
+  --accent-hover: color-mix(in oklab, var(--accent) 85%, var(--text));
   --section-tint: var(--accent-tint); /* resolved here, so .tint-tile can re-point --accent-tint inside */
-}
-.dark {
-  --toast-accent: var(--quran-tint);
+  --highlight: var(--accent-tint); /* deep-link highlight */
+  /* The playing ayah: accent bar + tint (§2). */
+  --recite: var(--accent);
+  --recite-text: var(--accent);
+  --recite-wash: var(--accent-tint);
 }
 
 /*
- * Zellige tiles (the design's signature): a glazed surface in the section hue with a faint khatam
- * (8-point star) lattice. Light: the solid hue with white text. Night: the deep tint with its light text.
- * Inside a tile the tokens are re-pointed, so any text, chip, button or icon placed on it stays readable.
+ * Zellige tiles: a surface in the section hue with a faint khatam lattice.
+ * shortcut: still filled with the accent; Home (phase 10) moves these to quiet cards per §2.
  */
 :root,
 [data-section] {
   --hero: var(--accent);
-  --on-hero: #ffffff;
+  --on-hero: var(--on-accent);
 }
 .dark,
 .dark [data-section] {
   --hero: var(--accent-tint);
-  --on-hero: var(--on-tint);
+  --on-hero: var(--accent);
 }
 
-/* More contrast on request: secondary text becomes ink, control lines become ink. */
+/* More contrast on request: every border strong, secondary text becomes body text. */
 @media (prefers-contrast: more) {
   :root,
-  .dark {
-    --line: var(--ink);
-    --muted: var(--ink);
+  .dark,
+  [data-theme="sepia"] {
+    --border: var(--border-strong);
+    --border-input: var(--text);
+    --text-2: var(--text);
+    --text-3: var(--text);
   }
+}
+
+@theme {
+  --ease-out: cubic-bezier(0.2, 0, 0, 1); /* everything that enters */
+  --ease-in: cubic-bezier(0.3, 0, 1, 1); /* everything that leaves */
+  --font-weight-bold: 600; /* the UI fonts stop at 600; never a synthesized bold */
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-input: var(--border-input);
+  --color-green: var(--green);
+  --color-teal: var(--teal);
+  --color-plum: var(--plum);
+  --color-lapis: var(--lapis);
+  --color-terra: var(--terra);
+  --color-gold: var(--gold);
+  --color-mark: var(--mark);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-backdrop: var(--backdrop);
+
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
@@ -241,10 +383,21 @@
   --color-warn-tint: var(--warn-tint);
   --color-toast-accent: var(--toast-accent);
 
-  --font-display: "Amiri", "Noto Naskh Arabic", serif;
+  /* Headings use the interface font (§3); --font-display stays as a name for existing classes. */
+  --font-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-quran: "Amiri Quran", "Amiri", serif;
+  /* shortcut: no surah-name ligature font yet, surah names use the Quran font; add one in phase 4. */
+  --font-surah: "Amiri Quran", "Amiri", serif;
   --font-ui: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-naskh: "Noto Naskh Arabic", "Amiri", serif;
+}
+
+/* Floating surfaces only (tokens above switch per theme, so these are runtime vars, not theme values). */
+@utility shadow-1 {
+  box-shadow: var(--shadow-1);
+}
+@utility shadow-2 {
+  box-shadow: var(--shadow-2);
 }
 
 @layer base {
@@ -253,20 +406,26 @@
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 16px;
-    line-height: 1.7;
+    line-height: var(--lh-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   body {
     min-height: 100vh;
   }
-  /* Colour-only transitions, 250ms. */
+  /* Colour-only transitions for hover and toggles. */
   *,
   *::before,
   *::after {
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity;
-    transition-duration: 250ms;
-    transition-timing-function: ease;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+  /* Theme switches are instant (App.tsx sets this for one frame), so no slow colour wave across the page. */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
   }
   html {
     -webkit-tap-highlight-color: transparent;
@@ -282,7 +441,7 @@
   }
   ::selection {
     background: var(--accent-tint);
-    color: var(--on-tint);
+    color: var(--text);
   }
 
   /* Scrollbars: a quiet thumb in the underline tone on a transparent track, following the theme.
@@ -318,7 +477,7 @@
   /* Disabled is the one place opacity quiets a control. */
   :disabled,
   [aria-disabled="true"] {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
   }
   /* Windows High Contrast: keep control outlines, focus in the system highlight. */
@@ -346,6 +505,14 @@
       transition-duration: 0ms !important;
       animation: none !important;
     }
+  }
+  /* The in-app "Reduce motion" setting (html.reduce-motion) does the same. */
+  .reduce-motion *,
+  .reduce-motion *::before,
+  .reduce-motion *::after {
+    transition-duration: 0ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -405,18 +572,22 @@
 
   /* Text and number inputs: the same filled, rounded field as SearchField. */
   .input {
-    height: 44px;
-    border-radius: 14px;
-    border: 1px solid var(--rule);
+    height: 48px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border-input);
     background: var(--surface);
     padding-inline: 14px;
     color: var(--ink);
     outline: none;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
   .input:focus-visible {
+    outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+    box-shadow: 0 0 0 3px var(--accent-tint);
+  }
+  .input[aria-invalid="true"] {
+    border: 1.5px solid var(--danger);
   }
   .input::placeholder {
     color: var(--faint);
@@ -444,14 +615,17 @@
   [data-key] {
     scroll-margin-top: calc(var(--header-h, 0px) + var(--toolbar-h, 0px) + 12px);
   }
-  /* Deep-link / tafsir highlight: the warm highlight, fading out over 2.5 s. */
+  /* Deep-link / tafsir highlight: the tint fades in over 200ms, holds 1.6s, fades out over 600ms. */
   .ayah-flash {
-    animation: ayah-flash 2.5s ease-out;
-    border-radius: 6px;
+    animation: ayah-flash 2.4s linear;
+    border-radius: var(--r-sm);
   }
   @keyframes ayah-flash {
-    0%,
-    40% {
+    0% {
+      background-color: transparent;
+    }
+    8%,
+    75% {
       background-color: var(--highlight);
     }
     100% {
@@ -476,36 +650,36 @@
   }
 
   /*
-   * Recitation: gold, and only here. Ayah view: the gold wash + a 4px gold bar on the inline-start edge
-   * (square on that side); the text stays ink. Continuous view: the same wash inline (.recite-inline).
+   * Recitation: the accent tint + a 3px accent bar on the inline-start edge (square on that side); the text
+   * stays --text. Continuous view: the same tint inline (.recite-inline).
    */
   .ayah-playing {
     background-color: var(--recite-wash);
-    box-shadow: inset 4px 0 0 var(--recite);
+    box-shadow: inset 3px 0 0 var(--recite);
     border-start-start-radius: 0;
     border-end-start-radius: 0;
-    transition: background-color 200ms ease, box-shadow 200ms ease;
+    transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
   }
   [dir="rtl"] .ayah-playing {
-    box-shadow: inset -4px 0 0 var(--recite);
+    box-shadow: inset -3px 0 0 var(--recite);
   }
   .recite-inline {
     background-color: var(--recite-wash);
     border-radius: 4px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    transition: background-color 200ms ease;
+    transition: background-color 200ms var(--ease-out);
   }
   /* Memorization: a hidden word keeps its width as a quiet bar; tapping reveals it (see reader/memo.tsx). */
   .memo-hidden {
     color: transparent;
-    background-color: var(--surface-2);
-    border-radius: 4px;
+    background-color: var(--surface-3);
+    border-radius: var(--r-sm);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
   .ayah-playing .memo-hidden {
-    background-color: color-mix(in oklab, var(--recite) 25%, transparent);
+    background-color: color-mix(in oklab, var(--accent) 22%, var(--surface-3));
   }
   /* The ayah whose menu is open: neutral, so it never reads as "playing" or "saved". */
   .ayah-selected {
@@ -514,15 +688,10 @@
 
   /* Page titles (PageHeader): one size and weight everywhere. */
   .page-title {
-    font-family: var(--font-display);
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  @media (min-width: 1024px) {
-    .page-title {
-      font-size: 40px;
-    }
+    font-family: var(--font-ui);
+    font-size: var(--fs-display);
+    font-weight: 600;
+    line-height: var(--lh-display);
   }
 
   .quran-text {
@@ -539,30 +708,29 @@
   /* Floating panels (sheets, dialogs, menus, popovers, tooltips): one radius for all of them. */
   .surface {
     background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 20px;
-    box-shadow: 0 12px 40px -16px rgb(0 0 0 / 0.18);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-2);
   }
 
   /*
    * Layout system (keep every page on these):
    *  .page   every route's outer element: the same space under the header on every screen.
-   *  .card   a tappable or grouped block on the page: 12px radius, hairline, surface fill.
-   *  Radii: 6px inside controls · 8px buttons, inputs, nav boxes · 12px cards and panels · full = pills/circles.
+   *  .card   a tappable or grouped block on the page: --r-lg, hairline, surface fill, no shadow.
+   *  Radii: --r-sm chips, badges · --r-md buttons, inputs · --r-lg cards, tiles · --r-xl sheets · --r-full pills.
    */
   .page {
-    padding-top: 40px;
+    padding-top: var(--sp-10);
   }
   @media (min-width: 640px) {
     .page {
-      padding-top: 56px;
+      padding-top: var(--sp-12);
     }
   }
   .card {
     background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 20px;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
   }
 
   /*
@@ -572,16 +740,16 @@
   .tint-tile {
     background: var(--section-tint);
     color: var(--on-tint);
-    border-radius: 22px;
+    border-radius: var(--r-lg);
     --ink: var(--on-tint);
     --muted: var(--on-tint);
     --faint: var(--on-tint);
     --accent: var(--on-tint);
     --accent-tint: var(--surface);
-    transition: box-shadow 160ms ease, transform 160ms ease;
+    transition: box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
   }
   .tint-tile:hover {
-    box-shadow: 0 10px 24px -16px var(--on-tint);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
 
   /* The ayah of the day's band: gold wash with the lattice in mushaf gold. */
@@ -638,7 +806,7 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 16px;
+    border-radius: var(--r-md);
     background-color: color-mix(in oklab, var(--on-hero) 16%, transparent);
   }
 
@@ -668,10 +836,11 @@
 
   .list-row {
     display: flex;
-    align-items: baseline;
-    gap: 16px;
-    padding-block: 16px;
-    border-bottom: 1px solid var(--rule);
+    align-items: center;
+    gap: var(--sp-4);
+    min-height: 72px;
+    padding-block: var(--sp-3);
+    border-bottom: 1px solid var(--border);
   }
   /* Square tint: a radius would bend the row's hairline at both ends. */
   .list-row-link {
@@ -679,12 +848,12 @@
     padding-inline: 8px;
   }
   .list-row-link:hover {
-    background-color: color-mix(in oklab, var(--ink) 4%, transparent);
+    background-color: var(--surface-2);
   }
   .list-row-link:active {
-    background-color: color-mix(in oklab, var(--ink) 7%, transparent);
+    background-color: var(--surface-3);
   }
-  /* The number in a khatam star (the 8-point zellige star), in the section tint. */
+  /* The number in a 40px rounded square, accent digits on the section tint. */
   .list-num,
   .star-num {
     display: inline-grid;
@@ -696,15 +865,10 @@
     font-size: 13px;
     font-weight: 600;
     line-height: 1;
-    color: var(--on-tint);
+    color: var(--accent);
     background: var(--accent-tint);
-    clip-path: polygon(50% 0%, 65.8% 11.8%, 85.4% 14.6%, 88.2% 34.2%, 100% 50%, 88.2% 65.8%, 85.4% 85.4%, 65.8% 88.2%, 50% 100%, 34.2% 88.2%, 14.6% 85.4%, 11.8% 65.8%, 0% 50%, 11.8% 34.2%, 14.6% 14.6%, 34.2% 11.8%);
+    border-radius: var(--r-md);
     font-variant-numeric: tabular-nums;
-    transition: background-color 160ms ease, color 160ms ease;
-  }
-  .list-row-link:hover .list-num {
-    background: var(--accent);
-    color: var(--bg);
   }
 
   /*
@@ -722,42 +886,40 @@
     margin: 0;
     padding: 14px 16px;
     background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 18px;
-    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
   }
   .tile-list .list-row-link:hover {
     background: var(--surface);
-    border-color: color-mix(in oklab, var(--accent) 45%, var(--rule));
-    box-shadow: 0 8px 24px -14px color-mix(in oklab, var(--accent) 60%, transparent);
-    transform: translateY(-1px);
+    border-color: var(--border-strong);
   }
   .tile-list .list-row-link:active {
-    transform: none;
-    background: var(--surface-2);
+    transform: scale(0.97);
+    background: var(--surface-3);
   }
   .list-title {
-    font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 700;
-    line-height: 1.4;
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: var(--lh-body);
   }
   .list-meta {
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: var(--fs-small);
     color: var(--muted);
     text-align: end;
   }
 
-  /* Skeletons: rule-coloured blocks with a soft shimmer (still under reduced motion). */
+  /* Skeletons: --surface-3 shapes with a slow opacity pulse, no shimmer (static under reduced motion). */
   .skeleton {
-    background: linear-gradient(90deg, var(--rule) 0%, color-mix(in oklab, var(--rule) 55%, var(--bg)) 50%, var(--rule) 100%) 0 0 / 200% 100%;
-    border-radius: 2px;
-    animation: shimmer 1.6s ease-in-out infinite;
+    background: var(--surface-3);
+    border-radius: var(--r-sm);
+    animation: pulse-soft 1.2s ease-in-out infinite alternate;
   }
-  @keyframes shimmer {
+  @keyframes pulse-soft {
     to {
-      background-position: -200% 0;
+      opacity: 0.55;
     }
   }
 }
@@ -829,7 +991,9 @@ html:not(.is-mobile) {
 .is-mobile #main > :first-child {
   padding-top: 12px;
 }
-/* The app bar shows the screen title: the page's own heading stays for screen readers only. */
+/* Sub-pages: the app bar shows the screen title from the start, so the page's own heading stays for screen
+   readers only. Root pages keep it as the large title under the bar. */
+.is-mobile main[data-root="false"] .page-title,
 .is-mobile h1[data-in-bar] {
   position: absolute;
   width: 1px;
@@ -865,9 +1029,98 @@ html:not(.is-mobile) {
 }
 /* Pressed state for tappable things on touch screens. */
 .press {
-  transition: transform 80ms ease, background-color 80ms ease;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
 }
 .press:active {
   transform: scale(0.97);
   background-color: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+/* ---------- Motion (docs/REDESIGN.md §4): only transform and opacity; reduced motion turns slides into fades. ---------- */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sheet-backdrop[data-state="open"] {
+  animation: fade-in var(--dur-slow) var(--ease-out);
+}
+.sheet-backdrop[data-state="closed"] {
+  animation: fade-in calc(var(--dur-slow) * 0.7) var(--ease-in) reverse;
+}
+.sheet-panel[data-state="open"] {
+  animation: sheet-up var(--dur-slow) var(--ease-out);
+}
+.sheet-panel[data-state="closed"] {
+  animation: sheet-up calc(var(--dur-slow) * 0.7) var(--ease-in) reverse;
+}
+@media (min-width: 768px) {
+  .sheet-panel[data-state="open"] {
+    animation: rise-in var(--dur-base) var(--ease-out);
+  }
+  .sheet-panel[data-state="closed"] {
+    animation: fade-in calc(var(--dur-base) * 0.7) var(--ease-in) reverse;
+  }
+}
+.toast-in {
+  animation: rise-in var(--dur-base) var(--ease-out);
+}
+
+/* Print (monthly calendar and any page): black on white, no navigation, no colours. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  :root,
+  .dark,
+  [data-theme="sepia"],
+  [data-section] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ffffff;
+    --surface-3: #ffffff;
+    --text: #000000;
+    --text-2: #000000;
+    --text-3: #000000;
+    --border: #999999;
+    --border-strong: #000000;
+    --accent: #000000;
+    --accent-tint: #eeeeee;
+  }
+  .chrome,
+  footer,
+  #main ~ *,
+  aside {
+    display: none !important;
+  }
+  html:not(.is-mobile) {
+    --rail-w: 0px;
+  }
+}
+
+/* Playing-row equalizer (Listen): three bars; static under reduced motion (the global rule stops animations). */
+@keyframes eq {
+  0%,
+  100% {
+    height: 30%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+.eq-bar {
+  height: 60%;
+  animation: eq 0.9s ease-in-out infinite;
 }

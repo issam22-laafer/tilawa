@@ -12,7 +12,7 @@ import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/met
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
-import { BackLink, PageHeader, PrevNext } from "@/components/ui/Page";
+import { PageHeader, PrevNext } from "@/components/ui/Page";
 
 type Item = { kind: "h"; h: Hadith } | { kind: "divider" };
 const VIRTUAL_FROM = 100;
@@ -53,7 +53,8 @@ function Rows({ items, book, target }: { items: Item[]; book: HadithBook; target
     } else requestAnimationFrame(() => el()?.scrollIntoView({ block: "start" }));
   }, [target, items, virtual, v]);
 
-  const render = (it: Item) => (it.kind === "divider" ? <Strays /> : <HadithCard h={it.h} book={book} highlight={it.h.number === target} link contextLink={false} />);
+  // Each card carries its own top gap, so the virtualized list measures it too.
+  const render = (it: Item) => <div className="pt-3">{it.kind === "divider" ? <Strays /> : <HadithCard h={it.h} book={book} highlight={it.h.number === target} link contextLink={false} />}</div>;
 
   if (!virtual) return <div ref={listRef}>{items.map((it, i) => <div key={it.kind === "h" ? it.h.number : `d${i}`}>{render(it)}</div>)}</div>;
   return (
@@ -132,11 +133,11 @@ export default function HadithSection() {
   };
 
   return (
-    <section className="page">
+    <section className="page mx-auto max-w-[var(--w-reading)]">
       {book && sec && <title>{`${label} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
-      <BackLink to={`/hadith/${key}`} label={book ? bookName(book, lang) : t("nav.hadith")} />
       <PageHeader
-        title={<>{sec ? label : <span className="skeleton inline-block h-8 w-56" />}</>}
+        crumbs={[{ to: "/hadith", label: t("nav.hadith") }, { to: `/hadith/${key}`, label: book ? bookName(book, lang) : "" }, { label: sec ? label : "" }]}
+        title={sec ? label : <span className="skeleton inline-block h-8 w-56" />}
         subtitle={
           sec && (
             <span className="tabular-nums">
@@ -147,7 +148,7 @@ export default function HadithSection() {
       />
 
       <div ref={toolbar} className="sticky-bar mt-4 flex items-center gap-2 py-2">
-        <p className="min-w-0 flex-1 truncate text-[14px] text-muted">
+        <p className="min-w-0 flex-1 truncate text-[14px] text-text-2">
           {book ? bookName(book, lang) : ""} · {label}
         </p>
         <form onSubmit={go} className="flex items-center gap-1">
@@ -157,7 +158,7 @@ export default function HadithSection() {
             inputMode="decimal"
             aria-label={t("hadith.jumpTo")}
             placeholder={t("hadith.jumpTo")}
-            className="input h-9 w-32 px-3 text-[13px] pointer-coarse:h-11"
+            className="input !h-10 w-32 px-3 text-[14px] pointer-coarse:!h-11"
           />
         </form>
         <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
@@ -168,7 +169,7 @@ export default function HadithSection() {
       {q.isPending && sec && (
         <div aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="space-y-3 border-b border-rule py-6">
+            <div key={i} className="card mt-3 space-y-3 p-4 md:p-5">
               <div className="skeleton h-8 w-8 rounded-full" />
               <div className="skeleton h-5 w-full" />
               <div className="skeleton h-5 w-11/12" />

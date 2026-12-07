@@ -10,8 +10,8 @@ import { IconButton, ICON } from "@/components/ui/IconButton";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
-import { BackArrow, Fwd } from "@/components/ui/Fwd";
 import { PrevNext } from "@/components/ui/Page";
+import { Badge } from "@/components/ui/Display";
 import { MENU, MENU_ITEM, POPOVER } from "@/components/ui/menuStyle";
 import { useUi } from "@/components/ui/uiStore";
 import { useChrome } from "@/components/layout/nav";
@@ -311,7 +311,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const scrollToPlaying = useCallback(() => {
     const el = document.querySelector<HTMLElement>(`[data-key="${surah}:${usePlayer.getState().ayah}"]`);
     if (!el) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
     // Keep the recited ayah about 30% down the screen, and never under the app bar + reading toolbar.
     const css = getComputedStyle(document.documentElement);
     const bars = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0);
@@ -562,7 +562,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {chapter && <meta name="description" content={t("reader.metaDescription", { name, count: chapter.verses_count, n: n(chapter.verses_count) })} />}
       <div
         ref={progressRef}
-        className="fixed inset-x-0 top-0 z-40 h-[2px] origin-[var(--origin)] bg-accent"
+        className="fixed inset-x-0 top-[var(--header-h,0px)] z-30 h-[2px] origin-[var(--origin)] bg-accent md:start-[var(--rail-w)]"
         style={{ transform: "scaleX(0)", ["--origin" as string]: dir === "rtl" ? "right" : "left" }}
         aria-hidden="true"
       />
@@ -572,35 +572,43 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       <div className="pt-4 text-center lg:hidden">
         <MemoChip />
       </div>
-      {/* The surah's frame: a glazed tile with the khatam lattice, as an illuminated surah heading. */}
-      <header className="hero-surface mt-4 rounded-[28px] px-3 pt-3 pb-8 text-center sm:mt-8 sm:px-6">
-        <nav className="flex items-baseline justify-between text-[14px]" aria-label={t("reader.surahNav")}>
-          {prev ? (
-            <Link to={`/surah/${surah - 1}`} className={buttonClass("ghost", "sm", "text-muted")} rel="prev">
-              <BackArrow />
-              {chName(prev)}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link to={`/surah/${surah + 1}`} className={buttonClass("ghost", "sm", "text-muted")} rel="next">
-              {chName(next)}
-              <Fwd />
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-        <h1 className="mt-4 font-display text-[38px] font-bold leading-tight sm:text-[46px]">
-          {chapter ? (lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`) : <span className="skeleton inline-block h-[50px] w-40 align-middle" />}
-        </h1>
-        {!chapter && <p className="mt-2 h-6" aria-hidden="true" />}
+      {/* The surah header: the name between two thin gold rules with a small diamond, then its meta and two actions. */}
+      <header className="mx-auto max-w-[var(--w-reading)] pt-6 pb-2 text-center sm:pt-10">
+        <h1 className="sr-only">{chapter ? (lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`) : ""}</h1>
+        <div className="flex items-center gap-4" aria-hidden="true">
+          <span className="h-px flex-1 bg-gold/60" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+          <span className="min-w-0 font-surah text-[40px] leading-[1.6] text-text sm:text-[56px]" lang="ar" dir="rtl">
+            {chapter ? chapter.name_arabic : <span className="skeleton inline-block h-12 w-40 align-middle" />}
+          </span>
+          <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+          <span className="h-px flex-1 bg-gold/60" />
+        </div>
         {chapter && (
-          <p className="mx-auto mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full bg-surface px-4 py-1.5 text-[14px]">
-            {lang === "ar" ? chapter.name_simple : chapter.name_arabic} · {t(`index.${chapter.revelation_place}`)} ·{" "}
-            {t("index.ayahs", { count: chapter.verses_count, n: n(chapter.verses_count) })}
-          </p>
+          <>
+            <p className="mt-1 text-[16px] text-text-2">{lang === "ar" ? chapter.name_simple : `${chapter.name_simple} · ${t("reader.surah")}`}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+              <Badge tone="neutral">{t(`index.${chapter.revelation_place}`)}</Badge>
+              <Badge tone="neutral">{t("index.ayahs", { count: chapter.verses_count, n: n(chapter.verses_count) })}</Badge>
+              {verses.data?.[0] && <Badge tone="neutral">{t("home.juz", { n: n(verses.data[0].juz_number) })}</Badge>}
+              {verses.data?.[0] && <Badge tone="neutral">{t("home.page", { n: n(verses.data[0].page_number) })}</Badge>}
+            </div>
+            <div className="mt-4 flex justify-center gap-2">
+              <Button variant="secondary" icon={playing ? <Pause size={18} strokeWidth={1.5} /> : <Play size={18} strokeWidth={1.5} />} onClick={() => (isThisPlaying ? toggle() : void playSurah(surah, 1))}>
+                {playing ? t("player.pause") : t("reader.listen")}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={<EyeOff size={18} strokeWidth={1.5} />}
+                onClick={() => {
+                  if (!s.hideText) s.set({ hideText: true });
+                  ui.set({ memoOpen: true });
+                }}
+              >
+                {t("memo.tile")}
+              </Button>
+            </div>
+          </>
         )}
       </header>
 
@@ -616,7 +624,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {/* Sticky reading toolbar (desktop and tablets; phones use the app bar) */}
       {!slot && (
-      <div ref={toolbarRef} className="sticky-bar z-30 mt-6">
+      <div ref={toolbarRef} className="sticky-bar z-10 mx-auto mt-6 max-w-[var(--w-reading)]">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <SegmentedControl
@@ -628,7 +636,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                 { value: "mushaf", label: modeLabel(BookOpenText, t("reader.mushafMode"), t("reader.mushafModeShort")) },
               ]}
             />
-            <button type="button" onClick={() => setJumpOpen(true)} className={buttonClass("ghost", "sm", "text-[13px] !text-muted underline decoration-line underline-offset-4 hover:!text-ink max-lg:hidden")} aria-label={`${t("jump.title")} — ${jumpLabel}`}>
+            <button type="button" onClick={() => setJumpOpen(true)} className={buttonClass("ghost", "sm", "text-[13px] !text-muted underline decoration-line underline-offset-4 hover:!text-ink max-xl:hidden")} aria-label={`${t("jump.title")} — ${jumpLabel}`}>
               <Navigation size={14} strokeWidth={1.6} aria-hidden="true" />
               {jumpLabel}
             </button>
@@ -645,7 +653,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             {desktop ? (
               <>
                 {/* Beside the tafsir panel the column is narrower than the screen: icon-only actions. */}
-                {chapter && <SurahDownload surah={surah} surahName={name} labeled={large && !splitOpen} />}
+                {chapter && <SurahDownload surah={surah} surahName={name} labeled={false} />}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -654,7 +662,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                   aria-label={t("reader.display")}
                   title={large ? undefined : t("reader.display")}
                 >
-                  <span className={splitOpen ? "sr-only" : "max-lg:sr-only"}>{t("reader.display")}</span>
+                  <span className="sr-only">{t("reader.display")}</span>
                 </Button>
               </>
             ) : (
@@ -672,7 +680,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {/* Basmala: separate header for every surah except 1 (where it is ayah 1) and 9 (none). */}
       {chapter?.bismillah_pre && (
-        <p className="quran-text pt-8 text-center text-ink" style={{ fontFamily, fontSize: s.quranSize }} lang="ar" dir="rtl">
+        <p className="quran-text mx-auto max-w-[var(--w-reading)] pt-8 text-center text-text" style={{ fontFamily, fontSize: s.quranSize }} lang="ar" dir="rtl">
           {basmala.data?.text_uthmani ?? " "}
         </p>
       )}
@@ -689,9 +697,9 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {/* Text */}
       <div onClick={onTextClick}>
         {verses.isPending && (
-          <div aria-hidden="true">
-            {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="space-y-4 border-b border-rule py-5">
+          <div className="mx-auto max-w-[var(--w-reading)]" aria-hidden="true">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="min-h-[160px] space-y-4 border-b border-border py-5">
                 <div className="skeleton ms-auto h-8 w-[85%]" />
                 <div className="skeleton ms-auto h-8 w-[55%]" />
               </div>
@@ -699,7 +707,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           </div>
         )}
         {verses.data && chapter && s.readerMode === "ayah" && (
-          <div className="mx-auto max-w-[860px]">
+          <div className="mx-auto max-w-[var(--w-reading)]">
             {shown!.map((v, i) => (
               <AyahBlock
                 key={v.verse_key}
@@ -721,7 +729,21 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         )}
       </div>
 
-      {/* End-of-surah navigation */}
+      {/* End of surah: a quiet line, the next surah as the primary action, then previous / next. */}
+      {verses.data && chapter && (
+        <div className="mx-auto mt-12 max-w-[var(--w-reading)] text-center">
+          <p className="flex items-center gap-4 text-[14px] text-text-3">
+            <span className="h-px flex-1 bg-border" />
+            {t("reader.endOf", { name })}
+            <span className="h-px flex-1 bg-border" />
+          </p>
+          {next && (
+            <Link to={`/surah/${surah + 1}`} className={buttonClass("primary", "lg", "mt-6")}>
+              {t("reader.nextName", { name: chName(next) })}
+            </Link>
+          )}
+        </div>
+      )}
       {verses.data && (
         <PrevNext
           label={t("reader.surahNav")}

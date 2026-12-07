@@ -21,9 +21,9 @@ const NM = join(ROOT, "node_modules/@fontsource");
 const OUT = join(ROOT, "public");
 const { light } = readTokens();
 const PAPER = light.bg;
-const INK = light.ink;
-const ACCENT = light.quran;
-const MUTED = light.muted;
+const INK = light.text;
+const ACCENT = light.green;
+const MUTED = light["text-2"];
 
 const css = `
 @font-face{font-family:Amiri;font-weight:700;src:url(file://${NM}/amiri/files/amiri-arabic-700-normal.woff2)}

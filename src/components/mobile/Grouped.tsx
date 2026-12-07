@@ -10,10 +10,10 @@ import { IconBadge } from "@/components/ui/IconBadge";
 /** `section` gives the group's icons that section's hue (data-section in index.css). */
 export function Group({ id, title, children, footer, section }: { id?: string; title?: ReactNode; children: ReactNode; footer?: ReactNode; section?: string }) {
   return (
-    <section id={id} data-section={section} className="mt-6 first:mt-2">
-      {title && <h2 className="mb-2 px-4 text-[13px] font-semibold text-muted">{title}</h2>}
-      <ul className="overflow-hidden card">{children}</ul>
-      {footer && <p className="mt-2 px-4 text-[13px] leading-[1.6] text-faint">{footer}</p>}
+    <section id={id} data-section={section} className="mt-8 first:mt-2">
+      {title && <h2 className="mb-2 px-4 text-[13px] font-medium text-text-3">{title}</h2>}
+      <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">{children}</ul>
+      {footer && <p className="mt-2 px-4 text-[13px] leading-[1.6] text-text-3">{footer}</p>}
     </section>
   );
 }
@@ -35,19 +35,19 @@ export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevro
   const Chevron = typeof document !== "undefined" && document.documentElement.dir === "rtl" ? ChevronLeft : ChevronRight;
   const body = (
     <>
-      {Icon && <IconBadge icon={Icon} className={`my-2 ${danger ? "!bg-error-tint !text-error" : ""}`} />}
+      {Icon && <IconBadge icon={Icon} className={`my-2 ${danger ? "!bg-[var(--danger-tint)] !text-danger" : ""}`} />}
       {/* The separator lives on this part, so it starts after the icon (inset hairline). */}
-      <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pe-4 [li+li_&]:border-t [li+li_&]:border-rule">
+      <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pe-4 [li+li_&]:border-t [li+li_&]:border-border">
         <span className="min-w-0 flex-1 py-3">
-          <span className={`block truncate text-[16px] ${danger ? "text-error" : "text-ink"}`}>{title}</span>
-          {subtitle && <span className="block truncate text-[13px] text-muted">{subtitle}</span>}
+          <span className={`block truncate text-[16px] ${danger ? "text-danger" : "text-text"}`}>{title}</span>
+          {subtitle && <span className="block truncate text-[14px] text-text-2">{subtitle}</span>}
         </span>
-        {trailing && <span className="shrink-0 text-[14px] text-muted">{trailing}</span>}
-        {chevron && <Chevron size={18} strokeWidth={1.75} className="shrink-0 text-faint" aria-hidden="true" />}
+        {trailing && <span className="shrink-0 text-[14px] text-text-2">{trailing}</span>}
+        {chevron && <Chevron size={18} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />}
       </span>
     </>
   );
-  const cls = "press flex w-full items-center gap-3 ps-4 text-start";
+  const cls = "press flex w-full items-center gap-3 ps-4 text-start hover:bg-surface-2";
   return (
     <li data-section={section}>
       {to ? (

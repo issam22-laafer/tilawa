@@ -1,13 +1,14 @@
+import * as Popover from "@radix-ui/react-popover";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Sheet } from "@/components/ui/Sheet";
-import { Field, Slider, TextToggle } from "@/components/ui/Controls";
-import { Fwd } from "@/components/ui/Fwd";
-import { QURAN_FONT_FAMILY, useSettings, type DigitPref, type Lang, type QuranFont, type Theme } from "@/features/settings/store";
+import { Select, Slider, TextToggle } from "@/components/ui/Controls";
+import { buttonClass } from "@/components/ui/Button";
+import { QURAN_FONT_FAMILY, useSettings, type DigitPref, type Theme } from "@/features/settings/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { LANGS } from "./Header";
 
-/** Digit-style options with live examples, shared by this panel and /settings. */
+/** Digit-style options with live examples, shared by /settings. */
 export function useDigitOptions() {
   const { t } = useTranslation();
   return [
@@ -17,78 +18,79 @@ export function useDigitOptions() {
   ];
 }
 
-/** Header gear → the most-used preferences in one panel; everything else lives on /settings. */
-export function QuickSettings({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+/** Theme options in the order of the spec: Light, Sepia, Dark, Auto. */
+export function useThemeOptions() {
   const { t } = useTranslation();
-  const { n, s: digitsOf } = useNumber();
+  return [
+    { value: "light" as Theme, label: t("settings.light") },
+    { value: "sepia" as Theme, label: t("settings.sepia") },
+    { value: "dark" as Theme, label: t("settings.dark") },
+    { value: "system" as Theme, label: t("settings.auto") },
+  ];
+}
+
+/**
+ * The rail's gear → a quick-settings popover: theme, language, Quran text size with a one-line preview,
+ * then "All settings". Everything else lives on /settings.
+ */
+export function QuickSettings({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const { n } = useNumber();
   const s = useSettings();
-  const digitOptions = useDigitOptions();
+  const themes = useThemeOptions();
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t("nav.settings")}>
-      <Field label={t("footer.language")}>
-        <TextToggle<Lang> label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: l.label }))} />
-      </Field>
-      <Field label={t("settings.theme")}>
-        <TextToggle<Theme>
-          label={t("settings.theme")}
-          value={s.theme}
-          onChange={s.setTheme}
-          options={[
-            { value: "light", label: t("settings.light") },
-            { value: "dark", label: t("settings.dark") },
-            { value: "system", label: t("settings.system") },
-          ]}
-        />
-      </Field>
-      <Field label={t("settings.digits")}>
-        <TextToggle<DigitPref> label={t("settings.digits")} value={s.digits} onChange={s.setDigits} options={digitOptions} />
-        <p className="mt-2 text-[13px] text-muted">{t("settings.digitsPreview", { example: digitsOf("12:24 · 114") })}</p>
-      </Field>
-      <Field label={t("prayer.clock")}>
-        <TextToggle
-          label={t("prayer.clock")}
-          value={s.clock}
-          onChange={(v) => s.set({ clock: v })}
-          options={[
-            { value: "24h", label: t("prayer.h24", { n: n(24) }) },
-            { value: "12h", label: t("prayer.h12", { n: n(12) }) },
-          ]}
-        />
-      </Field>
-      <Field label={t("settings.quranFont")}>
-        <TextToggle<QuranFont>
-          label={t("settings.quranFont")}
-          value={s.quranFont}
-          onChange={(v) => s.set({ quranFont: v })}
-          options={[
-            { value: "amiri-quran", label: "Amiri Quran" },
-            { value: "amiri", label: "Amiri" },
-          ]}
-        />
-      </Field>
-      <Field label={`${t("settings.quranSize")} · ${n(s.quranSize)}`}>
-        <Slider
-          label={t("settings.quranSize")}
-          value={s.quranSize}
-          min={24}
-          max={48}
-          step={2}
-          onChange={(v) => s.set({ quranSize: v })}
-          dir={s.lang === "ar" ? "rtl" : "ltr"}
-        />
-        {/* Size preview uses the ayah-number marker only — no Quran text typed by hand. */}
-        <p className="mt-3 text-center text-accent" style={{ fontFamily: QURAN_FONT_FAMILY[s.quranFont], fontSize: s.quranSize, lineHeight: 1.6 }} aria-hidden="true">
-          ﴿{ayahNumber(1)}﴾
-        </p>
-      </Field>
-      <p className="pt-5 text-[15px]">
-        <Link to="/settings" className="link" onClick={() => onOpenChange(false)}>
-          {t("settings.all")}
-          <Fwd />
-        </Link>
-      </p>
-      <p className="mt-2 text-[13px] text-muted">{t("library.localOnly")}</p>
-    </Sheet>
+    <Popover.Root>
+      <Popover.Trigger asChild>{children}</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          side={s.lang === "ar" ? "left" : "right"}
+          align="end"
+          sideOffset={12}
+          collisionPadding={12}
+          className="z-50 w-[340px] rounded-[var(--r-lg)] border border-border bg-surface p-4 shadow-1"
+          aria-label={t("nav.settings")}
+        >
+          <p className="text-[length:var(--fs-heading)] font-semibold">{t("nav.settings")}</p>
+
+          <p className="mt-4 mb-2 text-[14px] font-medium text-text-2">{t("settings.theme")}</p>
+          <TextToggle<Theme> stretch label={t("settings.theme")} value={s.theme} onChange={s.setTheme} options={themes} className="w-full [&>div]:!flex [&>div]:!w-full [&_button]:flex-1" />
+
+          <p className="mt-4 mb-2 text-[14px] font-medium text-text-2">{t("footer.language")}</p>
+          <Select label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: l.label }))} />
+
+          <p className="mt-4 mb-1 flex justify-between text-[14px] font-medium text-text-2">
+            <span>{t("settings.quranSize")}</span>
+            <span className="tabular-nums">{n(s.quranSize)}</span>
+          </p>
+          <div className="flex items-center gap-3">
+            <span className="text-[13px] text-text-3" aria-hidden="true">
+              A
+            </span>
+            <Slider label={t("settings.quranSize")} value={s.quranSize} min={20} max={56} step={2} onChange={(v) => s.set({ quranSize: v })} dir={s.lang === "ar" ? "rtl" : "ltr"} />
+            <span className="text-[20px] text-text-3" aria-hidden="true">
+              A
+            </span>
+          </div>
+          {/* Size preview uses the basmala-free ayah marker only: no Quran text typed by hand. */}
+          <p
+            className="mt-1 truncate text-center text-text"
+            style={{ fontFamily: QURAN_FONT_FAMILY[s.quranFont], fontSize: Math.min(s.quranSize, 40), lineHeight: 1.7 }}
+            lang="ar"
+            dir="rtl"
+            aria-hidden="true"
+          >
+            <span className="text-gold">﴿{ayahNumber(1)}﴾</span>
+          </p>
+
+          <Popover.Close asChild>
+            <Link to="/settings" className={buttonClass("secondary", "md", "mt-4 w-full")}>
+              {t("settings.all")}
+            </Link>
+          </Popover.Close>
+          <p className="mt-3 text-center text-[13px] text-text-3">{t("library.localOnly")}</p>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

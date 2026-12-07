@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Download } from "lucide-react";
-import { IconButton } from "@/components/ui/IconButton";
+import { AlertTriangle, Download, Trash2 } from "lucide-react";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { getJson } from "@/lib/api/http";
 import { useNumber } from "@/lib/format";
@@ -23,6 +22,8 @@ import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
 import { useChapters } from "@/lib/api/quran";
 import { BackLink, PageHeader, SectionHeader } from "@/components/ui/Page";
+import { Badge, ProgressBar, ProgressRing } from "@/components/ui/Display";
+import { Switch } from "@/components/ui/Controls";
 import { Button } from "@/components/ui/Button";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
@@ -50,45 +51,44 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
   const pct = active?.total ? Math.min(99, Math.round((active.received / active.total) * 100)) : null;
 
   return (
-    <li className="list-row flex-wrap items-center justify-between gap-y-2 py-3">
-      <span className="min-w-0">
-        <span className="inline-flex items-center gap-2">
+    <li className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0">
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2 text-[16px] text-text">
           {title}
-          {item && <Check size={15} strokeWidth={1.6} className="text-accent" aria-label={t("offline.ready")} />}
+          {item && !active && <Badge>{t("offline.downloadedBadge")}</Badge>}
         </span>
-        {sub && <span className="block text-[13px] text-muted">{sub}</span>}
+        {sub && <span className="block text-[14px] text-text-2">{sub}</span>}
+        {item && !active && <span className="block text-[13px] text-text-3">{formatBytes(item.size, n)}</span>}
       </span>
-      <span className="flex items-center gap-2 text-[14px]">
+      <span className="flex items-center gap-1 text-[14px]">
         {item && !active && (
-          <>
-            <span className="text-muted">{formatBytes(item.size, n)}</span>
-            <Button variant="ghost" size="sm" className="text-muted" onClick={() => void removeDownload(id)}>
-              {t("common.delete")}
-            </Button>
-          </>
+          <Button variant="danger" size="sm" onClick={() => void removeDownload(id)}>
+            {t("common.remove")}
+          </Button>
         )}
         {active?.status === "running" && (
           <>
-            <span className="text-accent tabular-nums" aria-live="polite">
+            <ProgressRing value={pct ?? 0} size={28} stroke={3} label={t("listen.downloading")} />
+            <span className="text-[13px] tabular-nums text-accent" aria-live="polite">
               {pct != null ? t("khatma.percent", { n: n(pct) }) : active.received ? formatBytes(active.received, n) : t("offline.starting")}
             </span>
-            <Button variant="ghost" size="sm" className="text-muted" onClick={() => cancelDownload(id)}>
+            <Button variant="ghost" size="sm" onClick={() => cancelDownload(id)}>
               {t("common.cancel")}
             </Button>
           </>
         )}
         {active?.status === "error" && (
           <>
-            <span className="text-error">{t("offline.failed")}</span>
-            <Button size="sm" disabled={!online} onClick={active.retry}>
+            <span className="text-[13px] text-danger">{t("offline.failed")}</span>
+            <Button size="sm" variant="secondary" disabled={!online} onClick={active.retry}>
               {t("common.retry")}
             </Button>
           </>
         )}
         {!item && !active && (
-          <IconButton label={online ? t("listen.download") : t("offline.needsInternet")} disabled={!online} onClick={onDownload} className="text-accent">
-            <Download size={18} strokeWidth={1.75} />
-          </IconButton>
+          <Button variant="tonal" size="sm" icon={<Download size={16} strokeWidth={1.5} />} disabled={!online} onClick={onDownload} aria-label={online ? undefined : t("offline.needsInternet")}>
+            {t("listen.download")}
+          </Button>
         )}
       </span>
     </li>
@@ -162,22 +162,36 @@ export default function OfflineDownloads() {
   const downloadable = reciterDownloadable(reciter);
 
   return (
-    <section className="page max-w-[760px]">
+    <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("offline.title")} | ${t("site.name")}`}</title>
       <BackLink to="/settings" label={t("nav.settings")} />
-      <PageHeader title={<>{t("offline.title")}</>} subtitle={t("offline.intro")} />
+      <PageHeader title={t("offline.title")} subtitle={t("offline.intro")} />
 
-      <SectionHeader className="mt-12" title={t("offline.storage")} />
-      <p className="py-3 text-[15px]">
-        {est ? t("offline.usage", { used: formatBytes(est.usage, n), quota: formatBytes(est.quota, n) }) : "—"}
-        {persisted != null && <span className="block text-[13px] text-muted">{persisted ? t("offline.persisted") : t("offline.notPersisted")}</span>}
-      </p>
-      <Button variant="danger" size="sm" onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length}>
-        {t("offline.clearDownloads")}
-      </Button>
+      {/* Storage: space used against what the browser allows; ask it to keep downloads. */}
+      <div className="card mt-6 p-4 md:p-5">
+        <p className="text-[15px] text-text">{est ? t("offline.usage", { used: formatBytes(est.usage, n), quota: formatBytes(est.quota, n) }) : "—"}</p>
+        {est && est.quota > 0 && <ProgressBar value={(est.usage / est.quota) * 100} label={t("offline.storage")} className="mt-3" />}
+        {est && est.quota > 0 && est.usage / est.quota > 0.85 && (
+          <p className="mt-3 flex items-center gap-2 text-[14px] text-warning" role="status">
+            <AlertTriangle size={16} strokeWidth={1.5} aria-hidden="true" />
+            {t("offline.almostFull")}
+          </p>
+        )}
+        {"storage" in navigator && "persist" in navigator.storage && (
+          <div className="mt-2 border-t border-border">
+            <Switch
+              checked={!!persisted}
+              disabled={!!persisted}
+              onChange={async (v) => v && setPersisted(await navigator.storage.persist())}
+              label={t("offline.protect")}
+              hint={t("offline.protectHint")}
+            />
+          </div>
+        )}
+      </div>
 
-      <SectionHeader className="mt-12" title={t("offline.texts")} />
-      <ul>
+      <SectionHeader className="mt-10" title={t("offline.texts")} />
+      <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
         {TEXT_PACKS.map((p) => (
           <DownloadRow key={p.edition} id={`text:${p.edition}`} title={p.key ? t(p.key) : p.label} onDownload={() => downloadText(p.edition, p.key ? t(p.key) : p.label!)} />
         ))}
@@ -188,10 +202,10 @@ export default function OfflineDownloads() {
           ))}
       </ul>
       <MoreTranslations />
-      <p className="mt-3 text-[13px] text-muted">{t("offline.textsHint")}</p>
+      <p className="mt-2 text-[13px] text-text-3">{t("offline.textsHint")}</p>
 
-      <SectionHeader className="mt-12" title={t("offline.audio")} />
-      <div className="py-3 text-[15px]">
+      <SectionHeader className="mt-10" title={t("offline.audio")} />
+      <div className="card p-4 md:p-5 text-[15px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>{reciterName(reciter, lang)}</span>
           <Button variant="ghost" size="sm" onClick={() => usePlayer.getState().set({ pickerOpen: true })}>
@@ -203,11 +217,11 @@ export default function OfflineDownloads() {
             {t("offline.downloadMushaf")}
           </Button>
         ) : (
-          <p className="mt-2 text-[14px] text-muted">{t("offline.notDownloadable")}</p>
+          <p className="mt-2 text-[14px] text-text-2">{t("offline.notDownloadable")}</p>
         )}
-        <p className="mt-2 text-[13px] text-muted">{t("offline.perSurahHint")}</p>
+        <p className="mt-2 text-[13px] text-text-3">{t("offline.perSurahHint")}</p>
       </div>
-      <ul>
+      <ul className="mt-3 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface empty:hidden">
         {Object.entries(active)
           .filter(([id]) => id.startsWith("audio:") && !items[id])
           .map(([id, a]) => (
@@ -218,8 +232,8 @@ export default function OfflineDownloads() {
         ))}
       </ul>
 
-      <SectionHeader className="mt-12" title={t("offline.adhan")} />
-      <ul>
+      <SectionHeader className="mt-10" title={t("offline.adhan")} />
+      <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
         <DownloadRow
           id="adhan:adhan-2"
           title={t("adhan.sound2")}
@@ -227,6 +241,12 @@ export default function OfflineDownloads() {
           onDownload={() => void downloadAudio("adhan:adhan-2", t("adhan.sound2"), [`${location.origin}/audio/adhan-2.mp3`])}
         />
       </ul>
+
+      <div className="mt-10 border-t border-border pt-6">
+        <Button variant="danger" icon={<Trash2 size={18} strokeWidth={1.5} />} onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length}>
+          {t("offline.clearDownloads")}
+        </Button>
+      </div>
 
       <ConfirmSheet
         open={!!confirmAll}
@@ -254,7 +274,7 @@ export default function OfflineDownloads() {
           setConfirmClear(false);
         }}
       >
-        {t("offline.clearConfirm")}
+        {t("offline.clearConfirmSize", { size: est ? formatBytes(est.usage, n) : "" })}
       </ConfirmSheet>
     </section>
   );

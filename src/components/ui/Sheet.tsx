@@ -51,9 +51,9 @@ export function useBackCloses(open: boolean, enabled: boolean, close: () => void
 }
 
 const DESKTOP = {
-  side: "md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[440px] md:rounded-none md:border-y-0 md:border-e-0",
+  side: "md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[400px] md:rounded-none md:border-y-0 md:border-e-0",
   bottom: "md:mx-auto md:max-w-[640px]",
-  center: "md:inset-x-4 md:top-[8vh] md:bottom-auto md:mx-auto md:max-h-[84vh] md:max-w-[560px] md:rounded-[24px]",
+  center: "md:inset-x-4 md:top-[10vh] md:bottom-auto md:mx-auto md:max-h-[80vh] md:max-w-[560px] md:rounded-[var(--r-xl)]",
 };
 
 export function Sheet({ open, onOpenChange, title, children, variant = "side", headerExtra, footer, widthClass, modal = true, backCloses = true }: Props) {
@@ -87,7 +87,7 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange} modal={blocking}>
       <Dialog.Portal>
-        {blocking && <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--backdrop)]" />}
+        {blocking && <Dialog.Overlay className="sheet-backdrop fixed inset-0 z-50 bg-[var(--backdrop)]" />}
         <Dialog.Content
           ref={panel}
           aria-describedby={undefined}
@@ -101,15 +101,15 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
             const el = e.currentTarget as HTMLElement;
             (el.querySelector<HTMLElement>("[data-autofocus]") ?? el).focus();
           }}
-          className={`surface fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-[24px] rounded-b-none outline-none ${DESKTOP[variant]} ${
+          className={`sheet-panel fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col overscroll-contain rounded-t-[var(--r-xl)] rounded-b-none border border-border bg-surface shadow-2 outline-none ${DESKTOP[variant]} ${
             // A non-blocking side panel (tafsir split view) opens below the header, which stays as on every page.
             !blocking ? "md:top-[var(--header-h,0px)]! md:h-[calc(100dvh-var(--header-h,0px))]!" : ""
           } ${widthClass ?? ""}`}
         >
-          <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="shrink-0 touch-none border-b border-rule md:touch-auto">
-            {phone && <span className="mx-auto mt-2 block h-1 w-10 rounded-full bg-rule" aria-hidden="true" />}
-            <div className="flex items-center justify-between gap-4 px-5 py-2 md:px-6 md:py-3">
-              <Dialog.Title className="min-w-0 truncate font-display text-[21px] font-bold md:text-[22px]">{title}</Dialog.Title>
+          <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="shrink-0 touch-none md:touch-auto">
+            {phone && <span className="mx-auto mt-2 block h-1 w-9 rounded-full bg-surface-3" aria-hidden="true" />}
+            <div className="flex items-center justify-between gap-4 px-4 py-2 md:px-6 md:py-3">
+              <Dialog.Title className="min-w-0 truncate text-[length:var(--fs-heading)] font-semibold text-text">{title}</Dialog.Title>
               <div className="-me-2 flex shrink-0 items-center">
                 {headerExtra}
                 <Dialog.Close asChild>
@@ -120,8 +120,8 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
               </div>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:px-6 md:pt-5">{children}</div>
-          {footer && <div className="shrink-0 border-t border-rule px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6">{footer}</div>}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:px-6 md:pt-3">{children}</div>
+          {footer && <div className="shrink-0 border-t border-border px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-6">{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -149,12 +149,12 @@ export function ConfirmSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={onOpenChange} variant="center" title={title}>
-      <div className="leading-[1.8]">{children}</div>
+      <div className="leading-[1.7] text-text-2">{children}</div>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <Button variant="ghost" onClick={() => onOpenChange(false)}>
+        <Button variant="secondary" data-autofocus onClick={() => onOpenChange(false)}>
           {t("common.cancel")}
         </Button>
-        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm}>
+        <Button variant={danger ? "danger-fill" : "primary"} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

@@ -12,12 +12,19 @@ interface PrayerSettings {
   hijriOffset: number; // -2..2 days
   adhan: {
     enabled: Record<Prayer5, boolean>;
+    /** Notification without the adhan sound (absent on older saves = sound). */
+    silent?: Partial<Record<Prayer5, boolean>>;
     sound: "adhan-1" | "adhan-2" | "none";
     remindBefore: number; // minutes, 0 = off
   };
   /** Keys like "2026-11-30|Dhuhr|adhan" already fired, so a reload doesn't repeat them. */
   fired: string[];
   set: (p: Partial<Omit<PrayerSettings, "set">>) => void;
+}
+
+export type AdhanMode = "sound" | "silent" | "off";
+export function adhanMode(adhan: PrayerSettings["adhan"], k: Prayer5): AdhanMode {
+  return !adhan.enabled[k] ? "off" : adhan.silent?.[k] ? "silent" : "sound";
 }
 
 export const usePrayerSettings = create<PrayerSettings>()(

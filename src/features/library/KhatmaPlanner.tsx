@@ -1,121 +1,255 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { TextToggle } from "@/components/ui/Controls";
-import { Fwd } from "@/components/ui/Fwd";
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { BookOpen, Check, CircleDashed, MoreHorizontal, X } from "lucide-react";
+import { RadioList, SegmentedControl, Stepper } from "@/components/ui/Controls";
+import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { CardLabel, ProgressRing } from "@/components/ui/Display";
 import { ConfirmSheet } from "@/components/ui/Sheet";
+import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { localDay } from "@/features/adhkar/store";
+import { useLibrary } from "@/features/library/store";
 import { TOTAL_PAGES, usePageStart } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
-import { addDays, khatmaPercent, streak, todayWird, useKhatma } from "./khatma";
+import { addDays, khatmaPercent, todayWird, useKhatma } from "./khatma";
+
+const dayMs = 86_400_000;
+const parse = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
+const between = (a: string, b: string) => Math.round((parse(b) - parse(a)) / dayMs);
+
+/** Setup form: plan by number of days, end date or daily amount; start from the beginning or where you stopped. */
+function Setup() {
+  const { t } = useTranslation();
+  const { n, lang } = useNumber();
+  const start = useKhatma((s) => s.start);
+  const lastPage = useLibrary((s) => s.lastRead?.page);
+  const today = localDay();
+  const [by, setBy] = useState<"days" | "date" | "amount">("days");
+  const [days, setDays] = useState(30);
+  const [date, setDate] = useState(addDays(today, 30));
+  const [perDay, setPerDay] = useState(20);
+  const [from, setFrom] = useState<"start" | "stopped">("start");
+  const [dateError, setDateError] = useState("");
+  const fromPage = from === "stopped" && lastPage ? lastPage : 1;
+  const remaining = TOTAL_PAGES - fromPage + 1;
+  const total = by === "days" ? days : by === "date" ? Math.max(1, between(today, date) + 1) : Math.ceil(remaining / perDay);
+  const target = addDays(today, total - 1);
+  const pages = Math.ceil(remaining / total);
+  const fmt = (d: string) => new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const validDate = (v: string) => (v && parse(v) > parse(today) ? "" : t("khatma.dateError"));
+
+  return (
+    <div className="max-w-[560px]">
+      <p className="text-text-2">{t("khatma.intro", { n: n(TOTAL_PAGES) })}</p>
+
+      <p className="mt-6 mb-2 text-[14px] font-medium text-text-2">{t("khatma.planBy")}</p>
+      <SegmentedControl
+        stretch
+        label={t("khatma.planBy")}
+        value={by}
+        onChange={setBy}
+        options={[
+          { value: "days", label: t("khatma.byDays") },
+          { value: "date", label: t("khatma.byDate") },
+          { value: "amount", label: t("khatma.byAmount") },
+        ]}
+      />
+
+      {by === "days" && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <ChipRow label={t("khatma.byDays")}>
+            {[7, 15, 30, 60].map((d) => (
+              <Chip key={d} role="radio" selected={days === d} onClick={() => setDays(d)}>
+                {t("khatma.days", { n: n(d) })}
+              </Chip>
+            ))}
+          </ChipRow>
+          <Stepper label={t("khatma.byDays")} value={days} min={1} max={365} onChange={setDays} format={n} />
+        </div>
+      )}
+      {by === "date" && (
+        <div className="mt-4">
+          <label htmlFor="kh-date" className="block text-[14px] font-medium text-text-2">
+            {t("khatma.endDate")}
+          </label>
+          <input
+            id="kh-date"
+            type="date"
+            className="input mt-2 w-full max-w-[240px]"
+            min={addDays(today, 1)}
+            value={date}
+            aria-invalid={!!dateError}
+            aria-describedby="kh-date-msg"
+            onChange={(e) => {
+              setDate(e.target.value);
+              if (dateError && !validDate(e.target.value)) setDateError("");
+            }}
+            onBlur={() => setDateError(validDate(date))}
+          />
+          {dateError && (
+            <p id="kh-date-msg" className="mt-2 text-[14px] text-danger" role="alert">
+              {dateError}
+            </p>
+          )}
+        </div>
+      )}
+      {by === "amount" && (
+        <div className="mt-4 flex items-center gap-3">
+          <Stepper label={t("khatma.pagesPerDay")} value={perDay} min={1} max={TOTAL_PAGES} onChange={setPerDay} format={n} />
+          <span className="text-text-2">{t("khatma.pagesPerDay")}</span>
+        </div>
+      )}
+
+      <p className="mt-6 mb-1 text-[14px] font-medium text-text-2">{t("khatma.startFrom")}</p>
+      <RadioList<"start" | "stopped">
+        label={t("khatma.startFrom")}
+        value={from}
+        onChange={setFrom}
+        options={[
+          { value: "start", label: t("khatma.fromStart") },
+          ...(lastPage ? [{ value: "stopped" as const, label: t("khatma.fromStopped"), hint: t("home.page", { n: n(lastPage) }) }] : []),
+        ]}
+      />
+
+      <p className="mt-6 rounded-[var(--r-md)] bg-surface-2 px-4 py-3 text-[15px] text-text" aria-live="polite">
+        {t("khatma.preview", { n: n(pages), date: fmt(target) })}
+      </p>
+      <Button
+        variant="primary"
+        className="mt-4"
+        onClick={() => {
+          if (by === "date") {
+            const e = validDate(date);
+            setDateError(e);
+            if (e) return;
+          }
+          start(target, fromPage);
+        }}
+      >
+        {t("khatma.start")}
+      </Button>
+    </div>
+  );
+}
 
 export function KhatmaPlanner() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const navigate = useNavigate();
   const k = useKhatma();
-  const [days, setDays] = useState<number | "custom">(30);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const [custom, setCustom] = useState(addDays(localDay(), 59));
   const w = k.plan ? todayWird(k.plan) : null;
   const start = usePageStart(w ? w.from : null);
-  const fmtDate = (d: string) =>
-    new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
-  if (!k.plan)
-    return (
-      <div className="max-w-[560px] py-6">
-        <p className="text-muted">{t("khatma.intro", { n: n(TOTAL_PAGES) })}</p>
-        <div className="mt-6 text-[15px]">
-          <div className="mb-2 text-[13px] text-muted">{t("khatma.target")}</div>
-          <TextToggle<number | "custom">
-            label={t("khatma.target")}
-            value={days}
-            onChange={setDays}
-            options={[
-              { value: 30, label: t("khatma.days", { n: n(30) }) },
-              { value: 60, label: t("khatma.days", { n: n(60) }) },
-              { value: 90, label: t("khatma.days", { n: n(90) }) },
-              { value: "custom", label: t("khatma.customDate") },
-            ]}
-          />
-          {days === "custom" && (
-            <input
-              type="date"
-              className="input mt-4 w-full max-w-[220px]"
-              min={addDays(localDay(), 1)}
-              value={custom}
-              onChange={(e) => setCustom(e.target.value)}
-              aria-label={t("khatma.customDate")}
-            />
-          )}
-        </div>
-        <Button variant="primary" className="mt-8" onClick={() => k.start(days === "custom" ? custom : addDays(localDay(), days - 1))}>
-          {t("khatma.start")}
-        </Button>
-      </div>
-    );
+  if (!k.plan) return <Setup />;
 
   const plan = k.plan;
   const finished = plan.page > TOTAL_PAGES;
-  const st = streak(plan);
+  const today = localDay();
+  const totalDays = between(plan.start, plan.target) + 1;
+  const dayN = Math.min(totalDays, between(plan.start, today) + 1);
+  const strip = Array.from({ length: totalDays }, (_, i) => addDays(plan.start, i));
+  const weekday = (d: string) => new Intl.DateTimeFormat(lang, { weekday: "narrow", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const STATE_ICON = { done: Check, missed: X, today: CircleDashed, upcoming: null } as const;
 
   return (
-    <div className="py-6">
-      <div className="grid gap-px border-y border-rule bg-rule sm:grid-cols-3">
-        <div className="bg-bg px-4 py-5">
-          <div className="text-[13px] text-muted">{t("khatma.progress")}</div>
-          <div className="mt-1 text-[24px] tabular-nums">{t("khatma.percent", { n: n(khatmaPercent(plan)) })}</div>
-          <div className="text-[13px] text-muted">{t("khatma.pageOf", { page: n(Math.min(plan.page - 1, TOTAL_PAGES)), total: n(TOTAL_PAGES) })}</div>
+    <div>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center gap-5">
+          <ProgressRing value={khatmaPercent(plan)} size={120} label={t("library.khatma")}>
+            <span className="text-[24px] font-semibold">{t("khatma.percent", { n: n(khatmaPercent(plan)) })}</span>
+          </ProgressRing>
+          <div>
+            <p className="text-[length:var(--fs-heading)] font-semibold text-text">{t("khatma.dayOf", { d: n(dayN), total: n(totalDays) })}</p>
+            {w && !finished && <p className="text-[14px] text-text-2">{t("khatma.daysLeft", { count: w.daysLeft, n: n(w.daysLeft) })}</p>}
+          </div>
         </div>
-        <div className="bg-bg px-4 py-5">
-          <div className="text-[13px] text-muted">{t("khatma.streak")}</div>
-          <div className={`mt-1 text-[24px] tabular-nums ${st > 0 ? "text-accent" : ""}`}>{t("khatma.daysCount", { count: st, n: n(st) })}</div>
-        </div>
-        <div className="bg-bg px-4 py-5">
-          <div className="text-[13px] text-muted">{t("khatma.targetDate")}</div>
-          <div className="mt-1 text-[18px]">{fmtDate(plan.target)}</div>
-          {w && !finished && <div className="text-[13px] text-muted">{t("khatma.daysLeft", { count: w.daysLeft, n: n(w.daysLeft) })}</div>}
-        </div>
+        <Menu.Root>
+          <Menu.Trigger asChild>
+            <IconButton label={t("reader.more")}>
+              <MoreHorizontal size={20} strokeWidth={1.5} />
+            </IconButton>
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Content align="end" sideOffset={4} className={MENU}>
+              <Menu.Item className={MENU_ITEM_DANGER} onSelect={() => setConfirmCancel(true)}>
+                <X size={20} strokeWidth={1.5} aria-hidden="true" />
+                {t("khatma.cancel")}
+              </Menu.Item>
+            </Menu.Content>
+          </Menu.Portal>
+        </Menu.Root>
       </div>
 
       {finished ? (
-        <p className="mt-8 font-display text-[26px] font-bold text-accent">{t("khatma.finished")}</p>
+        <div className="card mt-6 p-4 md:p-5 text-center">
+          <Check size={28} strokeWidth={1.75} className="mx-auto text-success" aria-hidden="true" />
+          <p className="mt-3 text-[length:var(--fs-heading)] font-semibold">{t("khatma.finished")}</p>
+        </div>
       ) : (
         w && (
-          <div className="mt-8">
-            <p className="text-[14px] text-muted">{t("khatma.today")}</p>
-            <p className={`mt-1 font-display text-[30px] font-bold ${w.doneToday ? "text-accent" : ""}`}>
-              {t("khatma.pages", { from: n(w.from), to: n(w.to) })}
-            </p>
-            <p className="text-[14px] text-muted">{t("khatma.perDay", { count: w.perDay, n: n(w.perDay) })}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Button
-                variant="primary"
-                disabled={!start.data}
-                onClick={() => {
-                  const [s, a] = start.data!.split(":");
-                  navigate(`/surah/${s}/${a}`);
-                }}
-              >
-                {t("khatma.continue")}
-                <Fwd />
-              </Button>
+          <div className="card mt-6 p-4 md:p-5">
+            <CardLabel icon={BookOpen}>{t("khatma.today")}</CardLabel>
+            {w.doneToday ? (
+              <p className="mt-1 flex items-center gap-2 text-[18px] font-semibold text-success">
+                <Check size={20} strokeWidth={2} aria-hidden="true" />
+                {t("home.portionDone")}
+              </p>
+            ) : (
+              <p className="mt-1 text-[22px] font-semibold text-text">{t("khatma.pages", { from: n(w.from), to: n(w.to) })}</p>
+            )}
+            <p className="text-[14px] text-text-2">{t("khatma.perDay", { count: w.perDay, n: n(w.perDay) })}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {!w.doneToday && (
+                <Button
+                  variant="primary"
+                  disabled={!start.data}
+                  onClick={() => {
+                    const [s, a] = start.data!.split(":");
+                    navigate(`/surah/${s}/${a}`);
+                  }}
+                >
+                  {t("khatma.startReading")}
+                </Button>
+              )}
               {w.doneToday ? (
                 <Button variant="ghost" onClick={k.undoToday}>
                   {t("khatma.undo")}
                 </Button>
               ) : (
-                <Button onClick={k.markToday}>{t("khatma.markDone")}</Button>
+                <Button variant="tonal" onClick={k.markToday}>
+                  {t("khatma.markDone")}
+                </Button>
               )}
             </div>
           </div>
         )
       )}
-      <Button variant="ghost" size="sm" className="mt-10 -ms-3 text-muted" onClick={() => setConfirmCancel(true)}>
-        {t("khatma.cancel")}
-      </Button>
+
+      {/* The plan's days: icon and word per day (Done, Missed, Today, Upcoming). */}
+      <ol className="-mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]" aria-label={t("khatma.strip")}>
+        {strip.map((d) => {
+          const state = plan.done[d] ? "done" : d === today ? "today" : parse(d) < parse(today) ? "missed" : "upcoming";
+          const Icon = STATE_ICON[state];
+          return (
+            <li
+              key={d}
+              title={t(`khatma.state_${state}`)}
+              className={`flex w-10 shrink-0 flex-col items-center gap-1 rounded-[var(--r-sm)] py-1.5 text-[12px] ${state === "today" ? "bg-accent-tint text-accent" : "text-text-3"}`}
+            >
+              <span>{weekday(d)}</span>
+              <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${state === "done" ? "bg-accent text-on-accent" : "bg-surface-2"}`}>
+                {Icon && <Icon size={14} strokeWidth={2} aria-hidden="true" />}
+              </span>
+              <span className="sr-only">{t(`khatma.state_${state}`)}</span>
+            </li>
+          );
+        })}
+      </ol>
+
       <ConfirmSheet open={confirmCancel} onOpenChange={setConfirmCancel} title={t("khatma.cancel")} confirmLabel={t("khatma.cancel")} danger onConfirm={() => (k.cancel(), setConfirmCancel(false))}>
         {t("khatma.cancelConfirm")}
       </ConfirmSheet>

@@ -1,103 +1,150 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Bookmark } from "lucide-react";
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { BookOpenText, Bookmark, ChevronLeft, ChevronRight, EyeOff, MoreHorizontal, Play } from "lucide-react";
 import type { Chapter, Juz } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
+import { MENU, MENU_ITEM } from "@/components/ui/menuStyle";
+import { ProgressRing } from "@/components/ui/Display";
+import { playSurah } from "@/features/player/engine";
 
-export const ROWS_GRID = "tile-list grid [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]";
+export const ROWS_GRID = "tile-list grid gap-3 lg:grid-cols-2 xl:grid-cols-3 [&>li]:min-w-0";
 
-function Row({
-  to,
-  num,
-  title,
-  sub,
-  meta,
-  metaAccent,
-  saved,
-  savedLabel,
-}: {
-  to: string;
-  num: string;
-  title: string;
-  sub: string;
-  meta: string;
-  metaAccent?: boolean;
-  saved?: boolean;
-  savedLabel?: string;
-}) {
+/** Row overflow (desktop on hover/focus, phones by long-press): Play, Memorize, Open tafsir. */
+function SurahMenu({ id, open, onOpenChange }: { id: number; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
-    <li>
-      <Link to={to} className="group list-row list-row-link">
-        <span className="list-num">{num}</span>
+    <Menu.Root open={open} onOpenChange={onOpenChange}>
+      <Menu.Trigger asChild>
+        <button
+          type="button"
+          aria-label={t("reader.actions")}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2 opacity-0 hover:bg-surface-2 hover:text-text focus-visible:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 pointer-coarse:hidden"
+        >
+          <MoreHorizontal size={20} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content align="end" sideOffset={4} className={MENU}>
+          <Menu.Item className={MENU_ITEM} onSelect={() => void playSurah(id, 1)}>
+            <Play size={20} strokeWidth={1.5} aria-hidden="true" />
+            {t("reader.playSurah")}
+          </Menu.Item>
+          <Menu.Item className={MENU_ITEM} onSelect={() => navigate(`/surah/${id}?memo=1`)}>
+            <EyeOff size={20} strokeWidth={1.5} aria-hidden="true" />
+            {t("memo.tile")}
+          </Menu.Item>
+          <Menu.Item className={MENU_ITEM} onSelect={() => navigate(`/surah/${id}/1?tafsir=1`)}>
+            <BookOpenText size={20} strokeWidth={1.5} aria-hidden="true" />
+            {t("quran.openTafsir")}
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved: boolean; order: string }) {
+  const { t } = useTranslation();
+  const { n, lang } = useNumber();
+  const [menu, setMenu] = useState(false);
+  const partial = !!read && read < c.verses_count;
+  const ar = lang === "ar";
+  const place = t(`index.${c.revelation_place}`);
+  const ayahs = t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) });
+  return (
+    <li className="group/row relative" onContextMenu={(e) => (e.preventDefault(), setMenu(true))}>
+      <Link to={partial ? `/surah/${c.id}/${read}` : `/surah/${c.id}`} className="list-row list-row-link hoverable:pe-14">
+        <span className="list-num">{n(c.id)}</span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 list-title group-hover:text-accent">
-            {title}
-            {saved && <Bookmark size={14} strokeWidth={1.6} className="text-muted" aria-label={savedLabel} />}
+          <span className="flex items-center gap-2">
+            <span className="list-title truncate">{ar ? `سورة ${c.name_arabic}` : c.name_simple}</span>
+            {partial && (
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent">
+                <span className="sr-only">{t("index.partlyRead")}</span>
+              </span>
+            )}
+            {saved && <Bookmark size={14} strokeWidth={1.5} className="shrink-0 text-text-3" aria-label={t("index.hasSaved")} />}
           </span>
-          <span className="block truncate text-[13px] text-muted">{sub}</span>
+          <span className="block truncate text-[14px] text-text-2">
+            {ar ? [c.name_simple, place, ayahs].join(" · ") : [place, ayahs].join(" · ")}
+          </span>
+          {order === "revelation" && <span className="block text-[12px] text-text-3">{t("index.revealedNth", { n: n(c.revelation_order) })}</span>}
         </span>
-        <span className={`shrink-0 text-end text-[13px] ${metaAccent ? "text-accent" : "text-muted"}`}>{meta}</span>
+        {!ar && (
+          <span className="shrink-0 font-surah text-[24px] leading-none text-text" lang="ar" dir="rtl">
+            {c.name_arabic}
+          </span>
+        )}
       </Link>
+      <span className="absolute end-1 top-1/2 -translate-y-1/2 has-[[data-state=open]]:z-10">
+        <SurahMenu id={c.id} open={menu} onOpenChange={setMenu} />
+      </span>
     </li>
   );
 }
 
-export function SurahRows({
-  chapters,
-  progress,
-  saved,
-}: {
-  chapters: Chapter[];
-  progress?: Record<number, number>;
-  saved?: Set<number>;
-}) {
-  const { t } = useTranslation();
-  const { n, progress: ofTotal } = useNumber();
+export function SurahRows({ chapters, progress, saved, order = "mushaf" }: { chapters: Chapter[]; progress?: Record<number, number>; saved?: Set<number>; order?: string }) {
   return (
     <ul className={ROWS_GRID}>
-      {chapters.map((c) => {
-        const read = progress?.[c.id];
-        const partial = read && read < c.verses_count;
-        return (
-          <Row
-            key={c.id}
-            to={partial ? `/surah/${c.id}/${read}` : `/surah/${c.id}`}
-            num={n(c.id)}
-            title={c.name_arabic}
-            sub={c.name_simple}
-            saved={saved?.has(c.id)}
-            savedLabel={t("index.saved")}
-            metaAccent={!!partial}
-            meta={
-              partial
-                ? ofTotal(read, c.verses_count)
-                : `${t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) })} · ${t(`index.${c.revelation_place}`)}`
-            }
-          />
-        );
-      })}
+      {chapters.map((c) => (
+        <SurahRow key={c.id} c={c} read={progress?.[c.id]} saved={!!saved?.has(c.id)} order={order} />
+      ))}
     </ul>
   );
 }
 
-export function JuzRows({ juzs, chapters }: { juzs: Juz[]; chapters: Chapter[] }) {
+/** How much of a juz was read, from the furthest ayah reached per surah. */
+function juzRead(j: Juz, progress: Record<number, number>) {
+  let read = 0;
+  for (const [s, range] of Object.entries(j.verse_mapping)) {
+    const [a, b] = range.split("-").map(Number);
+    const reached = progress[Number(s)] ?? 0;
+    read += Math.max(0, Math.min(reached, b) - a + 1);
+  }
+  return (read / j.verses_count) * 100;
+}
+
+export function JuzRows({ juzs, chapters, progress = {} }: { juzs: Juz[]; chapters: Chapter[]; progress?: Record<number, number> }) {
   const { t } = useTranslation();
-  const { n } = useNumber();
+  const { n, lang } = useNumber();
+  const Chevron = lang === "ar" ? ChevronLeft : ChevronRight;
+  const name = (s: string) => {
+    const ch = chapters[Number(s) - 1];
+    return ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s;
+  };
   return (
     <ul className={ROWS_GRID}>
       {juzs.map((j) => {
-        const [s, range] = Object.entries(j.verse_mapping)[0];
-        const ayah = Number(range.split("-")[0]);
-        const ch = chapters[Number(s) - 1];
+        const entries = Object.entries(j.verse_mapping);
+        const [s0, r0] = entries[0];
+        const [s1, r1] = entries[entries.length - 1];
+        const pct = juzRead(j, progress);
         return (
-          <Row
-            key={j.juz_number}
-            to={`/juz/${j.juz_number}`}
-            num={n(j.juz_number)}
-            title={t("index.juzName", { n: n(j.juz_number) })}
-            sub={t("index.juzFrom", { surah: ch?.name_arabic ?? s, ayah: n(ayah) })}
-            meta={t("index.ayahs", { count: j.verses_count, n: n(j.verses_count) })}
-          />
+          <li key={j.juz_number}>
+            <Link to={`/juz/${j.juz_number}`} className="list-row list-row-link">
+              <span className="list-num">{n(j.juz_number)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="list-title block">{t("index.juzName", { n: n(j.juz_number) })}</span>
+                <span className="block truncate text-[14px] text-text-2">
+                  <bdi>
+                    {name(s0)} {n(Number(r0.split("-")[0]))}
+                  </bdi>{" "}
+                  –{" "}
+                  <bdi>
+                    {name(s1)} {n(Number(r1.split("-")[1]))}
+                  </bdi>
+                </span>
+              </span>
+              {pct > 0 ? (
+                <ProgressRing value={pct} size={28} stroke={3} label={t("index.juzProgress")} />
+              ) : (
+                <Chevron size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
+              )}
+            </Link>
+          </li>
         );
       })}
     </ul>
@@ -108,13 +155,12 @@ export function RowsSkeleton({ count = 12 }: { count?: number }) {
   return (
     <ul className={ROWS_GRID} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="list-row items-center">
-          <span className="skeleton h-10 w-10 rounded-full" />
+        <li key={i} className="list-row">
+          <span className="skeleton h-10 w-10 !rounded-[var(--r-md)]" />
           <span className="flex-1 space-y-2">
-            <span className="skeleton block h-6 w-24" />
-            <span className="skeleton block h-3 w-16" />
+            <span className="skeleton block h-5 w-28" />
+            <span className="skeleton block h-3.5 w-40" />
           </span>
-          <span className="skeleton h-3 w-20" />
         </li>
       ))}
     </ul>

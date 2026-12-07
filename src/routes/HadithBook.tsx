@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { SearchField } from "@/components/ui/SearchField";
+import { FilterBar } from "@/components/ui/Filters";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { useFortyBook, useHadithBook, useHadithSections } from "@/features/hadith/api";
@@ -10,7 +10,8 @@ import { useHadithSettings } from "@/features/hadith/store";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
-import { BackLink, PageHeader } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/Page";
+import { Badge } from "@/components/ui/Display";
 
 export default function HadithBook() {
   const { book: key } = useParams();
@@ -37,23 +38,37 @@ export default function HadithBook() {
   if (!isPending && !book) return <NotFound />;
 
   return (
-    <section className="page">
+    <section className="page mx-auto max-w-[var(--w-list)]">
       {book && <title>{`${bookName(book, lang)} · ${t("site.name")}`}</title>}
-      <BackLink to="/hadith" label={t("nav.hadith")} />
-      <PageHeader title={<>{book ? bookName(book, lang) : <span className="skeleton inline-block h-9 w-56" />}</>} />
-      {book && (
-        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted">
-          {bookAuthor(book, lang) && <span>{bookAuthor(book, lang)}</span>}
-          <span className="tabular-nums">{t("hadith.countN", { count: book.hadithCount, n: n(book.hadithCount) })}</span>
-          {book.hasSections && <span className="tabular-nums">{t("hadith.sectionsN", { count: book.sectionCount, n: n(book.sectionCount) })}</span>}
-          {book.collectionStatus === "sahih" && <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-[12px] text-accent">{t("hadith.sahihCollection")}</span>}
-          {!book.hasSections && <span className="text-accent">{t("hadith.offlineReady")}</span>}
-        </p>
-      )}
+      <PageHeader
+        crumbs={[{ to: "/hadith", label: t("nav.hadith") }, { label: book ? bookName(book, lang) : "" }]}
+        title={book ? bookName(book, lang) : <span className="skeleton inline-block h-9 w-56" />}
+        subtitle={
+          book && (
+            <span className="flex flex-col gap-2">
+              {lang !== "ar" && (
+                <span className="font-naskh text-[18px] text-text" lang="ar" dir="rtl">
+                  {book.ar}
+                </span>
+              )}
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {bookAuthor(book, lang) && <span>{bookAuthor(book, lang)}</span>}
+                <span className="tabular-nums text-text-3">{t("hadith.countN", { count: book.hadithCount, n: n(book.hadithCount) })}</span>
+                {book.hasSections && <span className="tabular-nums text-text-3">{t("hadith.sectionsN", { count: book.sectionCount, n: n(book.sectionCount) })}</span>}
+                {book.collectionStatus === "sahih" && <Badge tone="neutral">{t("hadith.sahihCollection")}</Badge>}
+                {!book.hasSections && <Badge>{t("hadith.offlineBadge")}</Badge>}
+              </span>
+            </span>
+          )
+        }
+      />
 
       {book?.hasSections && (
         <>
-          <SearchField className="mt-8 max-w-[420px]" label={t("hadith.filterSections")} value={filter} onValueChange={setFilter} />
+          <FilterBar
+            search={{ value: filter, onChange: setFilter, label: t("hadith.filterSections") }}
+            summary={filter && sections.data ? { text: t("hadith.sectionsN", { count: rows.length, n: n(rows.length) }), onReset: () => setFilter("") } : null}
+          />
           {sections.isError && <LoadErrorOrOffline onRetry={() => sections.refetch()} />}
           <ul className={`mt-4 ${ROWS_GRID}`}>
             {rows.map((s) => (
@@ -63,7 +78,7 @@ export default function HadithBook() {
                   <span className="min-w-0 flex-1 list-title group-hover:text-accent">
                     {s.n === 0 && s.strays && !s.en ? t("hadith.unclassified") : s.title}
                   </span>
-                  <span className="shrink-0 text-end text-[13px] text-muted tabular-nums" dir="ltr">
+                  <span className="shrink-0 text-end text-[13px] text-text-3 tabular-nums" dir="ltr">
                     {n(s.first)}–{n(s.last)}
                   </span>
                 </Link>
@@ -81,13 +96,13 @@ export default function HadithBook() {
       )}
 
       {book && !book.hasSections && (
-        <ol className="mt-8">
+        <ol className={`mt-6 ${ROWS_GRID}`}>
           {forty.isError && <LoadErrorOrOffline onRetry={() => forty.refetch()} />}
           {(forty.data ?? []).map((h) => (
             <li key={h.number}>
               <Link to={`/hadith/${key}/${h.number}`} className="group list-row list-row-link">
                 <span className="list-num">{n(h.number)}</span>
-                <span className="min-w-0 flex-1 truncate font-naskh text-[18px] leading-[1.9] group-hover:text-accent" lang="ar" dir="rtl">
+                <span className="min-w-0 flex-1 truncate font-naskh text-[18px] leading-[1.9] text-text" lang="ar" dir="rtl">
                   {h.text}
                 </span>
               </Link>

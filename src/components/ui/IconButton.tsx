@@ -19,7 +19,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
       ref={ref}
       type="button"
       aria-label={label}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/[.06] hover:text-ink disabled:opacity-40 pointer-coarse:h-11 pointer-coarse:w-11 ${className}`}
+      className={`press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2 hover:bg-surface-2 hover:text-text disabled:opacity-40 aria-pressed:bg-accent-tint aria-pressed:text-accent ${className}`}
       {...rest}
     >
       {children}
@@ -30,7 +30,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{button}</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content sideOffset={4} className="surface z-[60] rounded-[8px] px-2 py-1 text-[13px] text-ink" style={{ boxShadow: "none" }}>
+        <Tooltip.Content sideOffset={4} className="z-[60] rounded-[var(--r-sm)] bg-text px-2 py-1 text-[13px] text-bg">
           {label}
         </Tooltip.Content>
       </Tooltip.Portal>
@@ -38,4 +38,4 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
   );
 });
 
-export const ICON = { size: 20, strokeWidth: 1.6 } as const;
+export const ICON = { size: 20, strokeWidth: 1.5 } as const;

@@ -4,10 +4,11 @@ import { EXTRAS, SECTIONS } from "@/components/layout/nav";
 import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
+import { CORE } from "@/features/adhkar/data";
 
 export interface SearchItem {
   id: string;
-  group: "ayah" | "surahs" | "juzs" | "text" | "pages";
+  group: "ayah" | "surahs" | "juzs" | "text" | "adhkar" | "pages";
   title: string;
   meta?: string;
   to: string;
@@ -46,6 +47,17 @@ export function useSearchItems(q: string, textQ: string) {
           title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }),
           to: `/surah/${s}/${a}`,
         });
+    }
+
+    // "البقرة 255", "baqarah 255", "Al-Baqarah 255": a surah name then an ayah number.
+    const named = !ref && raw.match(/^(.+?)\s+(\d{1,3})$/);
+    if (named) {
+      const key = (x: string) => normalizeArabic(x).toLowerCase().replace(/^(ال|al[\s-]?|an[\s-]|ar[\s-]|as[\s-]|at[\s-])/, "").replace(/[\s'-]/g, "");
+      const want = key(named[1]);
+      const ch = want.length >= 3 ? chapters.find((c) => key(c.name_arabic) === want || key(c.name_simple) === want || key(c.name_simple).startsWith(want)) : undefined;
+      const a = Number(named[2]);
+      if (ch && a >= 1 && a <= ch.verses_count)
+        out.push({ id: `ayah-${ch.id}-${a}`, group: "ayah", title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }), to: `/surah/${ch.id}/${a}` });
     }
 
     const nq = normalizeArabic(raw);
@@ -88,6 +100,12 @@ export function useSearchItems(q: string, textQ: string) {
           to: `/search?q=${encodeURIComponent(textQ)}`,
         });
     }
+
+    if (nq)
+      for (const c of CORE) {
+        const label = t(c.key);
+        if (normalizeArabic(label).toLowerCase().includes(nq.toLowerCase())) out.push({ id: `d-${c.slug}`, group: "adhkar", title: label, to: `/adhkar/${c.slug}` });
+      }
 
     for (const p of [...SECTIONS, ...EXTRAS]) {
       const label = t(p.label);

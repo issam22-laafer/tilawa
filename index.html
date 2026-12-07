@@ -8,8 +8,8 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/amiri-quran-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://api.quran.com" crossorigin />
-    <meta name="theme-color" content="__BG_LIGHT__" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="__BG_DARK__" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="__THEME_LIGHT__" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="__THEME_DARK__" media="(prefers-color-scheme: dark)" />
     <meta name="description" data-static content="__APP_NAME_AR__: قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="__APP_NAME_AR__" />
@@ -43,12 +43,15 @@
       (function () {
         try {
           var s = JSON.parse(localStorage.getItem("tilawa-settings") || "{}").state || {};
-          var theme = s.theme || "light";
+          var theme = s.theme || "system";
           var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          var resolved = theme === "sepia" ? "sepia" : dark ? "dark" : "light";
           var root = document.documentElement;
-          if (dark) root.classList.add("dark");
+          root.dataset.theme = resolved;
+          if (resolved === "dark") root.classList.add("dark");
           // Status bar follows the chosen theme from the first paint, not only the OS setting.
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = dark ? "__BG_DARK__" : "__BG_LIGHT__"; });
+          var bar = { light: "__THEME_LIGHT__", dark: "__THEME_DARK__", sepia: "__THEME_SEPIA__" }[resolved];
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = bar; });
           var lang = s.lang || "ar";
           root.lang = lang;
           root.dir = lang === "ar" ? "rtl" : "ltr";

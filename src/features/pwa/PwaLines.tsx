@@ -5,7 +5,6 @@ import { useLibrary } from "@/features/library/store";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { Smartphone, X } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
 import { usePlayer } from "@/features/player/store";
 import { isIosSafari, usePwa } from "./pwa";
 import { startInstall } from "./InstallDialog";
@@ -45,7 +44,7 @@ export function UpdatePrompt() {
       }
       sessionStorage.setItem("update-shown", "1");
       id = toast(t("pwa.updateReady"), {
-        duration: 10_000,
+        duration: 8_000,
         action: { label: t("pwa.update"), run: () => void updateServiceWorker(true) },
         secondary: { label: t("install.later"), run: () => localStorage.setItem(LATER_KEY, String(Date.now() + 24 * 3600 * 1000)) },
       });
@@ -71,15 +70,17 @@ export function InstallCard() {
   if (dismissed || !(engaged || bookmarked)) return null;
   const dismiss = () => usePwa.getState().set({ installPromptDismissed: true });
   return (
-    <aside className="mt-12 flex items-center gap-3 card py-3 ps-4 pe-2">
-      <Smartphone size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
-      <p className="min-w-0 flex-1 text-[14px] leading-snug">{t("pwa.smartPrompt")}</p>
-      <button type="button" className={buttonClass("primary", "sm", "shrink-0")} onClick={startInstall}>
-        {t("pwa.installShort")}
-      </button>
-      <IconButton label={t("install.later")} onClick={dismiss} className="shrink-0">
-        <X size={18} strokeWidth={1.6} aria-hidden="true" />
-      </IconButton>
+    <aside className="card mt-10 flex flex-wrap items-center gap-3 p-4 md:p-5">
+      <Smartphone size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
+      <p className="min-w-[200px] flex-1 text-[15px] leading-snug text-text">{t("pwa.smartPrompt")}</p>
+      <div className="flex shrink-0 gap-2">
+        <button type="button" className={buttonClass("ghost", "sm")} onClick={dismiss}>
+          {t("install.later")}
+        </button>
+        <button type="button" className={buttonClass("primary", "sm")} onClick={startInstall}>
+          {t("pwa.installShort")}
+        </button>
+      </div>
     </aside>
   );
 }
@@ -104,7 +105,7 @@ export function IosInstallHint() {
   const set = usePwa((s) => s.set);
   if (installed || dismissed || !isIosSafari()) return null;
   return (
-    <p className="container-page flex items-center justify-center gap-2 border-b border-rule py-1 text-[13px] text-muted">
+    <p className="container-page flex items-center justify-center gap-2 border-b border-border py-1 text-[13px] text-text-2">
       {t("pwa.iosHint")}
       <button type="button" aria-label={t("nav.close")} className="inline-flex h-9 w-9 items-center justify-center" onClick={() => set({ iosHintDismissed: true })}>
         <X size={16} strokeWidth={1.6} />

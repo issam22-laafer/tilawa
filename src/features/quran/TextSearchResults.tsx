@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/Button";
 import { useTranslation } from "react-i18next";
 import { RowsSkeleton } from "@/features/quran/IndexRows";
 import { useChapters, useQuranSearch } from "@/lib/api/quran";
@@ -18,7 +20,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
   return (
     <>
       {text.slice(0, i)}
-      <mark className="bg-transparent text-accent">{text.slice(i, i + needle.length)}</mark>
+      <mark className="rounded-[var(--r-sm)] bg-mark text-text">{text.slice(i, i + needle.length)}</mark>
       {text.slice(i + needle.length)}
     </>
   );
@@ -29,8 +31,9 @@ export function TextSearchResults({ q }: { q: string }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const res = useQuranSearch(q);
+  const [shown, setShown] = useState(20);
   const { data: chapters } = useChapters();
-  if (q.trim().length < 2) return <p className="py-6 text-muted">{t("quran.typeToSearch")}</p>;
+  if (q.trim().length < 2) return <p className="py-6 text-text-2">{t("quran.typeToSearch")}</p>;
   if (res.isPending) return <RowsSkeleton count={4} />;
   if (res.isError)
     return (
@@ -38,24 +41,42 @@ export function TextSearchResults({ q }: { q: string }) {
     );
   return (
     <div>
-      <p className="py-4 text-[13px] text-muted">{t("quran.resultsCount", { count: res.data.count, n: n(res.data.count) })}</p>
-      <ul>
-        {res.data.matches.slice(0, 200).map((m) => {
+      <p className="py-3 text-[14px] text-text-2" aria-live="polite">
+        {t("quran.resultsCount", { count: res.data.count, n: n(res.data.count) })}
+      </p>
+      <ul className="space-y-3">
+        {res.data.matches.slice(0, shown).map((m, i) => {
           const ch = chapters?.[m.surah - 1];
           return (
             <li key={`${m.surah}:${m.ayah}`}>
-              <Link to={`/surah/${m.surah}/${m.ayah}`} className="group list-row list-row-link block">
-                <p className="quran-text text-[22px] leading-[2]" lang="ar" dir="rtl">
-                  <Highlight text={m.text} q={q} />
+              <Link to={`/surah/${m.surah}/${m.ayah}`} className="card press block p-4 md:p-5 hover:border-border-strong" data-first-new={i === shown - 20 && i > 0 ? "" : undefined}>
+                <p className="text-[14px] font-medium text-accent">
+                  <bdi>
+                    {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : m.surah} · {n(m.surah)}:{n(m.ayah)}
+                  </bdi>
                 </p>
-                <p className="text-[13px] text-muted group-hover:text-accent">
-                  {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : m.surah} · {n(m.ayah)}
+                <p className="quran-text mt-1 text-[22px] leading-[2] text-text" lang="ar" dir="rtl">
+                  <Highlight text={m.text} q={q} />
                 </p>
               </Link>
             </li>
           );
         })}
       </ul>
+      {res.data.matches.length > shown && (
+        <div className="mt-4 flex justify-center">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setShown((s) => s + 20);
+              // Keep focus on the first new result.
+              requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-first-new]")?.focus());
+            }}
+          >
+            {t("search.showMore")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

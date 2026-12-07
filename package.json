@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "tsc -p . && node --experimental-strip-types scripts/check-contrast.ts && node --experimental-strip-types scripts/check-hadith.ts",
+    "lint": "tsc -p . && node --experimental-strip-types scripts/check-contrast.ts && node --experimental-strip-types scripts/check-hadith.ts && node --experimental-strip-types scripts/check-review.ts",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "assets": "node scripts/generate-assets.mjs",

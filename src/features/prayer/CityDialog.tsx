@@ -2,7 +2,9 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchField, keepOpenWhileClearing } from "@/components/ui/SearchField";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { Check, LocateFixed, X } from "lucide-react";
+import { toast } from "@/components/ui/Toast";
+import { useGeoLocate } from "./useGeoLocate";
 import { useUi } from "@/components/ui/uiStore";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { useCitySearch } from "@/lib/api/geocode";
@@ -33,7 +35,20 @@ export function CityDialog() {
   const setOpen = useUi((s) => s.setCityOpen);
   useBackCloses(open, useIsMobile(), () => setOpen(false));
   const recent = useLocation((s) => s.recent);
+  const current = useLocation((s) => s.current);
   const setPlace = useLocation((s) => s.setPlace);
+  const geo = useGeoLocate(lang);
+  // GPS success: close and confirm.
+  useEffect(() => {
+    if (!open) return;
+    const at = useLocation.getState().revision;
+    return useLocation.subscribe((s) => {
+      if (s.revision !== at && s.current?.source === "gps") {
+        setOpen(false);
+        toast(t("prayer.setFor", { city: s.current.name }));
+      }
+    });
+  }, [open, setOpen, t]);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const [cities, setCities] = useState<City[] | null>(null);
@@ -96,6 +111,7 @@ export function CityDialog() {
     setPlace({ ...p, source: "manual" });
     setOpen(false);
     setQ("");
+    toast(t("prayer.setFor", { city: p.name }));
   }
 
   const searching = dq.trim().length >= 2;
@@ -109,17 +125,21 @@ export function CityDialog() {
   const activeIdx = Math.min(active, Math.max(0, list.length - 1));
   useEffect(() => setActive(0), [dq]);
 
+  const isCurrent = (p: Place) => !!current && dedupeKey(current) === dedupeKey(p);
   const rowEl = (r: Row, i: number) => (
     <li key={r.id} role="option" id={`city-${i}`} aria-selected={i === activeIdx}>
       <button
         type="button"
         tabIndex={-1}
-        className={`flex w-full items-baseline justify-between gap-4 border-b border-rule px-2 py-3 text-start hover:text-accent ${i === activeIdx ? "bg-ink/[.05]" : ""}`}
+        className={`flex min-h-14 w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-2 text-start ${i === activeIdx ? "bg-surface-2" : ""}`}
         onMouseEnter={() => setActive(i)}
         onClick={() => choose(r.place)}
       >
-        <span>{r.place.name}</span>
-        <span className="text-[13px] text-muted">{r.detail}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-text">{r.place.name}</span>
+          {r.detail && <span className="block truncate text-[14px] text-text-2">{r.detail}</span>}
+        </span>
+        {isCurrent(r.place) && <Check size={20} strokeWidth={2} className="shrink-0 text-accent" aria-label={t("prayer.current")} />}
       </button>
     </li>
   );
@@ -128,24 +148,43 @@ export function CityDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--backdrop)]" />
+        <Dialog.Overlay className="sheet-backdrop fixed inset-0 z-50 bg-[var(--backdrop)]" />
         <Dialog.Content
           onEscapeKeyDown={keepOpenWhileClearing}
           aria-describedby={undefined}
-          className="surface fixed inset-x-4 top-[10vh] z-50 mx-auto max-h-[75vh] max-w-[480px] overflow-y-auto p-6"
+          data-section="prayer"
+          className="sheet-panel fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-[var(--r-xl)] border border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2 md:inset-x-4 md:top-[10vh] md:bottom-auto md:max-h-[80vh] md:max-w-[560px] md:rounded-[var(--r-xl)] md:p-6"
         >
           <div className="flex items-center justify-between">
-            <Dialog.Title className="font-display text-[24px] font-bold">{t("prayer.cityTitle")}</Dialog.Title>
+            <Dialog.Title className="text-[length:var(--fs-heading)] font-semibold">{t("prayer.cityTitle")}</Dialog.Title>
             <Dialog.Close asChild>
               <IconButton label={t("nav.close")} className="-me-2">
                 <X {...ICON} />
               </IconButton>
             </Dialog.Close>
           </div>
+          <button
+            type="button"
+            onClick={geo.locate}
+            disabled={geo.status === "locating"}
+            className="press mt-3 flex min-h-14 w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-2 text-start hover:bg-surface-2"
+          >
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--r-md)] bg-accent-tint text-accent" aria-hidden="true">
+              <LocateFixed size={20} strokeWidth={1.5} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium text-accent">{geo.status === "locating" ? t("prayer.locating") : t("prayer.useMyLocation")}</span>
+              <span className="block text-[13px] text-text-3">{t("prayer.locationWhy")}</span>
+            </span>
+          </button>
+          {(geo.status === "denied" || geo.status === "unsupported") && (
+            <p className="mt-1 rounded-[var(--r-md)] bg-surface-2 px-3 py-2 text-[14px] text-text-2" role="status">
+              {geo.status === "denied" ? t("prayer.geoBlocked") : t("prayer.geoUnsupported")}
+            </p>
+          )}
           <SearchField
             autoFocus
-            size="lg"
-            className="mt-4"
+            className="mt-3"
             value={q}
             onValueChange={setQ}
             onKeyDown={(e) => {
@@ -166,7 +205,7 @@ export function CityDialog() {
             aria-controls="city-list"
             aria-activedescendant={list.length ? `city-${activeIdx}` : undefined}
           />
-          <div className="mt-2 min-h-6 text-[13px] text-muted" aria-live="polite">
+          <div className="mt-2 min-h-6 px-1 text-[13px] text-text-3" aria-live="polite">
             {searching && online && remote.isFetching && t("prayer.searching")}
             {searching && !online && t("prayer.offlineCities")}
             {searching && cities && rows.length === 0 && !remote.isFetching && t("prayer.noCity")}
@@ -174,8 +213,8 @@ export function CityDialog() {
           <ul id="city-list" role="listbox" aria-label={t("prayer.cityTitle")}>
             {list.map((r, i) => (
               <Fragment key={r.id}>
-                {!searching && i === 0 && nRecent > 0 && <li role="presentation" className="mt-4 text-[13px] text-muted">{t("prayer.recent")}</li>}
-                {!searching && i === nRecent && <li role="presentation" className="mt-4 text-[13px] text-muted">{t("prayer.popular")}</li>}
+                {!searching && i === 0 && nRecent > 0 && <li role="presentation" className="mt-2 px-3 pb-1 text-[13px] font-medium text-text-3">{t("prayer.recent")}</li>}
+                {!searching && i === nRecent && <li role="presentation" className="mt-3 px-3 pb-1 text-[13px] font-medium text-text-3">{t("prayer.popular")}</li>}
                 {rowEl(r, i)}
               </Fragment>
             ))}

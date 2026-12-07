@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { activeSection } from "@/components/layout/nav";
 import { useTranslation } from "react-i18next";
+import { Wifi, WifiOff } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/Toast";
@@ -52,6 +53,12 @@ export function Overlays() {
         e.preventDefault();
         openPalette();
       }
+      // "/" also opens it, unless the user is typing somewhere.
+      const el = e.target as HTMLElement;
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !el.closest("input, textarea, select, [contenteditable='true']")) {
+        e.preventDefault();
+        openPalette();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -70,32 +77,44 @@ export function Overlays() {
   );
 }
 
+/** Offline line: a quiet 32px strip (never red). On reconnect it says "Back online" for 2 s, then leaves. */
 export function OfflineBanner({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
-  const [offline, setOffline] = useState(!navigator.onLine);
+  const [state, setState] = useState<"online" | "offline" | "back">(navigator.onLine ? "online" : "offline");
   useEffect(() => {
-    const on = () => setOffline(false);
-    const off = () => setOffline(true);
+    let timer: ReturnType<typeof setTimeout>;
+    const on = () => {
+      setState((s) => (s === "offline" ? "back" : s));
+      timer = setTimeout(() => setState("online"), 2000);
+    };
+    const off = () => {
+      clearTimeout(timer);
+      setState("offline");
+    };
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("online", on);
       window.removeEventListener("offline", off);
     };
   }, []);
-  if (!offline) return null;
+  if (state === "online") return null;
+  const Icon = state === "offline" ? WifiOff : Wifi;
   return (
-    <p role="status" className={`border-b border-rule py-2 text-center text-[14px] text-muted ${className}`}>
-      {t("common.offline")}
+    <p role="status" className={`chrome flex min-h-8 items-center justify-center gap-2 bg-surface-2 px-4 py-1 text-center text-[13px] text-text-2 ${className}`}>
+      <Icon size={16} strokeWidth={1.5} className={`shrink-0 ${state === "offline" ? "text-warning" : "text-success"}`} aria-hidden="true" />
+      {state === "offline" ? t("common.offline") : t("common.backOnline")}
     </p>
   );
 }
 
 export function RouteFallback() {
   return (
-    <div className="min-h-[100dvh] space-y-4 pt-[72px]" aria-hidden="true">
-      <div className="skeleton h-8 w-48" />
+    <div className="min-h-[100dvh] space-y-3 pt-10" aria-hidden="true">
+      <div className="skeleton h-9 w-48" />
       <div className="skeleton h-4 w-72" />
+      <div className="skeleton mt-8 h-24 w-full max-w-[var(--w-list)] rounded-[var(--r-lg)]" />
     </div>
   );
 }
@@ -115,7 +134,7 @@ function BottomDock() {
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={ref} className="fixed end-0 bottom-0 start-[var(--rail-w)] z-40 bg-bg">
+    <div ref={ref} className="fixed end-0 bottom-0 start-[var(--rail-w)] z-30">
       <PlayerBar />
       <div className="pb-safe" />
     </div>

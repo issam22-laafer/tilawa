@@ -19,11 +19,11 @@ import {
   useHadithSections,
   type Hadith,
 } from "@/features/hadith/api";
-import { bookName, parseHadithNumber } from "@/features/hadith/meta";
+import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/meta";
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
-import { BackLink, PrevNext, PageHeader } from "@/components/ui/Page";
+import { PrevNext, PageHeader } from "@/components/ui/Page";
 
 /** Out of range: back to the book with a short message (once). */
 function OutOfRange({ book }: { book: string }) {
@@ -70,11 +70,16 @@ export default function HadithItem() {
   const sec = h && sections.data ? sections.data.find((s) => s.n === h.section) : null;
 
   return (
-    <section className="page max-w-[760px]">
+    <section className="page mx-auto max-w-[var(--w-reading)]">
       {book && <title>{`${t("hadith.hadithN", { n: n(num) })} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
       {h && <meta name="description" content={h.text.slice(0, 160)} />}
-      <BackLink to={`/hadith/${key}`} label={book ? bookName(book, lang) : t("nav.hadith")} />
       <PageHeader
+        crumbs={[
+          { to: "/hadith", label: t("nav.hadith") },
+          { to: `/hadith/${key}`, label: book ? bookName(book, lang) : "" },
+          ...(sec ? [{ to: `/hadith/${key}/section/${sec.n}`, label: sectionTitle(key!, sec, lang, n, t) }] : []),
+          { label: n(num) },
+        ]}
         title={t("hadith.hadithN", { n: n(num) })}
         actions={
           <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
@@ -88,7 +93,7 @@ export default function HadithItem() {
       ) : item.isError || forty.isError ? (
         <LoadErrorOrOffline onRetry={() => (book?.hasSections ? item.refetch() : forty.refetch())} offlineKey="hadith.offlineSection" />
       ) : (
-        <div className="space-y-3 border-b border-rule py-6" aria-hidden="true">
+        <div className="card space-y-3 p-4 md:p-5" aria-hidden="true">
           <div className="skeleton h-8 w-8 rounded-full" />
           <div className="skeleton h-5 w-full" />
           <div className="skeleton h-5 w-11/12" />

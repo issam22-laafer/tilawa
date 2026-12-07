@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { Check } from "lucide-react";
 
 /**
- * Pill filter chip: outlined in --line; selected = the solid tint + weight. Use role="radio" inside a
- * radiogroup for single choice (aria-checked), or leave it a toggle button (aria-pressed).
+ * Filter chip: 36px pill with a hairline; selected = accent tint, accent text and a leading check.
+ * Use role="radio" inside a radiogroup for single choice (aria-checked), or leave it a toggle (aria-pressed).
  */
 export function Chip({
   selected,
@@ -10,6 +11,7 @@ export function Chip({
   onClick,
   children,
   size = "md",
+  check = true,
   ...rest
 }: {
   selected: boolean;
@@ -17,6 +19,8 @@ export function Chip({
   onClick: () => void;
   children: ReactNode;
   size?: "sm" | "md";
+  /** Leading check mark when selected (off for chips that are numbers or single glyphs). */
+  check?: boolean;
   "aria-label"?: string;
 }) {
   return (
@@ -26,11 +30,12 @@ export function Chip({
       aria-checked={role === "radio" ? selected : undefined}
       aria-pressed={role ? undefined : selected}
       onClick={onClick}
-      className={`press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border whitespace-nowrap transition-colors ${
-        size === "sm" ? "h-9 min-w-9 px-3 text-[14px]" : "h-9 px-4 text-[14px]"
-      } ${selected ? "tint border-transparent font-semibold" : "border-line text-muted hover:bg-ink/[.06] hover:text-ink"}`}
+      className={`press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap relative rounded-full border text-[14px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] ${
+        size === "sm" ? "min-w-9 px-3" : "px-3.5"
+      } ${selected ? "border-transparent bg-accent-tint font-medium text-accent" : "border-border bg-surface text-text hover:bg-surface-2"}`}
       {...rest}
     >
+      {selected && check && size === "md" && <Check size={16} strokeWidth={2} className="-ms-0.5 shrink-0" aria-hidden="true" />}
       {children}
     </button>
   );
