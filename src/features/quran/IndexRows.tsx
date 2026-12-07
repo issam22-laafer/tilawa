@@ -4,7 +4,7 @@ import { Bookmark } from "lucide-react";
 import type { Chapter, Juz } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 
-export const ROWS_GRID = "grid gap-x-12 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]";
+export const ROWS_GRID = "tile-list grid [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]";
 
 function Row({
   to,
@@ -109,7 +109,7 @@ export function RowsSkeleton({ count = 12 }: { count?: number }) {
     <ul className={ROWS_GRID} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
         <li key={i} className="list-row items-center">
-          <span className="skeleton h-4 w-5" />
+          <span className="skeleton h-10 w-10 rounded-full" />
           <span className="flex-1 space-y-2">
             <span className="skeleton block h-6 w-24" />
             <span className="skeleton block h-3 w-16" />

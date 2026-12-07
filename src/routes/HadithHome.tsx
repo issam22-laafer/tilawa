@@ -61,7 +61,7 @@ export default function HadithHome() {
         <ul className="mt-4 grid items-stretch gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]">
           {(books.data ?? []).map((b) => (
             <li key={b.key} className="h-full">
-              <Link to={`/hadith/${b.key}`} className="press group flex h-full flex-col card p-5 hover:bg-ink/[.03]">
+              <Link to={`/hadith/${b.key}`} className="tint-tile press group flex h-full flex-col p-5">
                 <IconBadge icon={BookOpenText} size="sm" className="mb-3" />
                 <span className="line-clamp-2 font-display text-[21px] font-bold leading-snug group-hover:text-accent">{bookName(b, lang)}</span>
                 {bookAuthor(b, lang) && <span className="mt-1 text-[14px] text-muted">{bookAuthor(b, lang)}</span>}

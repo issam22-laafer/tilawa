@@ -44,7 +44,7 @@ export default function Adhkar() {
           const progress = c.slug === "morning" || c.slug === "evening" ? progressFor(c.slug) : null;
           return (
             <li key={c.slug}>
-              <Link to={`/adhkar/${c.slug}`} className="card press group flex h-full flex-col gap-3 p-4 hover:bg-ink/[.03]">
+              <Link to={`/adhkar/${c.slug}`} className="tint-tile press group flex h-full flex-col gap-3 p-4">
                 <IconBadge icon={ICONS[c.slug] ?? HandHeart} />
                 <span className="font-display text-[19px] font-bold leading-snug group-hover:text-accent">{t(c.key)}</span>
                 <span className="mt-auto text-[13px] text-muted">{progress ? progress.label : t("adhkar.hisn")}</span>
@@ -58,7 +58,7 @@ export default function Adhkar() {
           );
         })}
         <li>
-          <Link to="/tasbih" className="card press group flex h-full flex-col gap-3 p-4 hover:bg-ink/[.03]">
+          <Link to="/tasbih" className="tint-tile press group flex h-full flex-col gap-3 p-4">
             <IconBadge icon={CircleDot} />
             <span className="font-display text-[19px] font-bold leading-snug group-hover:text-accent">{t("tasbih.title")}</span>
             <span className="mt-auto text-[13px] text-muted">{t("adhkar.tasbihHint")}</span>

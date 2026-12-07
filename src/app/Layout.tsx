@@ -115,7 +115,7 @@ function BottomDock() {
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={ref} className="fixed inset-x-0 bottom-0 z-40 bg-bg">
+    <div ref={ref} className="fixed end-0 bottom-0 start-[var(--rail-w)] z-40 bg-bg">
       <PlayerBar />
       <div className="pb-safe" />
     </div>
@@ -137,7 +137,7 @@ function DesktopLayout() {
   // The page takes its section's hue (see data-section in index.css).
   const section = activeSection(useLocation().pathname) ?? undefined;
   return (
-    <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
+    <div className="ps-[var(--rail-w)]" style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:bg-bg focus:px-3 focus:py-2"

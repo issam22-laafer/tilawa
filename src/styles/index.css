@@ -27,6 +27,8 @@
  * (plus the mushaf ayah ornaments). Pairs are checked by scripts/check-contrast.ts.
  */
 :root {
+  /* The khatam lattice tile (8-point star), used as a mask by .hero-surface and .ornament-band. */
+  --khatam: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --bg: #f7f3ec;
   --surface: #fffdf8;
   --surface-2: #efe8dc; /* selected ayah, pressed rows, deep-link highlight */
@@ -166,6 +168,7 @@
 :root,
 [data-section] {
   --accent-hover: color-mix(in oklab, var(--accent) 85%, var(--ink));
+  --section-tint: var(--accent-tint); /* resolved here, so .tint-tile can re-point --accent-tint inside */
 }
 .dark {
   --toast-accent: var(--quran-tint);
@@ -562,6 +565,42 @@
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
   }
 
+  /*
+   * Tint tile: a soft card in the section tint (Home quick tiles, adhkar categories, hadith books).
+   * Text inside takes the dark tint ink; icon wells and progress tracks turn white.
+   */
+  .tint-tile {
+    background: var(--section-tint);
+    color: var(--on-tint);
+    border-radius: 22px;
+    --ink: var(--on-tint);
+    --muted: var(--on-tint);
+    --faint: var(--on-tint);
+    --accent: var(--on-tint);
+    --accent-tint: var(--surface);
+    transition: box-shadow 160ms ease, transform 160ms ease;
+  }
+  .tint-tile:hover {
+    box-shadow: 0 10px 24px -16px var(--on-tint);
+  }
+
+  /* The ayah of the day's band: gold wash with the lattice in mushaf gold. */
+  .ornament-band {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--recite-wash);
+  }
+  .ornament-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--recite);
+    opacity: 0.35;
+    -webkit-mask: var(--khatam) 0 0 / 40px 40px repeat;
+    mask: var(--khatam) 0 0 / 40px 40px repeat;
+  }
+
   .hero-surface {
     position: relative;
     isolation: isolate;
@@ -589,8 +628,8 @@
     z-index: -1;
     background-color: currentColor;
     opacity: 0.1;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 56px 56px repeat;
-    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 56px 56px repeat;
+    -webkit-mask: var(--khatam) 0 0 / 56px 56px repeat;
+    mask: var(--khatam) 0 0 / 56px 56px repeat;
     pointer-events: none;
   }
   /* The tile's own icon well: a frosted square in the tile colour. */
@@ -645,12 +684,57 @@
   .list-row-link:active {
     background-color: color-mix(in oklab, var(--ink) 7%, transparent);
   }
-  .list-num {
-    width: 28px;
+  /* The number in a khatam star (the 8-point zellige star), in the section tint. */
+  .list-num,
+  .star-num {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
-    font-size: 14px;
-    color: var(--muted);
+    align-self: center;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--on-tint);
+    background: var(--accent-tint);
+    clip-path: polygon(50% 0%, 65.8% 11.8%, 85.4% 14.6%, 88.2% 34.2%, 100% 50%, 88.2% 65.8%, 85.4% 85.4%, 65.8% 88.2%, 50% 100%, 34.2% 88.2%, 14.6% 85.4%, 11.8% 65.8%, 0% 50%, 11.8% 34.2%, 14.6% 14.6%, 34.2% 11.8%);
     font-variant-numeric: tabular-nums;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .list-row-link:hover .list-num {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  /*
+   * Tile lists (surahs, juz, adhkar chapters, hadith chapters, saved…): every row is its own card in
+   * a responsive grid. Rows elsewhere keep the hairline.
+   */
+  .tile-list {
+    gap: 12px;
+  }
+  .tile-list > li > .list-row,
+  .tile-list > .list-row {
+    height: 100%;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+  .tile-list .list-row-link:hover {
+    background: var(--surface);
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--rule));
+    box-shadow: 0 8px 24px -14px color-mix(in oklab, var(--accent) 60%, transparent);
+    transform: translateY(-1px);
+  }
+  .tile-list .list-row-link:active {
+    transform: none;
+    background: var(--surface-2);
   }
   .list-title {
     font-family: var(--font-display);
@@ -718,6 +802,19 @@
 /* Hadith translations: the UI font lacks ﷺ (U+FDFA); fall back to the Arabic text fonts for it. */
 .hadith-tr {
   font-family: var(--font-ui), "Noto Naskh Arabic", "Amiri", serif;
+}
+
+/* ---------- Desktop shell: the side rail (components/layout/Header.tsx) ---------- */
+html:not(.is-mobile) {
+  --rail-w: 88px;
+}
+@media (min-width: 1280px) {
+  html:not(.is-mobile) {
+    --rail-w: 256px;
+  }
+}
+.is-mobile {
+  --rail-w: 0px;
 }
 
 /* ---------- Phone app shell (html.is-mobile) ---------- */

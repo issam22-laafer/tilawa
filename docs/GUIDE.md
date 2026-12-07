@@ -26,7 +26,14 @@ its tile (`PageHeader`), Home is a wall of tiles (next prayer, continue reading,
 title is a tile frame, and section headings carry a small zellige diamond. Shapes are soft: 20px
 cards, 24px tiles and sheets, pill buttons, pill segmented controls (a raised white thumb on a sand
 track) and a floating capsule tab bar with a pill behind the active tab. The Quran text itself stays
-calm: paper, ink and the gold ornaments.
+calm: paper, ink and the gold ornaments.
+**Layout.** Desktop and tablets navigate with a fixed side rail on the start edge
+(`components/layout/Header.tsx`; 88px icon rail, 256px with labels from 1280px, width in `--rail-w`);
+phones keep the floating tab bar. Home is a bento grid: greeting + search, a 2×2 prayer tile with the
+five times, continue / adhkar / khatma tiles, tint tiles for quick access, the ayah of the day under a
+gold zellige band, then hadith and surahs side by side. Index lists (surahs, juz, chapters, saved…) are
+card grids (`.tile-list`) with the number in a khatam star (`.list-num`); destination cards use
+`.tint-tile` (section tint, white icon wells).
 **Paper and ink stay dominant; each section owns one hue, used only for accents** (active tab, page
 icon, chips, badges, progress, links in that section). Full palette and contrast pairs:
 [`docs/UI-REFACTOR.md`](UI-REFACTOR.md#3-tokens).
@@ -120,7 +127,7 @@ buttons, chips, segmented controls, search and the tab bar. Every overlay uses t
 
 Every route except Home is lazy-loaded. The shared layout in `app/Layout.tsx` provides:
 
-- the header
+- the side rail (desktop) or app bar and tab bar (phones)
 - the footer
 - the offline line
 - the player bar

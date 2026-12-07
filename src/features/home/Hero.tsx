@@ -53,12 +53,16 @@ export function Hero() {
   }
 
   return (
-    <section className="card mt-10 rounded-[28px] px-5 py-8 text-center sm:mt-12 sm:px-10 sm:py-12" aria-labelledby="hero-label">
-      <p id="hero-label" className="inline-flex rounded-full bg-accent-tint px-3 py-1 text-[13px] font-semibold text-on-tint">
-        {t("hero.label")}
-      </p>
+    <section className="card mt-12 overflow-hidden rounded-[28px] pb-8 text-center" aria-labelledby="hero-label">
+      {/* A gold zellige band (the mushaf ornament colour) carrying the label. */}
+      <div className="ornament-band flex items-center justify-center py-4">
+        <p id="hero-label" className="rounded-full bg-surface px-4 py-1.5 text-[13px] font-semibold text-ink shadow-[0_2px_8px_-4px_rgb(0_0_0/0.3)]">
+          {t("hero.label")}
+        </p>
+      </div>
+      <div className="px-5 sm:px-10">
 
-      <div className="mx-auto mt-6 max-w-[780px]" lang="ar" dir="rtl">
+      <div className="mx-auto mt-8 max-w-[780px]" lang="ar" dir="rtl">
         {verse.isPending && (
           <div className="flex flex-col items-center gap-5 py-3" aria-hidden="true">
             <div className="skeleton h-8 w-[90%] sm:h-10" />
@@ -92,6 +96,7 @@ export function Hero() {
           <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
           {copied ? t("hero.copied") : t("hero.share")}
         </button>
+      </div>
       </div>
 
     </section>

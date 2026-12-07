@@ -124,6 +124,13 @@ diamond, pill buttons / segmented controls / search, 20px cards, 24px sheets, a 
 bar and floating mini-player on phones, pill active states in the desktop header, and large titles
 on phones (the bar title fades in once the page tile scrolls away).
 
+### Layout redesign (after Zellige)
+
+The structure changed, not only the colours: a side rail replaces the desktop top header; Home is a
+bento grid of tiles; surah / juz / chapter / saved lists are card grids with khatam-star numbers;
+Adhkar categories, hadith books, Home quick access and the phone More page are tint tiles; icon
+badges are squircles; the ayah of the day sits under a gold zellige band.
+
 ### Before / after
 
 Reader highlight (old: solid green, inverted text) and hadith card (old: green isnad, plain grades) were
