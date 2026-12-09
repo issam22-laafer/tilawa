@@ -13,6 +13,7 @@ import { useTodayCounts } from "@/features/adhkar/store";
 import { useChapters } from "@/lib/api/quran";
 import { toMinutes } from "@/lib/api/prayer";
 import { useNumber } from "@/lib/format";
+import { ProgressBar } from "@/components/ui/Display";
 
 const FIVE = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
 
@@ -96,15 +97,15 @@ export function PrayerSection() {
 
       {/* Phones: one line that scrolls sideways instead of wrapping onto two. */}
       <div className="tab-scroller mt-5 flex gap-2 max-md:-mx-[var(--page-pad)] max-md:overflow-x-auto max-md:px-[var(--page-pad)] md:flex-wrap [&>*]:shrink-0">
-        <Link to="/prayer-times/calendar" className={buttonClass("secondary", "md")}>
+        <Link to="/prayer-times/calendar" className={buttonClass("tonal", "md")}>
           <CalendarDays />
           {t("prayer.monthly")}
         </Link>
-        <Link to="/prayer-times/qibla" className={buttonClass("secondary", "md")}>
+        <Link to="/prayer-times/qibla" className={buttonClass("tonal", "md")}>
           <Compass />
           {t("prayer.qibla")}
         </Link>
-        <Link to="/prayer-times#adhan" className={buttonClass("secondary", "md")}>
+        <Link to="/prayer-times#adhan" className={buttonClass("tonal", "md")}>
           <Bell />
           {t("prayer.adhan")}
         </Link>
@@ -114,8 +115,9 @@ export function PrayerSection() {
 }
 
 /**
- * Continue reading | Adhkar: the preview's two-column split (rules above and below, a vertical rule between).
- * Each side: a muted label, an Amiri 30px title, a muted detail line, and one action (primary / secondary).
+ * Continue reading | Adhkar: two soft panels side by side, each on its section's tint (green for reading,
+ * plum for adhkar), so the two daily tasks are told apart by colour. Each: a label, an Amiri title, a detail
+ * line and one action.
  */
 export function ContinueAdhkarSplit() {
   const { t } = useTranslation();
@@ -133,11 +135,11 @@ export function ContinueAdhkarSplit() {
   const reached = lastRead ? (progress[lastRead.surah] ?? lastRead.ayah) : 0;
 
   // Side by side on phones too (smaller type and buttons), so both fit in one glance.
-  const side = "flex min-w-0 flex-col items-start px-4 py-5 first:ps-0 last:pe-0 md:px-8 md:py-7";
+  const side = "flex min-w-0 flex-col items-start rounded-[var(--r-lg)] bg-accent-tint p-4 md:p-7";
   const title = "mt-1 w-full truncate font-display text-[22px] font-bold leading-snug text-text md:text-[30px]";
   const btn = "mt-4 max-md:h-9 max-md:px-4 max-md:text-[14px] md:mt-5";
   return (
-    <div className="grid grid-cols-2 divide-x divide-border border-y border-border">
+    <div className="grid grid-cols-2 gap-3 md:gap-4">
       <section className={side} data-section="quran" aria-labelledby="home-continue-h">
         <p className="text-[14px] text-text-2">{lastRead ? t("home.continue") : t("home.beginTitle")}</p>
         <h2 id="home-continue-h" className={title}>
@@ -152,6 +154,8 @@ export function ContinueAdhkarSplit() {
             t("home.startHint")
           )}
         </p>
+        {/* How far into the surah: the one number that matters here, as a bar. */}
+        {lastRead && ch && <ProgressBar className="mt-3 w-full max-w-[220px]" value={(reached / ch.verses_count) * 100} label={of(reached, ch.verses_count)} />}
         <Link to={lastRead ? "/continue" : "/surah/1"} className={buttonClass("primary", "md", btn)}>
           {lastRead ? t("home.continue") : t("home.beginFatiha")}
         </Link>
@@ -162,6 +166,7 @@ export function ContinueAdhkarSplit() {
           {t(`adhkar.${slug}`)}
         </h2>
         <p className="mt-1 text-[14px] text-text-2 md:text-[15px]">{items ? <bdi>{of(done, items.length)}</bdi> : t("adhkar.hisn")}</p>
+        {items && <ProgressBar className="mt-3 w-full max-w-[220px]" value={(done / Math.max(1, items.length)) * 100} label={of(done, items.length)} />}
         <Link to={`/adhkar/${slug}`} className={buttonClass("secondary", "md", btn)}>
           {items && done >= items.length ? t("adhkar.doneToday") : t("home.startAdhkar")}
         </Link>

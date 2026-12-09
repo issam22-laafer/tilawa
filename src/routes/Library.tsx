@@ -2,19 +2,18 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Headphones, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Trash2 } from "lucide-react";
+import { Bookmark, Headphones, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Target, Trash2, type LucideIcon } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/Controls";
-import * as Tabs from "@radix-ui/react-tabs";
-import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
 import { Badge } from "@/components/ui/Display";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { ChipAction, FilterBar, SortMenu } from "@/components/ui/Filters";
-import { StatCard } from "@/components/ui/Card";
-import { EmptyState, GroupCaption, PageHeader } from "@/components/ui/Page";
+import { StatCard, TileCard } from "@/components/ui/Card";
+import { EmptyState, GroupCaption, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useLibrary, type ReviewEntry } from "@/features/library/store";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
+import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { SavedEmpty, SavedList, collectionLabel, keyOrder, sortSaved, type SavedSort } from "@/features/quran/SavedRows";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
@@ -26,11 +25,12 @@ import { useMp3Reciters } from "@/lib/api/mp3quran";
 import { useChapters } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
+import { Note } from "@/components/ui/Display";
 
 /*
- * The Library uses exactly the parts of every other list page: PageHeader, the view switch
- * (SegmentedControl), FilterBar (search · chips · sort · summary), row cards in ROWS_GRID, tile cards in
- * TILE_GRID, GroupCaption for groups, and EmptyState.
+ * The Library uses the parts of every other page: PageHeader, an overview of tile cards (as on Adhkar) that
+ * switches the part shown, a SectionHeader, FilterBar (search · chips · sort · summary), rows in ROWS_GRID,
+ * GroupCaption for groups, and EmptyState. Each part keeps one colour, on its tile and through its content.
  */
 
 function useSurahName() {
@@ -410,18 +410,36 @@ function Reciters() {
   );
 }
 
-const TAB_KEYS = ["saved", "notes", "history", "reciters", "review", "khatma"] as const;
+const TAB_KEYS = ["saved", "notes", "history", "review", "khatma", "reciters"] as const;
+type TabKey = (typeof TAB_KEYS)[number];
+/** Each part's icon and colour: on its tile, its heading bar, its number circles and buttons. */
+const PART: Record<TabKey, { icon: LucideIcon; hue: string }> = {
+  saved: { icon: Bookmark, hue: "terra" },
+  notes: { icon: NotebookPen, hue: "lapis" },
+  history: { icon: HistoryIcon, hue: "teal" },
+  review: { icon: RotateCcw, hue: "plum" },
+  khatma: { icon: Target, hue: "green" },
+  reciters: { icon: Headphones, hue: "honey" },
+};
 
 export default function Library() {
   const { t } = useTranslation();
   const { n } = useNumber();
   const [params, setParams] = useSearchParams();
-  const tab = (TAB_KEYS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as (typeof TAB_KEYS)[number]) : "saved";
+  const tab = (TAB_KEYS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as TabKey) : "saved";
   const lib = useLibrary();
-  const counts: Partial<Record<(typeof TAB_KEYS)[number], number>> = {
-    saved: lib.bookmarks.length,
-    notes: Object.values(lib.notes).filter((x) => x.text.trim()).length,
-    review: Object.values(lib.review).filter((v) => reviewState(v) === "due").length,
+  const plan = useKhatma((s) => s.plan);
+  const items = (count: number) => t("library.itemCount", { count, n: n(count) });
+  const due = Object.values(lib.review).filter((v) => reviewState(v) === "due").length;
+  const notes = Object.values(lib.notes).filter((x) => x.text.trim()).length;
+  // What each tile says under its name: how much is in it, or what to do next.
+  const meta: Record<TabKey, string> = {
+    saved: items(lib.bookmarks.length),
+    notes: items(notes),
+    history: t("library.historyCount", { count: lib.history.length, n: n(lib.history.length) }),
+    review: due ? `${n(due)} · ${t("memo.state_due")}` : items(Object.keys(lib.review).length),
+    khatma: plan ? t("home.khatma", { p: n(khatmaPercent(plan)) }) : t("khatma.start"),
+    reciters: items(lib.favoriteReciters.length),
   };
 
   return (
@@ -429,23 +447,29 @@ export default function Library() {
       <title>{`${t("nav.library")} · ${t("site.name")}`}</title>
       <PageHeader title={t("nav.library")} subtitle={t("library.subtitle")} />
 
-      {/* The same view switch as the Quran index; it scrolls sideways on narrow screens. */}
-      <div className="mt-6">
-        {/* Section tabs, as on the Quran index (Amiri 24, accent underline, ?tab= in the URL). */}
-        <Tabs.Root value={tab} onValueChange={(v) => setParams(v === "saved" ? {} : { tab: v }, { replace: true })}>
-          <Tabs.List className={TAB_LIST} aria-label={t("nav.library")}>
-            {TAB_KEYS.map((v) => (
-              <Tabs.Trigger key={v} value={v} className={TAB}>
-                {t(`library.${v}`)}
-                {!!counts[v] && <span className="font-ui text-[14px] font-normal text-text-2">{n(counts[v]!)}</span>}
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-        </Tabs.Root>
-      </div>
+      {/* The overview: one tile per part, in its colour, with what is in it. Picks the part shown below
+          (?tab= in the URL). All six fit on a phone (3 × 2), so nothing hides off-screen. */}
+      <nav aria-label={t("nav.library")} className="mt-6">
+        <ul className="ledger grid-cols-3 lg:grid-cols-6">
+          {TAB_KEYS.map((k) => (
+            <TileCard
+              key={k}
+              compact
+              icon={PART[k].icon}
+              section={PART[k].hue}
+              title={t(`library.${k}`)}
+              meta={meta[k]}
+              now={k === "review" && due > 0 && tab !== k}
+              current={tab === k}
+              onClick={() => setParams(k === "saved" ? {} : { tab: k }, { replace: true })}
+            />
+          ))}
+        </ul>
+      </nav>
 
-      {/* Each section starts right under the view switch, as on the Quran index. */}
-      <div role="region" aria-label={t(`library.${tab}`)} className="[&>*:first-child]:!mt-4">
+      <div data-section={PART[tab].hue} className="mt-12">
+        <SectionHeader title={t(`library.${tab}`)} />
+        <div role="region" aria-label={t(`library.${tab}`)} className="[&>*:first-child]:!mt-4">
         {tab === "saved" && <Saved />}
         {tab === "notes" && <Notes />}
         {tab === "history" && <History />}
@@ -456,14 +480,16 @@ export default function Library() {
             <KhatmaPlanner />
           </div>
         )}
+        </div>
       </div>
 
-      <p className="mt-12 text-[13px] text-text-3">
+      {/* Privacy and the one way not to lose it all: worth a note, not fine print. */}
+      <Note className="mt-12">
         {t("library.footnote")}{" "}
         <Link to="/settings#data" className="link">
           {t("library.backupLink")}
         </Link>
-      </p>
+      </Note>
     </section>
   );
 }

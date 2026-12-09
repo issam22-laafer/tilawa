@@ -140,11 +140,11 @@
   --teal: #25697a;
   --teal-tint: #dcebee;
   --plum: #774a78;
-  --plum-tint: #eee2ee;
+  --plum-tint: #f2e8f2;
   --lapis: #3b5b92;
-  --lapis-tint: #e0e6f2;
+  --lapis-tint: #e6ebf5;
   --terra: #9c4a36;
-  --terra-tint: #f5e2db;
+  --terra-tint: #f7e8e2;
 }
 .dark {
   --teal: #7cc4d2;
@@ -234,9 +234,12 @@
   --z-toast: 60;
   --z-palette: 70;
 
-  --w-reading: 760px;
-  --w-list: 960px;
-  --w-grid: 1200px;
+  /* One page width for the whole site: navbar, footer and every page share the same edges. The old
+     per-page widths now all mean "the page"; long running text caps its own line length (.measure). */
+  --w-page: 1200px;
+  --w-reading: 100%;
+  --w-list: 100%;
+  --w-grid: 100%;
 }
 :root:lang(ar) {
   --fs-mult: 1.06;
@@ -291,6 +294,31 @@
   --accent-tint: var(--plum-tint);
 }
 [data-section="library"] {
+  --accent: var(--terra);
+  --accent-tint: var(--terra-tint);
+}
+/* Colour-coding inside a section (adhkar categories, library tabs, Meccan / Medinan): the same hues by name. */
+[data-section="green"] {
+  --accent: var(--green);
+  --accent-tint: var(--green-tint);
+}
+[data-section="honey"] {
+  --accent: var(--honey);
+  --accent-tint: var(--honey-tint);
+}
+[data-section="teal"] {
+  --accent: var(--teal);
+  --accent-tint: var(--teal-tint);
+}
+[data-section="plum"] {
+  --accent: var(--plum);
+  --accent-tint: var(--plum-tint);
+}
+[data-section="lapis"] {
+  --accent: var(--lapis);
+  --accent-tint: var(--lapis-tint);
+}
+[data-section="terra"] {
   --accent: var(--terra);
   --accent-tint: var(--terra-tint);
 }
@@ -554,7 +582,7 @@
 @layer components {
   .container-page {
     --page-pad: 20px;
-    max-width: 1080px;
+    max-width: var(--w-page);
     margin-inline: auto;
     padding-inline: var(--page-pad);
   }
@@ -565,12 +593,19 @@
   }
 
   /* Links go somewhere: ink with a --line underline; hover turns both accent. Actions are buttons, never this. */
+  /* Links: the section colour with a soft underline in the same hue, so a link always reads as a link. */
+  /* Running text (about, hadith, dhikr): a comfortable line length inside the wide page. */
+  .measure {
+    max-width: 72ch;
+  }
   .link {
-    color: var(--text);
+    color: var(--accent);
+    font-weight: 500;
     text-decoration-line: underline;
-    text-decoration-color: var(--line);
+    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
     text-decoration-thickness: 1px;
     text-underline-offset: 6px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out);
   }
   /* Text buttons styled as links still get a comfortable tap height. */
   button.link {
@@ -579,6 +614,42 @@
   .link:hover {
     color: var(--accent);
     text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+  /* Quiet links (footer, legal): secondary text until hovered. */
+  .link-quiet {
+    color: var(--text-2);
+    text-decoration-line: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 6px;
+  }
+  .link-quiet:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+  /* Notes the user must not miss (limits, privacy, tips): a soft honey box, the kit's colour for highlights
+     that are not actions. Warning tone for problems the user can fix. */
+  .note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: var(--honey-tint);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .note > svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--honey);
+  }
+  .note[data-tone="warning"] {
+    background: var(--warning-tint);
+  }
+  .note[data-tone="warning"] > svg {
+    color: var(--warning);
   }
   /* Links inside running text (tafsir, about): accent, so they read as links within prose. */
   .prose-link {
@@ -928,17 +999,21 @@
     }
   }
   /* The row number: a plain tabular numeral in its own column, like a printed table of contents. */
+  /* The row number (kit: SurahRow): a 34px circle in the section tint, so lists scan by colour and number. */
   .list-num,
   .star-num {
-    display: inline-block;
-    width: 2.25rem;
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
     flex-shrink: 0;
     align-self: center;
-    font-size: 15px;
-    font-weight: 500;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--on-tint);
+    font-size: 13px;
+    font-weight: 600;
     line-height: 1;
-    color: var(--text-3);
-    text-align: start;
     font-variant-numeric: tabular-nums;
   }
 
@@ -998,7 +1073,7 @@
    header — the header itself stays exactly as on every other page. */
 @media (min-width: 1280px) {
   html.tafsir-split .split-shift {
-    margin-inline-end: max(0px, calc(440px - (100vw - 1080px) / 2 + 16px));
+    margin-inline-end: max(0px, calc(440px - (100vw - var(--w-page)) / 2 + 16px));
   }
 }
 
@@ -1230,6 +1305,11 @@ html:not(.is-mobile) {
 }
 .ledger-cell:active {
   background: var(--surface-2);
+}
+/* The selected cell of a tile switcher (Library): the section tint behind it. */
+.ledger-cell[aria-current="true"],
+.ledger-cell[aria-current="true"]:hover {
+  background: var(--accent-tint);
 }
 .ledger-cell[data-now="true"]::before {
   content: "";

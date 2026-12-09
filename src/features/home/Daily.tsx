@@ -74,12 +74,12 @@ export function HeroAyah() {
           </p>
         )}
       </div>
-      <Link to={`/surah/${s}/${a}`} className="link mt-3 inline-block text-[15px] text-text-2 md:hidden">
+      <Link to={`/surah/${s}/${a}`} className="link mt-3 inline-block text-[15px] md:hidden">
         {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
       </Link>
       {/* Phones: the surah link sits above, and the four actions fit on one line. */}
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 md:mt-4">
-        <Link to={`/surah/${s}/${a}`} className="link me-3 text-[15px] text-text-2 max-md:hidden">
+        <Link to={`/surah/${s}/${a}`} className="link me-3 text-[15px] max-md:hidden">
           {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
         </Link>
         <Button variant="ghost" size="sm" icon={playing ? <Pause /> : <Play />} disabled={!verse.data} onClick={() => (loaded ? toggle() : void playSurah(s, a))}>

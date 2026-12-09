@@ -14,6 +14,8 @@ import { BedDouble, HandHeart, Moon, Sun, Sunrise, type LucideIcon } from "lucid
 import { Tasbih } from "@/components/ui/icons";
 
 const ICONS: Record<string, LucideIcon> = { morning: Sun, evening: Moon, "after-prayer": HandHeart, sleep: BedDouble, waking: Sunrise };
+/** Each daily category keeps one colour (dawn honey, night lapis, prayer green, sleep plum, waking teal), so it is found by colour. */
+const HUE: Record<string, string> = { morning: "honey", evening: "lapis", "after-prayer": "green", sleep: "plum", waking: "teal" };
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
 
 export default function Adhkar() {
@@ -55,6 +57,7 @@ export default function Adhkar() {
               key={c.slug}
               to={`/adhkar/${c.slug}`}
               icon={ICONS[c.slug] ?? HandHeart}
+              section={HUE[c.slug]}
               now={c.slug === nowSlug && !finished}
               badge={c.slug === nowSlug && !finished ? t("prayer.now") : finished ? t("adhkar.doneToday") : null}
               title={t(c.key)}
@@ -63,7 +66,7 @@ export default function Adhkar() {
             />
           );
         })}
-        <TileCard to="/tasbih" icon={Tasbih} title={t("tasbih.title")} meta={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
+        <TileCard to="/tasbih" icon={Tasbih} section="terra" title={t("tasbih.title")} meta={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
       </ul>
 
       <SectionHeader className="mt-14 md:mt-20" title={t("adhkar.hisn")} />

@@ -65,6 +65,9 @@ const PAIRS: Pair[] = [
   ["text", "honey-tint", TEXT, "deep-linked ayah (honey highlight)"],
   ["honey", "bg", TEXT, "ayah-of-the-day label, hasan grade"],
   ["honey", "surface", TEXT, "hasan grade on cards"],
+  ["text", "warning-tint", TEXT, "warning note text"],
+  ["honey", "honey-tint", UI, "note icon"],
+  ["warning", "warning-tint", UI, "warning note icon"],
   ["musk", "musk-tint", TEXT, "hadith of the day label, isnad and source"],
   ["text", "musk-tint", TEXT, "hadith of the day text"],
   ["green", "musk-tint", TEXT, "links and badges inside the hadith of the day"],
@@ -81,6 +84,7 @@ const PAIRS: Pair[] = [
     ...SURFACES.map((s): Pair => [h, s, TEXT, `${h}: text, links, active labels on ${s}`]),
     [h, `${h}-tint`, TEXT, `${h}: selected chip, tonal button, badge`],
     ["text", `${h}-tint`, TEXT, `${h}: body text on the tint`],
+    ["text-2", `${h}-tint`, TEXT, `${h}: secondary text on a tinted panel`],
     ["on-accent", h, TEXT, `${h}: filled button label`],
   ]),
 ];

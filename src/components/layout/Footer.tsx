@@ -31,7 +31,7 @@ export function Footer() {
               ["/about#sources", t("footer.sources")],
               ["/settings", t("nav.settings")],
             ].map(([to, label]) => (
-              <Link key={to} to={to} className="link inline-flex min-h-11 items-center">
+              <Link key={to} to={to} className="link-quiet inline-flex min-h-11 items-center">
                 {label}
               </Link>
             ))}

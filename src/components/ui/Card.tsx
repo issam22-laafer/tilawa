@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
+import { IconBadge } from "./IconBadge";
 
 /**
  * The card system, in the manner of a well-printed book:
@@ -37,6 +38,7 @@ export function TileCard({
   footer,
   section,
   compact = false,
+  current = false,
   action,
 }: {
   to?: string;
@@ -58,12 +60,14 @@ export function TileCard({
   progress?: number | null;
   footer?: ReactNode;
   section?: string;
-  /** Quick access: icon beside a short label. */
+  /** Quick access: icon beside a short label (and the meta line under it, if given). */
   compact?: boolean;
+  /** The selected cell when tiles switch a view (Library): its tint, the accent rule, aria-current. */
+  current?: boolean;
   /** A control on the top end (e.g. a heart); outside the link, with its own focus. */
   action?: ReactNode;
 }) {
-  const lead = visual ?? (Icon ? <Icon size={22} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" /> : index != null ? <span className="text-[13px] font-medium tabular-nums text-text-3">{index}</span> : null);
+  const lead = visual ?? (Icon ? <IconBadge icon={Icon} /> : index != null ? <span className="text-[13px] font-medium tabular-nums text-text-3">{index}</span> : null);
   const head = (lead || badge) && (
     <span className={`flex items-start justify-between gap-2 ${action ? "pe-9" : ""}`}>
       {lead ?? <span />}
@@ -72,8 +76,11 @@ export function TileCard({
   );
   const body = compact ? (
     <>
-      {Icon && <Icon size={22} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />}
-      <span className="line-clamp-2 min-w-0 text-[14px] font-medium leading-snug text-text [overflow-wrap:anywhere]">{title}</span>
+      {Icon && <IconBadge icon={Icon} size="sm" />}
+      <span className="min-w-0">
+        <span className="line-clamp-2 block text-[14px] font-medium leading-snug text-text [overflow-wrap:anywhere]">{title}</span>
+        {meta && <span className="mt-0.5 block truncate text-[13px] tabular-nums text-text-2">{meta}</span>}
+      </span>
     </>
   ) : (
     <>
@@ -105,11 +112,11 @@ export function TileCard({
   return (
     <li data-section={section} className="relative">
       {to ? (
-        <Link to={to} className={cls} data-now={now || undefined}>
+        <Link to={to} className={cls} data-now={now || current || undefined} aria-current={current ? "page" : undefined}>
           {body}
         </Link>
       ) : (
-        <button type="button" onClick={onClick} className={`${cls} w-full`} data-now={now || undefined}>
+        <button type="button" onClick={onClick} className={`${cls} w-full`} data-now={now || current || undefined} aria-current={current ? "true" : undefined}>
           {body}
         </button>
       )}

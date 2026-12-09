@@ -12,11 +12,11 @@ const SIZE: Record<ButtonSize, string> = {
   md: "h-10 px-4 text-[15px]",
   lg: "h-12 px-6 text-[16px]",
 };
-/** The five variants (tonal and danger-fill are kept as names and drawn as secondary / a filled danger confirm). */
+/** Variants. Tonal: the section tint with its hue (soft, for "on" states and second actions inside a section). */
 const VARIANT: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent-hover",
   secondary: "border border-border-input text-text hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)]",
-  tonal: "border border-border-input text-text hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)]",
+  tonal: "border border-transparent bg-accent-tint text-on-tint hover:bg-[color-mix(in_oklab,var(--accent)_10%,var(--accent-tint))]",
   ghost: "text-text-2 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] hover:text-text",
   danger: "border border-danger text-danger hover:bg-[color-mix(in_oklab,var(--danger)_8%,transparent)]",
   "danger-fill": "bg-danger text-on-accent hover:bg-[color-mix(in_oklab,var(--danger)_88%,var(--text))]",

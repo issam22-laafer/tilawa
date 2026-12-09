@@ -217,7 +217,7 @@ export const HadithCard = memo(function HadithCard({
               </button>
             </div>
           )}
-          <p className={`mt-2 font-naskh leading-[1.95] text-text ${hero ? "mx-auto max-w-[820px]" : ""}`} style={{ fontSize: hero ? 24 : size }} lang="ar" dir="rtl">
+          <p className={`mt-2 font-naskh leading-[1.95] text-text ${hero ? "mx-auto max-w-[820px]" : "measure"}`} style={{ fontSize: hero ? 24 : size }} lang="ar" dir="rtl">
             {parts.map((p, i) =>
               !p.quote ? (
                 <Fragment key={i}>{p.text}</Fragment>

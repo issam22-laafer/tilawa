@@ -122,7 +122,7 @@ function DhikrCard({ d, slug, count, onDone }: { d: Dhikr; slug: string; count: 
 
   return (
     <article id={`dhikr-${d.id}`} className="scroll-mt-[calc(var(--header-h,0px)+64px)] p-4 md:p-5">
-      <p className="font-naskh leading-[2] text-text" style={{ fontSize: display.size }} lang="ar" dir="rtl">
+      <p className="measure font-naskh leading-[2] text-text" style={{ fontSize: display.size }} lang="ar" dir="rtl">
         {d.text}
       </p>
       {showTr && d.translation && (

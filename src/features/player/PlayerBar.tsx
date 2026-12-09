@@ -67,7 +67,7 @@ export function PlayerBar() {
       <div className="absolute inset-x-0 top-0 h-0.5 bg-surface-3" aria-hidden="true">
         <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
       </div>
-      <div className="flex h-16 items-center gap-2 px-2 md:mx-auto md:h-[72px] md:max-w-[var(--w-grid)] md:px-6">
+      <div className="flex h-16 items-center gap-2 px-2 md:mx-auto md:h-[72px] md:max-w-[var(--w-page)] md:px-6">
         <button
           type="button"
           aria-label={playing ? t("player.pause") : t("player.play")}

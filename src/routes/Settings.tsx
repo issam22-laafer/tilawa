@@ -150,7 +150,7 @@ export default function Settings() {
             </div>
           )}
 
-          <Group id="appearance" title={groupTitle.appearance}>
+          <Group id="appearance" title={groupTitle.appearance} section="plum">
             <ControlRow icon={SunMoon} title={t("settings.theme")}>
               <TextToggle<Theme> stretch label={t("settings.theme")} value={s.theme} onChange={s.setTheme} options={themes} />
             </ControlRow>
@@ -294,7 +294,7 @@ export default function Settings() {
             }}
           />
 
-          <Group id="app" title={groupTitle.app}>
+          <Group id="app" title={groupTitle.app} section="lapis">
             <ControlRow icon={Globe} title={t("footer.language")}>
               <TextToggle<Lang> stretch label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: <span lang={l.code}>{l.label}</span> }))} />
             </ControlRow>

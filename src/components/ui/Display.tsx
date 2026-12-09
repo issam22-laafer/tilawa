@@ -1,4 +1,16 @@
 import type { ReactNode } from "react";
+import { Info, TriangleAlert } from "lucide-react";
+
+/** A note the user must not miss (a limit, privacy, a tip): soft honey box with an icon; warning tone for fixable problems. */
+export function Note({ children, tone = "info", className = "" }: { children: ReactNode; tone?: "info" | "warning"; className?: string }) {
+  const Icon = tone === "warning" ? TriangleAlert : Info;
+  return (
+    <div role="note" data-tone={tone} className={`note ${className}`}>
+      <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
 
 /**
  * Badge: 22px, a word on the section tint ("Meccan", "Now", "Sahih", "Offline"). Never colour alone.

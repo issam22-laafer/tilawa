@@ -18,6 +18,7 @@ import { isRamadan } from "@/features/home/Today";
 import { dateInZone, hijriDate, toMinutes, useCalcParams, useTimings } from "@/lib/api/prayer";
 import { methodName } from "@/lib/prayer/methods";
 import { formatClock, useNumber } from "@/lib/format";
+import { Note } from "@/components/ui/Display";
 
 
 /** No saved place: the only thing to do is set one. */
@@ -113,7 +114,7 @@ export default function PrayerTimes() {
                 {t("prayer.useMyLocation")}
               </Button>
             </div>
-            <a href="#calc" onClick={() => setCalcOpen(true)} className="link w-full text-[14px] text-text-2">
+            <a href="#calc" onClick={() => setCalcOpen(true)} className="link w-full text-[14px]">
               {methodName(calc.method, lang)}
             </a>
           </div>
@@ -185,16 +186,16 @@ export default function PrayerTimes() {
 
           {/* Tools: secondary buttons. */}
           <div className="mt-8 flex flex-wrap gap-2">
-            <Link to="/prayer-times/calendar" className={buttonClass("secondary", "md")}>
+            <Link to="/prayer-times/calendar" className={buttonClass("tonal", "md")}>
               <CalendarDays />
               {ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")}
             </Link>
-            <Link to="/prayer-times/qibla" className={buttonClass("secondary", "md")}>
+            <Link to="/prayer-times/qibla" className={buttonClass("tonal", "md")}>
               <Compass />
               {t("prayer.qibla")}
             </Link>
             {exportIcs && (
-              <Button variant="secondary" icon={<Download />} onClick={() => exportIcs(0)}>
+              <Button variant="tonal" icon={<Download />} onClick={() => exportIcs(0)}>
                 {t("prayer.exportIcsShort")}
               </Button>
             )}
@@ -214,7 +215,7 @@ export default function PrayerTimes() {
                 )}
               </div>
             )}
-            <p className="mt-3 text-[14px] text-text-3">{t("adhan.honestNote")}</p>
+            <Note className="mt-3">{t("adhan.honestNote")}</Note>
             <div className="card mt-3 px-4 md:px-5 [&>div>*:last-child]:border-b-0">
               <AdhanSettings perPrayer={false} />
             </div>

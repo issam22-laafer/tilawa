@@ -13,6 +13,7 @@ import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
 import { PageHeader, PrevNext } from "@/components/ui/Page";
+import { Note } from "@/components/ui/Display";
 
 type Item = { kind: "h"; h: Hadith } | { kind: "divider" };
 const VIRTUAL_FROM = 100;
@@ -28,7 +29,7 @@ function toItems(list: Hadith[], sec: Section): Item[] {
 
 function Strays() {
   const { t } = useTranslation();
-  return <p className="mt-10 border-b border-rule pb-3 text-[14px] text-muted">{t("hadith.straysNote")}</p>;
+  return <Note className="mt-10">{t("hadith.straysNote")}</Note>;
 }
 
 function Rows({ items, book, target }: { items: Item[]; book: HadithBook; target: number | null }) {

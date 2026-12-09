@@ -27,6 +27,7 @@ import { Switch } from "@/components/ui/Controls";
 import { Button } from "@/components/ui/Button";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { AUDIO_NOTE } from "@/lib/storage";
+import { Note } from "@/components/ui/Display";
 
 /** After the move from the old site: audio files stay behind (per-origin caches), so say once to download again. */
 function AudioMovedNote() {
@@ -231,7 +232,7 @@ export default function OfflineDownloads() {
           ))}
       </ul>
       <MoreTranslations />
-      <p className="mt-2 text-[13px] text-text-3">{t("offline.textsHint")}</p>
+      <Note className="mt-3">{t("offline.textsHint")}</Note>
 
       <SectionHeader className="mt-14 md:mt-20" title={t("offline.audio")} />
       <div className="card p-4 md:p-5 text-[15px]">
@@ -248,7 +249,7 @@ export default function OfflineDownloads() {
         ) : (
           <p className="mt-2 text-[14px] text-text-2">{t("offline.notDownloadable")}</p>
         )}
-        <p className="mt-2 text-[13px] text-text-3">{t("offline.perSurahHint")}</p>
+        <Note className="mt-3">{t("offline.perSurahHint")}</Note>
       </div>
       <ul className="mt-3 border-y border-border empty:hidden">
         {Object.entries(active)

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { playAdhan, stopAdhan } from "./AdhanScheduler";
 import { buttonClass } from "@/components/ui/Button";
 import { Play, Square } from "lucide-react";
+import { Note } from "@/components/ui/Display";
 
 /** Export the next 30 days with alarms: the phone's calendar then reminds even when the app is closed. */
 export function useIcsExport() {
@@ -44,7 +45,7 @@ function CalendarReminders() {
   if (!exportIcs) return null;
   return (
     <Field label={t("adhan.calendarTitle")}>
-      <p className="text-[14px] leading-[1.8] text-muted">{t("adhan.calendarHint")}</p>
+      <Note>{t("adhan.calendarHint")}</Note>
       <TextToggle<number>
         className="mt-3 text-[14px]"
         label={t("adhan.calendarAlarm")}

@@ -64,7 +64,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           <li key={i} className="flex min-w-0 items-center gap-1">
             {i > 0 && <Sep size={14} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />}
             {c.to && i < items.length - 1 ? (
-              <Link to={c.to} className="truncate rounded-[var(--r-sm)] hover:text-accent hover:underline">
+              <Link to={c.to} className="truncate rounded-[var(--r-sm)] font-medium text-accent hover:underline">
                 {c.label}
               </Link>
             ) : (

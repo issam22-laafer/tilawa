@@ -37,11 +37,11 @@ export default function About() {
     <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("footer.about")} · ${t("site.name")}`}</title>
       <PageHeader title={t("site.name")} subtitle={t("site.tagline")} />
-      <p className="mt-4 leading-[1.8] text-text">{t("about.body")}</p>
+      <p className="measure mt-4 leading-[1.8] text-text">{t("about.body")}</p>
 
       <section id="privacy" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="privacy-h">
         <SectionHeader id="privacy-h" title={t("footer.privacy")} />
-        <ul className="mt-2 space-y-2 text-text">
+        <ul className="measure mt-2 space-y-2 text-text">
           {(["privacy1", "privacy2", "privacy3"] as const).map((k) => (
             <li key={k} className="flex gap-3">
               <Check size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />

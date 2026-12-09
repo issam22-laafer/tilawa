@@ -572,7 +572,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         <MemoChip />
       </div>
       {/* The surah header (the preview): a centred Amiri title and a muted meta line. */}
-      <header className="mx-auto max-w-[var(--w-reading)] pt-8 pb-2 text-center sm:pt-12">
+      <header className="pt-8 pb-2 text-center sm:pt-12">
         <h1 className="font-display text-[38px] font-bold leading-tight text-text sm:text-[46px]">
           {chapter ? (lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`) : <span className="skeleton inline-block h-12 w-48 align-middle" />}
         </h1>
@@ -602,7 +602,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {/* Sticky reading toolbar (desktop and tablets; phones use the app bar) */}
       {!slot && (
-      <div ref={toolbarRef} className="sticky-bar z-10 mx-auto mt-6 max-w-[var(--w-reading)]">
+      <div ref={toolbarRef} className="sticky-bar z-10 mt-6">
         <div className="flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <SegmentedControl
@@ -658,7 +658,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {/* Basmala: separate header for every surah except 1 (where it is ayah 1) and 9 (none). */}
       {chapter?.bismillah_pre && (
-        <p className="quran-text mx-auto max-w-[var(--w-reading)] pt-8 text-center text-text" style={{ fontFamily, fontSize: s.quranSize }} lang="ar" dir="rtl">
+        <p className="quran-text pt-8 text-center text-text" style={{ fontFamily, fontSize: s.quranSize }} lang="ar" dir="rtl">
           {basmala.data?.text_uthmani ?? " "}
         </p>
       )}
@@ -675,7 +675,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {/* Text */}
       <div onClick={onTextClick}>
         {verses.isPending && (
-          <div className="mx-auto max-w-[var(--w-reading)]" aria-hidden="true">
+          <div aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => (
               <div key={i} className="min-h-[160px] space-y-4 border-b border-border py-5">
                 <div className="skeleton ms-auto h-8 w-[85%]" />
@@ -685,7 +685,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           </div>
         )}
         {verses.data && chapter && s.readerMode === "ayah" && (
-          <div className="mx-auto max-w-[var(--w-reading)]">
+          <div>
             {shown!.map((v, i) => (
               <AyahBlock
                 key={v.verse_key}
@@ -709,7 +709,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {/* End of surah: a quiet line, the next surah as the primary action, then previous / next. */}
       {verses.data && chapter && (
-        <div className="mx-auto mt-12 max-w-[var(--w-reading)] text-center">
+        <div className="mt-12 text-center">
           <p className="flex items-center gap-4 text-[14px] text-text-3">
             <span className="h-px flex-1 bg-border" />
             {t("reader.endOf", { name })}

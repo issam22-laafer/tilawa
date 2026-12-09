@@ -53,7 +53,12 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
   const partial = !!read && read < c.verses_count;
   const { progress: ofTotal } = useNumber();
   const ar = lang === "ar";
-  const place = t(`index.${c.revelation_place}`);
+  // Meccan in honey, Medinan in teal: the revelation place reads at a glance down the list.
+  const place = (
+    <span data-section={c.revelation_place === "makkah" ? "honey" : "teal"} className="text-accent">
+      {t(`index.${c.revelation_place}`)}
+    </span>
+  );
   const ayahs = t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) });
   return (
     <li className="group/row relative" onContextMenu={(e) => (e.preventDefault(), setMenu(true))}>
@@ -72,9 +77,13 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
                 {ofTotal(read!, c.verses_count)}
               </bdi>
             ) : ar ? (
-              [c.name_simple, place, ayahs].join(" · ")
+              <>
+                {c.name_simple} · {place} · {ayahs}
+              </>
             ) : (
-              [place, ayahs].join(" · ")
+              <>
+                {place} · {ayahs}
+              </>
             )}
           </span>
           {order === "revelation" && <span className="block text-[13px] text-text-3">{t("index.revealedNth", { n: n(c.revelation_order) })}</span>}
