@@ -113,7 +113,7 @@ export function PlayerSheet() {
       {/* Seek */}
       <div className="mt-6">
         <Slider label={t("player.seek")} value={p.position} min={0} max={p.duration || 1} step={1} onChange={seek} dir={rtl ? "rtl" : "ltr"} />
-        <div className="mt-1 flex justify-between text-[12px] tabular-nums text-text-2">
+        <div className="mt-1 flex justify-between text-[13px] tabular-nums text-text-2">
           <span>{clock(p.position)}</span>
           <span dir="ltr">−{clock(Math.max(0, p.duration - p.position))}</span>
         </div>

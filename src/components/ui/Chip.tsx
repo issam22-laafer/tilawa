@@ -32,10 +32,10 @@ export function Chip({
       onClick={onClick}
       className={`press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap relative rounded-full border text-[14px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] ${
         size === "sm" ? "min-w-9 px-3" : "px-3.5"
-      } ${selected ? "border-transparent bg-accent-tint font-medium text-accent" : "border-border bg-surface text-text hover:bg-surface-2"}`}
+      } ${selected ? "border-border-input bg-accent-tint font-semibold text-text" : "border-border-input text-text-2 hover:text-text"}`}
       {...rest}
     >
-      {selected && check && size === "md" && <Check size={16} strokeWidth={2} className="-ms-0.5 shrink-0" aria-hidden="true" />}
+      {selected && check && size === "md" && <Check size={16} strokeWidth={2} className="-ms-0.5 shrink-0 text-accent" aria-hidden="true" />}
       {children}
     </button>
   );

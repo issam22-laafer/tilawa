@@ -12,7 +12,7 @@ export function Badge({ children, tone = "accent", className = "" }: { children:
     warning: "text-warning border-[color-mix(in_oklab,var(--warning)_40%,transparent)]",
     danger: "text-danger border-[color-mix(in_oklab,var(--danger)_40%,transparent)]",
   };
-  return <span className={`inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-[4px] border px-1.5 text-[12px] font-medium leading-none ${TONE[tone]} ${className}`}>{children}</span>;
+  return <span className={`inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[13px] font-medium leading-none ${TONE[tone]} ${className}`}>{children}</span>;
 }
 
 /** Linear progress: 4px, --surface-3 track, accent fill, rounded ends. Fills in the reading direction. */

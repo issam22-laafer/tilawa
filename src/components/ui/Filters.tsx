@@ -7,12 +7,12 @@ import { MENU, MENU_ITEM } from "./menuStyle";
 import { Button } from "./Button";
 
 /**
- * The one filter section for every list page. Always in this order:
- *  1. view switch (SegmentedControl)
- *  2. search field
- *  3. one filter row: a single-choice chip group ("All" first) · dropdown filters (FilterMenu) ·
- *     on/off chips · actions (ChipAction) · the sort menu last (SortMenu)
- *  4. summary line with Reset, only while something is filtered (or a count with a page action)
+ * The one filter section for every list page, in two aligned bands:
+ *  1. with a view switch (section tabs, segmented control, select): the view at the start and the search at
+ *     the end, on one ruled line on desktop (stacked on phones);
+ *  2. the filter row: the search first when there is no view, then single-choice groups, dropdown filters
+ *     (FilterMenu), on/off chips, actions (ChipAction), the sort menu (SortMenu), and the summary at the end
+ *     (count · Reset · a page action).
  * Every control in the row is the same 36px pill, so all pages read the same.
  */
 export function FilterBar({
@@ -22,27 +22,40 @@ export function FilterBar({
   summary,
   className = "",
 }: {
-  search?: { value: string; onChange: (v: string) => void; label: string; placeholder?: string };
+  search?: { value: string; onChange: (v: string) => void; label: string; placeholder?: string; onFocus?: () => void };
   view?: ReactNode;
   children?: ReactNode;
   summary?: { text: ReactNode; onReset?: () => void; action?: ReactNode } | null;
   className?: string;
 }) {
   const { t } = useTranslation();
+  const field = (cls: string) =>
+    search && <SearchField className={cls} value={search.value} onValueChange={search.onChange} label={search.label} placeholder={search.placeholder} onFocus={search.onFocus} />;
+  const rowSearch = !view && search;
   return (
-    <div className={`mt-6 space-y-3 ${className}`}>
-      {view}
-      {search && <SearchField className="max-w-[560px]" value={search.value} onValueChange={search.onChange} label={search.label} placeholder={search.placeholder} />}
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
-      {summary && (
-        <div className="flex min-h-9 flex-wrap items-center gap-x-2 text-[14px] text-text-2" aria-live="polite">
-          <span>{summary.text}</span>
-          {summary.onReset && (
-            <Button variant="ghost" size="sm" onClick={summary.onReset}>
-              {t("quran.reset")}
-            </Button>
+    <div className={`mt-8 ${className}`}>
+      {view && (
+        // Tabs carry their own rule; on desktop it runs under the search too.
+        <div className="mb-4 md:flex md:items-center md:justify-between md:gap-8 md:has-[[role=tablist]]:border-b md:has-[[role=tablist]]:border-border md:[&_[role=tablist]]:border-b-0">
+          <div className="min-w-0 md:flex-1">{view}</div>
+          {field("mt-4 md:mt-0 md:w-[300px] md:shrink-0 lg:w-[340px]")}
+        </div>
+      )}
+      {(rowSearch || children || summary) && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+          {rowSearch && field("w-full sm:me-2 sm:w-[300px] lg:w-[340px]")}
+          {children}
+          {summary && (
+            <div className="ms-auto flex min-h-9 flex-wrap items-center gap-x-1 text-[14px] text-text-2" aria-live="polite">
+              <span>{summary.text}</span>
+              {summary.onReset && (
+                <Button variant="ghost" size="sm" onClick={summary.onReset}>
+                  {t("quran.reset")}
+                </Button>
+              )}
+              {summary.action && <span className="ms-2">{summary.action}</span>}
+            </div>
           )}
-          {summary.action && <span className="ms-auto">{summary.action}</span>}
         </div>
       )}
     </div>
@@ -52,8 +65,8 @@ export function FilterBar({
 /** The shared pill: every control in a filter row has this size and shape. */
 const PILL =
   "press relative inline-flex h-9 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[14px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']";
-const PILL_IDLE = "border-border bg-surface text-text hover:bg-surface-2";
-const PILL_ON = "border-transparent bg-accent-tint font-medium text-accent";
+const PILL_IDLE = "border-border-input text-text-2 hover:text-text";
+const PILL_ON = "border-border-input bg-accent-tint font-semibold text-text";
 
 /** Sort: a pill with an up-down icon and the current order; a menu of radio items. Always last in the row. */
 export function SortMenu<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
@@ -61,9 +74,15 @@ export function SortMenu<T extends string>({ value, options, onChange, label }: 
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <button type="button" aria-label={`${label}: ${current?.label ?? ""}`} className={`${PILL} ${PILL_IDLE}`}>
+        {/* Sort is a small ghost button with a chevron (no border). */}
+        <button
+          type="button"
+          aria-label={`${label}: ${current?.label ?? ""}`}
+          className={`${PILL} border-transparent text-text-2 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] hover:text-text`}
+        >
           <ArrowDownUp size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           <span className="truncate">{current?.label}</span>
+          <ChevronDown size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
         </button>
       </Menu.Trigger>
       <RadioMenu value={value} options={options} onChange={onChange} />

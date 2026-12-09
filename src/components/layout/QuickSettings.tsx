@@ -1,5 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
-import type { ReactNode } from "react";
+import { useState } from "react";
+import { Settings } from "lucide-react";
+import { IconButton } from "@/components/ui/IconButton";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Select, Slider, TextToggle } from "@/components/ui/Controls";
@@ -33,18 +35,26 @@ export function useThemeOptions() {
  * The rail's gear → a quick-settings popover: theme, language, Quran text size with a one-line preview,
  * then "All settings". Everything else lives on /settings.
  */
-export function QuickSettings({ children }: { children: ReactNode }) {
+export function QuickSettings() {
   const { t } = useTranslation();
   const { n } = useNumber();
   const s = useSettings();
   const themes = useThemeOptions();
+  const [open, setOpen] = useState(false);
 
   return (
-    <Popover.Root>
-      <Popover.Trigger asChild>{children}</Popover.Trigger>
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      {/* An anchor (not asChild trigger): the icon button carries its own tooltip wrapper. */}
+      <Popover.Anchor asChild>
+        <span className="inline-flex">
+          <IconButton label={t("nav.settings")} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
+            <Settings size={20} strokeWidth={1.5} />
+          </IconButton>
+        </span>
+      </Popover.Anchor>
       <Popover.Portal>
         <Popover.Content
-          side={s.lang === "ar" ? "left" : "right"}
+          side="bottom"
           align="end"
           sideOffset={12}
           collisionPadding={12}

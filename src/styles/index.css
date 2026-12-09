@@ -31,35 +31,30 @@
  */
 :root {
   /* The khatam lattice tile (8-point star), used as a mask by .hero-surface and .ornament-band. */
+  /* Chevron (points to the inline end in LTR; mirrored in RTL). */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
   --khatam: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-  --bg: #faf8f3;
-  --surface: #ffffff;
-  --surface-2: #f3f0e8; /* hover, grouped-list background, segmented track */
-  --surface-3: #eae6db; /* pressed, hidden-word bars, skeletons */
-  --text: #1c211e;
-  --text-2: #55605a;
-  --text-3: #646d67;
-  --border: #e4dfd3;
-  --border-strong: #c9c2b2;
-  --border-input: #878e88; /* 3:1 input, checkbox and switch outlines */
+  /* Paper & ink (the original preview): warm paper, ink text, one quiet green accent. */
+  --bg: #f6f2ea;
+  --surface: #f6f2ea; /* sheets, menus and inputs sit on the same paper */
+  --surface-2: #efeae1; /* ink at ~4%: hover fills, segmented track */
+  --surface-3: #e2dccf; /* pressed, hidden-word bars */
+  --text: #1e1c18; /* ink */
+  --text-2: #6e675d; /* muted */
+  --text-3: #6e675d; /* faint: the preview value (#756E62, then #8A8377) misses 4.5:1 on hover fills */
+  --border: #e2dacb; /* rule: hairlines only */
+  --border-strong: #cfc6b5;
+  --border-input: #8f8571; /* line: control borders, input lines, link underlines (>= 3:1) */
 
-  --green: #1e6a50;
-  --green-tint: #e6f0ea;
-  --teal: #16656e;
-  --teal-tint: #e2eeef;
-  --plum: #7a4769;
-  --plum-tint: #f2e8ef;
-  --lapis: #2d5596;
-  --lapis-tint: #e7ecf6;
-  --terra: #a14d2c;
-  --terra-tint: #f6e9e2;
+  --green: #2b5d4a;
+  --green-tint: #e4ece6;
 
-  --gold: #9a7631; /* decoration only: surah header ornament, ayah marker ring, juz/hizb marks */
-  --mark: #f3e3b3; /* search match background */
-  --on-accent: #ffffff;
+  --gold: var(--green); /* ayah markers and ornaments are always the accent */
+  --mark: #efdfae; /* search match background */
+  --on-accent: #f6f2ea;
   --warning: #8a5a00;
   --warning-tint: #f5e6c8;
-  --danger: #b3261e;
+  --danger: #9c3d2e;
   --danger-tint: #f6dfdc;
   --backdrop: rgb(0 0 0 / 0.4);
 
@@ -82,34 +77,25 @@
   color-scheme: light;
 }
 .dark {
-  --bg: #0f1311;
-  --surface: #161b18;
-  --surface-2: #1e2420;
-  --surface-3: #262d29;
-  --text: #ece9e2;
-  --text-2: #adb3ad;
-  --text-3: #8c938d;
-  --border: #2a312d;
-  --border-strong: #3b443f;
-  --border-input: #646d67;
+  --bg: #141412;
+  --surface: #141412;
+  --surface-2: #22211e;
+  --surface-3: #2b2925;
+  --text: #ece6d9;
+  --text-2: #a49d8f;
+  --text-3: #9a9386;
+  --border: #2b2925;
+  --border-strong: #3a3732;
+  --border-input: #736c60;
 
-  --green: #6cc2a0;
-  --green-tint: #1a2b24;
-  --teal: #67bec7;
-  --teal-tint: #182a2d;
-  --plum: #d49ac3;
-  --plum-tint: #2b1f28;
-  --lapis: #93b2ee;
-  --lapis-tint: #1c2433;
-  --terra: #e79c7a;
-  --terra-tint: #2e211b;
+  --green: #86bfa2;
+  --green-tint: #1b2a23;
 
-  --gold: #d6b46c;
   --mark: #4a3f1f;
-  --on-accent: #0f1311;
+  --on-accent: #141412;
   --warning: #e3b65c;
   --warning-tint: #33291a;
-  --danger: #f2a29b;
+  --danger: #e08a7a;
   --danger-tint: #3a211d;
   --backdrop: rgb(0 0 0 / 0.55);
 
@@ -131,13 +117,19 @@
   --border-input: #8f846d;
 
   --green-tint: #e6e9d6;
-  --teal-tint: #e1e6d9;
-  --plum-tint: #efe2da;
-  --lapis-tint: #e4e3dc;
-  --terra: #9a4828;
-  --terra-tint: #f1dfcb;
-  --gold: #8a6a2b;
   color-scheme: light;
+}
+
+/* One quiet accent across the whole site: the section hues all resolve to the green. */
+:root {
+  --teal: var(--green);
+  --teal-tint: var(--green-tint);
+  --plum: var(--green);
+  --plum-tint: var(--green-tint);
+  --lapis: var(--green);
+  --lapis-tint: var(--green-tint);
+  --terra: var(--green);
+  --terra-tint: var(--green-tint);
 }
 
 /*
@@ -384,7 +376,8 @@
   --color-toast-accent: var(--toast-accent);
 
   /* Headings use the interface font (§3); --font-display stays as a name for existing classes. */
-  --font-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  /* Headings, the logo, surah names and big numbers: Amiri 700 (the original preview). */
+  --font-display: "Amiri", "Noto Naskh Arabic", serif;
   --font-quran: "Amiri Quran", "Amiri", serif;
   /* shortcut: no surah-name ligature font yet, surah names use the Quran font; add one in phase 4. */
   --font-surah: "Amiri Quran", "Amiri", serif;
@@ -406,8 +399,10 @@
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 16px;
-    line-height: var(--lh-body);
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
+    /* The theme change itself is a soft fade on the root (children switch instantly, see .theme-switching). */
+    transition: background-color 0.25s ease, color 0.25s ease;
     text-rendering: optimizeLegibility;
   }
   body {
@@ -471,13 +466,13 @@
   }
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
     border-radius: 2px;
   }
   /* Disabled is the one place opacity quiets a control. */
   :disabled,
   [aria-disabled="true"] {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   /* Windows High Contrast: keep control outlines, focus in the system highlight. */
@@ -529,8 +524,9 @@
     }
   }
 
+  /* Links go somewhere: ink with a --line underline; hover turns both accent. Actions are buttons, never this. */
   .link {
-    color: inherit;
+    color: var(--text);
     text-decoration-line: underline;
     text-decoration-color: var(--line);
     text-decoration-thickness: 1px;
@@ -572,8 +568,8 @@
 
   /* Text and number inputs: the same filled, rounded field as SearchField. */
   .input {
-    height: 48px;
-    border-radius: var(--r-md);
+    height: 44px;
+    border-radius: 10px;
     border: 1px solid var(--border-input);
     background: var(--surface);
     padding-inline: 14px;
@@ -615,20 +611,16 @@
   [data-key] {
     scroll-margin-top: calc(var(--header-h, 0px) + var(--toolbar-h, 0px) + 12px);
   }
-  /* Deep-link / tafsir highlight: the tint fades in over 200ms, holds 1.6s, fades out over 600ms. */
+  /* Deep-link / tafsir highlight: the accent tint, fading out over 2.5s. */
   .ayah-flash {
-    animation: ayah-flash 2.4s linear;
+    animation: ayah-flash 2.5s ease-out;
     border-radius: var(--r-sm);
   }
   @keyframes ayah-flash {
-    0% {
-      background-color: transparent;
-    }
-    8%,
-    75% {
+    from {
       background-color: var(--highlight);
     }
-    100% {
+    to {
       background-color: transparent;
     }
   }
@@ -655,13 +647,13 @@
    */
   .ayah-playing {
     background-color: var(--recite-wash);
-    box-shadow: inset 3px 0 0 var(--recite);
+    box-shadow: inset 2px 0 0 var(--recite);
     border-start-start-radius: 0;
     border-end-start-radius: 0;
     transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
   }
   [dir="rtl"] .ayah-playing {
-    box-shadow: inset -3px 0 0 var(--recite);
+    box-shadow: inset -2px 0 0 var(--recite);
   }
   .recite-inline {
     background-color: var(--recite-wash);
@@ -688,10 +680,15 @@
 
   /* Page titles (PageHeader): one size and weight everywhere. */
   .page-title {
-    font-family: var(--font-ui);
-    font-size: var(--fs-display);
-    font-weight: 600;
-    line-height: var(--lh-display);
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  @media (min-width: 1024px) {
+    .page-title {
+      font-size: 40px;
+    }
   }
 
   .quran-text {
@@ -727,10 +724,13 @@
       padding-top: var(--sp-12);
     }
   }
+  /* A panel on the page: a ruled frame on the paper (no floating white box, no rounded corners). */
+  /* No cards and no boxes: a panel is content between two hairlines. */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+    background: transparent;
+    border: 0;
+    border-block: 1px solid var(--border);
+    border-radius: 0;
   }
 
   /*
@@ -822,8 +822,7 @@
     z-index: 20;
     margin-inline: calc(var(--page-pad) * -1);
     padding-inline: var(--page-pad);
-    background: color-mix(in oklab, var(--bg) 95%, transparent);
-    backdrop-filter: blur(8px);
+    background: var(--bg);
     border-bottom: 1px solid var(--rule);
   }
   /* Wide screens: stay on the content edges, so the hairline lines up with the rows below. */
@@ -838,20 +837,55 @@
     display: flex;
     align-items: center;
     gap: var(--sp-4);
-    min-height: 72px;
+    min-height: 64px;
     padding-block: var(--sp-3);
     border-bottom: 1px solid var(--border);
   }
-  /* Square tint: a radius would bend the row's hairline at both ends. */
+  /*
+   * Whole-row links: the hover tint (ink 4%) reaches 12px past the text with a 6px radius, on a layer behind the
+   * row so the hairline stays straight. A chevron shows on hover (always on touch), except on rows with a ⋯ menu.
+   */
   .list-row-link {
-    margin-inline: -8px;
-    padding-inline: 8px;
+    position: relative;
+    isolation: isolate;
   }
-  .list-row-link:hover {
-    background-color: var(--surface-2);
+  .list-row-link::before {
+    content: "";
+    position: absolute;
+    inset-block: 3px;
+    inset-inline: -12px;
+    z-index: -1;
+    border-radius: 6px;
+    transition: background-color var(--dur-fast) var(--ease-out);
   }
-  .list-row-link:active {
-    background-color: var(--surface-3);
+  .list-row-link:hover::before {
+    background: color-mix(in oklab, var(--text) 4%, transparent);
+  }
+  .list-row-link:active::before {
+    background: color-mix(in oklab, var(--text) 7%, transparent);
+  }
+  li:not(:has(> button, > span > button)) > .list-row-link::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background: var(--text-3);
+    -webkit-mask: var(--chevron) center / contain no-repeat;
+    mask: var(--chevron) center / contain no-repeat;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  [dir="rtl"] li > .list-row-link::after {
+    transform: scaleX(-1);
+  }
+  li > .list-row-link:hover::after,
+  li > .list-row-link:focus-visible::after {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    li > .list-row-link::after {
+      opacity: 1;
+    }
   }
   /* The row number: a plain tabular numeral in its own column, like a printed table of contents. */
   .list-num,
@@ -889,17 +923,11 @@
     border-bottom: 1px solid var(--border);
     border-radius: 0;
   }
-  .tile-list .list-row-link:hover {
-    background: color-mix(in oklab, var(--surface-2) 70%, transparent);
-  }
-  .tile-list .list-row-link:active {
-    background: var(--surface-2);
-  }
   .list-title {
-    font-family: var(--font-ui);
-    font-size: var(--fs-body);
-    font-weight: 500;
-    line-height: var(--lh-body);
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.4;
   }
   .list-meta {
     flex-shrink: 0;
@@ -910,7 +938,7 @@
 
   /* Skeletons: --surface-3 shapes with a slow opacity pulse, no shimmer (static under reduced motion). */
   .skeleton {
-    background: var(--surface-3);
+    background: var(--border);
     border-radius: var(--r-sm);
     animation: pulse-soft 1.2s ease-in-out infinite alternate;
   }
@@ -964,13 +992,9 @@
 }
 
 /* ---------- Desktop shell: the side rail (components/layout/Header.tsx) ---------- */
+/* Desktop now uses a top header (no side rail). */
 html:not(.is-mobile) {
-  --rail-w: 88px;
-}
-@media (min-width: 1280px) {
-  html:not(.is-mobile) {
-    --rail-w: 256px;
-  }
+  --rail-w: 0px;
 }
 .is-mobile {
   --rail-w: 0px;
@@ -982,7 +1006,7 @@ html:not(.is-mobile) {
   overscroll-behavior-y: none; /* no rubber-band / browser pull-to-refresh under the fixed bars */
 }
 .is-mobile .container-page {
-  --page-pad: 16px;
+  --page-pad: 20px;
 }
 /* Pages keep their own heading as the large title; less space above it under the app bar. */
 .is-mobile #main > :first-child {
@@ -1131,7 +1155,7 @@ html:not(.is-mobile) {
   border-block-start: 1px solid var(--border);
   border-inline-start: 1px solid var(--border);
 }
-.ledger > li {
+.ledger > * {
   min-width: 0;
   border-block-end: 1px solid var(--border);
   border-inline-end: 1px solid var(--border);
@@ -1159,4 +1183,12 @@ html:not(.is-mobile) {
   top: -1px;
   height: 2px;
   background: var(--accent);
+}
+
+/* Ruled block: rows between a rule above and a rule below, no box (lists, settings groups, prayer times). */
+.ruled {
+  border-block: 1px solid var(--border);
+}
+.ruled > * + * {
+  border-block-start: 1px solid var(--border);
 }

@@ -25,7 +25,8 @@
     "quranFull": "The Holy Quran",
     "hadithFull": "Hadith",
     "breadcrumbs": "Breadcrumbs",
-    "searchDots": "Search…"
+    "searchDots": "Search…",
+    "searchShort": "Search"
   },
   "hero": {
     "label": "Ayah of the day",
@@ -174,7 +175,10 @@
     "availableOnline": "Available when you're back online.",
     "readMore": "Read more",
     "friday": "Friday",
-    "beforeSleep": "Before sleep"
+    "beforeSleep": "Before sleep",
+    "allSurahsN": "All surahs ({{n}})",
+    "allJuzN": "All juz ({{n}})",
+    "allSaved": "All saved ayahs"
   },
   "index": {
     "surahs": "Surahs",

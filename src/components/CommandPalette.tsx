@@ -162,7 +162,7 @@ export function CommandPalette() {
               const Icon = it.icon;
               return (
                 <li key={it.id} role="presentation">
-                  {header && <div className="px-3 pb-1 pt-3 text-[12px] font-medium text-text-3">{t(`palette.${header}`)}</div>}
+                  {header && <div className="px-3 pb-1 pt-3 text-[13px] font-medium text-text-3">{t(`palette.${header}`)}</div>}
                   <div
                     id={`pi-${it.id}`}
                     role="option"
@@ -186,7 +186,7 @@ export function CommandPalette() {
               );
             })}
           </ul>
-          <p className="hidden border-t border-border px-4 py-2 text-[12px] text-text-3 sm:block">{t("palette.hint")}</p>
+          <p className="hidden border-t border-border px-4 py-2 text-[13px] text-text-3 sm:block">{t("palette.hint")}</p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -25,7 +25,8 @@
     "quranFull": "Le Saint Coran",
     "hadithFull": "Hadiths",
     "breadcrumbs": "Fil d’Ariane",
-    "searchDots": "Rechercher…"
+    "searchDots": "Rechercher…",
+    "searchShort": "Rechercher"
   },
   "hero": {
     "label": "Verset du jour",
@@ -175,7 +176,10 @@
     "availableOnline": "Disponible dès votre retour en ligne.",
     "readMore": "Lire la suite",
     "friday": "Vendredi",
-    "beforeSleep": "Avant de dormir"
+    "beforeSleep": "Avant de dormir",
+    "allSurahsN": "Toutes les sourates ({{n}})",
+    "allJuzN": "Tous les juz ({{n}})",
+    "allSaved": "Tous les versets enregistrés"
   },
   "index": {
     "surahs": "Sourates",

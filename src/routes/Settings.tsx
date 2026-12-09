@@ -74,7 +74,7 @@ function ControlRow({ icon: Icon, title, hint, inline, children }: { icon: Lucid
       <div className={`min-w-0 flex-1 pe-4 [li+li_&]:border-t [li+li_&]:border-border ${title ? "py-3" : ""} ${inline ? "flex flex-wrap items-center justify-between gap-x-4 gap-y-2" : ""}`}>
         {title && (
           <div className="min-w-0">
-            <p className="text-[16px] text-text">{title}</p>
+            <p className="text-[16px] text-text-2">{title}</p>
             {hint && <p className="text-[14px] text-text-3">{hint}</p>}
           </div>
         )}

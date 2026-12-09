@@ -17,10 +17,10 @@ export interface Section {
 
 export const SECTIONS: Section[] = [
   { key: "quran", to: "/quran", label: "nav.quranFull", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/search"] },
+  { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"] },
+  { key: "hadith", to: "/hadith", label: "nav.hadithFull", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"] },
   { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"] },
   { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"] },
-  { key: "hadith", to: "/hadith", label: "nav.hadithFull", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"] },
-  { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"] },
   { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"] },
 ];
 
@@ -53,8 +53,8 @@ export interface Tab {
   match: string[];
 }
 
-// Five tabs: six crowd the labels (French especially). Hadith, Listen and Library live under More.
-const TAB_SECTIONS = ["quran", "prayer", "adhkar"];
+// Five tabs: Home · Quran · Listen · Prayer · More. Adhkar, Hadith and Library live under More.
+const TAB_SECTIONS = ["quran", "listen", "prayer"];
 const section = (key: string) => SECTIONS.find((s) => s.key === key)!;
 
 /** Phone tab bar (five). Sections without a tab, and every settings-like page, live under More. */
@@ -92,7 +92,7 @@ export function parentOf(pathname: string): string {
   if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
   if (pathname === "/tasbih") return "/adhkar";
   if (pathname === "/search") return "/";
-  if (["/library", "/settings", "/about", "/listen", "/hadith"].includes(pathname)) return "/more";
+  if (["/library", "/settings", "/about", "/adhkar", "/hadith"].includes(pathname)) return "/more";
   const m = pathname.match(/^\/hadith\/([^/]+)\/(section\/[^/]+|[^/]+)$/);
   if (m) return `/hadith/${m[1]}`;
   return pathname.replace(/\/[^/]+$/, "") || "/";

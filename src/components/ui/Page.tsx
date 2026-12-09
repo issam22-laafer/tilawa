@@ -90,16 +90,15 @@ export function BackLink({ to, label }: { to: string; label: ReactNode }) {
 
 /** A block heading inside a page (18/600) with an optional ghost "see all" on the end side. */
 export function SectionHeader({ id, title, more, className = "" }: { id?: string; title: ReactNode; more?: { to: string; label: ReactNode }; className?: string }) {
-  const Chevron = isRtl() ? ChevronLeft : ChevronRight;
   return (
     <div className={`flex min-h-11 items-center justify-between gap-4 ${className}`}>
-      <h2 id={id} className="text-[length:var(--fs-heading)] font-semibold leading-[var(--lh-heading)] text-text">
+      <h2 id={id} className="font-display text-[26px] font-bold leading-snug text-text">
         {title}
       </h2>
       {more && (
-        <Link to={more.to} className={buttonClass("ghost", "sm", "-me-3 shrink-0")}>
+        <Link to={more.to} className="link shrink-0 text-[15px]">
           {more.label}
-          <Chevron size={16} strokeWidth={1.5} aria-hidden="true" />
+          <span aria-hidden="true">{isRtl() ? " ←" : " →"}</span>
         </Link>
       )}
     </div>
@@ -117,15 +116,15 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
   if (!prev && !next) return null;
   const Back = isRtl() ? ChevronRight : ChevronLeft;
   const Fwd = isRtl() ? ChevronLeft : ChevronRight;
-  const cls =
-    "press group flex min-h-16 items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface px-4 py-3 hover:border-border-strong";
+  // Two cells of one ruled grid, like the tiles.
+  const cls = "ledger-cell press group !flex-row !items-center !gap-3 min-h-16 !py-3";
   return (
-    <nav className="mt-12 grid grid-cols-2 gap-3" aria-label={label}>
+    <nav className="ledger mt-12 grid-cols-2" aria-label={label}>
       {prev ? (
         <Link to={prev.to} rel="prev" className={cls}>
           <Back size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
           <span className="min-w-0">
-            <span className="block text-[12px] font-medium text-text-3">{prev.caption}</span>
+            <span className="block text-[13px] font-medium text-text-3">{prev.caption}</span>
             <span className="block truncate text-[16px] font-medium text-text group-hover:text-accent">{prev.title}</span>
           </span>
         </Link>
@@ -135,7 +134,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
       {next ? (
         <Link to={next.to} rel="next" className={`${cls} justify-end text-end`}>
           <span className="min-w-0">
-            <span className="block text-[12px] font-medium text-text-3">{next.caption}</span>
+            <span className="block text-[13px] font-medium text-text-3">{next.caption}</span>
             <span className="block truncate text-[16px] font-medium text-text group-hover:text-accent">{next.title}</span>
           </span>
           <Fwd size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
@@ -149,22 +148,20 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
 
 /** Empty state: a 32px icon in a tint circle, an 18/600 title, one sentence, one button. */
 export function EmptyState({
-  icon: Icon,
   title,
   text,
   action,
 }: {
-  icon: LucideIcon;
+  /** Kept for callers; the preview's empty state has no icon. */
+  icon?: LucideIcon;
   title: ReactNode;
   text?: ReactNode;
   action?: { to?: string; onClick?: () => void; label: ReactNode };
 }) {
   return (
+    // The preview's empty state: one Amiri line, a muted sentence, and a primary button that leads somewhere.
     <div className="flex flex-col items-center px-4 py-16 text-center">
-      <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent-tint text-accent" aria-hidden="true">
-        <Icon size={32} strokeWidth={1.5} />
-      </span>
-      <p className="mt-4 text-[18px] font-semibold text-text">{title}</p>
+      <p className="font-display text-[24px] font-bold text-text">{title}</p>
       {text && <p className="mt-1 max-w-sm text-[15px] text-text-2">{text}</p>}
       {action &&
         (action.to ? (
@@ -185,10 +182,10 @@ export function ErrorState({ message, onRetry, offline = typeof navigator !== "u
   const { t } = useTranslation();
   const Icon = offline ? WifiOff : AlertCircle;
   return (
-    <div className="flex items-start gap-3 rounded-[var(--r-md)] border border-border bg-surface p-4" role={offline ? "status" : "alert"}>
-      <Icon size={20} strokeWidth={1.5} className={`mt-0.5 shrink-0 ${offline ? "text-warning" : "text-danger"}`} aria-hidden="true" />
+    <div className="flex items-start gap-3 py-4" role={offline ? "status" : "alert"}>
+      <Icon size={20} strokeWidth={1.5} className={`mt-0.5 shrink-0 ${offline ? "text-text-2" : "text-danger"}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-text">{offline ? (offlineText ?? t("common.offlineNeedsNet")) : (message ?? t("common.loadError"))}</p>
+        <p className={offline ? "text-text-2" : "text-danger"}>{offline ? (offlineText ?? t("common.offlineNeedsNet")) : (message ?? t("common.loadError"))}</p>
         {onRetry && !offline && (
           <Button size="sm" variant="secondary" className="mt-3" onClick={onRetry}>
             {t("common.retry")}

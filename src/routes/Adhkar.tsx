@@ -65,7 +65,7 @@ export default function Adhkar() {
         <TileCard to="/tasbih" icon={CircleDot} title={t("tasbih.title")} meta={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
       </ul>
 
-      <SectionHeader className="mt-10" title={t("adhkar.hisn")} />
+      <SectionHeader className="mt-14 md:mt-20" title={t("adhkar.hisn")} />
       <p className="text-[14px] text-text-2">{t("adhkar.hisnHint")}</p>
       <FilterBar
         className="!mt-4"

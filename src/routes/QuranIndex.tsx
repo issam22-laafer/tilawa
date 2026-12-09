@@ -3,7 +3,8 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight, TextSearch } from "lucide-react";
 import { FilterBar, SortMenu } from "@/components/ui/Filters";
-import { Chip, ChipRow } from "@/components/ui/Chip";
+import * as Tabs from "@radix-ui/react-tabs";
+import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { PageHeader } from "@/components/ui/Page";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -96,61 +97,57 @@ export default function QuranIndex() {
     <section className="page mx-auto max-w-[var(--w-grid)]">
       <title>{`${t("nav.quranFull")} | ${t("site.name")}`}</title>
       <meta name="description" content={t("quran.metaDescription")} />
-      <PageHeader title={t("nav.quranFull")} subtitle={t("quran.subtitle", { s: n(114), j: n(30), p: n(604) })} />
-
-      {lastRead && lastCh && (
-        <Link
-          to="/continue"
-          className="press mt-4 flex min-h-12 max-w-[560px] items-center gap-3 rounded-[var(--r-md)] bg-accent-tint px-4 text-[15px] text-accent hover:bg-[color-mix(in_oklab,var(--accent-tint)_85%,var(--accent))]"
-        >
-          <span className="min-w-0 flex-1 truncate">
-            <span className="font-semibold">{t("home.continueShort")}</span>
-            <span aria-hidden="true"> · </span>
-            {t("quran.continueAt", { surah: lang === "ar" ? lastCh.name_arabic : lastCh.name_simple, ayah: n(lastRead.ayah) })}
-          </span>
-          <Chevron size={20} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
-        </Link>
-      )}
+      <PageHeader
+        title={t("nav.quranFull")}
+        subtitle={t("quran.subtitle", { s: n(114), j: n(30), p: n(604) })}
+        actions={
+          lastRead &&
+          lastCh && (
+            <Link to="/continue" className="press group flex items-center gap-4 border-s-2 border-accent ps-4 sm:min-w-[260px]">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-semibold text-accent">{t("home.continueShort")}</span>
+                <span className="block truncate font-display text-[20px] font-bold leading-snug text-text group-hover:text-accent">
+                  {t("quran.continueAt", { surah: lang === "ar" ? lastCh.name_arabic : lastCh.name_simple, ayah: n(lastRead.ayah) })}
+                </span>
+              </span>
+              <Chevron size={20} strokeWidth={1.5} className="shrink-0 text-text-2 group-hover:text-accent" aria-hidden="true" />
+            </Link>
+          )
+        }
+      />
 
       <FilterBar
-        search={tab === "surahs" ? { value: q, onChange: setQ, label: t("quran.searchSurah") } : undefined}
         view={
-          <SegmentedControl
-            stretch
-            label={t("nav.quran")}
-            value={tab}
-            onChange={(v) => setParam("tab", v === "surahs" ? null : v)}
-            options={[
-              { value: "surahs", label: t("index.surahs") },
-              { value: "juzs", label: t("index.juzs") },
-              { value: "saved", label: bookmarks.length ? `${t("index.saved")} · ${n(bookmarks.length)}` : t("index.saved") },
-            ]}
-          />
+          <Tabs.Root value={tab} onValueChange={(v) => setParam("tab", v === "surahs" ? null : v)}>
+            <Tabs.List className={TAB_LIST} aria-label={t("nav.quran")}>
+              <Tabs.Trigger value="surahs" className={TAB}>
+                {t("index.surahs")}
+              </Tabs.Trigger>
+              <Tabs.Trigger value="juzs" className={TAB}>
+                {t("index.juzs")}
+              </Tabs.Trigger>
+              <Tabs.Trigger value="saved" className={TAB}>
+                {t("index.saved")}
+                {bookmarks.length > 0 && <span className="font-ui text-[14px] font-normal text-text-2">{n(bookmarks.length)}</span>}
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs.Root>
         }
-        summary={
-          tab === "surahs" && (filtered || dq) && chapters.data
-            ? {
-                text: [t("quran.surahCount", { count: list.length, n: n(list.length) }), place !== "all" ? t(`index.${place}`) : null, order !== "mushaf" ? orderLabel(order) : null].filter(Boolean).join(" · "),
-                onReset: reset,
-              }
-            : null
-        }
+        search={{ value: q, onChange: setQ, label: t("quran.searchSurah"), onFocus: () => tab !== "surahs" && setParam("tab", null) }}
+        summary={tab === "surahs" && chapters.data ? { text: t("quran.surahCount", { count: list.length, n: n(list.length) }), onReset: filtered || dq ? reset : undefined } : null}
       >
         {tab === "surahs" && (
           <>
-            <ChipRow label={t("quran.filter")}>
-              {(
-                [
-                  ["all", t("quran.all")],
-                  ["makkah", t("index.makkah")],
-                  ["madinah", t("index.madinah")],
-                ] as const
-              ).map(([v, label]) => (
-                <Chip key={v} selected={place === v} role="radio" onClick={() => setPlace(v)} check={v !== "all"}>
-                  {label}
-                </Chip>
-              ))}
-            </ChipRow>
+            <SegmentedControl
+              label={t("quran.filter")}
+              value={place}
+              onChange={setPlace}
+              options={[
+                { value: "all", label: t("quran.all") },
+                { value: "makkah", label: t("index.makkah") },
+                { value: "madinah", label: t("index.madinah") },
+              ]}
+            />
             <SortMenu label={t("quran.sort")} value={order} onChange={setOrder} options={ORDERS.map((o) => ({ value: o, label: orderLabel(o) }))} />
           </>
         )}
@@ -177,7 +174,7 @@ export default function QuranIndex() {
           )}
           {chapters.data && <SurahRows chapters={list} progress={progress} saved={saved} order={order} />}
           {textQuery && list.length > 0 && (
-            <Link to={`/search?q=${encodeURIComponent(textQuery)}`} className="press mt-3 flex min-h-12 items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface px-4 text-[15px] text-accent hover:bg-surface-2">
+            <Link to={`/search?q=${encodeURIComponent(textQuery)}`} className="press flex min-h-14 items-center gap-3 border-b border-border px-1 text-[15px] text-accent hover:bg-surface-2/70">
               <TextSearch size={20} strokeWidth={1.5} aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{t("quran.searchInText", { q: textQuery })}</span>
               <Chevron size={18} strokeWidth={1.5} aria-hidden="true" />

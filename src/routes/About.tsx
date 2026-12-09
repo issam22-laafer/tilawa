@@ -39,7 +39,7 @@ export default function About() {
       <PageHeader title={t("site.name")} subtitle={t("about.purpose")} />
       <p className="mt-4 leading-[1.8] text-text">{t("about.body", { name: t("site.name") })}</p>
 
-      <section id="privacy" className="mt-10 scroll-mt-24" aria-labelledby="privacy-h">
+      <section id="privacy" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="privacy-h">
         <SectionHeader id="privacy-h" title={t("footer.privacy")} />
         <ul className="mt-2 space-y-2 text-text">
           {(["privacy1", "privacy2", "privacy3"] as const).map((k) => (
@@ -51,9 +51,9 @@ export default function About() {
         </ul>
       </section>
 
-      <section id="sources" className="mt-10 scroll-mt-24" aria-labelledby="sources-h">
+      <section id="sources" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="sources-h">
         <SectionHeader id="sources-h" title={t("about.sources")} />
-        <ul className="mt-2 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
+        <ul className="mt-2 border-y border-border">
           {[...SOURCES.map((s) => ({ name: s.name, url: s.url, note: t(s.key) })), ...FONTS.map((f) => ({ ...f, note: t("about.font") }))].map((s) => (
             <li key={s.name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-3 last:border-b-0">
               <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">

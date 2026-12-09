@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText } from "lucide-react";
 import { IconButton, ICON } from "@/components/ui/IconButton";
+import { buttonClass } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useNumber } from "@/lib/format";
@@ -21,7 +22,7 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
   const lang = i18n.language;
   if (book.collectionStatus === "sahih")
     return (
-      <span className="inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-surface-2 px-2 text-[12px] font-medium text-text-2" title={t("hadith.sahihCollectionHint")}>
+      <span className="inline-flex h-6 items-center rounded-full border border-[color-mix(in_oklab,var(--accent)_55%,transparent)] px-2.5 text-[13px] font-medium text-accent" title={t("hadith.sahihCollectionHint")}>
         {t("hadith.sahih")}
       </span>
     );
@@ -33,7 +34,8 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
         const tone = gradeTone(g.grade);
         return (
           // Every grade in the same neutral badge: no green-good / red-bad colouring.
-          <li key={i} data-tone={tone} className="inline-flex min-h-[22px] items-baseline gap-1 rounded-[var(--r-sm)] bg-surface-2 px-2 py-0.5 text-[12px] text-text-2">
+          // The grade as an accent-outline pill (always a word, same style for every grade).
+          <li key={i} data-tone={tone} className="inline-flex min-h-6 items-baseline gap-1 rounded-full border border-[color-mix(in_oklab,var(--accent)_55%,transparent)] px-2.5 py-0.5 text-[13px] text-accent">
             <span className="font-medium">{l.grade}</span>
             <span>· {l.name}</span>
           </li>
@@ -146,6 +148,7 @@ export const HadithCard = memo(function HadithCard({
   highlight = false,
   link = false,
   contextLink = true,
+  hero = false,
 }: {
   h: Hadith;
   book: HadithBook;
@@ -153,6 +156,8 @@ export const HadithCard = memo(function HadithCard({
   /** The source line links to the single-hadith page. */
   link?: boolean;
   contextLink?: boolean;
+  /** Hadith of the day: set like the home hero (centred, Noto Naskh 24px, no rules). */
+  hero?: boolean;
 }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
@@ -172,10 +177,10 @@ export const HadithCard = memo(function HadithCard({
     <article
       data-hadith={h.number}
       aria-labelledby={`${id}-src`}
-      className={`card p-4 md:p-5 ${highlight ? "ayah-flash" : ""}`}
+      className={`${hero ? "text-center" : "card p-4 md:p-5"} ${highlight ? "ayah-flash" : ""}`}
       style={{ scrollMarginTop: "calc(var(--header-h, 0px) + var(--toolbar-h, 0px) + 12px)" }}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className={`flex items-center gap-3 ${hero ? "justify-center" : "justify-between"}`}>
         {/* Same header as every content card: a 20px icon in the section accent and a small label. */}
         <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
           <BookOpenText size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
@@ -204,12 +209,12 @@ export const HadithCard = memo(function HadithCard({
               <p className={`min-w-0 flex-1 font-naskh text-[16px] leading-[1.9] text-text-2 ${showIsnad ? "" : "truncate"}`} lang="ar" dir="rtl" title={t("hadith.sanad")}>
                 {isnad}
               </p>
-              <button type="button" aria-expanded={showIsnad} onClick={() => setHadith({ showIsnad: !showIsnad })} className="shrink-0 rounded-[var(--r-sm)] text-[13px] font-medium text-accent hover:underline pointer-coarse:min-h-11">
+              <button type="button" aria-expanded={showIsnad} onClick={() => setHadith({ showIsnad: !showIsnad })} className={buttonClass("ghost", "sm", "shrink-0")}>
                 {showIsnad ? t("hadith.hideSanad") : t("hadith.showSanad")}
               </button>
             </div>
           )}
-          <p className="mt-2 font-naskh leading-[1.95] text-text" style={{ fontSize: size }} lang="ar" dir="rtl">
+          <p className={`mt-2 font-naskh leading-[1.95] text-text ${hero ? "mx-auto max-w-[820px]" : ""}`} style={{ fontSize: hero ? 24 : size }} lang="ar" dir="rtl">
             {parts.map((p, i) =>
               !p.quote ? (
                 <Fragment key={i}>{p.text}</Fragment>
@@ -236,7 +241,7 @@ export const HadithCard = memo(function HadithCard({
       )}
 
       {h.text.trim() && (
-        <div className="-mx-2 mt-3 flex items-center gap-0.5">
+        <div className={`mt-3 flex items-center gap-0.5 ${hero ? "justify-center" : "-mx-2"}`}>
           <IconButton label={t("hadith.copyWithSource")} onClick={() => void copy(true)}>
             <Copy size={20} strokeWidth={1.5} />
           </IconButton>

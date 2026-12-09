@@ -61,7 +61,7 @@ function SavedRow({ b }: { b: BM }) {
               {note.text}
             </span>
           )}
-          <span className="block text-[12px] text-text-3">{date}</span>
+          <span className="block text-[13px] text-text-3">{date}</span>
         </span>
       </Link>
       <Menu.Root>
@@ -74,7 +74,7 @@ function SavedRow({ b }: { b: BM }) {
           <Menu.Content align="end" sideOffset={4} className={MENU}>
             {lib.collections.length > 1 && (
               <>
-                <p className="flex items-center gap-2 px-3 pt-2 pb-1 text-[12px] font-medium text-text-3">
+                <p className="flex items-center gap-2 px-3 pt-2 pb-1 text-[13px] font-medium text-text-3">
                   <FolderInput size={14} strokeWidth={1.5} aria-hidden="true" />
                   {t("library.moveTo")}
                 </p>
@@ -126,7 +126,7 @@ export function SavedRows() {
   if (!bookmarks.length) return <SavedEmpty />;
   return (
     <>
-      <FilterBar className="!mt-0 mb-4">
+      <FilterBar className="!mt-1 mb-4">
         <SortMenu
           label={t("quran.sort")}
           value={sort}

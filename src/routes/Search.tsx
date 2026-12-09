@@ -84,7 +84,7 @@ export default function Search() {
                   {t("search.clearAll")}
                 </Button>
               </div>
-              <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
+              <ul className="border-y border-border">
                 {recent.map((r) => (
                   <li key={r} className="flex items-center border-b border-border last:border-b-0">
                     <button type="button" onClick={() => setQ(r)} className="flex min-h-12 flex-1 items-center gap-3 px-4 text-start hover:bg-surface-2" dir="auto">
@@ -111,14 +111,14 @@ export default function Search() {
       )}
 
       {dq && (
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-4">
           {top.map((it) => (
-            <Link key={it.id} to={it.to} className="card press flex min-h-14 items-center p-4 md:p-5 font-medium text-accent hover:border-border-strong">
+            <Link key={it.id} to={it.to} className="press flex min-h-14 items-center border-y border-border px-1 font-medium text-accent hover:bg-surface/70">
               {it.title}
             </Link>
           ))}
           {rest.length > 0 && (
-            <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
+            <ul className="border-y border-border">
               {rest.map((it) => (
                 <li key={it.id} className="border-b border-border last:border-b-0">
                   <Link to={it.to} className="press flex min-h-14 items-center justify-between gap-3 px-4 hover:bg-surface-2">

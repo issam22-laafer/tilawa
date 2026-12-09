@@ -66,7 +66,8 @@ function AppBar() {
   const [scrolled, setScrolled] = useState(false);
   // Large titles: the page's own tile shows its title; the bar's small title fades in once it scrolls away.
   const [past, setPast] = useState(false);
-  const showTitle = !root || past;
+  // Home keeps its large title in the page; every other screen shows its title in the bar (Amiri 22).
+  const showTitle = pathname !== "/" || past;
   const ref = useRef<HTMLElement>(null);
   const tab = tabOf(pathname);
   const title = pathname === "/" ? t("site.name") : root && tab ? t(tab.label) : pageTitle;
@@ -99,11 +100,13 @@ function AppBar() {
       }`}
     >
       <div className="relative flex h-14 items-center gap-1 px-2">
-        {root ? (
-          // Main tabs: the app mark on the start side (back to Home from any tab).
+        {pathname === "/" ? (
+          // The logo appears only on Home; other tab roots show just their title.
           <Link to="/" aria-label={t("site.name")} className="press inline-flex h-11 w-11 items-center justify-center rounded-full">
             <LogoMark size={32} />
           </Link>
+        ) : root ? (
+          <span className="w-2" aria-hidden="true" />
         ) : (
           <button type="button" onClick={goBack} aria-label={t("mobile.back")} className={`${iconBtn} text-text hover:bg-surface-2`}>
             <Chevron size={24} strokeWidth={1.75} aria-hidden="true" />
@@ -118,13 +121,13 @@ function AppBar() {
           }`}
           aria-hidden="true"
         >
-          <span className="block truncate text-[17px] font-semibold text-text">{title}</span>
-          {reader && sub && <span className="block truncate text-[12px] text-text-2">{sub}</span>}
+          <span className="block truncate font-display text-[22px] font-bold leading-tight text-text">{title}</span>
+          {reader && sub && <span className="block truncate text-[13px] text-text-2">{sub}</span>}
         </p>
 
         <div className="ms-auto flex items-center gap-1">
           {reader && <div id="appbar-actions" className="flex items-center" />}
-          {root && (
+          {!reader && pathname !== "/search" && (
             <Link to="/search" aria-label={t("nav.search")} className={`${iconBtn} text-text-2 hover:bg-surface-2`}>
               <Search size={24} strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -165,10 +168,10 @@ function TabBar({ hidden }: { hidden: boolean }) {
   const blocked = adhanOn && typeof Notification !== "undefined" && Notification.permission === "denied";
 
   return (
-    // Full width, 64px + the safe area: the active tab gets a 64×32 pill in its own section hue behind the icon.
+    // On the paper with a hairline on top; the active tab: accent icon, ink label and a 2px accent bar.
     <nav
       aria-label={t("nav.sections")}
-      className="chrome border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] supports-[backdrop-filter]:bg-surface/92 supports-[backdrop-filter]:backdrop-blur-[16px]"
+      className="chrome border-t border-border bg-bg pb-[env(safe-area-inset-bottom)]"
       aria-hidden={hidden}
     >
       <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
@@ -194,9 +197,9 @@ function TabBar({ hidden }: { hidden: boolean }) {
                 }}
                 aria-current={active ? "page" : undefined}
                 tabIndex={hidden ? -1 : undefined}
-                className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 text-[12px] ${active ? "font-semibold text-text" : "font-medium text-text-2"}`}
+                className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 text-[13px] before:absolute before:inset-x-5 before:top-0 before:h-0.5 before:rounded-full before:content-[''] ${active ? "font-semibold text-text before:bg-accent" : "font-medium text-text-2"}`}
               >
-                <span className={`relative inline-flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-[var(--dur-fast)] ${active ? "bg-accent-tint" : ""}`}>
+                <span className="relative inline-flex h-7 w-10 items-center justify-center">
                   <tab.icon size={24} strokeWidth={1.5} className={active ? "text-accent" : ""} aria-hidden="true" />
                   {tab.key === "prayer" && blocked && <span className="absolute -end-1 -top-0.5 h-2 w-2 rounded-full bg-warn" aria-hidden="true" />}
                 </span>
@@ -340,7 +343,7 @@ function Screen() {
   return (
     <div ref={ref} className="min-h-[100dvh] bg-bg" style={{ paddingTop: `calc(${APPBAR}px + env(safe-area-inset-top))` }}>
       <OfflineBanner className="-mx-0" />
-      <main id="main" className="container-page" tabIndex={-1} data-section={activeSection(loc.pathname) ?? undefined} data-root={isTabRoot(loc.pathname) ? "true" : "false"}>
+      <main id="main" className="container-page" tabIndex={-1} data-section={activeSection(loc.pathname) ?? undefined} data-root={loc.pathname === "/" ? "true" : "false"}>
         <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>

@@ -124,8 +124,24 @@ export const AyahBlock = memo(function AyahBlock({
   // and keyboard focus; a saved ayah always shows its filled bookmark). Phones: ⋯ (or tap the ayah).
   const topRow = (
     <div className="mb-1 flex min-h-9 items-center justify-between gap-2 font-ui">
-      <span className="text-[13px] tabular-nums text-text-3" dir="ltr">
-        {n(surah)}:{n(verse.verse_number)}
+      <span className="flex items-center gap-1">
+        <span className="text-[13px] tabular-nums text-text-3" dir="ltr">
+          {n(surah)}:{n(verse.verse_number)}
+        </span>
+        {bookmarked && (
+          <button
+            type="button"
+            onClick={stop(() => {
+              toggleBookmark(verse.verse_key);
+              toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(verse.verse_key) } });
+            })}
+            aria-label={t("reader.unbookmark")}
+            title={t("reader.unbookmark")}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-accent hover:bg-surface-2 pointer-coarse:h-11 pointer-coarse:w-11"
+          >
+            <Bookmark size={16} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />
+          </button>
+        )}
       </span>
       <span className="-me-2 flex items-center">
         <span className="flex items-center hoverable:opacity-0 hoverable:group-hover/ayah:opacity-100 hoverable:group-focus-within/ayah:opacity-100 pointer-coarse:hidden">
@@ -150,20 +166,6 @@ export const AyahBlock = memo(function AyahBlock({
             <BookOpenText size={18} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </span>
-        {bookmarked && (
-          <button
-            type="button"
-            onClick={stop(() => {
-              toggleBookmark(verse.verse_key);
-              toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(verse.verse_key) } });
-            })}
-            aria-label={t("reader.unbookmark")}
-            title={t("reader.unbookmark")}
-            className={`${iconBtn} !text-accent`}
-          >
-            <Bookmark size={18} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />
-          </button>
-        )}
         {anyHidden && !recitedHidden && (
           <button type="button" onClick={stop(revealNextWord)} aria-label={t("memo.revealWord")} title={t("memo.revealWord")} className={iconBtn}>
             <WholeWord size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -210,7 +212,7 @@ export const AyahBlock = memo(function AyahBlock({
                 <span className={wordTone(w.position)}>
                   <MemoWord text={w.text_uthmani} hidden={isHidden(i)} style={style} />
                 </span>
-                <span className={`font-ui text-[12px] leading-snug text-text-2 ${isHidden(i) ? "invisible" : ""}`} dir="ltr">
+                <span className={`font-ui text-[13px] leading-snug text-text-2 ${isHidden(i) ? "invisible" : ""}`} dir="ltr">
                   {w.translation?.text}
                 </span>
               </span>
@@ -228,7 +230,7 @@ export const AyahBlock = memo(function AyahBlock({
             ))}
             {marker}
             {verse.sajdah_number && (
-              <span className="ms-2 inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-accent-tint px-2 align-middle font-ui text-[12px] font-medium text-accent">{t("reader.sajda")}</span>
+              <span className="ms-2 inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-accent-tint px-2 align-middle font-ui text-[13px] font-medium text-accent">{t("reader.sajda")}</span>
             )}
           </p>
         )}
@@ -238,7 +240,7 @@ export const AyahBlock = memo(function AyahBlock({
         (tr, i) =>
           tr.text && (
             <div key={i} className={`mt-3 max-w-[68ch] font-ui ${anyHidden ? "blur-sm" : ""}`} dir={tr.rtl ? "rtl" : "ltr"}>
-              {translations.length > 1 && <p className="text-[12px] font-medium text-text-3">{tr.name}</p>}
+              {translations.length > 1 && <p className="text-[13px] font-medium text-text-3">{tr.name}</p>}
               <p className="text-[16px] leading-[1.65] text-text-2 lg:text-[17px]">{tr.text}</p>
             </div>
           ),

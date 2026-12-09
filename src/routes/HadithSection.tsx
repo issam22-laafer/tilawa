@@ -54,7 +54,8 @@ function Rows({ items, book, target }: { items: Item[]; book: HadithBook; target
   }, [target, items, virtual, v]);
 
   // Each card carries its own top gap, so the virtualized list measures it too.
-  const render = (it: Item) => <div className="pt-3">{it.kind === "divider" ? <Strays /> : <HadithCard h={it.h} book={book} highlight={it.h.number === target} link contextLink={false} />}</div>;
+  // Cards overlap by a hairline, so the section reads as one ruled column.
+  const render = (it: Item) => <div className="-mt-px">{it.kind === "divider" ? <Strays /> : <HadithCard h={it.h} book={book} highlight={it.h.number === target} link contextLink={false} />}</div>;
 
   if (!virtual) return <div ref={listRef}>{items.map((it, i) => <div key={it.kind === "h" ? it.h.number : `d${i}`}>{render(it)}</div>)}</div>;
   return (
@@ -169,7 +170,7 @@ export default function HadithSection() {
       {q.isPending && sec && (
         <div aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="card mt-3 space-y-3 p-4 md:p-5">
+            <div key={i} className="card -mt-px space-y-3 p-4 md:p-5">
               <div className="skeleton h-8 w-8 rounded-full" />
               <div className="skeleton h-5 w-full" />
               <div className="skeleton h-5 w-11/12" />

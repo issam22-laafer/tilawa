@@ -44,12 +44,12 @@ export function TextSearchResults({ q }: { q: string }) {
       <p className="py-3 text-[14px] text-text-2" aria-live="polite">
         {t("quran.resultsCount", { count: res.data.count, n: n(res.data.count) })}
       </p>
-      <ul className="space-y-3">
+      <ul className="ruled">
         {res.data.matches.slice(0, shown).map((m, i) => {
           const ch = chapters?.[m.surah - 1];
           return (
             <li key={`${m.surah}:${m.ayah}`}>
-              <Link to={`/surah/${m.surah}/${m.ayah}`} className="card press block p-4 md:p-5 hover:border-border-strong" data-first-new={i === shown - 20 && i > 0 ? "" : undefined}>
+              <Link to={`/surah/${m.surah}/${m.ayah}`} className="press block px-1 py-4 hover:bg-surface/70" data-first-new={i === shown - 20 && i > 0 ? "" : undefined}>
                 <p className="text-[14px] font-medium text-accent">
                   <bdi>
                     {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : m.surah} · {n(m.surah)}:{n(m.ayah)}

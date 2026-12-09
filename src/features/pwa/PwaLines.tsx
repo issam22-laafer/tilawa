@@ -86,7 +86,7 @@ export function InstallCard() {
 }
 
 /** Text-link install action (footer, settings, menu). Shown until the app is installed, in every browser. */
-export function InstallLink({ className = "link" }: { className?: string }) {
+export function InstallLink({ className = buttonClass("secondary", "sm") }: { className?: string }) {
   const { t } = useTranslation();
   const installed = usePwa((s) => s.installed);
   if (installed) return null;

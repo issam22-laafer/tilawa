@@ -26,7 +26,6 @@ import { audioItemId, downloadAll, downloadSurah } from "@/features/player/downl
 import { useNumber } from "@/lib/format";
 import { BackLink } from "@/components/ui/Page";
 
-
 /** Make sure the player can resolve this mp3quran reciter by id. */
 function ensure(r: SurahReciter) {
   const p = usePlayer.getState();
@@ -50,7 +49,7 @@ export default function ReciterPage() {
 
   if (reciters.isPending)
     return (
-      <section className="page mx-auto max-w-[var(--w-list)]">
+      <section className="page mx-auto max-w-[var(--w-grid)]">
         <div className="skeleton h-9 w-64" />
         <RowsSkeleton count={10} />
       </section>
@@ -103,15 +102,15 @@ export default function ReciterPage() {
   });
 
   return (
-    <section className="page mx-auto max-w-[var(--w-list)]">
+    <section className="page mx-auto max-w-[var(--w-grid)]">
       <title>{`${name} | ${t("site.name")}`}</title>
       <BackLink to="/listen" label={t("nav.listen")} />
-      <header className="flex flex-wrap items-center gap-4">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <Avatar name={name} size={72} />
         <div className="min-w-0 flex-1">
           <h1 className="page-title">{name}</h1>
           {otherName !== name && (
-            <p className="text-[15px] text-text-2" lang={lang === "ar" ? "en" : "ar"} dir="auto">
+            <p className="w-fit text-[15px] text-text-2" lang={lang === "ar" ? "en" : "ar"} dir="auto">
               {otherName}
             </p>
           )}
@@ -119,50 +118,50 @@ export default function ReciterPage() {
             {[lang === "ar" ? m.rewaya_ar : m.rewaya_en, t(`listen.style_${m.style}`), t("listen.surahCount", { count: m.surahs.length, n: n(m.surahs.length) })].filter(Boolean).join(" · ")}
           </p>
         </div>
+        {/* Actions sit opposite the title, like every page header. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="primary"
+            icon={<Play size={18} strokeWidth={1.5} />}
+            onClick={() => {
+              ensure(m);
+              void playSurah(m.surahs[0] ?? 1, 1, { reciterId: m.id });
+              for (const s of m.surahs.slice(1, 20)) usePlayer.getState().set({ queue: [...usePlayer.getState().queue, { surah: s, reciterId: m.id }] });
+            }}
+          >
+            {t("listen.playAll")}
+          </Button>
+          <Button variant="secondary" icon={<Download size={18} strokeWidth={1.5} />} onClick={() => void downloadEverything()}>
+            {t("listen.downloadAll")}
+          </Button>
+          <Button
+            variant="secondary"
+            aria-pressed={fav}
+            icon={<Heart size={18} strokeWidth={1.5} fill={fav ? "currentColor" : "none"} />}
+            onClick={() => {
+              ensure(m);
+              toggleFav(m.id);
+            }}
+          >
+            {t("player.favorite")}
+          </Button>
+          <Menu.Root>
+            <Menu.Trigger asChild>
+              <IconButton label={t("reader.more")}>
+                <MoreHorizontal size={20} strokeWidth={1.5} />
+              </IconButton>
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Content align="end" sideOffset={4} className={MENU}>
+                <Menu.Item className={MENU_ITEM} onSelect={() => void share()}>
+                  <Share2 size={20} strokeWidth={1.5} aria-hidden="true" />
+                  {t("reader.share")}
+                </Menu.Item>
+              </Menu.Content>
+            </Menu.Portal>
+          </Menu.Root>
+        </div>
       </header>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button
-          variant="primary"
-          icon={<Play size={18} strokeWidth={1.5} />}
-          onClick={() => {
-            ensure(m);
-            void playSurah(m.surahs[0] ?? 1, 1, { reciterId: m.id });
-            for (const s of m.surahs.slice(1, 20)) usePlayer.getState().set({ queue: [...usePlayer.getState().queue, { surah: s, reciterId: m.id }] });
-          }}
-        >
-          {t("listen.playAll")}
-        </Button>
-        <Button
-          variant={fav ? "tonal" : "secondary"}
-          aria-pressed={fav}
-          icon={<Heart size={18} strokeWidth={1.5} fill={fav ? "currentColor" : "none"} />}
-          onClick={() => {
-            ensure(m);
-            toggleFav(m.id);
-          }}
-        >
-          {t("player.favorite")}
-        </Button>
-        <Menu.Root>
-          <Menu.Trigger asChild>
-            <IconButton label={t("reader.more")}>
-              <MoreHorizontal size={20} strokeWidth={1.5} />
-            </IconButton>
-          </Menu.Trigger>
-          <Menu.Portal>
-            <Menu.Content align="end" sideOffset={4} className={MENU}>
-              <Menu.Item className={MENU_ITEM} onSelect={() => void downloadEverything()}>
-                <Download size={20} strokeWidth={1.5} aria-hidden="true" />
-                {t("listen.downloadAll")}
-              </Menu.Item>
-              <Menu.Item className={MENU_ITEM} onSelect={() => void share()}>
-                <Share2 size={20} strokeWidth={1.5} aria-hidden="true" />
-                {t("reader.share")}
-              </Menu.Item>
-            </Menu.Content>
-          </Menu.Portal>
-        </Menu.Root>
-      </div>
       <FilterBar
         search={{ value: q, onChange: setQ, label: t("listen.findSurah") }}
         view={
@@ -187,11 +186,24 @@ export default function ReciterPage() {
           const failed = act?.status === "error";
           return (
             <li key={s} className={`list-row !gap-2 !pe-2 ${isCurrent ? "!bg-accent-tint" : ""}`}>
-              <span className="list-num">{isPlaying ? <Equalizer /> : n(s)}</span>
-              <span className="min-w-0 flex-1">
-                <span className="list-title block truncate">{ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s}</span>
-                {failed && <span className="block text-[13px] text-danger">{t("listen.failedRetry")}</span>}
-              </span>
+              {/* The row itself plays the surah; queue and download stay separate icon buttons. */}
+              <button
+                type="button"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-start hover:text-accent"
+                onClick={() => {
+                  if (isCurrent) return toggle();
+                  ensure(m);
+                  void playSurah(s, 1, { reciterId: m.id });
+                }}
+                aria-label={`${isPlaying ? t("player.pause") : t("player.play")}: ${ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s}`}
+              >
+                <span className="list-num">{isPlaying ? <Equalizer /> : n(s)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="list-title block truncate">{ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s}</span>
+                  {failed && <span className="block font-ui text-[13px] text-danger">{t("listen.failedRetry")}</span>}
+                  {dl && !failed && <span className="block font-ui text-[13px] font-normal text-text-3">✓ {t("offline.availableOffline")}</span>}
+                </span>
+              </button>
               {lang !== "ar" && ch && (
                 <span className="shrink-0 font-surah text-[20px] leading-none text-text-2 max-sm:hidden" lang="ar" dir="rtl">
                   {ch.name_arabic}

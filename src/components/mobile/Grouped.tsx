@@ -10,9 +10,9 @@ import { IconBadge } from "@/components/ui/IconBadge";
 /** `section` gives the group's icons that section's hue (data-section in index.css). */
 export function Group({ id, title, children, footer, section }: { id?: string; title?: ReactNode; children: ReactNode; footer?: ReactNode; section?: string }) {
   return (
-    <section id={id} data-section={section} className="mt-8 first:mt-2">
-      {title && <h2 className="mb-2 px-4 text-[13px] font-medium text-text-3">{title}</h2>}
-      <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">{children}</ul>
+    <section id={id} data-section={section} className="mt-14 first:mt-2 md:mt-20">
+      {title && <h2 className="mb-3 font-display text-[26px] font-bold leading-snug text-text">{title}</h2>}
+      <ul className="border-y border-border">{children}</ul>
       {footer && <p className="mt-2 px-4 text-[13px] leading-[1.6] text-text-3">{footer}</p>}
     </section>
   );

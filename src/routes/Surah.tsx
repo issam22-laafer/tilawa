@@ -11,7 +11,6 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
 import { PrevNext } from "@/components/ui/Page";
-import { Badge } from "@/components/ui/Display";
 import { MENU, MENU_ITEM, POPOVER } from "@/components/ui/menuStyle";
 import { useUi } from "@/components/ui/uiStore";
 import { useChrome } from "@/components/layout/nav";
@@ -572,43 +571,22 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       <div className="pt-4 text-center lg:hidden">
         <MemoChip />
       </div>
-      {/* The surah header: the name between two thin gold rules with a small diamond, then its meta and two actions. */}
-      <header className="mx-auto max-w-[var(--w-reading)] pt-6 pb-2 text-center sm:pt-10">
-        <h1 className="sr-only">{chapter ? (lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`) : ""}</h1>
-        <div className="flex items-center gap-4" aria-hidden="true">
-          <span className="h-px flex-1 bg-gold/60" />
-          <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-          <span className="min-w-0 font-surah text-[40px] leading-[1.6] text-text sm:text-[56px]" lang="ar" dir="rtl">
-            {chapter ? chapter.name_arabic : <span className="skeleton inline-block h-12 w-40 align-middle" />}
-          </span>
-          <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-          <span className="h-px flex-1 bg-gold/60" />
-        </div>
+      {/* The surah header (the preview): a centred Amiri title and a muted meta line. */}
+      <header className="mx-auto max-w-[var(--w-reading)] pt-8 pb-2 text-center sm:pt-12">
+        <h1 className="font-display text-[38px] font-bold leading-tight text-text sm:text-[46px]">
+          {chapter ? (lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`) : <span className="skeleton inline-block h-12 w-48 align-middle" />}
+        </h1>
         {chapter && (
-          <>
-            <p className="mt-1 text-[16px] text-text-2">{lang === "ar" ? chapter.name_simple : `${chapter.name_simple} · ${t("reader.surah")}`}</p>
-            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-              <Badge tone="neutral">{t(`index.${chapter.revelation_place}`)}</Badge>
-              <Badge tone="neutral">{t("index.ayahs", { count: chapter.verses_count, n: n(chapter.verses_count) })}</Badge>
-              {verses.data?.[0] && <Badge tone="neutral">{t("home.juz", { n: n(verses.data[0].juz_number) })}</Badge>}
-              {verses.data?.[0] && <Badge tone="neutral">{t("home.page", { n: n(verses.data[0].page_number) })}</Badge>}
-            </div>
-            <div className="mt-4 flex justify-center gap-2">
-              <Button variant="secondary" icon={playing ? <Pause size={18} strokeWidth={1.5} /> : <Play size={18} strokeWidth={1.5} />} onClick={() => (isThisPlaying ? toggle() : void playSurah(surah, 1))}>
-                {playing ? t("player.pause") : t("reader.listen")}
-              </Button>
-              <Button
-                variant="secondary"
-                icon={<EyeOff size={18} strokeWidth={1.5} />}
-                onClick={() => {
-                  if (!s.hideText) s.set({ hideText: true });
-                  ui.set({ memoOpen: true });
-                }}
-              >
-                {t("memo.tile")}
-              </Button>
-            </div>
-          </>
+          <p className="mt-2 text-[15px] text-text-2">
+            {[
+              lang === "ar" ? chapter.name_simple : chapter.name_arabic,
+              t(`index.${chapter.revelation_place}`),
+              t("index.ayahs", { count: chapter.verses_count, n: n(chapter.verses_count) }),
+              verses.data?.[0] ? t("home.juz", { n: n(verses.data[0].juz_number) }) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         )}
       </header>
 
@@ -653,7 +631,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             {desktop ? (
               <>
                 {/* Beside the tafsir panel the column is narrower than the screen: icon-only actions. */}
-                {chapter && <SurahDownload surah={surah} surahName={name} labeled={false} />}
+                {chapter && <SurahDownload surah={surah} surahName={name} labeled={large && !splitOpen} />}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -662,7 +640,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                   aria-label={t("reader.display")}
                   title={large ? undefined : t("reader.display")}
                 >
-                  <span className="sr-only">{t("reader.display")}</span>
+                  <span className={large && !splitOpen ? "" : "sr-only"}>{t("reader.display")}</span>
                 </Button>
               </>
             ) : (

@@ -4,20 +4,21 @@ import { Loader2 } from "lucide-react";
 export type ButtonVariant = "primary" | "secondary" | "tonal" | "ghost" | "link" | "danger" | "danger-fill";
 export type ButtonSize = "sm" | "md" | "lg";
 
+// Quiet pills: 40px (44px on touch), 15px/500, an 18px icon on the start side with an 8px gap.
 const BASE =
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--r-md)] font-medium transition-[background-color,color,border-color,transform] duration-[var(--dur-fast)] active:scale-[.97] active:duration-[var(--dur-press)] disabled:pointer-events-none aria-disabled:pointer-events-none";
-// 36px (dense rows; the hit area still reaches 44px on touch), 44px default, 52px hero actions.
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,border-color,transform] duration-[var(--dur-fast)] active:scale-[.97] active:duration-[80ms] disabled:pointer-events-none aria-disabled:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0";
 const SIZE: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-[14px]",
-  md: "h-11 px-4 text-[15px]",
-  lg: "h-[52px] px-6 text-[16px]",
+  sm: "h-9 px-3.5 text-[14px]",
+  md: "h-10 px-4 text-[15px]",
+  lg: "h-12 px-6 text-[16px]",
 };
+/** The five variants (tonal and danger-fill are kept as names and drawn as secondary / a filled danger confirm). */
 const VARIANT: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent-hover",
-  secondary: "border border-border-strong bg-surface text-text hover:bg-surface-2",
-  tonal: "bg-accent-tint text-accent hover:bg-[color-mix(in_oklab,var(--accent-tint)_80%,var(--accent))]",
-  ghost: "text-accent hover:bg-surface-2",
-  danger: "text-danger hover:bg-surface-2",
+  secondary: "border border-border-input text-text hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)]",
+  tonal: "border border-border-input text-text hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)]",
+  ghost: "text-text-2 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] hover:text-text",
+  danger: "border border-danger text-danger hover:bg-[color-mix(in_oklab,var(--danger)_8%,transparent)]",
   "danger-fill": "bg-danger text-on-accent hover:bg-[color-mix(in_oklab,var(--danger)_88%,var(--text))]",
   link: "link",
 };
@@ -53,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       className={buttonClass(variant, size, `${full ? "w-full" : ""} ${className}`)}
       {...rest}
     >
-      {loading ? <Loader2 size={16} strokeWidth={1.8} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" /> : icon}
+      {loading ? <Loader2 size={18} strokeWidth={1.8} className="shrink-0 motion-safe:animate-spin" aria-hidden="true" /> : icon}
       {children}
     </button>
   );

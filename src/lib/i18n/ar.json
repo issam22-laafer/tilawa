@@ -25,7 +25,8 @@
     "quranFull": "القرآن الكريم",
     "hadithFull": "الأحاديث النبوية",
     "breadcrumbs": "مسار التنقل",
-    "searchDots": "بحث…"
+    "searchDots": "بحث…",
+    "searchShort": "ابحث"
   },
   "hero": {
     "label": "آية اليوم",
@@ -177,7 +178,10 @@
     "availableOnline": "متاح عند عودة الاتصال.",
     "readMore": "قراءة المزيد",
     "friday": "الجمعة",
-    "beforeSleep": "قبل النوم"
+    "beforeSleep": "قبل النوم",
+    "allSurahsN": "عرض السور كلها ({{n}})",
+    "allJuzN": "عرض الأجزاء كلها ({{n}})",
+    "allSaved": "عرض العلامات كلها"
   },
   "index": {
     "surahs": "السور",

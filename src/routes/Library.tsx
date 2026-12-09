@@ -2,15 +2,16 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { ChevronLeft, ChevronRight, Headphones, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Trash2 } from "lucide-react";
+import { Headphones, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Trash2 } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/Controls";
-import { Chip, ChipRow } from "@/components/ui/Chip";
-import { Avatar, Badge } from "@/components/ui/Display";
+import * as Tabs from "@radix-ui/react-tabs";
+import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
+import { Badge } from "@/components/ui/Display";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { ChipAction, FilterBar, SortMenu } from "@/components/ui/Filters";
-import { StatCard, TILE_GRID, TileCard } from "@/components/ui/Card";
+import { StatCard } from "@/components/ui/Card";
 import { EmptyState, GroupCaption, PageHeader } from "@/components/ui/Page";
 import { useLibrary, type ReviewEntry } from "@/features/library/store";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
@@ -39,11 +40,6 @@ function useSurahName() {
     const c = data?.[s - 1];
     return c ? (lang === "ar" ? c.name_arabic : c.name_simple) : String(s);
   };
-}
-
-function useChevron() {
-  const { lang } = useNumber();
-  return lang === "ar" ? ChevronLeft : ChevronRight;
 }
 
 function Saved() {
@@ -92,16 +88,7 @@ function Saved() {
         search={{ value: q, onChange: setQ, label: t("library.searchSaved") }}
         summary={q || collection !== "all" || sort !== "newest" ? { text: [t("library.itemCount", { count: list.length, n: n(list.length) }), collection !== "all" ? label(collection) : null].filter(Boolean).join(" · "), onReset: reset } : null}
       >
-        <ChipRow label={t("library.collections")}>
-          <Chip role="radio" selected={collection === "all"} onClick={() => setCollection("all")} check={false}>
-            {t("quran.all")}
-          </Chip>
-          {lib.collections.map((c) => (
-            <Chip key={c} role="radio" selected={collection === c} onClick={() => setCollection(c)}>
-              {label(c)}
-            </Chip>
-          ))}
-        </ChipRow>
+        <SegmentedControl label={t("library.collections")} value={collection} onChange={setCollection} options={[{ value: "all", label: t("quran.all") }, ...lib.collections.map((c) => ({ value: c, label: label(c) }))]} />
         <ChipAction onClick={() => setNewOpen(true)}>{t("library.newCollection")}</ChipAction>
         <SortMenu
           label={t("quran.sort")}
@@ -215,7 +202,7 @@ function Notes() {
                   <span className="mt-1 line-clamp-2 text-[16px] leading-[1.6] text-text" dir="auto">
                     {x.text}
                   </span>
-                  <span className="mt-1 block text-[12px] text-text-3">{fmt.format(x.at)}</span>
+                  <span className="mt-1 block text-[13px] text-text-3">{fmt.format(x.at)}</span>
                 </span>
               </button>
             </li>
@@ -230,7 +217,6 @@ function History() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const name = useSurahName();
-  const Chevron = useChevron();
   const history = useLibrary((s) => s.history);
   const [confirm, setConfirm] = useState(false);
   const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" });
@@ -269,7 +255,6 @@ function History() {
                         {t("quran.ayahN", { n: n(h.ayah) })} · {time.format(h.at)}
                       </span>
                     </span>
-                    <Chevron size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
@@ -336,13 +321,7 @@ function Review() {
         </Link>
       )}
       <FilterBar summary={filter !== "due" ? { text: t("library.itemCount", { count: shown.length, n: n(shown.length) }), onReset: () => setFilter("due") } : null}>
-        <ChipRow label={t("quran.filter")}>
-          {(["all", "due", "mastered"] as const).map((f) => (
-            <Chip key={f} role="radio" selected={filter === f} onClick={() => setFilter(f)} check={f !== "all"}>
-              {t(`memo.filter_${f}`)}
-            </Chip>
-          ))}
-        </ChipRow>
+        <SegmentedControl label={t("quran.filter")} value={filter} onChange={setFilter} options={(["all", "due", "mastered"] as const).map((f) => ({ value: f, label: t(`memo.filter_${f}`) }))} />
       </FilterBar>
       <div className="mt-4">
         {shown.length === 0 && <p className="py-10 text-center text-text-2">{t("memo.nothingHere")}</p>}
@@ -406,7 +385,7 @@ function Reciters() {
   const known = new Map((library.data ?? []).flatMap((r) => r.moshaf.map((m) => [m.id, r] as const)));
   const shownMp3 = new Set<number>();
   return (
-    <ul className={`mt-6 ${TILE_GRID}`}>
+    <ul className={`mt-6 ${ROWS_GRID}`}>
       {favs.map((id) => {
         const r = known.get(id);
         if (r) {
@@ -417,14 +396,14 @@ function Reciters() {
         const rec = getReciter(id);
         const name = reciterName(rec, lang);
         return (
-          <TileCard
-            key={id}
-            visual={<Avatar name={name} />}
-            title={name}
-            badge={id === current ? t("library.inUse") : null}
-            meta={id === current ? undefined : t("library.useReciter")}
-            onClick={() => id !== current && setReciter(id, rec)}
-          />
+          <li key={id}>
+            <button type="button" className="list-row list-row-link w-full text-start" onClick={() => id !== current && setReciter(id, rec)}>
+              <span className="min-w-0 flex-1">
+                <span className="list-title block truncate">{name}</span>
+                <span className={`block text-[14px] ${id === current ? "text-accent" : "text-text-2"}`}>{id === current ? t("library.inUse") : t("library.useReciter")}</span>
+              </span>
+            </button>
+          </li>
         );
       })}
     </ul>
@@ -452,16 +431,21 @@ export default function Library() {
 
       {/* The same view switch as the Quran index; it scrolls sideways on narrow screens. */}
       <div className="mt-6">
-        <SegmentedControl
-          label={t("nav.library")}
-          value={tab}
-          onChange={(v) => setParams(v === "saved" ? {} : { tab: v }, { replace: true })}
-          options={TAB_KEYS.map((v) => ({ value: v, label: counts[v] ? `${t(`library.${v}`)} · ${n(counts[v]!)}` : t(`library.${v}`) }))}
-        />
+        {/* Section tabs, as on the Quran index (Amiri 24, accent underline, ?tab= in the URL). */}
+        <Tabs.Root value={tab} onValueChange={(v) => setParams(v === "saved" ? {} : { tab: v }, { replace: true })}>
+          <Tabs.List className={TAB_LIST} aria-label={t("nav.library")}>
+            {TAB_KEYS.map((v) => (
+              <Tabs.Trigger key={v} value={v} className={TAB}>
+                {t(`library.${v}`)}
+                {!!counts[v] && <span className="font-ui text-[14px] font-normal text-text-2">{n(counts[v]!)}</span>}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+        </Tabs.Root>
       </div>
 
       {/* Each section starts right under the view switch, as on the Quran index. */}
-      <div role="region" aria-label={t(`library.${tab}`)} className="[&>*:first-child]:!mt-3">
+      <div role="region" aria-label={t(`library.${tab}`)} className="[&>*:first-child]:!mt-4">
         {tab === "saved" && <Saved />}
         {tab === "notes" && <Notes />}
         {tab === "history" && <History />}

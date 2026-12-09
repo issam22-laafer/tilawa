@@ -32,7 +32,7 @@ export default function HadithHome() {
 
       {lastBook && last && (
         <Link
-          className="press mt-4 flex min-h-12 max-w-[560px] items-center gap-3 rounded-[var(--r-md)] bg-accent-tint px-4 text-[15px] text-accent"
+          className="press mt-4 flex min-h-12 max-w-[560px] items-center gap-3 border-y border-border px-1 text-[15px] text-accent hover:bg-surface/70 before:h-0.5 before:w-4 before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
           to={last.number != null ? `/hadith/${last.book}/${last.number}` : last.section != null ? `/hadith/${last.book}/section/${last.section}` : `/hadith/${last.book}`}
         >
           <span className="min-w-0 flex-1 truncate">
@@ -44,10 +44,10 @@ export default function HadithHome() {
         </Link>
       )}
 
-      <section className="mt-10" aria-labelledby="daily-h">
+      <section className="mt-14 md:mt-20" aria-labelledby="daily-h">
         <SectionHeader id="daily-h" title={t("hadith.ofTheDay")} />
         {daily.h && daily.book ? (
-          <HadithCard h={daily.h} book={daily.book} link />
+          <HadithCard h={daily.h} book={daily.book} link hero />
         ) : daily.isError ? (
           <LoadErrorOrOffline onRetry={daily.retry} />
         ) : (
@@ -61,7 +61,7 @@ export default function HadithHome() {
 
       {books.isError && <LoadErrorOrOffline onRetry={() => books.refetch()} />}
       {groups.map((g) => (
-        <section key={g.id} className="mt-10" aria-labelledby={`g-${g.id}`}>
+        <section key={g.id} className="mt-14 md:mt-20" aria-labelledby={`g-${g.id}`}>
           <SectionHeader id={`g-${g.id}`} title={g.title} />
           <ul className={`mt-2 ${TILE_GRID}`}>
             {g.items.map((b, i) => (

@@ -22,7 +22,7 @@ import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
 import { useChapters } from "@/lib/api/quran";
 import { BackLink, PageHeader, SectionHeader } from "@/components/ui/Page";
-import { Badge, ProgressBar, ProgressRing } from "@/components/ui/Display";
+import { ProgressBar, ProgressRing } from "@/components/ui/Display";
 import { Switch } from "@/components/ui/Controls";
 import { Button } from "@/components/ui/Button";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
@@ -55,7 +55,11 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-[16px] text-text">
           {title}
-          {item && !active && <Badge>{t("offline.downloadedBadge")}</Badge>}
+          {item && !active && (
+            <span className="text-[13px] text-text-3">
+              <span className="text-accent">✓</span> {t("offline.availableOffline")}
+            </span>
+          )}
         </span>
         {sub && <span className="block text-[14px] text-text-2">{sub}</span>}
         {item && !active && <span className="block text-[13px] text-text-3">{formatBytes(item.size, n)}</span>}
@@ -190,8 +194,8 @@ export default function OfflineDownloads() {
         )}
       </div>
 
-      <SectionHeader className="mt-10" title={t("offline.texts")} />
-      <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
+      <SectionHeader className="mt-14 md:mt-20" title={t("offline.texts")} />
+      <ul className="border-y border-border">
         {TEXT_PACKS.map((p) => (
           <DownloadRow key={p.edition} id={`text:${p.edition}`} title={p.key ? t(p.key) : p.label} onDownload={() => downloadText(p.edition, p.key ? t(p.key) : p.label!)} />
         ))}
@@ -204,7 +208,7 @@ export default function OfflineDownloads() {
       <MoreTranslations />
       <p className="mt-2 text-[13px] text-text-3">{t("offline.textsHint")}</p>
 
-      <SectionHeader className="mt-10" title={t("offline.audio")} />
+      <SectionHeader className="mt-14 md:mt-20" title={t("offline.audio")} />
       <div className="card p-4 md:p-5 text-[15px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>{reciterName(reciter, lang)}</span>
@@ -221,7 +225,7 @@ export default function OfflineDownloads() {
         )}
         <p className="mt-2 text-[13px] text-text-3">{t("offline.perSurahHint")}</p>
       </div>
-      <ul className="mt-3 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface empty:hidden">
+      <ul className="mt-3 border-y border-border empty:hidden">
         {Object.entries(active)
           .filter(([id]) => id.startsWith("audio:") && !items[id])
           .map(([id, a]) => (
@@ -232,8 +236,8 @@ export default function OfflineDownloads() {
         ))}
       </ul>
 
-      <SectionHeader className="mt-10" title={t("offline.adhan")} />
-      <ul className="overflow-hidden rounded-[var(--r-md)] border border-border bg-surface">
+      <SectionHeader className="mt-14 md:mt-20" title={t("offline.adhan")} />
+      <ul className="border-y border-border">
         <DownloadRow
           id="adhan:adhan-2"
           title={t("adhan.sound2")}

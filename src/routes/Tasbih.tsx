@@ -196,18 +196,18 @@ export default function Tasbih() {
         </Button>
       </div>
 
-      <SectionHeader className="mt-10" title={t("tasbih.today")} />
+      <SectionHeader className="mt-14 md:mt-20" title={t("tasbih.today")} />
       <p className="text-[15px] text-text-2">{t("adhkar.tasbihToday", { n: n(s.history[today] ?? 0) })}</p>
       <ol className="mt-4 grid grid-cols-7 items-end gap-2" aria-label={t("tasbih.week")}>
         {week.map((d) => {
           const v = s.history[d] ?? 0;
           return (
             <li key={d} className="flex flex-col items-center gap-1">
-              <span className="text-[12px] tabular-nums text-text-2">{n(v)}</span>
+              <span className="text-[13px] tabular-nums text-text-2">{n(v)}</span>
               <span className="flex h-20 w-full items-end justify-center">
                 <span className={`block w-full max-w-8 rounded-t-[4px] ${d === today ? "bg-accent" : "bg-surface-3"}`} style={{ height: `${Math.max(4, (v / max) * 100)}%` }} aria-hidden="true" />
               </span>
-              <span className={`text-[12px] ${d === today ? "font-semibold text-text" : "text-text-3"}`}>{weekday(d)}</span>
+              <span className={`text-[13px] ${d === today ? "font-semibold text-text" : "text-text-3"}`}>{weekday(d)}</span>
             </li>
           );
         })}

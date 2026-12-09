@@ -45,7 +45,7 @@ export default function Juz() {
   const inside = lastRead && segments.some((seg) => seg.surah === lastRead.surah && lastRead.ayah >= seg.from && lastRead.ayah <= seg.to);
 
   return (
-    <section className="page mx-auto max-w-[var(--w-list)]">
+    <section className="page mx-auto max-w-[var(--w-grid)]">
       <title>{`${title} | ${t("site.name")}`}</title>
       <BackLink to="/quran?tab=juzs" label={t("index.juzs")} />
       <PageHeader
@@ -59,24 +59,26 @@ export default function Juz() {
             " "
           )
         }
+        actions={
+          <>
+            {first && (
+              <Link to={`/surah/${first.surah}/${first.from}`} className={buttonClass("primary", "md")}>
+                {t("juz.start")}
+              </Link>
+            )}
+            {inside && lastRead && (
+              <Link to={`/surah/${lastRead.surah}/${lastRead.ayah}`} className={buttonClass("secondary", "md")}>
+                {t("home.continueShort")}
+              </Link>
+            )}
+          </>
+        }
       />
       {opening.data && (
-        <p className="quran-text text-[26px] leading-[2] text-text" lang="ar" dir="rtl">
+        <p className="quran-text mt-2 w-fit text-[26px] leading-[2] text-text" lang="ar" dir="rtl">
           {opening.data.text_uthmani.split(" ").slice(0, 3).join(" ")} …
         </p>
       )}
-      <div className="mt-4 flex flex-wrap gap-2">
-        {first && (
-          <Link to={`/surah/${first.surah}/${first.from}`} className={buttonClass("primary", "md")}>
-            {t("juz.start")}
-          </Link>
-        )}
-        {inside && lastRead && (
-          <Link to={`/surah/${lastRead.surah}/${lastRead.ayah}`} className={buttonClass("secondary", "md")}>
-            {t("home.continueShort")}
-          </Link>
-        )}
-      </div>
       {pct > 0 && (
         <div className="mt-5 max-w-[420px]">
           <ProgressBar value={pct} label={t("index.juzProgress")} />
@@ -84,7 +86,7 @@ export default function Juz() {
         </div>
       )}
 
-      <SectionHeader className="mt-10" title={t("juz.surahsIn")} />
+      <SectionHeader className="mt-14 md:mt-20" title={t("juz.surahsIn")} />
       {(juzs.isPending || chapters.isPending) && <RowsSkeleton count={3} />}
       {(juzs.isError || chapters.isError) && (
         <LoadErrorOrOffline

@@ -1,0 +1,118 @@
+import { useTranslation } from "react-i18next";
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { Bell, BellOff, Volume2 } from "lucide-react";
+import { MENU, MENU_ITEM } from "@/components/ui/menuStyle";
+import { toast } from "@/components/ui/Toast";
+import { useSettings } from "@/features/settings/store";
+import { SIX, toMinutes, type NextPrayer, type TimingsMap } from "@/lib/api/prayer";
+import { formatClock, useNumber } from "@/lib/format";
+import { adhanMode, usePrayerSettings, type AdhanMode, type Prayer5 } from "./prayerStore";
+import { useRemaining } from "./usePrayerDay";
+
+const MODE_ICON: Record<AdhanMode, typeof Bell> = { sound: Volume2, silent: Bell, off: BellOff };
+
+/** Adhan state for one prayer: sound, silent notification or off, as a small menu on an icon button. */
+export function AdhanStateButton({ k }: { k: Prayer5 }) {
+  const { t } = useTranslation();
+  const adhan = usePrayerSettings((s) => s.adhan);
+  const setPrayer = usePrayerSettings((s) => s.set);
+  const mode = adhanMode(adhan, k);
+  const Icon = MODE_ICON[mode];
+  const name = t(`prayer.${k.toLowerCase()}`);
+  const label = `${t("adhan.stateFor", { name })}: ${t(`adhan.mode_${mode}`)}`;
+  const choose = async (m: AdhanMode) => {
+    setPrayer({ adhan: { ...adhan, enabled: { ...adhan.enabled, [k]: m !== "off" }, silent: { ...adhan.silent, [k]: m === "silent" } } });
+    if (m !== "off" && typeof Notification !== "undefined" && Notification.permission === "default") await Notification.requestPermission();
+    toast(t(`adhan.mode_${m}_toast`, { name }));
+  };
+  return (
+    <Menu.Root>
+      <Menu.Trigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          className={`inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-[color-mix(in_oklab,var(--text)_6%,transparent)] ${mode === "off" ? "text-text-2" : "text-accent"}`}
+        >
+          <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content align="end" sideOffset={4} className={MENU}>
+          <Menu.RadioGroup value={mode} onValueChange={(v) => void choose(v as AdhanMode)}>
+            {(["sound", "silent", "off"] as const).map((m) => {
+              const I = MODE_ICON[m];
+              return (
+                <Menu.RadioItem key={m} value={m} className={MENU_ITEM}>
+                  <I size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <span className="flex-1">{t(`adhan.mode_${m}`)}</span>
+                  <Menu.ItemIndicator className="h-2 w-2 rounded-full bg-accent" />
+                </Menu.RadioItem>
+              );
+            })}
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+/**
+ * The preview's hairline grid of the six times (3×2 on phones, one row from 768px).
+ * Past: muted. Next: accent text, the accent tint, a 2px accent bar on top and the time remaining. Upcoming: ink.
+ */
+export function PrayerGrid({
+  timings,
+  nowMin,
+  next,
+  live = true,
+  large = false,
+  bells = false,
+  friday = false,
+}: {
+  timings: TimingsMap | undefined;
+  nowMin: number;
+  next: NextPrayer | null;
+  /** The grid shows today (past / next states apply). */
+  live?: boolean;
+  large?: boolean;
+  bells?: boolean;
+  friday?: boolean;
+}) {
+  const { t } = useTranslation();
+  const { digits, lang } = useNumber();
+  const clock = useSettings((s) => s.clock);
+  const remaining = useRemaining();
+  return (
+    <ol className="ledger grid-cols-3 md:grid-cols-6">
+      {SIX.map((k) => {
+        const time = timings?.[k];
+        const isNext = live && next?.key === k;
+        const past = live && !!time && !isNext && (!!next?.tomorrow || toMinutes(time) <= nowMin);
+        const tone = isNext ? "text-accent" : past ? "text-text-2" : "text-text";
+        return (
+          <li
+            key={k}
+            aria-current={isNext ? "time" : undefined}
+            className={`relative flex flex-col px-3 sm:px-4 ${large ? "min-h-36 py-5" : "min-h-28 py-4"} ${isNext ? "bg-accent-tint before:absolute before:inset-x-0 before:-top-px before:h-0.5 before:bg-accent before:content-['']" : ""}`}
+          >
+            <span className={`flex items-center justify-between gap-1 text-[15px] ${isNext ? "font-semibold" : ""} ${tone}`}>
+              {k === "Dhuhr" && friday ? t("prayer.jumuah") : t(`prayer.${k.toLowerCase()}`)}
+              {bells && k !== "Sunrise" && (
+                <span className="-me-3 -my-2">
+                  <AdhanStateButton k={k as Prayer5} />
+                </span>
+              )}
+            </span>
+            {time ? (
+              <bdi className={`mt-1 font-display font-bold leading-tight tabular-nums ${large ? "text-[40px]" : "text-[30px]"} ${tone}`}>{formatClock(time, clock, digits, lang)}</bdi>
+            ) : (
+              <span className="skeleton mt-2 block h-8 w-20" aria-hidden="true" />
+            )}
+            {isNext && next && <span className="mt-auto pt-1 text-[13px] text-accent">{remaining(next.minutesLeft)}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

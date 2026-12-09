@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Info, Mail, Settings, Share2, Smartphone } from "lucide-react";
+import { Database, Info, Mail, Settings, Share2, Shield, Smartphone } from "lucide-react";
 import { QUICK_GRID, TileCard } from "@/components/ui/Card";
 import { Group, Row } from "@/components/mobile/Grouped";
 import { EXTRAS, SECTIONS } from "@/components/layout/nav";
@@ -39,6 +39,8 @@ export default function More() {
       <Group section="neutral">
         <Row icon={Settings} title={t("nav.settings")} to="/settings" />
         <Row icon={Info} title={t("mobile.about")} to="/about" />
+        <Row icon={Shield} title={t("footer.privacy")} to="/about#privacy" />
+        <Row icon={Database} title={t("footer.sources")} to="/about#sources" />
         <Row icon={Share2} title={t("mobile.shareApp")} onClick={() => void share()} />
         {!installed && <Row icon={Smartphone} title={t("mobile.install")} onClick={startInstall} />}
         <Row icon={Mail} title={t("settings.feedback")} onClick={() => (location.href = "mailto:issamlaafer509@gmail.com")} />

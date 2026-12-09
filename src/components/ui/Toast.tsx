@@ -54,7 +54,7 @@ export function Toaster() {
     >
       {t && (
         <div
-          className="toast-in pointer-events-auto flex max-w-[560px] touch-pan-y items-center gap-3 rounded-[var(--r-md)] bg-text py-1.5 ps-4 pe-1.5 text-[15px] text-bg shadow-2"
+          className="toast-in pointer-events-auto flex max-w-[560px] touch-pan-y items-center gap-2 rounded-full bg-text py-1 ps-5 pe-1 text-[15px] text-bg shadow-2"
           // Swipe sideways to dismiss.
           onPointerDown={(e) => {
             const el = e.currentTarget;
@@ -81,7 +81,7 @@ export function Toaster() {
           {t.secondary && (
             <button
               type="button"
-              className="h-11 shrink-0 rounded-[var(--r-sm)] px-3 text-bg hover:bg-bg/10"
+              className="h-10 shrink-0 rounded-full px-3 text-bg hover:bg-bg/10"
               onClick={() => {
                 dismiss(t.id);
                 t.secondary!.run();
@@ -93,7 +93,7 @@ export function Toaster() {
           {t.action && (
             <button
               type="button"
-              className="h-11 shrink-0 rounded-[var(--r-sm)] px-3 font-semibold text-toast-accent hover:bg-bg/10"
+              className="h-10 shrink-0 rounded-full px-3 font-semibold text-toast-accent hover:bg-bg/10"
               onClick={() => {
                 dismiss(t.id);
                 t.action!.run();
@@ -103,7 +103,7 @@ export function Toaster() {
             </button>
           )}
           {!t.action && !t.secondary && (
-            <button type="button" aria-label={i18n.t("nav.close")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-bg hover:bg-bg/10" onClick={() => dismiss(t.id)}>
+            <button type="button" aria-label={i18n.t("nav.close")} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-bg hover:bg-bg/10" onClick={() => dismiss(t.id)}>
               <X size={16} strokeWidth={1.6} />
             </button>
           )}

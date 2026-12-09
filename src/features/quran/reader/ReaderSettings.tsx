@@ -64,7 +64,7 @@ export function TranslationPicker() {
                   <label className="flex cursor-pointer items-baseline gap-3 border-b border-rule py-2 text-[15px]">
                     <input type="checkbox" checked={on} onChange={() => toggle(id)} className="h-4 w-4 shrink-0 accent-[var(--accent)]" />
                     <span className={on ? "text-accent" : ""}>{d.title}</span>
-                    <span className="ms-auto text-[12px] text-muted">{t("offline.ready")}</span>
+                    <span className="ms-auto text-[13px] text-muted">{t("offline.ready")}</span>
                   </label>
                 </li>
               );
@@ -85,7 +85,7 @@ export function TranslationPicker() {
               <label className="flex cursor-pointer items-baseline gap-3 border-b border-rule py-2 text-[15px]">
                 <input type="checkbox" checked={on} onChange={() => toggle(r.id)} className="h-4 w-4 shrink-0 accent-[var(--accent)]" />
                 <span className={on ? "text-accent" : ""}>{r.name}</span>
-                <span className="ms-auto text-[12px] capitalize text-muted">{r.language_name}</span>
+                <span className="ms-auto text-[13px] capitalize text-muted">{r.language_name}</span>
               </label>
             </li>
           );

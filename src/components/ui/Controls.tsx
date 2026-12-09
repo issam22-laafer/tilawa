@@ -62,7 +62,7 @@ export function SegmentedControl<T extends string | number>({
         role="radiogroup"
         aria-label={label}
         onKeyDown={onKey}
-        className={`min-w-max rounded-[var(--r-md)] bg-surface-2 p-1 ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
+        className={`min-w-max gap-0.5 rounded-full border border-border-input p-[3px] ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
       >
         {options.map((o) => {
           const active = o.value === value;
@@ -75,9 +75,9 @@ export function SegmentedControl<T extends string | number>({
               disabled={o.disabled}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(o.value)}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-[var(--r-sm)] px-3.5 font-medium ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
-                size === "sm" ? "h-7 text-[13px] pointer-coarse:h-9" : "h-8 text-[14px] pointer-coarse:h-10"
-              } ${active ? "bg-surface text-text shadow-1 dark:bg-surface-3 dark:shadow-none" : "text-text-2 hover:text-text"}`}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-3.5 ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
+                size === "sm" ? "h-8 text-[14px] pointer-coarse:h-10" : "h-9 text-[15px] pointer-coarse:h-11"
+              } ${active ? "bg-accent-tint font-semibold text-text" : "font-medium text-text-2 hover:text-text"}`}
             >
               {o.label}
             </button>
@@ -131,11 +131,11 @@ export function SwitchTrack({ checked }: { checked: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-full border-2 ${checked ? "border-accent bg-accent" : "border-border-input bg-surface-2"}`}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border ${checked ? "border-accent bg-accent" : "border-border-input"}`}
     >
       <span
-        className={`absolute top-[2px] h-6 w-6 rounded-full shadow-1 transition-[inset-inline-start] duration-[var(--dur-fast)] ${
-          checked ? "start-[22px] bg-on-accent" : "start-[2px] bg-border-input"
+        className={`absolute top-[2px] h-3.5 w-3.5 rounded-full transition-[inset-inline-start] duration-[var(--dur-fast)] ${
+          checked ? "start-[18px] bg-bg" : "start-[2px] bg-border-input"
         }`}
       />
     </span>
@@ -170,10 +170,10 @@ export function Slider({
       onValueChange={([v]) => onChange(v)}
       aria-label={label}
     >
-      <RSlider.Track className="relative h-1 grow rounded-full bg-surface-3">
+      <RSlider.Track className="relative h-[3px] grow rounded-full bg-border-input">
         <RSlider.Range className="absolute h-full rounded-full bg-accent" />
       </RSlider.Track>
-      <RSlider.Thumb aria-label={label} className="block h-6 w-6 rounded-full border-2 border-accent bg-surface shadow-1" />
+      <RSlider.Thumb aria-label={label} className="block h-4 w-4 rounded-full bg-accent ring-[3px] ring-bg" />
     </RSlider.Root>
   );
 }

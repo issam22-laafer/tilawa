@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { TILE_GRID, TileSkeleton } from "@/components/ui/Card";
+import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
+import { SegmentedControl } from "@/components/ui/Controls";
 import { useTranslation } from "react-i18next";
 import { SearchX } from "lucide-react";
 import { FilterBar, FilterMenu, SortMenu } from "@/components/ui/Filters";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
-import { Chip, ChipRow } from "@/components/ui/Chip";
+import { Chip } from "@/components/ui/Chip";
 import { EmptyState, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useLibrary } from "@/features/library/store";
 import { useMp3Reciters, useRiwayat, type LibraryReciter } from "@/lib/api/mp3quran";
@@ -28,6 +29,7 @@ export default function Listen() {
   const style = (STYLES as readonly string[]).includes(params.get("style") ?? "") ? (params.get("style") as (typeof STYLES)[number]) : null;
   const full = params.get("full") === "1";
   const sort = params.get("sort") === "az" ? "az" : "default";
+  const letter = params.get("letter") ?? "";
   const setParam = (key: string, value: string | null) => {
     const p = new URLSearchParams(params);
     if (value) p.set(key, value);
@@ -47,7 +49,8 @@ export default function Listen() {
         (!nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).toLowerCase().includes(nq)) &&
         (!rewaya || r.moshaf.some((m) => m.rewayaId === rewaya)) &&
         (!style || r.moshaf.some((m) => m.style === style)) &&
-        (!full || r.moshaf.some((m) => m.surahs.length >= 114)),
+        (!full || r.moshaf.some((m) => m.surahs.length >= 114)) &&
+        (!letter || r.letter === letter),
     );
     return sort === "az" ? [...out].sort((a, b) => name(a).localeCompare(name(b), lang)) : out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -65,13 +68,16 @@ export default function Listen() {
     const rank = (nm: string) => (/حفص|hafs/i.test(nm) ? 0 : /ورش|warsh/i.test(nm) ? 1 : /قالون|qalun|qaloun/i.test(nm) ? 2 : 3);
     return (riwayat.data ?? []).filter((r) => count.has(r.id)).sort((a, b) => rank(a.name) - rank(b.name) || (count.get(b.id) ?? 0) - (count.get(a.id) ?? 0));
   }, [riwayat.data, riwayaCount]);
-  const filtered = !!(rewaya || style || full || sort !== "default" || q);
+  const filtered = !!(rewaya || style || full || sort !== "default" || q || letter);
+  // Initial letters that have reciters, in the alphabet of the UI language.
+  const letters = [...new Set((reciters.data ?? []).map((r) => r.letter).filter(Boolean))].sort((a, b) => a.localeCompare(b, lang));
 
   const summaryText = [
     t("listen.reciterCount", { count: list.length, n: n(list.length) }),
     rewaya ? riwayaChips.find((r) => r.id === rewaya)?.name : null,
     style ? t(`listen.style_${style}`) : null,
     full ? t("listen.fullOnly") : null,
+    letter || null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -83,9 +89,9 @@ export default function Listen() {
       <PageHeader title={t("nav.listen")} subtitle={reciters.data ? t("listen.reciterCount", { count: reciters.data.length, n: n(reciters.data.length) }) : t("listen.intro")} />
 
       {favourites.length > 0 && (
-        <section className="mt-10" aria-labelledby="fav-h">
+        <section className="mt-14 md:mt-20" aria-labelledby="fav-h">
           <SectionHeader id="fav-h" title={t("listen.favourites")} />
-          <ul className={`mt-2 ${TILE_GRID}`}>
+          <ul className={`mt-2 ${ROWS_GRID}`}>
             {favourites.map((r) => (
               <ReciterCard key={r.id} r={r} />
             ))}
@@ -95,18 +101,25 @@ export default function Listen() {
 
       <FilterBar
         search={{ value: q, onChange: setQ, label: t("player.searchReciter") }}
+        view={
+          <SegmentedControl
+            label={t("listen.style")}
+            value={style ?? "all"}
+            onChange={(v) => setParam("style", v === "all" ? null : v)}
+            options={[{ value: "all", label: t("quran.all") }, ...STYLES.map((st) => ({ value: st, label: t(`listen.style_${st}`) }))]}
+          />
+        }
         summary={filtered && reciters.data ? { text: summaryText, onReset: clear } : null}
       >
-        <ChipRow label={t("listen.style")}>
-          <Chip role="radio" selected={!style} onClick={() => setParam("style", null)} check={false}>
-            {t("quran.all")}
-          </Chip>
-          {STYLES.map((st) => (
-            <Chip key={st} role="radio" selected={style === st} onClick={() => setParam("style", style === st ? null : st)}>
-              {t(`listen.style_${st}`)}
-            </Chip>
-          ))}
-        </ChipRow>
+        {letters.length > 0 && (
+          <FilterMenu
+            label={t("listen.letters")}
+            value={letter}
+            defaultValue=""
+            onChange={(v) => setParam("letter", v || null)}
+            options={[{ value: "", label: t("quran.all") }, ...letters.map((l) => ({ value: l, label: l }))]}
+          />
+        )}
         <FilterMenu
           label={t("listen.rewaya")}
           value={rewaya}
@@ -129,12 +142,10 @@ export default function Listen() {
       </FilterBar>
 
       <div className="mt-4">
-        {reciters.isPending && <ul className={TILE_GRID}>{Array.from({ length: 8 }, (_, i) => <TileSkeleton key={i} />)}</ul>}
+        {reciters.isPending && <RowsSkeleton count={10} />}
         {reciters.isError && <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />}
-        {reciters.data && list.length === 0 && (
-          <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />
-        )}
-        <ul className={TILE_GRID}>
+        {reciters.data && list.length === 0 && <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />}
+        <ul className={ROWS_GRID}>
           {list.map((r) => (
             <ReciterCard key={r.id} r={r} />
           ))}

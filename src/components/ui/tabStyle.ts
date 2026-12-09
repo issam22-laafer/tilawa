@@ -1,7 +1,8 @@
 /**
- * Underline tabs (views of one page, e.g. Library): 44px, active = text + a 2px accent underline. The row
- * scrolls sideways with a fade when it doesn't fit. Choosing a value is a SegmentedControl or Chip, never these.
+ * Section tabs (Quran: surahs/juz/saved, Library): the preview's Amiri 24px labels; inactive muted, hover ink,
+ * active ink with a 2px accent underline. Radix Tabs gives role="tablist" and arrow keys; the value lives in ?tab=.
+ * Choosing an option (theme, filter) is a SegmentedControl, never these.
  */
-export const TAB_LIST = "tab-scroller flex gap-x-6 overflow-x-auto border-b border-border";
+export const TAB_LIST = "tab-scroller flex gap-x-7 overflow-x-auto border-b border-border";
 export const TAB =
-  "-mb-px inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent text-[15px] font-medium text-text-2 hover:text-text data-[state=active]:border-accent data-[state=active]:font-semibold data-[state=active]:text-text";
+  "-mb-px inline-flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent font-display text-[24px] font-bold text-text-2 hover:text-text data-[state=active]:border-accent data-[state=active]:text-text";

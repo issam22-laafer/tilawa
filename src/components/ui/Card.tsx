@@ -67,7 +67,7 @@ export function TileCard({
   const head = (lead || badge) && (
     <span className={`flex items-start justify-between gap-2 ${action ? "pe-9" : ""}`}>
       {lead ?? <span />}
-      {badge && <span className="text-[12px] font-medium text-accent">{badge}</span>}
+      {badge && <span className="text-[13px] font-medium text-accent">{badge}</span>}
     </span>
   );
   const body = compact ? (
@@ -80,7 +80,7 @@ export function TileCard({
       {head}
       <span className="min-w-0">
         <span
-          className={`line-clamp-2 block leading-snug text-text ${titleLang === "ar" ? "font-naskh text-[20px]" : "text-[17px] font-semibold"}`}
+          className={`line-clamp-2 block leading-snug text-text ${titleLang === "ar" ? "font-naskh text-[21px]" : "font-display text-[22px] font-bold"}`}
           lang={titleLang}
           dir={titleLang === "ar" ? "rtl" : undefined}
         >

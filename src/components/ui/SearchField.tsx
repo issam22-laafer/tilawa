@@ -10,6 +10,8 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "o
   size?: "md" | "lg";
   /** Desktop key hint shown at the end while empty (e.g. "Ctrl K"). */
   kbd?: string;
+  /** "underline": the preview's hero search (a 1.5px line that turns accent on focus). Default: a pill field. */
+  variant?: "pill" | "underline";
 }
 
 /**
@@ -27,7 +29,7 @@ export function keepOpenWhileClearing(e: KeyboardEvent | globalThis.KeyboardEven
  * Escape clears first; a second Escape is left to the surrounding dialog.
  */
 export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchField(
-  { value, onValueChange, label, size = "md", placeholder, className = "", onKeyDown, kbd, ...rest },
+  { value, onValueChange, label, size = "md", placeholder, className = "", onKeyDown, kbd, variant = "pill", ...rest },
   ref,
 ) {
   const { t } = useTranslation();
@@ -46,7 +48,11 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
 
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-[var(--r-md)] border border-border-input bg-surface ps-3.5 pe-2 transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--accent-tint)] ${lg ? "h-[52px]" : "h-12"} ${className}`}
+      className={`flex items-center gap-2.5 transition-[border-color,box-shadow] focus-within:border-accent ${
+        variant === "underline"
+          ? `border-b-[1.5px] border-border-input ${lg ? "h-14 text-[18px]" : "h-12"}`
+          : `rounded-full border border-border-input ps-4 pe-1.5 focus-within:shadow-[0_0_0_3px_var(--accent-tint)] ${lg ? "h-12" : "h-11"}`
+      } ${className}`}
       role="search"
     >
       <Search size={20} strokeWidth={1.5} className="shrink-0 text-text-2" aria-hidden="true" />
@@ -66,7 +72,7 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
         {...rest}
       />
       {!value && kbd && (
-        <kbd className="me-1.5 hidden shrink-0 rounded-[6px] border border-border px-1.5 py-0.5 font-ui text-[12px] text-text-3 hoverable:inline" dir="ltr">
+        <kbd className="me-1.5 hidden shrink-0 rounded-[6px] border border-border px-1.5 py-0.5 font-ui text-[13px] text-text-3 hoverable:inline" dir="ltr">
           {kbd}
         </kbd>
       )}

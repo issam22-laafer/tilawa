@@ -238,7 +238,7 @@ export function KhatmaPlanner() {
             <li
               key={d}
               title={t(`khatma.state_${state}`)}
-              className={`flex w-10 shrink-0 flex-col items-center gap-1 rounded-[var(--r-sm)] py-1.5 text-[12px] ${state === "today" ? "bg-accent-tint text-accent" : "text-text-3"}`}
+              className={`flex w-10 shrink-0 flex-col items-center gap-1 rounded-[var(--r-sm)] py-1.5 text-[13px] ${state === "today" ? "bg-accent-tint text-accent" : "text-text-3"}`}
             >
               <span>{weekday(d)}</span>
               <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${state === "done" ? "bg-accent text-on-accent" : "bg-surface-2"}`}>

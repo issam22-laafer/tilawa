@@ -38,7 +38,7 @@ export default function HadithBook() {
   if (!isPending && !book) return <NotFound />;
 
   return (
-    <section className="page mx-auto max-w-[var(--w-list)]">
+    <section className="page mx-auto max-w-[var(--w-grid)]">
       {book && <title>{`${bookName(book, lang)} · ${t("site.name")}`}</title>}
       <PageHeader
         crumbs={[{ to: "/hadith", label: t("nav.hadith") }, { label: book ? bookName(book, lang) : "" }]}
@@ -47,7 +47,7 @@ export default function HadithBook() {
           book && (
             <span className="flex flex-col gap-2">
               {lang !== "ar" && (
-                <span className="font-naskh text-[18px] text-text" lang="ar" dir="rtl">
+                <span className="self-start font-naskh text-[18px] text-text" lang="ar" dir="rtl">
                   {book.ar}
                 </span>
               )}

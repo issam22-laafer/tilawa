@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { buttonClass } from "@/components/ui/Button";
 import { Copy, Download, Share2 } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
@@ -290,7 +291,7 @@ export function ImageStudio({
             <p className="rounded-[8px] border border-rule p-3 text-[13px] leading-[1.7] text-muted" role="status">
               {size === "story" ? t("image.tooLong") : t("image.tooLongTry")}
               {size !== "story" && (
-                <button type="button" className="link ms-1" onClick={() => setSize("story")}>
+                <button type="button" className={buttonClass("ghost", "sm", "ms-1")} onClick={() => setSize("story")}>
                   9:16
                 </button>
               )}

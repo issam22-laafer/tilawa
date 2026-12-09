@@ -137,11 +137,11 @@ export default function PrayerCalendar() {
       )}
 
       {place && (
-        <div className="mt-6 overflow-clip rounded-[var(--r-md)] border border-border bg-surface print:border-0">
+        <div className="mt-6 overflow-clip border-b border-border print:border-0">
           {/* Phones: Hijri date sits under the day so all six times fit without sideways scrolling. */}
           <table className="w-full table-fixed border-collapse text-[13px] tabular-nums sm:table-auto sm:text-[14px]">
             <thead>
-              <tr className="border-b border-border-strong text-start text-[12px] text-text-2 sm:text-[13px] [&>th]:sticky [&>th]:top-[var(--header-h,0px)] [&>th]:z-10 [&>th]:bg-surface">
+              <tr className="border-b border-border-strong text-start text-[13px] text-text-2 sm:text-[13px] [&>th]:sticky [&>th]:top-[var(--header-h,0px)] [&>th]:z-10 [&>th]:bg-surface">
                 <th className="w-12 py-2.5 ps-3 text-start font-medium sm:w-auto sm:ps-4">{t("prayer.day")}</th>
                 <th className="hidden py-2.5 text-start font-medium sm:table-cell">{t("prayer.hijri")}</th>
                 {SIX.map((k) => (
@@ -173,14 +173,14 @@ export default function PrayerCalendar() {
                   >
                     <td className="py-2.5 ps-3 align-top sm:ps-4">
                       {n(Number(d.date.gregorian.day))}
-                      <span className={`block text-[12px] leading-tight sm:hidden ${isToday ? "" : "text-text-2"}`}>
+                      <span className={`block text-[13px] leading-tight sm:hidden ${isToday ? "" : "text-text-2"}`}>
                         {hijriDate(d.date.gregorian.date, hijriOffset, lang, digits).split(" ").slice(0, 2).join(" ")}
                       </span>
                     </td>
                     <td className={`hidden py-2.5 sm:table-cell ${isToday ? "" : "text-text-2"}`}>{hijriDate(d.date.gregorian.date, hijriOffset, lang, digits)}</td>
                     {SIX.map((k) => (
                       <td key={k} className="px-0.5 py-2.5 align-top sm:px-0">
-                        {formatClock(d.timings[k], clock, digits, lang)}
+                        <bdi>{formatClock(d.timings[k], clock, digits, lang)}</bdi>
                       </td>
                     ))}
                   </tr>

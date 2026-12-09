@@ -2,14 +2,14 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { BookOpenText, Bookmark, ChevronLeft, ChevronRight, EyeOff, MoreHorizontal, Play } from "lucide-react";
+import { BookOpenText, Bookmark, EyeOff, MoreHorizontal, Play } from "lucide-react";
 import type { Chapter, Juz } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { MENU, MENU_ITEM } from "@/components/ui/menuStyle";
 import { ProgressRing } from "@/components/ui/Display";
 import { playSurah } from "@/features/player/engine";
 
-export const ROWS_GRID = "tile-list grid gap-3 lg:grid-cols-2 xl:grid-cols-3 [&>li]:min-w-0";
+export const ROWS_GRID = "tile-list grid gap-3 md:grid-cols-2 lg:grid-cols-3 [&>li]:min-w-0";
 
 /** Row overflow (desktop on hover/focus, phones by long-press): Play, Memorize, Open tafsir. */
 function SurahMenu({ id, open, onOpenChange }: { id: number; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -51,6 +51,7 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
   const { n, lang } = useNumber();
   const [menu, setMenu] = useState(false);
   const partial = !!read && read < c.verses_count;
+  const { progress: ofTotal } = useNumber();
   const ar = lang === "ar";
   const place = t(`index.${c.revelation_place}`);
   const ayahs = t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) });
@@ -61,23 +62,29 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
             <span className="list-title truncate">{ar ? `سورة ${c.name_arabic}` : c.name_simple}</span>
-            {partial && (
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent">
-                <span className="sr-only">{t("index.partlyRead")}</span>
-              </span>
-            )}
-            {saved && <Bookmark size={14} strokeWidth={1.5} className="shrink-0 text-text-3" aria-label={t("index.hasSaved")} />}
+            {saved && <Bookmark size={14} strokeWidth={1.5} fill="currentColor" className="shrink-0 text-accent" aria-label={t("index.hasSaved")} />}
           </span>
           <span className="block truncate text-[14px] text-text-2">
-            {ar ? [c.name_simple, place, ayahs].join(" · ") : [place, ayahs].join(" · ")}
+            {partial ? (
+              // Reading progress: "٢٥٥ من ٢٨٦" in the accent, and a 2px line under the row.
+              <bdi className="text-accent">
+                <span className="sr-only">{t("index.partlyRead")}: </span>
+                {ofTotal(read!, c.verses_count)}
+              </bdi>
+            ) : ar ? (
+              [c.name_simple, place, ayahs].join(" · ")
+            ) : (
+              [place, ayahs].join(" · ")
+            )}
           </span>
-          {order === "revelation" && <span className="block text-[12px] text-text-3">{t("index.revealedNth", { n: n(c.revelation_order) })}</span>}
+          {order === "revelation" && <span className="block text-[13px] text-text-3">{t("index.revealedNth", { n: n(c.revelation_order) })}</span>}
         </span>
         {!ar && (
           <span className="shrink-0 font-surah text-[24px] leading-none text-text" lang="ar" dir="rtl">
             {c.name_arabic}
           </span>
         )}
+        {partial && <span className="absolute bottom-0 start-0 h-0.5 bg-accent" style={{ width: `${(read! / c.verses_count) * 100}%` }} aria-hidden="true" />}
       </Link>
       <span className="absolute end-1 top-1/2 -translate-y-1/2 has-[[data-state=open]]:z-10">
         <SurahMenu id={c.id} open={menu} onOpenChange={setMenu} />
@@ -110,7 +117,6 @@ function juzRead(j: Juz, progress: Record<number, number>) {
 export function JuzRows({ juzs, chapters, progress = {} }: { juzs: Juz[]; chapters: Chapter[]; progress?: Record<number, number> }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
-  const Chevron = lang === "ar" ? ChevronLeft : ChevronRight;
   const name = (s: string) => {
     const ch = chapters[Number(s) - 1];
     return ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s;
@@ -138,11 +144,7 @@ export function JuzRows({ juzs, chapters, progress = {} }: { juzs: Juz[]; chapte
                   </bdi>
                 </span>
               </span>
-              {pct > 0 ? (
-                <ProgressRing value={pct} size={28} stroke={3} label={t("index.juzProgress")} />
-              ) : (
-                <Chevron size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
-              )}
+              {pct > 0 && <ProgressRing value={pct} size={28} stroke={3} label={t("index.juzProgress")} />}
             </Link>
           </li>
         );
