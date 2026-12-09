@@ -64,12 +64,12 @@ export function Header() {
             {SECTIONS.map((s) => {
               const active = current === s.key;
               return (
-                <li key={s.key}>
+                <li key={s.key} data-section={s.key}>
                   <Link
                     to={s.to}
                     aria-current={active ? "page" : undefined}
                     className={`relative inline-flex min-h-11 items-center whitespace-nowrap text-[15px] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:rounded-full after:content-[''] ${
-                      active ? "font-semibold text-text after:bg-accent" : "text-text-2 hover:text-text"
+                      active ? "font-semibold text-accent after:bg-accent" : "text-text-2 hover:text-accent"
                     }`}
                   >
                     {/* The preview's labels: القرآن · الاستماع · الأحاديث · مواقيت الصلاة · الأذكار · مكتبتي. */}

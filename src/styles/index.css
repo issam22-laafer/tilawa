@@ -131,16 +131,30 @@
   color-scheme: light;
 }
 
-/* One quiet accent across the whole site: the section hues all resolve to the green. */
+/*
+ * Section hues: each section owns one colour, used for its accents (active tab and nav link, page icon, chips,
+ * progress, "now" cells, links). Quran is the brand green, Listen honey; Prayer teal, Adhkar plum, Hadith lapis,
+ * Library terracotta. Muted, ink-heavy tones so they sit together on the paper. Primary buttons stay green.
+ */
 :root {
-  --teal: var(--green);
-  --teal-tint: var(--green-tint);
-  --plum: var(--green);
-  --plum-tint: var(--green-tint);
-  --lapis: var(--green);
-  --lapis-tint: var(--green-tint);
-  --terra: var(--green);
-  --terra-tint: var(--green-tint);
+  --teal: #25697a;
+  --teal-tint: #dcebee;
+  --plum: #774a78;
+  --plum-tint: #eee2ee;
+  --lapis: #3b5b92;
+  --lapis-tint: #e0e6f2;
+  --terra: #9c4a36;
+  --terra-tint: #f5e2db;
+}
+.dark {
+  --teal: #7cc4d2;
+  --teal-tint: #18292d;
+  --plum: #cda6d1;
+  --plum-tint: #2b2030;
+  --lapis: #9ab5e4;
+  --lapis-tint: #1c2536;
+  --terra: #e79f89;
+  --terra-tint: #33221d;
 }
 
 /*
@@ -255,10 +269,14 @@
  * active tab, progress bar and "now" cell inside follows. No attribute = Quran green (also Home, Settings, More, About).
  */
 :root,
-[data-section="quran"],
-[data-section="listen"] {
+[data-section="quran"] {
   --accent: var(--green);
   --accent-tint: var(--green-tint);
+}
+/* Listening (recitation) takes the honey: the nectar colour. */
+[data-section="listen"] {
+  --accent: var(--honey);
+  --accent-tint: var(--honey-tint);
 }
 [data-section="hadith"] {
   --accent: var(--lapis);

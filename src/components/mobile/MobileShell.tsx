@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { activeSection, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { Wordmark } from "@/components/layout/Brand";
+import { IconBadge } from "@/components/ui/IconBadge";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
 import { PlayerBar } from "@/features/player/PlayerBar";
@@ -69,6 +70,8 @@ function AppBar() {
   const ref = useRef<HTMLElement>(null);
   const tab = tabOf(pathname);
   const title = root && tab ? t(tab.label) : pageTitle;
+  // The section's icon on its tint beside the title: where you are, in that section's colour.
+  const section = SECTIONS.find((s) => s.key === activeSection(pathname));
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 8);
@@ -107,9 +110,12 @@ function AppBar() {
               </button>
             )}
             {/* The page keeps its own h1 for screen readers; this is the visible label of the screen. */}
-            <div className={`min-w-0 flex-1 ${root ? "ps-2" : ""}`} aria-hidden="true">
-              <p className="truncate font-display text-[22px] font-bold leading-tight text-text">{title}</p>
-              {reader && sub && <p className="truncate text-[13px] leading-snug text-text-2">{sub}</p>}
+            <div className={`flex min-w-0 flex-1 items-center gap-2.5 ${root ? "ps-2" : ""}`} aria-hidden="true" data-section={section?.key}>
+              {section && <IconBadge icon={section.icon} size="sm" />}
+              <div className="min-w-0">
+                <p className="truncate font-display text-[22px] font-bold leading-tight text-text">{title}</p>
+                {reader && sub && <p className="truncate text-[13px] leading-snug text-text-2">{sub}</p>}
+              </div>
             </div>
           </>
         )}
@@ -175,7 +181,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
               <Link
                 to={to}
                 state={{ restorePath: true }}
-                data-section={SECTIONS.some((s) => s.key === tab.key) ? tab.key : undefined}
+                data-section={SECTIONS.some((s) => s.key === tab.key) ? tab.key : "neutral"}
                 onClick={(e) => {
                   haptic("light");
                   if (!active || e.metaKey || e.ctrlKey) return;
@@ -188,8 +194,8 @@ function TabBar({ hidden }: { hidden: boolean }) {
                 tabIndex={hidden ? -1 : undefined}
                 className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 text-[13px] before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-full before:content-[''] ${active ? "font-semibold text-text before:bg-accent" : "font-medium text-text-2"}`}
               >
-                <span className="relative inline-flex h-7 w-10 items-center justify-center">
-                  <tab.icon size={24} strokeWidth={1.5} className={active ? "text-accent" : ""} aria-hidden="true" />
+                <span className={`relative inline-flex h-7 w-12 items-center justify-center rounded-full text-accent transition-colors duration-[var(--dur-fast)] ${active ? "bg-accent-tint" : ""}`}>
+                  <tab.icon size={22} strokeWidth={active ? 2 : 1.75} aria-hidden="true" />
                   {tab.key === "prayer" && blocked && <span className="absolute -end-1 -top-0.5 h-2 w-2 rounded-full bg-warn" aria-hidden="true" />}
                 </span>
                 <span className="max-w-full truncate px-0.5">{t(tab.label)}</span>

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { activeSection, SECTIONS } from "@/components/layout/nav";
+import { IconBadge } from "./IconBadge";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, ChevronLeft, ChevronRight, WifiOff, type LucideIcon } from "lucide-react";
 import { Button, buttonClass } from "./Button";
@@ -12,8 +14,8 @@ export interface Crumb {
 }
 
 /**
- * Every page opens with a quiet header: optional breadcrumbs (desktop), the title (--fs-display, 600), an
- * optional one-line subtitle in --text-2 and actions on the end side. No tile, no colour: the content leads.
+ * Every page opens with its header: optional breadcrumbs (desktop), the section icon on its tint, the title, an
+ * optional one-line subtitle in --text-2 and actions on the end side.
  * On phones the title is the large title under the app bar, which takes it over once scrolled away.
  */
 export function PageHeader({
@@ -31,13 +33,18 @@ export function PageHeader({
   className?: string;
   children?: ReactNode;
 }) {
+  // The section's icon on its tint before the title (desktop; phones show it in the app bar).
+  const section = SECTIONS.find((s) => s.key === activeSection(useLocation().pathname));
   return (
     <header className={`pb-2 ${className}`}>
       {crumbs && crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
-          <h1 className="page-title">{title}</h1>
-          {subtitle && <div className="mt-1 text-[15px] leading-[1.6] text-text-2">{subtitle}</div>}
+        <div className="flex min-w-0 items-center gap-4">
+          {section && <IconBadge icon={section.icon} size="lg" className="max-md:hidden" />}
+          <div className="min-w-0">
+            <h1 className="page-title">{title}</h1>
+            {subtitle && <div className="mt-1 text-[15px] leading-[1.6] text-text-2">{subtitle}</div>}
+          </div>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -92,7 +99,8 @@ export function BackLink({ to, label }: { to: string; label: ReactNode }) {
 export function SectionHeader({ id, title, more, className = "" }: { id?: string; title: ReactNode; more?: { to: string; label: ReactNode }; className?: string }) {
   return (
     <div className={`flex min-h-11 items-center justify-between gap-4 ${className}`}>
-      <h2 id={id} className="font-display text-[26px] font-bold leading-snug text-text">
+      <h2 id={id} className="flex items-center gap-3 font-display text-[26px] font-bold leading-snug text-text">
+        <span className="h-6 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
         {title}
       </h2>
       {more && (

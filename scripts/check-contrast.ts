@@ -50,7 +50,7 @@ type Pair = [string, string, number, string];
 const TEXT = 4.5;
 const UI = 3;
 const SURFACES = ["bg", "surface", "surface-2"];
-const HUES = ["green", "teal", "plum", "lapis", "terra"];
+const HUES = ["green", "honey", "teal", "plum", "lapis", "terra"];
 const PAIRS: Pair[] = [
   ...SURFACES.flatMap((s): Pair[] => [
     ["text", s, TEXT, `body text on ${s}`],
