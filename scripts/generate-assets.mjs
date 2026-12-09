@@ -1,70 +1,99 @@
 #!/usr/bin/env node
 /**
- * Regenerates icons, favicon, OG image and (optionally) PWA screenshots from src/config/app.json,
- * so a rename never leaves an old name inside an image.
+ * Renders the PNG icons, favicon.ico and the OG image from the brand kit's logo files (public/brand/*.svg,
+ * copied verbatim from the Rahiqna design kit) and src/config/brand.ts, so no image ever carries an old name.
  *
- *   node scripts/generate-assets.mjs                      # icons + OG image
- *   node scripts/generate-assets.mjs --screenshots URL    # also manifest screenshots from a running build
+ *   npm run assets                                        # icons + favicon.ico + OG image
+ *   npm run assets -- --screenshots http://localhost:4173 # also the manifest screenshots from a running build
  *
- * Needs a Chromium binary: set CHROME_PATH (defaults to /usr/bin/chromium).
+ * Uses installed Chrome (playwright-core, channel "chrome"); set CHROME_PATH to use another Chromium.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 import { readTokens } from "./tokens.mjs";
+import { BRAND } from "../src/config/brand.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const app = JSON.parse(readFileSync(join(ROOT, "src/config/app.json"), "utf8"));
-const NM = join(ROOT, "node_modules/@fontsource");
+const NM = pathToFileURL(join(ROOT, "node_modules/@fontsource")).href;
 const OUT = join(ROOT, "public");
+const svg = (name) => readFileSync(join(OUT, "brand", name), "utf8");
 const { light } = readTokens();
-const PAPER = light.bg;
-const INK = light.text;
-const ACCENT = light.green;
-const MUTED = light["text-2"];
 
-const css = `
-@font-face{font-family:Amiri;font-weight:700;src:url(file://${NM}/amiri/files/amiri-arabic-700-normal.woff2)}
-@font-face{font-family:Plex;src:url(file://${NM}/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2)}
-*{margin:0}html,body{width:100%;height:100%}
-body{background:${PAPER};color:${INK};display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:Amiri}`;
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
+const tmp = join(tmpdir(), `rahiqna-assets-${process.pid}.html`);
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/chromium" });
-const tmp = join(tmpdir(), `app-assets-${process.pid}.html`);
-
-async function shot(file, w, h, body) {
+async function render(w, h, body, { transparent = false, css = "" } = {}) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
-  writeFileSync(tmp, `<html dir="rtl"><meta charset="utf-8"><style>${css}</style><body>${body}</body></html>`);
-  await page.goto(`file://${tmp}`);
+  writeFileSync(
+    tmp,
+    `<html dir="rtl"><meta charset="utf-8"><style>
+@font-face{font-family:Amiri;font-weight:700;src:url(${NM}/amiri/files/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Plex;src:url(${NM}/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;src:url(${NM}/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2)}
+*{margin:0}html,body{width:100%;height:100%;background:${transparent ? "transparent" : light.bg}}
+body{display:flex;align-items:center;justify-content:center}svg{display:block;width:100%;height:100%}${css}</style><body>${body}</body></html>`,
+  );
+  await page.goto(pathToFileURL(tmp).href);
   await page.evaluate(() => document.fonts.ready);
-  if (!(await page.evaluate(() => document.fonts.check("700 40px Amiri")))) throw new Error("Amiri did not load");
-  await page.screenshot({ path: join(OUT, file) });
+  const png = await page.screenshot({ omitBackground: transparent });
   await page.close();
+  return png;
 }
 
-// Name in Amiri 700 on paper, short accent rule under it. Maskable icons keep a wider safe zone.
-const icon = (size, scale) =>
-  `<div style="font-size:${size * scale}px;line-height:1;font-weight:700">${app.nameAr}</div>` +
-  `<div style="width:${size * 0.18}px;height:${Math.max(2, size * 0.012)}px;background:${ACCENT};margin-top:${size * 0.07}px"></div>`;
+// The app icon as drawn in the kit (22% radius) for "any"; full-bleed square (the mark stays in the central 80%)
+// for maskable and iOS, which apply their own mask and would show the rounded corners as black.
+const appIcon = svg("rahiqna-app-icon.svg");
+const fullBleed = appIcon.replace(/rx="\d+"/, 'rx="0"');
+const write = (file, buf) => writeFileSync(join(OUT, file), buf);
 
 mkdirSync(join(OUT, "icons"), { recursive: true });
-await shot("icons/icon-192.png", 192, 192, icon(192, 0.36));
-await shot("icons/icon-512.png", 512, 512, icon(512, 0.36));
-await shot("icons/icon-maskable-192.png", 192, 192, icon(192, 0.26));
-await shot("icons/icon-maskable-512.png", 512, 512, icon(512, 0.26));
-await shot("icons/apple-touch-icon.png", 180, 180, icon(180, 0.34));
-await shot("favicon-32.png", 32, 32, `<div style="font-size:30px;line-height:1;font-weight:700;transform:translateY(2px)">${[...app.nameAr][0]}</div>`);
-await shot(
+for (const s of [192, 512]) {
+  write(`icons/icon-${s}.png`, await render(s, s, appIcon, { transparent: true }));
+  write(`icons/icon-maskable-${s}.png`, await render(s, s, fullBleed));
+}
+write("icons/apple-touch-icon.png", await render(180, 180, fullBleed));
+
+// favicon.ico: PNG entries (16, 32, 48) of the favicon mark on transparent, in one ICO container.
+const sizes = [16, 32, 48];
+const pngs = [];
+for (const s of sizes) pngs.push(await render(s, s, svg("rahiqna-favicon.svg"), { transparent: true }));
+const header = Buffer.alloc(6 + 16 * sizes.length);
+header.writeUInt16LE(0, 0);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(sizes.length, 4);
+let offset = header.length;
+sizes.forEach((s, i) => {
+  const e = 6 + 16 * i;
+  header.writeUInt8(s, e);
+  header.writeUInt8(s, e + 1);
+  header.writeUInt16LE(1, e + 4); // colour planes
+  header.writeUInt16LE(32, e + 6); // bits per pixel
+  header.writeUInt32LE(pngs[i].length, e + 8);
+  header.writeUInt32LE(offset, e + 12);
+  offset += pngs[i].length;
+});
+write("favicon.ico", Buffer.concat([header, ...pngs]));
+
+// OG image (1200×630): the ink mark before the wordmark (gap 0.4× the text), the tagline under it, on paper.
+write(
   "og-image.png",
-  1200,
-  630,
-  `<div style="font-size:150px;line-height:1.1;font-weight:700">${app.nameAr}</div>
-   <div style="width:120px;height:3px;background:${ACCENT};margin:36px 0 34px"></div>
-   <div style="font-family:Plex;font-size:38px;color:${MUTED}">قراءة القرآن ومواقيت الصلاة، بلا تسجيل ولا إعلانات</div>`,
+  await render(
+    1200,
+    630,
+    `<div style="display:flex;flex-direction:column;align-items:center">
+       <div style="display:flex;align-items:center;gap:${Math.round(150 * 0.4)}px">
+         <div style="width:165px;height:165px">${svg("rahiqna-mark-ink.svg")}</div>
+         <div style="font-family:Amiri;font-weight:700;font-size:150px;line-height:1.1;color:${light.text}">${BRAND.nameAr}</div>
+       </div>
+       <div style="font-family:Plex;font-size:36px;color:${light["text-2"]};margin-top:40px">${BRAND.taglineAr}</div>
+       <div style="font-family:Plex;font-size:26px;color:${light.green};margin-top:18px" dir="ltr">${BRAND.domain}</div>
+     </div>`,
+  ),
 );
-console.log("icons + og-image written");
+console.log("icons, favicon.ico and og-image written");
 
 const i = process.argv.indexOf("--screenshots");
 if (i > 0) {
@@ -73,7 +102,7 @@ if (i > 0) {
   const loc = { state: { current: { name: "الدار البيضاء", countryCode: "MA", lat: 33.58831, lng: -7.61138, timezone: "Africa/Casablanca", source: "manual" }, recent: [] }, version: 1 };
   for (const [file, vp, scale] of [["mobile.png", { width: 390, height: 844 }, 2], ["desktop.png", { width: 1440, height: 900 }, 1]]) {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: scale, timezoneId: "Africa/Casablanca" });
-    await ctx.addInitScript((l) => localStorage.setItem(`${l.slug}-location`, JSON.stringify(l.loc)), { slug: app.slug, loc });
+    await ctx.addInitScript((l) => localStorage.setItem(`${l.prefix}-location`, JSON.stringify(l.loc)), { prefix: BRAND.storagePrefix, loc });
     const page = await ctx.newPage();
     await page.goto(base, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);

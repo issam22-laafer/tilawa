@@ -229,7 +229,6 @@
     "adhkar": "Adhkar"
   },
   "footer": {
-    "tagline": "Lecture du Coran et horaires de prière. Sans inscription, sans publicité.",
     "about": "À propos",
     "contact": "Contact",
     "github": "GitHub",
@@ -261,7 +260,8 @@
     "offlineNeedsNet": "Vous êtes hors ligne. Cette page a besoin d’internet. Le contenu téléchargé reste disponible.",
     "backOnline": "De nouveau en ligne",
     "copy": "Copier",
-    "copied": "Copié"
+    "copied": "Copié",
+    "dismiss": "Compris"
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -272,7 +272,7 @@
     "surahRange": "Les sourates vont de 1 à 114."
   },
   "about": {
-    "body": "{{name}} est un site simple pour lire et écouter le Coran, consulter les horaires de prière et lire les adhkar. Sans inscription, sans publicité.",
+    "body": "{{brand}} est un site simple pour lire et écouter le Coran, lire les hadiths, consulter les horaires de prière et lire les adhkar. Sans inscription, sans publicité.",
     "privacy": "Toutes vos données (versets enregistrés, notes, réglages, plan de khatma) restent sur cet appareil. Vous pouvez les exporter ou les effacer dans Réglages.",
     "sources": "Sources des données",
     "srcQuran": "Texte du mushaf (graphie uthmani, Hafs) inclus dans l'application, traductions, tafsir et récitations synchronisées",
@@ -290,7 +290,6 @@
     "srcWikidata": "Noms arabes des villes",
     "srcHadith": "Textes, traductions et degrés des hadiths (domaine public)",
     "font": "Police",
-    "purpose": "Un endroit calme pour lire, écouter et mémoriser le Coran, avec les heures de prière, les adhkar et les hadiths.",
     "privacy1": "Aucun compte, aucun pistage, aucune publicité.",
     "privacy2": "Votre position sert uniquement à calculer les heures de prière et la Qibla.",
     "privacy3": "Tout ce que vous enregistrez reste sur cet appareil."
@@ -863,7 +862,8 @@
     "clearConfirmSize": "Supprimer tous les téléchargements ({{size}}) ? La lecture et l’écoute nécessiteront à nouveau internet.",
     "downloadedBadge": "Téléchargé",
     "protect": "Protéger les téléchargements du nettoyage automatique",
-    "protectHint": "Demande au navigateur de ne pas supprimer vos téléchargements quand l’espace manque."
+    "protectHint": "Demande au navigateur de ne pas supprimer vos téléchargements quand l’espace manque.",
+    "reDownloadAudio": "Retéléchargez vos sourates pour les écouter hors ligne"
   },
   "install": {
     "ios": [
@@ -1079,5 +1079,9 @@
     "trSelected": "Choisie pour votre langue",
     "trArabic": "L’interface arabe affiche le texte du Coran sans traduction. Vous pouvez en ajouter une dans les réglages.",
     "later": "Vous pourrez tout modifier plus tard dans les réglages."
+  },
+  "brand": {
+    "transferOk": "Vos favoris et réglages ont été transférés vers {{brand}}",
+    "transferFailed": "Transfert impossible · importez une sauvegarde depuis les Réglages"
   }
 }

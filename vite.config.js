@@ -3,16 +3,17 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
-import app from "./src/config/app.json";
+import { BRAND } from "./src/config/brand.ts";
 import { readTokens } from "./scripts/tokens.mjs";
 import ar from "./src/lib/i18n/ar.json";
 
-const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.";
+const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع إليه، والحديث، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.";
+const FULL_NAME_AR = `${BRAND.nameAr} · القرآن والحديث ومواقيت الصلاة`;
 
 // Status bar / manifest colours come from the tokens file, so the CSS stays the only source.
 const tokens = readTokens();
 
-/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --bg, the paper the app bar sits on) in index.html and emits sitemap + robots. */
+/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __APP_FULL_NAME_AR__ / __TAGLINE_AR__ / __SITE_URL__ / __SITE_HOST__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --bg, the paper the app bar sits on) in index.html and emits sitemap + robots. */
 function brand(siteUrl) {
   const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
     "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about",
@@ -22,8 +23,11 @@ function brand(siteUrl) {
     name: "brand",
     transformIndexHtml: (html) =>
       html
-        .replaceAll("__APP_NAME_AR__", app.nameAr)
-        .replaceAll("__APP_NAME_LATIN__", app.nameLatin)
+        .replaceAll("__APP_FULL_NAME_AR__", FULL_NAME_AR)
+        .replaceAll("__APP_NAME_AR__", BRAND.nameAr)
+        .replaceAll("__APP_NAME_LATIN__", BRAND.nameLatin)
+        .replaceAll("__TAGLINE_AR__", BRAND.taglineAr)
+        .replaceAll("__SITE_HOST__", new URL(siteUrl).host)
         .replaceAll("__SITE_URL__", siteUrl)
         .replaceAll("__THEME_LIGHT__", tokens.light.bg)
         .replaceAll("__THEME_DARK__", tokens.dark.bg)
@@ -41,7 +45,7 @@ function brand(siteUrl) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
-  const siteUrl = env.VITE_SITE_URL || app.siteUrl;
+  const siteUrl = (env.VITE_SITE_URL || BRAND.siteUrl).replace(/\/$/, "");
   return {
     // Shown in the footer, More, About and Settings: the build date (no separate release numbering).
     define: { __APP_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 10).replaceAll("-", ".")) },
@@ -73,17 +77,18 @@ export default defineConfig(({ mode }) => {
             "audio/adhan-1.mp3",
           ],
           // Only the Arabic + Latin font subsets; screenshots and large optional files load on demand.
-          globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*", "screenshots/**", "legacy/**"],
+          globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*", "screenshots/**", "legacy/**", "moved.html", "brand/**"],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         },
         manifest: {
+          // A new origin is a new app for the browser: id and start_url are set once here and never change.
           id: "/",
-          name: app.nameAr,
-          short_name: app.nameAr,
+          name: FULL_NAME_AR,
+          short_name: BRAND.shortAr,
           description: DESCRIPTION_AR,
           lang: "ar",
           dir: "rtl",
-          start_url: "/",
+          start_url: "/?source=pwa",
           scope: "/",
           display: "standalone",
           background_color: tokens.light.bg,
@@ -96,8 +101,8 @@ export default defineConfig(({ mode }) => {
             { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
           ],
           screenshots: [
-            { src: "/screenshots/mobile.png", sizes: "780x1688", type: "image/png", form_factor: "narrow", label: app.nameAr },
-            { src: "/screenshots/desktop.png", sizes: "1440x900", type: "image/png", form_factor: "wide", label: app.nameAr },
+            { src: "/screenshots/mobile.png", sizes: "780x1688", type: "image/png", form_factor: "narrow", label: BRAND.nameAr },
+            { src: "/screenshots/desktop.png", sizes: "1440x900", type: "image/png", form_factor: "wide", label: BRAND.nameAr },
           ],
           // Same labels as the nav config (src/components/layout/nav.ts): full name + tab-bar short name.
           shortcuts: [
@@ -116,6 +121,8 @@ export default defineConfig(({ mode }) => {
     worker: { format: "es" },
     build: {
       rollupOptions: {
+        // moved.html: the old host's hand-off page (vercel.json), built so the brand placeholders are filled.
+        input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), moved: fileURLToPath(new URL("./moved.html", import.meta.url)) },
         output: {
           manualChunks: {
             react: ["react", "react-dom", "react-router-dom"],

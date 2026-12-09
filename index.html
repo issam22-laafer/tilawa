@@ -3,18 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/amiri-quran-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://api.quran.com" crossorigin />
     <meta name="theme-color" content="__THEME_LIGHT__" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="__THEME_DARK__" media="(prefers-color-scheme: dark)" />
-    <meta name="description" data-static content="__APP_NAME_AR__: قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات." />
+    <meta name="description" data-static content="__APP_NAME_AR__: __TAGLINE_AR__." />
+    <meta name="application-name" content="__APP_NAME_AR__" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="__APP_NAME_AR__" />
-    <meta property="og:title" content="__APP_NAME_AR__ · القرآن الكريم ومواقيت الصلاة" />
-    <meta property="og:description" content="قراءة القرآن الكريم والاستماع إليه، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات." />
+    <meta property="og:title" content="__APP_FULL_NAME_AR__" />
+    <meta property="og:description" content="__TAGLINE_AR__." />
     <meta property="og:image" content="__SITE_URL__/og-image.png" />
     <meta property="og:url" content="__SITE_URL__/" />
     <link rel="canonical" href="__SITE_URL__/" />
@@ -22,14 +24,15 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="ar_AR" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="__APP_NAME_AR__ · القرآن الكريم ومواقيت الصلاة" />
+    <meta name="twitter:title" content="__APP_FULL_NAME_AR__" />
+    <meta name="twitter:description" content="__TAGLINE_AR__." />
     <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
     <!-- iOS home-screen app -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="__APP_NAME_AR__" />
-    <title>__APP_NAME_AR__</title>
+    <title>__APP_FULL_NAME_AR__</title>
     <script>
       // Catch Chrome's one-time install offer as early as possible; the app's install button replays it.
       window.addEventListener("beforeinstallprompt", function (e) {
@@ -42,7 +45,8 @@
       // Apply saved theme + language before first paint (no flash).
       (function () {
         try {
-          var s = JSON.parse(localStorage.getItem("tilawa-settings") || "{}").state || {};
+          // The settings key moved with the rename (rahiqna-); the app migrates it on start, so read both once.
+          var s = JSON.parse(localStorage.getItem("rahiqna-settings") || localStorage.getItem("tilawa-settings") || "{}").state || {};
           var theme = s.theme || "system";
           var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           var resolved = theme === "sepia" ? "sepia" : dark ? "dark" : "light";
@@ -69,7 +73,7 @@
       </div>
       <script>
         try {
-          if ((JSON.parse(localStorage.getItem("tilawa-settings") || "{}").state || {}).lang in { en: 1, fr: 1 })
+          if ((JSON.parse(localStorage.getItem("rahiqna-settings") || localStorage.getItem("tilawa-settings") || "{}").state || {}).lang in { en: 1, fr: 1 })
             document.getElementById("shell-logo").textContent = "__APP_NAME_LATIN__";
         } catch (e) {}
       </script>

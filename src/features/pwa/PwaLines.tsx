@@ -14,7 +14,7 @@ import { startInstall } from "./InstallDialog";
  * "Not now" hides it for 24 h. The update stays reachable in Settings ("Update available").
  * Nothing reloads unless the user asks.
  */
-const LATER_KEY = "update-later-until";
+const LATER_KEY = "rahiqna-update-later-until";
 export function UpdatePrompt() {
   const { t } = useTranslation();
   const playing = usePlayer((s) => s.status === "playing");

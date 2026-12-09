@@ -103,7 +103,7 @@ export default function ReciterPage() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${name} | ${t("site.name")}`}</title>
+      <title>{`${name} · ${t("site.name")}`}</title>
       <BackLink to="/listen" label={t("nav.listen")} />
       <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <Avatar name={name} size={72} />

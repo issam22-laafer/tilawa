@@ -95,7 +95,7 @@ export default function QuranIndex() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${t("nav.quranFull")} | ${t("site.name")}`}</title>
+      <title>{`${t("nav.quranFull")} · ${t("site.name")}`}</title>
       <meta name="description" content={t("quran.metaDescription")} />
       <PageHeader
         title={t("nav.quranFull")}

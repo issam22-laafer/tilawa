@@ -35,6 +35,6 @@ export const useLocation = create<LocationState>()(
           recent: [p, ...s.recent.filter((r) => !samePlace(r, p))].slice(0, 5),
         })),
     }),
-    { name: "tilawa-location", version: 1, partialize: (s) => ({ current: s.current, recent: s.recent }) },
+    { name: "rahiqna-location", version: 1, partialize: (s) => ({ current: s.current, recent: s.recent }) },
   ),
 );

@@ -26,6 +26,30 @@ import { ProgressBar, ProgressRing } from "@/components/ui/Display";
 import { Switch } from "@/components/ui/Controls";
 import { Button } from "@/components/ui/Button";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
+import { AUDIO_NOTE } from "@/lib/storage";
+
+/** After the move from the old site: audio files stay behind (per-origin caches), so say once to download again. */
+function AudioMovedNote() {
+  const { t } = useTranslation();
+  const [show, setShow] = useState(() => !!localStorage.getItem(AUDIO_NOTE));
+  if (!show) return null;
+  return (
+    <div className="mt-6 flex items-center gap-3 border-y border-border py-3 text-[15px] text-text" role="status">
+      <Download size={18} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
+      <p className="min-w-0 flex-1">{t("offline.reDownloadAudio")}</p>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          localStorage.removeItem(AUDIO_NOTE);
+          setShow(false);
+        }}
+      >
+        {t("common.dismiss")}
+      </Button>
+    </div>
+  );
+}
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -167,9 +191,10 @@ export default function OfflineDownloads() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
-      <title>{`${t("offline.title")} | ${t("site.name")}`}</title>
+      <title>{`${t("offline.title")} · ${t("site.name")}`}</title>
       <BackLink to="/settings" label={t("nav.settings")} />
       <PageHeader title={t("offline.title")} subtitle={t("offline.intro")} />
+      <AudioMovedNote />
 
       {/* Storage: space used against what the browser allows; ask it to keep downloads. */}
       <div className="card mt-6 p-4 md:p-5">

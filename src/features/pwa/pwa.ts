@@ -26,7 +26,7 @@ export const usePwa = create<PwaState>()(
   persist(
     (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptDismissed: false, updateReady: false, applyUpdate: null, set: (p) => set(p) }),
     {
-      name: "tilawa-pwa",
+      name: "rahiqna-pwa",
       version: 1,
       partialize: (s) => ({ iosHintDismissed: s.iosHintDismissed, visits: s.visits, installPromptDismissed: s.installPromptDismissed }),
     },

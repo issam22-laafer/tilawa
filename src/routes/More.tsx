@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/Toast";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { usePwa } from "@/features/pwa/pwa";
 import { PageHeader } from "@/components/ui/Page";
+import { Wordmark } from "@/components/layout/Brand";
 import { APP_VERSION } from "@/config/app";
 
 const pick = (key: string) => [...SECTIONS, ...EXTRAS].find((x) => x.key === key)!;
@@ -27,7 +28,7 @@ export default function More() {
 
   return (
     <section className="page pb-6">
-      <title>{`${t("nav.more")} | ${t("site.name")}`}</title>
+      <title>{`${t("nav.more")} · ${t("site.name")}`}</title>
       <PageHeader title={t("nav.more")} />
 
       <ul className={`mt-4 ${QUICK_GRID}`}>
@@ -45,9 +46,14 @@ export default function More() {
         {!installed && <Row icon={Smartphone} title={t("mobile.install")} onClick={startInstall} />}
         <Row icon={Mail} title={t("settings.feedback")} onClick={() => (location.href = "mailto:issamlaafer509@gmail.com")} />
       </Group>
-      <p className="mt-6 px-4 text-[13px] text-text-3">
-        {t("footer.localOnly")} · {t("footer.version", { v: APP_VERSION })}
-      </p>
+      {/* The brand line: wordmark, tagline, then the privacy note and the version. */}
+      <div className="mt-10 flex flex-col items-center gap-2 text-center">
+        <Wordmark size={24} />
+        <p className="text-[14px] text-text-2">{t("site.tagline")}</p>
+        <p className="text-[13px] text-text-3">
+          {t("footer.localOnly")} · {t("footer.version", { v: APP_VERSION })}
+        </p>
+      </div>
     </section>
   );
 }

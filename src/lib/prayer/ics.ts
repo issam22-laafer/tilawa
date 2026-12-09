@@ -1,4 +1,4 @@
-import { APP_NAME, APP_SLUG } from "@/config/app";
+import { BRAND } from "@/config/brand";
 import type { TimingsMap } from "./calc";
 
 const FIVE = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
@@ -21,7 +21,7 @@ export function buildIcs(
   opts: { tz: string; place: string; names: Record<string, string>; alarmMinutes?: number | null; refreshReminder?: { title: string; body: string } },
 ): string {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${APP_NAME.latin}//Prayer times//AR`, "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(`${APP_NAME.ar} · ${opts.place}`)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//${BRAND.nameLatin}//Prayer Times//AR`, "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(`مواقيت الصلاة · ${BRAND.nameAr}`)}`];
   for (const day of days) {
     const ymd = `${day.date.y}${pad(day.date.m)}${pad(day.date.d)}`;
     for (const k of FIVE) {
@@ -29,7 +29,7 @@ export function buildIcs(
       const end = h * 60 + m + 15;
       lines.push(
         "BEGIN:VEVENT",
-        `UID:${ymd}-${k}@${APP_SLUG}`,
+        `UID:${ymd}-${k}@${BRAND.domain}`,
         `DTSTAMP:${stamp}`,
         `DTSTART;TZID=${opts.tz}:${ymd}T${pad(h)}${pad(m)}00`,
         `DTEND;TZID=${opts.tz}:${ymd}T${pad(Math.floor(end / 60) % 24)}${pad(end % 60)}00`,
@@ -48,7 +48,7 @@ export function buildIcs(
     const ymd = `${last.y}${pad(last.m)}${pad(last.d)}`;
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${ymd}-refresh@${APP_SLUG}`,
+      `UID:${ymd}-refresh@${BRAND.domain}`,
       `DTSTAMP:${stamp}`,
       `DTSTART;TZID=${opts.tz}:${ymd}T090000`,
       `DTEND;TZID=${opts.tz}:${ymd}T091500`,

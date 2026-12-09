@@ -26,7 +26,7 @@ export default function HadithHome() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${t("nav.hadithFull")} | ${t("site.name")}`}</title>
+      <title>{`${t("nav.hadithFull")} · ${t("site.name")}`}</title>
       <meta name="description" content={t("hadith.metaDescription")} />
       <PageHeader title={t("nav.hadithFull")} subtitle={all.length ? t("hadith.subtitleN", { n: n(all.length) }) : t("hadith.intro")} />
 
@@ -44,8 +44,9 @@ export default function HadithHome() {
         </Link>
       )}
 
-      <section className="mt-14 md:mt-20" aria-labelledby="daily-h">
-        <SectionHeader id="daily-h" title={t("hadith.ofTheDay")} />
+      {/* The one regular place for musk (kit): the hadith of the day on its tint, with a musk label. */}
+      <section className="mt-14 rounded-[var(--r-lg)] bg-musk-tint px-4 pt-5 pb-2 md:mt-20 md:px-6 md:pt-6" aria-labelledby="daily-h" data-section="musk">
+        <SectionHeader id="daily-h" title={<span className="text-musk">{t("hadith.ofTheDay")}</span>} />
         {daily.h && daily.book ? (
           <HadithCard h={daily.h} book={daily.book} link hero />
         ) : daily.isError ? (

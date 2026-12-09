@@ -123,7 +123,7 @@ export default function Settings() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
-      <title>{`${t("nav.settings")} | ${t("site.name")}`}</title>
+      <title>{`${t("nav.settings")} · ${t("site.name")}`}</title>
       <PageHeader title={t("nav.settings")} subtitle={t("library.localOnly")} />
 
       <div className="mt-6 gap-12 lg:grid lg:grid-cols-[180px_minmax(0,1fr)]">

@@ -426,7 +426,7 @@ export default function Library() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${t("nav.library")} | ${t("site.name")}`}</title>
+      <title>{`${t("nav.library")} · ${t("site.name")}`}</title>
       <PageHeader title={t("nav.library")} subtitle={t("library.subtitle")} />
 
       {/* The same view switch as the Quran index; it scrolls sideways on narrow screens. */}

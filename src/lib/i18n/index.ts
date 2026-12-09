@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import { useSettings, type Lang } from "@/features/settings/store";
 import ar from "./ar.json";
 import { appName } from "@/config/app";
+import { brandTagline } from "@/config/brand";
 
 // Arabic (the default) ships with the app so first paint never waits; en/fr load on demand.
 const loaders: Record<Lang, () => Promise<{ default: Record<string, unknown> }>> = {
@@ -15,8 +16,9 @@ async function ensure(lang: Lang) {
   if (i18n.hasResourceBundle(lang, "translation")) return;
   const mod = await loaders[lang]();
   i18n.addResourceBundle(lang, "translation", mod.default, true, true);
-  // The product name comes from src/config/app.json, never from translation files.
+  // The product name comes from src/config/brand.ts, never from translation files.
   i18n.addResource(lang, "translation", "site.name", appName(lang));
+  i18n.addResource(lang, "translation", "site.tagline", brandTagline(lang));
 }
 
 /** Resolves once the saved language's strings are ready — call before the first render. */
@@ -26,7 +28,8 @@ export async function initI18n() {
     resources: {},
     lng: lang,
     fallbackLng: false,
-    interpolation: { escapeValue: false },
+    // {{brand}} in any string is the product name in the current language (src/config/brand.ts).
+    interpolation: { escapeValue: false, defaultVariables: { brand: appName(lang) } },
     returnNull: false,
   });
   await ensure(lang);
@@ -36,6 +39,7 @@ export async function initI18n() {
 export async function applyLang(lang: Lang) {
   const root = document.documentElement;
   await ensure(lang);
+  i18n.options.interpolation!.defaultVariables = { brand: appName(lang) };
   if (i18n.language !== lang) await i18n.changeLanguage(lang);
   root.lang = lang;
   root.dir = lang === "ar" ? "rtl" : "ltr";

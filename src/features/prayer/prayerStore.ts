@@ -43,6 +43,6 @@ export const usePrayerSettings = create<PrayerSettings>()(
       fired: [],
       set: (p) => set(p),
     }),
-    { name: "tilawa-prayer", version: 1 },
+    { name: "rahiqna-prayer", version: 1 },
   ),
 );

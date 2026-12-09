@@ -1,12 +1,12 @@
-import cfg from "./app.json";
+import { BRAND, brandName } from "./brand";
 
-/** Single source of the product name. Rename the site by editing src/config/app.json only. */
-export const APP_NAME = { ar: cfg.nameAr, latin: cfg.nameLatin } as const;
-export const APP_SLUG = cfg.slug;
-/** Public origin for canonical/OG/sitemap URLs; override with VITE_SITE_URL at build time. */
-export const SITE_URL: string = (import.meta.env.VITE_SITE_URL as string | undefined) ?? cfg.siteUrl;
+/** Kept for existing imports: the brand itself lives in src/config/brand.ts. */
+export const APP_NAME = { ar: BRAND.nameAr, latin: BRAND.nameLatin } as const;
+export const APP_SLUG = BRAND.storagePrefix;
+/** Public origin for canonical/OG/sitemap/share URLs; override with VITE_SITE_URL at build time. */
+export const SITE_URL: string = ((import.meta.env.VITE_SITE_URL as string | undefined) ?? BRAND.siteUrl).replace(/\/$/, "");
 
-export const appName = (lang: string) => (lang === "ar" ? APP_NAME.ar : APP_NAME.latin);
+export const appName = brandName;
 
 declare const __APP_VERSION__: string;
 /** Build date, e.g. "2026.12.07". */

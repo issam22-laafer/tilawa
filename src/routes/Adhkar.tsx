@@ -10,7 +10,8 @@ import { localDay, useTasbih, useTodayCounts } from "@/features/adhkar/store";
 import { useDayPhase } from "@/features/home/Today";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
-import { BedDouble, CircleDot, HandHeart, Moon, Sun, Sunrise, type LucideIcon } from "lucide-react";
+import { BedDouble, HandHeart, Moon, Sun, Sunrise, type LucideIcon } from "lucide-react";
+import { Tasbih } from "@/components/ui/icons";
 
 const ICONS: Record<string, LucideIcon> = { morning: Sun, evening: Moon, "after-prayer": HandHeart, sleep: BedDouble, waking: Sunrise };
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
@@ -40,7 +41,7 @@ export default function Adhkar() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${t("nav.adhkar")} | ${t("site.name")}`}</title>
+      <title>{`${t("nav.adhkar")} · ${t("site.name")}`}</title>
       <meta name="description" content={t("adhkar.metaDescription")} />
       <PageHeader title={t("nav.adhkar")} subtitle={t("adhkar.subtitle")} />
 
@@ -62,7 +63,7 @@ export default function Adhkar() {
             />
           );
         })}
-        <TileCard to="/tasbih" icon={CircleDot} title={t("tasbih.title")} meta={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
+        <TileCard to="/tasbih" icon={Tasbih} title={t("tasbih.title")} meta={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
       </ul>
 
       <SectionHeader className="mt-14 md:mt-20" title={t("adhkar.hisn")} />

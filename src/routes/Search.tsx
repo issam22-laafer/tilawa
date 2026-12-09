@@ -9,7 +9,7 @@ import { TextSearchResults } from "@/features/quran/TextSearchResults";
 import { textQueryOf, useSearchItems } from "@/features/search/useSearchItems";
 import { useDebounced } from "@/lib/useDebounced";
 
-const RECENT_KEY = "search-recent";
+const RECENT_KEY = "rahiqna-search-recent";
 const readRecent = (): string[] => {
   try {
     return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
@@ -57,7 +57,7 @@ export default function Search() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
-      <title>{`${t("search.title")}${dq ? ` · ${dq}` : ""} | ${t("site.name")}`}</title>
+      <title>{`${t("search.title")}${dq ? ` · ${dq}` : ""} · ${t("site.name")}`}</title>
       <meta name="robots" content="noindex" />
       <PageHeader title={t("search.title")} />
       <form

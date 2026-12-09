@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  The old host's only page (vercel.json rewrites every path on tilawa-website.vercel.app here).
+  It carries the visitor's data to the new origin in the URL fragment (never sent to a server), because
+  localStorage is per-origin. Built by Vite with the brand placeholders, so the name and URL come from
+  src/config/brand.ts. The new app reads "#transfer=" in src/lib/storage.ts (receiveTransfer).
+-->
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>انتقلنا إلى __APP_NAME_AR__ · __SITE_HOST__</title>
+    <link rel="canonical" href="__SITE_URL__/" id="canonical" />
+    <link rel="icon" type="image/svg+xml" href="__SITE_URL__/favicon.svg" />
+    <meta name="theme-color" content="__THEME_LIGHT__" />
+    <style>
+      :root { --paper: __THEME_LIGHT__; --ink: #1e1c18; --muted: #6e675d; --rule: #e2dacb; --line: #8f8571; --green: #2b5d4a; --on-green: #f6f2ea; color-scheme: light dark; }
+      @media (prefers-color-scheme: dark) { :root { --paper: __THEME_DARK__; --ink: #ece6d9; --muted: #a49d8f; --rule: #2b2925; --line: #736c60; --green: #86bfa2; --on-green: #141412; } }
+      * { box-sizing: border-box; margin: 0; }
+      body { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--paper); color: var(--ink); font: 16px/1.7 "IBM Plex Sans Arabic", system-ui, sans-serif; }
+      main { max-width: 520px; text-align: center; }
+      svg { width: 56px; height: 56px; }
+      h1 { margin-top: 16px; font: 700 30px/1.4 Amiri, "Noto Naskh Arabic", serif; }
+      p { margin-top: 12px; color: var(--muted); }
+      a { color: var(--green); text-decoration-color: var(--line); text-underline-offset: 6px; }
+      .btn { display: inline-flex; align-items: center; min-height: 44px; margin-top: 20px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--green); color: var(--on-green); font: 600 16px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; }
+      .steps { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); text-align: start; color: var(--muted); }
+      .steps li { margin-top: 6px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="57.46,32 50,39.46 50,50 39.46,50 32,57.46 24.54,50 14,50 14,39.46 6.54,32 14,24.54 14,14 24.54,14 32,6.54 39.46,14 50,14 50,24.54" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" /><path d="M32 20.5C36.6 26.4 39.5 30.3 39.5 34.5a7.5 7.5 0 0 1-15 0C24.5 30.3 27.4 26.4 32 20.5Z" fill="var(--green)" /></svg>
+      <h1>انتقلنا إلى __APP_NAME_AR__</h1>
+      <p id="status">الموقع الجديد: <a id="link" href="__SITE_URL__/">__SITE_HOST__</a></p>
+      <p lang="en" dir="ltr">We moved to <a href="__SITE_URL__/">__SITE_HOST__</a>.</p>
+
+      <div id="big" hidden>
+        <p>محفوظاتك أكبر من أن تُنقل تلقائيًا. نزّل نسخة احتياطية، ثم استوردها في __APP_NAME_AR__ من الإعدادات › البيانات.</p>
+        <button type="button" class="btn" id="download">نزّل نسخة احتياطية</button>
+        <p><a id="go" href="__SITE_URL__/">افتح __APP_NAME_AR__</a></p>
+      </div>
+
+      <div id="installed" hidden>
+        <button type="button" class="btn" id="move">انقل محفوظاتي وافتح __APP_NAME_AR__</button>
+        <ol class="steps">
+          <li>ثبّت __APP_NAME_AR__ من __SITE_HOST__ ثم احذف النسخة القديمة.</li>
+          <li>أندرويد: افتح __SITE_HOST__ في Chrome ← القائمة ⋮ ← «تثبيت التطبيق». ثم اضغط مطولًا على أيقونة التطبيق القديم ← «إلغاء التثبيت».</li>
+          <li>آيفون: افتح __SITE_HOST__ في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ثم اضغط مطولًا على الأيقونة القديمة ← «حذف التطبيق».</li>
+        </ol>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var SITE = "__SITE_URL__";
+        var OLD = "tilawa-"; // the previous brand's storage prefix (src/config/brand.ts LEGACY)
+        var UNPREFIXED = { "palette-recent": 1, "search-recent": 1 };
+        var LIMIT = 1.5 * 1024 * 1024;
+        var target = SITE + location.pathname + location.search;
+        document.getElementById("canonical").href = target;
+        document.getElementById("link").href = target;
+        document.getElementById("go").href = target;
+
+        // Only the old host hands off; anywhere else this page just goes home.
+        if (location.hostname === new URL(SITE).hostname) return location.replace("/");
+
+        var data = {};
+        var count = 0;
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k.indexOf(OLD) !== 0 && !UNPREFIXED[k]) continue;
+            var v = localStorage.getItem(k);
+            try { data[k] = JSON.parse(v); } catch (e) { data[k] = v; }
+            count++;
+          }
+        } catch (e) {}
+        if (!count) return location.replace(target);
+
+        var json = JSON.stringify({ app: "tilawa", version: 1, exportedAt: new Date().toISOString(), data: data });
+        var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+        function offerDownload() {
+          document.getElementById("big").hidden = false;
+          document.getElementById("installed").hidden = true;
+          document.getElementById("download").onclick = function () {
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+            a.download = "rahiqna-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+            a.click();
+          };
+        }
+
+        function encode() {
+          if (typeof CompressionStream === "undefined") return Promise.reject(new Error("no CompressionStream"));
+          var stream = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+          return new Response(stream).arrayBuffer().then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            var bin = "";
+            for (var j = 0; j < bytes.length; j += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(j, j + 0x8000));
+            return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          });
+        }
+
+        function move() {
+          encode().then(function (payload) {
+            if (payload.length > LIMIT) return offerDownload();
+            location.replace(target + "#transfer=" + payload);
+          }, offerDownload);
+        }
+
+        // The installed old app first shows how to install the new one; a browser tab moves at once.
+        if (standalone) {
+          document.getElementById("installed").hidden = false;
+          document.getElementById("move").onclick = move;
+        } else {
+          document.getElementById("status").textContent = "جارٍ نقل محفوظاتك…";
+          move();
+        }
+      })();
+    </script>
+  </body>
+</html>

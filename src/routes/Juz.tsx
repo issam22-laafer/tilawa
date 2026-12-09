@@ -46,7 +46,7 @@ export default function Juz() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${title} | ${t("site.name")}`}</title>
+      <title>{`${title} · ${t("site.name")}`}</title>
       <BackLink to="/quran?tab=juzs" label={t("index.juzs")} />
       <PageHeader
         title={title}

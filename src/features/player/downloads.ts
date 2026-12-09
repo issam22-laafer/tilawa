@@ -1,4 +1,5 @@
 import { get as idbGet } from "idb-keyval";
+import { idbStore } from "@/lib/storage";
 import { getJson } from "@/lib/api/http";
 import { QURAN_COM } from "@/lib/api/quran";
 import { loadChapters } from "@/lib/quran-local";
@@ -62,4 +63,4 @@ export async function downloadAll(r: Reciter, titleFor: (surah: number) => strin
 }
 
 /** Timestamps saved with a download (offline ayah highlighting). */
-export const savedTimestamps = <T>(qdcId: number, surah: number) => idbGet<T>(timestampsKey(qdcId, surah));
+export const savedTimestamps = <T>(qdcId: number, surah: number) => idbGet<T>(timestampsKey(qdcId, surah), idbStore);

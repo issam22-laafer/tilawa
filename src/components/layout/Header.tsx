@@ -8,6 +8,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { type Lang } from "@/features/settings/store";
 import { activeSection, SECTIONS } from "./nav";
 import { QuickSettings } from "./QuickSettings";
+import { Wordmark } from "./Brand";
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "ar", label: "العربية" },
@@ -15,22 +16,8 @@ export const LANGS: { code: Lang; label: string }[] = [
   { code: "fr", label: "Français" },
 ];
 
-/** The app mark (phone app bar, PWA): the first letter of the site name on the accent. */
-export function LogoMark({ size = 40 }: { size?: number }) {
-  const { t } = useTranslation();
-  return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-[var(--r-md)] bg-accent pb-[0.12em] font-display font-bold leading-none text-on-accent"
-      style={{ width: size, height: size, fontSize: size * 0.55 }}
-      aria-hidden="true"
-    >
-      {t("site.name").trim()[0]}
-    </span>
-  );
-}
-
 /**
- * Desktop and tablet header (the original preview): the logo in Amiri on the start side; text nav, a pill search
+ * Desktop and tablet header (the original preview): the wordmark (seal + name) on the start side; text nav, a pill search
  * that opens the Ctrl K palette, and theme / settings icon buttons on the end side. No background, no border at
  * the top of the page; after 80px it sticks on the paper (blur + hairline) and tightens from 28px to 14px.
  */
@@ -68,8 +55,8 @@ export function Header() {
       }`}
     >
       <div className="container-page flex items-center gap-6">
-        <Link to="/" className={`shrink-0 font-display font-bold leading-none text-text transition-[font-size] duration-[var(--dur-base)] ${stuck ? "text-[24px]" : "text-[30px]"}`}>
-          {t("site.name")}
+        <Link to="/" aria-label={t("site.name")} className="shrink-0">
+          <Wordmark size={stuck ? 24 : 30} />
         </Link>
 
         <nav aria-label={t("nav.sections")} className="ms-auto min-w-0">

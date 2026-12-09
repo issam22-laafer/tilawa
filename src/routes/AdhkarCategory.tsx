@@ -286,7 +286,7 @@ export default function AdhkarCategory() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
-      {cat && <title>{`${cat.title} | ${t("site.name")}`}</title>}
+      {cat && <title>{`${cat.title} · ${t("site.name")}`}</title>}
       <BackLink to="/adhkar" label={t("nav.adhkar")} />
       <PageHeader
         title={cat?.title ?? <span className="skeleton inline-block h-9 w-48" />}

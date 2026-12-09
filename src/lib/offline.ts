@@ -1,13 +1,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { del as idbDel, get as idbGet, set as idbSet } from "idb-keyval";
+import { idbStore } from "@/lib/storage";
 
 /**
- * Offline downloads (no backend). Audio goes to Cache Storage ("audio-v1", served CacheFirst with
+ * Offline downloads (no backend). Audio goes to Cache Storage ("rahiqna-audio-v1", served CacheFirst with
  * Range support by the service worker); text packs go to IndexedDB. Plain fetch with progress,
  * cancel and retry — Background Fetch is not used (see README).
  */
-export const AUDIO_CACHE = "audio-v1";
+export const AUDIO_CACHE = "rahiqna-audio-v1";
 
 export interface DownloadItem {
   id: string; // "audio:<reciter>:<surah>" | "text:<edition>" | "adhan:<file>"
@@ -36,7 +37,7 @@ interface DownloadsState {
 
 export const useDownloads = create<DownloadsState>()(
   persist((set) => ({ items: {}, active: {}, set: (p) => set(p) }), {
-    name: "tilawa-downloads",
+    name: "rahiqna-downloads",
     version: 2,
     partialize: (s) => ({ items: s.items }),
     // v1 stored one entry per audio URL.
@@ -145,7 +146,7 @@ export function downloadAudio(id: string, title: string, urls: string[], extra: 
       // Store a full 200 response; the service worker answers Range requests from it.
       await cache.put(url, new Response(blob, { status: 200, headers: { "content-type": blob.type, "content-length": String(blob.size), "accept-ranges": "bytes" } }));
     }
-    for (const [k, v] of extra) await idbSet(k, v);
+    for (const [k, v] of extra) await idbSet(k, v, idbStore);
     const items = { ...st().items, [id]: { id, kind: "audio" as const, title, size: received, urls, idbKeys: extra.map(([k]) => k), at: Date.now() } };
     st().set({ items });
     patchActive(id, null);
@@ -176,7 +177,7 @@ export function downloadText(edition: string, title: string) {
     const texts = d.data.surahs.flatMap((s) => s.ayahs.map((a) => a.text));
     if (texts.length !== 6236) throw new Error(`incomplete edition (${texts.length})`);
     const key = `text:${edition}`;
-    await idbSet(key, texts);
+    await idbSet(key, texts, idbStore);
     st().set({ items: { ...st().items, [id]: { id, kind: "text", title, size: raw.length, urls: [], idbKeys: [key], at: Date.now() } } });
     patchActive(id, null);
   })()
@@ -188,7 +189,7 @@ export function downloadText(edition: string, title: string) {
 }
 
 /** Downloaded text pack (6236 strings, index = global ayah number − 1) or undefined. */
-export const getTextPack = (edition: string) => idbGet<string[]>(`text:${edition}`);
+export const getTextPack = (edition: string) => idbGet<string[]>(`text:${edition}`, idbStore);
 
 export function cancelDownload(id: string) {
   controllers.get(id)?.abort();
@@ -201,7 +202,7 @@ export async function removeDownload(id: string) {
   // Keep files still used by another item (e.g. the same surah in a full-mushaf download).
   const stillUsed = new Set(Object.values(st().items).filter((x) => x.id !== id).flatMap((x) => x.urls));
   for (const url of item.urls) if (!stillUsed.has(url)) await cache.delete(url);
-  for (const k of item.idbKeys) await idbDel(k);
+  for (const k of item.idbKeys) await idbDel(k, idbStore);
   const items = { ...st().items };
   delete items[id];
   st().set({ items });
@@ -211,7 +212,7 @@ export async function removeDownload(id: string) {
 export async function removeAllDownloads() {
   for (const c of controllers.values()) c.abort();
   await caches.delete(AUDIO_CACHE);
-  for (const item of Object.values(st().items)) for (const k of item.idbKeys) await idbDel(k);
+  for (const item of Object.values(st().items)) for (const k of item.idbKeys) await idbDel(k, idbStore);
   st().set({ items: {}, active: {} });
 }
 

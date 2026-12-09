@@ -372,8 +372,10 @@ Other storage:
   and saved recitation timings.
 - **Cache Storage:** the service-worker caches listed above.
 
-The current slug is `tilawa`. Changing it requires a migration that copies the old keys to the new
-ones, or users would lose their data.
+The storage prefix is `rahiqna` (`src/config/brand.ts`): localStorage `rahiqna-<store>`, IndexedDB
+`rahiqna-db`, caches `rahiqna-*-v1`. The old `tilawa-*` keys are moved once on start (`src/lib/storage.ts`,
+guarded by `rahiqna:migrated-v1`), and old backups (`app: "tilawa"`) still import. Changing the prefix again
+needs the same kind of migration, or users would lose their data.
 
 ---
 

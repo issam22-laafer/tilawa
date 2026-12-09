@@ -15,7 +15,7 @@ export default function NotFound() {
   const hint = /^\/surah\//.test(pathname) ? t("notFound.surahRange") : /^\/juz\//.test(pathname) ? t("notFound.juzRange") : t("notFound.body");
   return (
     <section className="page mx-auto flex max-w-[560px] flex-col items-center text-center">
-      <title>{`${t("notFound.title")} | ${t("site.name")}`}</title>
+      <title>{`${t("notFound.title")} · ${t("site.name")}`}</title>
       <meta name="robots" content="noindex" />
       <p className="font-display text-[96px] font-bold leading-none text-text" aria-hidden="true">
         {n(404)}

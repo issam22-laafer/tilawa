@@ -35,9 +35,9 @@ export default function About() {
   const applyUpdate = usePwa((p) => p.applyUpdate);
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
-      <title>{`${t("footer.about")} | ${t("site.name")}`}</title>
-      <PageHeader title={t("site.name")} subtitle={t("about.purpose")} />
-      <p className="mt-4 leading-[1.8] text-text">{t("about.body", { name: t("site.name") })}</p>
+      <title>{`${t("footer.about")} · ${t("site.name")}`}</title>
+      <PageHeader title={t("site.name")} subtitle={t("site.tagline")} />
+      <p className="mt-4 leading-[1.8] text-text">{t("about.body")}</p>
 
       <section id="privacy" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="privacy-h">
         <SectionHeader id="privacy-h" title={t("footer.privacy")} />

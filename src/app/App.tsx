@@ -6,6 +6,10 @@ import Home from "@/routes/Home";
 import NotFound from "@/routes/NotFound";
 import { applyTheme, useSettings } from "@/features/settings/store";
 import { applyLang } from "@/lib/i18n";
+import { useTranslation } from "react-i18next";
+import { SITE_URL } from "@/config/app";
+import { TRANSFER_RESULT } from "@/lib/storage";
+import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
 
 // Route-level code splitting.
@@ -130,9 +134,27 @@ function useScrollMemory() {
   }, [key, hash, navType, keepScroll, restorePath, pathKey]);
 }
 
+/** Canonical and og:url follow the route on the brand's domain; the old-site hand-off reports its result once. */
+function useBrandHousekeeping() {
+  const { pathname } = useLocation();
+  const { t } = useTranslation();
+  useEffect(() => {
+    const url = `${SITE_URL}${pathname === "/" ? "/" : pathname}`;
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", url);
+  }, [pathname]);
+  useEffect(() => {
+    const result = sessionStorage.getItem(TRANSFER_RESULT);
+    if (!result) return;
+    sessionStorage.removeItem(TRANSFER_RESULT);
+    toast(result === "ok" ? t("brand.transferOk") : t("brand.transferFailed"), { duration: 6000 });
+  }, [t]);
+}
+
 export default function App() {
   useThemeAndLang();
   useScrollMemory();
+  useBrandHousekeeping();
   const lang = useSettings((s) => s.lang);
   // Radix primitives (tabs, menus, sliders) default to LTR unless told otherwise.
   return (

@@ -227,7 +227,6 @@
     "adhkar": "Adhkar"
   },
   "footer": {
-    "tagline": "Quran reading and prayer times. No sign-up, no ads.",
     "about": "About",
     "contact": "Contact",
     "github": "GitHub",
@@ -259,7 +258,8 @@
     "offlineNeedsNet": "You're offline. This needs the internet. Downloaded content still works.",
     "backOnline": "Back online",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "dismiss": "Got it"
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -270,7 +270,7 @@
     "surahRange": "Surahs go from 1 to 114."
   },
   "about": {
-    "body": "{{name}} is a simple site to read and listen to the Quran, check prayer times and read adhkar. No sign-up, no ads.",
+    "body": "{{brand}} is a simple site to read and listen to the Quran, read hadith, check prayer times and read adhkar. No sign-up, no ads.",
     "privacy": "All your data (saved ayahs, notes, settings, khatma plan) stays on this device. You can export or delete it in Settings.",
     "sources": "Data sources",
     "srcQuran": "Mushaf text (Uthmani script, Hafs) bundled in the app, plus translations, tafsir and synced recitations",
@@ -288,7 +288,6 @@
     "srcWikidata": "Arabic city names",
     "srcHadith": "Hadith texts, translations and grades (public domain)",
     "font": "Font",
-    "purpose": "A calm place to read, listen to and memorize the Quran, with prayer times, adhkar and hadith.",
     "privacy1": "No account, no tracking and no ads.",
     "privacy2": "Your location is used only to calculate prayer times and the Qibla.",
     "privacy3": "Everything you save stays on this device."
@@ -854,7 +853,8 @@
     "clearConfirmSize": "Remove every download ({{size}})? Reading and listening will need the internet again.",
     "downloadedBadge": "Downloaded",
     "protect": "Protect downloads from automatic clean-up",
-    "protectHint": "Asks the browser not to delete your downloads when space runs low."
+    "protectHint": "Asks the browser not to delete your downloads when space runs low.",
+    "reDownloadAudio": "Download your surahs again to listen offline"
   },
   "install": {
     "ios": [
@@ -1070,5 +1070,9 @@
     "trSelected": "Selected for your language",
     "trArabic": "The Arabic interface shows the Quran text without a translation. You can add one in Settings.",
     "later": "You can change all of this later in Settings."
+  },
+  "brand": {
+    "transferOk": "Your saved items and settings moved to {{brand}}",
+    "transferFailed": "Couldn't move your data · import a backup from Settings"
   }
 }

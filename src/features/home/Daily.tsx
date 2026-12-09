@@ -57,7 +57,7 @@ export function HeroAyah() {
 
   return (
     <section className="text-center" aria-labelledby="hero-label" data-section="quran">
-      <p id="hero-label" className="text-[14px] font-medium text-accent">
+      <p id="hero-label" className="text-[14px] font-medium text-honey">
         {t("hero.label")}
       </p>
       <div className="mx-auto mt-6 max-w-[860px]" lang="ar" dir="rtl">

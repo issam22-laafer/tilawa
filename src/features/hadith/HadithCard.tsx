@@ -1,7 +1,7 @@
 import { Fragment, lazy, memo, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText } from "lucide-react";
+import { Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText, ScrollText } from "lucide-react";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { buttonClass } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -15,7 +15,12 @@ const HadithImage = lazy(() => import("./HadithImage"));
 
 const hadithPath = (h: Pick<Hadith, "book" | "number">) => `/hadith/${h.book}/${h.number}`;
 
-/** Grade colours: sahih green, hasan teal, weak amber, fabricated / very weak red, unknown neutral. */
+/** Grade outlines (kit): sahih green, hasan honey, everything else muted. Always the word as well as the colour. */
+const TONE: Record<string, string> = {
+  sahih: "border-[color-mix(in_oklab,var(--accent)_55%,transparent)] text-accent",
+  hasan: "border-[color-mix(in_oklab,var(--honey)_60%,transparent)] text-honey",
+};
+const MUTED_TONE = "border-border-input text-muted";
 /** Status from the data: "Sahih" for Bukhari/Muslim as a collection; otherwise each grader's grade. */
 export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
   const { t, i18n } = useTranslation();
@@ -33,9 +38,7 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
         const l = gradeLabel(g, lang);
         const tone = gradeTone(g.grade);
         return (
-          // Every grade in the same neutral badge: no green-good / red-bad colouring.
-          // The grade as an accent-outline pill (always a word, same style for every grade).
-          <li key={i} data-tone={tone} className="inline-flex min-h-6 items-baseline gap-1 rounded-full border border-[color-mix(in_oklab,var(--accent)_55%,transparent)] px-2.5 py-0.5 text-[13px] text-accent">
+          <li key={i} data-tone={tone} className={`inline-flex min-h-6 items-baseline gap-1 rounded-full border px-2.5 py-0.5 text-[13px] ${TONE[tone] ?? MUTED_TONE}`}>
             <span className="font-medium">{l.grade}</span>
             <span>· {l.name}</span>
           </li>
@@ -183,7 +186,7 @@ export const HadithCard = memo(function HadithCard({
       <div className={`flex items-center gap-3 ${hero ? "justify-center" : "justify-between"}`}>
         {/* Same header as every content card: a 20px icon in the section accent and a small label. */}
         <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
-          <BookOpenText size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
+          <ScrollText size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
           {link ? (
             <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="truncate hover:text-accent hover:underline">
               {source}

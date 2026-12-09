@@ -1,0 +1,222 @@
+{
+  "manifestVersion": 3,
+  "name": "رحيقنا · Rahiqna",
+  "namespace": "Rahiqna",
+  "files": [
+    "assets/Icons/README.md",
+    "assets/Logos/README.md",
+    "components/AyahCard/README.md",
+    "components/Button/README.md",
+    "components/HadithCard/README.md",
+    "components/Logo/README.md",
+    "components/PrayerTimes/README.md",
+    "components/SegmentedControl/README.md",
+    "components/SurahRow/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "AyahCard",
+      "group": "Reading",
+      "summary": "This is one ayah in the \"آية بآية\" reader: Quran text in ink (Amiri Quran, user size, line-height 2.2) and the marker ﴿n﴾ in green, always with Arabic-Indic di…"
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "There are five quiet pill-shaped variants."
+    },
+    {
+      "name": "HadithCard",
+      "group": "Reading",
+      "summary": "This card shows one hadith: the isnad in muted, the matn in ink (Noto Naskh Arabic 22, line-height 1.85), and the source line with a grade badge underneath."
+    },
+    {
+      "name": "Logo",
+      "group": "Brand",
+      "summary": "The lockup is the seal-and-drop mark followed by the wordmark set as live text."
+    },
+    {
+      "name": "PrayerTimes",
+      "group": "Prayer",
+      "summary": "This is the six-cell hairline grid for the day's prayers (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha)."
+    },
+    {
+      "name": "SegmentedControl",
+      "group": "Inputs",
+      "summary": "Use it to choose one option from 2–5: filters, theme, Asr madhab, playback speed, repeat mode or adhan sound."
+    },
+    {
+      "name": "SurahRow",
+      "group": "Lists",
+      "summary": "This is the hairline list row used for surahs, juz, reciters, hadith books and library items."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "rahiqna-mark-ink.svg",
+        "rahiqna-mark-green.svg",
+        "rahiqna-mark-paper.svg",
+        "rahiqna-app-icon.svg",
+        "rahiqna-favicon.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/rahiqna-mark-ink.svg",
+          "id": "bc635a20378387977b79b50c1fd32438"
+        },
+        {
+          "path": "assets/Logos/rahiqna-mark-green.svg",
+          "id": "315e8af3cdad5dbb4e2f59edd5f7e07f"
+        },
+        {
+          "path": "assets/Logos/rahiqna-mark-paper.svg",
+          "id": "5c11911daa74bd6f24b378d4ddeabff0"
+        },
+        {
+          "path": "assets/Logos/rahiqna-app-icon.svg",
+          "id": "d3ffb1ecfa75af06246e3cc1c9b939f6"
+        },
+        {
+          "path": "assets/Logos/rahiqna-favicon.svg",
+          "id": "0a05ffa3710c07562325d407857b139b"
+        }
+      ]
+    },
+    {
+      "name": "Icons",
+      "tile": "s",
+      "order": [
+        "mushaf.svg",
+        "listen.svg",
+        "prayer-time.svg",
+        "qibla.svg",
+        "adhan.svg",
+        "bookmark.svg",
+        "hadith.svg",
+        "tasbih.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Icons/mushaf.svg",
+          "id": "dd464ab84fbd23d72a17243e40a15b82"
+        },
+        {
+          "path": "assets/Icons/listen.svg",
+          "id": "9989553bf8c7ef77e989eb2d05794e76"
+        },
+        {
+          "path": "assets/Icons/prayer-time.svg",
+          "id": "fa765c19163e1eaf1907d06838b90da0"
+        },
+        {
+          "path": "assets/Icons/qibla.svg",
+          "id": "b4b03a5308307bbdfeb8d6d5f028ace1"
+        },
+        {
+          "path": "assets/Icons/adhan.svg",
+          "id": "1d2bc7fbe686149090386d8855250e9b"
+        },
+        {
+          "path": "assets/Icons/bookmark.svg",
+          "id": "6e00c2b456bddeec776d83031113d4ac"
+        },
+        {
+          "path": "assets/Icons/hadith.svg",
+          "id": "681e963c314874120faf8f5db11c4110"
+        },
+        {
+          "path": "assets/Icons/tasbih.svg",
+          "id": "ec48faa2e760ba55a27ac5937d54d32d"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Icons/adhan.svg": {
+        "store": "blob",
+        "id": "1d2bc7fbe686149090386d8855250e9b",
+        "bytes": 292,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/bookmark.svg": {
+        "store": "blob",
+        "id": "6e00c2b456bddeec776d83031113d4ac",
+        "bytes": 254,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/hadith.svg": {
+        "store": "blob",
+        "id": "681e963c314874120faf8f5db11c4110",
+        "bytes": 404,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/listen.svg": {
+        "store": "blob",
+        "id": "9989553bf8c7ef77e989eb2d05794e76",
+        "bytes": 326,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/mushaf.svg": {
+        "store": "blob",
+        "id": "dd464ab84fbd23d72a17243e40a15b82",
+        "bytes": 359,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/prayer-time.svg": {
+        "store": "blob",
+        "id": "fa765c19163e1eaf1907d06838b90da0",
+        "bytes": 254,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/qibla.svg": {
+        "store": "blob",
+        "id": "b4b03a5308307bbdfeb8d6d5f028ace1",
+        "bytes": 277,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/tasbih.svg": {
+        "store": "blob",
+        "id": "ec48faa2e760ba55a27ac5937d54d32d",
+        "bytes": 557,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/rahiqna-app-icon.svg": {
+        "store": "blob",
+        "id": "d3ffb1ecfa75af06246e3cc1c9b939f6",
+        "bytes": 549,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/rahiqna-favicon.svg": {
+        "store": "blob",
+        "id": "0a05ffa3710c07562325d407857b139b",
+        "bytes": 424,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/rahiqna-mark-green.svg": {
+        "store": "blob",
+        "id": "315e8af3cdad5dbb4e2f59edd5f7e07f",
+        "bytes": 438,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/rahiqna-mark-ink.svg": {
+        "store": "blob",
+        "id": "bc635a20378387977b79b50c1fd32438",
+        "bytes": 438,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/rahiqna-mark-paper.svg": {
+        "store": "blob",
+        "id": "5c11911daa74bd6f24b378d4ddeabff0",
+        "bytes": 438,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 5010
+  }
+}

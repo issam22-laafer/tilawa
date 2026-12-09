@@ -99,7 +99,7 @@ export const useSettings = create<SettingsState>()(
       setLang: (lang) => set({ lang }),
       setDigits: (digits) => set({ digits }),
     }),
-    { name: "tilawa-settings", version: 1 },
+    { name: "rahiqna-settings", version: 1 },
   ),
 );
 

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { APP_VERSION } from "@/config/app";
 import { LANGS } from "./Header";
+import { Wordmark } from "./Brand";
 
 /** Desktop only: one quiet band. Links, the language switcher, and the privacy line with the version. */
 export function Footer() {
@@ -14,10 +15,10 @@ export function Footer() {
     <footer className="container-page mt-24 pb-12 print:hidden">
       <div className="flex flex-col gap-6 border-t border-border pt-8 md:flex-row md:items-start md:justify-between">
         <div>
-          <Link to="/" className="font-display text-[26px] font-bold leading-none text-text">
-            {t("site.name")}
+          <Link to="/" aria-label={t("site.name")}>
+            <Wordmark size={26} />
           </Link>
-          <p className="mt-2 text-[14px] text-text-2">{t("footer.tagline")}</p>
+          <p className="mt-2 text-[14px] text-text-2">{t("site.tagline")}</p>
           <p className="mt-1 text-[13px] text-text-3">
             {t("footer.localOnly")} · {t("footer.version", { v: APP_VERSION })}
           </p>

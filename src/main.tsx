@@ -1,3 +1,4 @@
+import "@/lib/migrate-first";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
@@ -5,6 +6,7 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { del, get, set } from "idb-keyval";
+import { idbStore, migrateIndexedDb, receiveTransfer } from "@/lib/storage";
 import "@/styles/index.css";
 import { initI18n } from "@/lib/i18n";
 import App from "@/app/App";
@@ -27,12 +29,12 @@ const LOCAL_HADITH = new Set(["books", "sections", "daily", "forty"]);
 
 // Query cache lives in IndexedDB so repeat visits are instant and work offline.
 const persister = createAsyncStoragePersister({
-  storage: { getItem: get, setItem: set, removeItem: del },
-  key: "tilawa-query-cache",
+  storage: { getItem: (k) => get(k, idbStore), setItem: (k, v) => set(k, v, idbStore), removeItem: (k) => del(k, idbStore) },
+  key: "rahiqna-query-cache",
   throttleTime: 2000,
 });
 
-void initI18n().then(() =>
+const render = () =>
   createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <PersistQueryClientProvider
@@ -57,5 +59,12 @@ void initI18n().then(() =>
       </Tooltip.Provider>
     </PersistQueryClientProvider>
   </StrictMode>,
-),
 );
+
+// A hand-off from the old site (#transfer=…) is merged before the first render, then the page reloads
+// so every store starts from the merged data.
+void receiveTransfer().then((reload) => {
+  if (reload) return location.reload();
+  void migrateIndexedDb();
+  void initI18n().then(render);
+});

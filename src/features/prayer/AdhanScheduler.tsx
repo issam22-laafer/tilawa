@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { toMinutes } from "@/lib/api/prayer";
 import { usePrayerDay } from "./usePrayerDay";
 import { FIVE, usePrayerSettings } from "./prayerStore";
+import { appName } from "@/config/app";
+import { useSettings } from "@/features/settings/store";
 
 let adhanAudio: HTMLAudioElement | null = null;
 
@@ -49,13 +51,18 @@ export function AdhanBanner() {
   );
 }
 
+/** The brand's app icon, and the monochrome seal Android shows in the status bar (badge). */
+const NOTIFY = { icon: "/icons/icon-192.png", badge: "/icons/badge-96.png" };
+
 function notify(title: string, body: string) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  // "Maghrib · رحيقنا": the site name in the title, since a web notification may show only the browser's name.
+  const full = `${title} · ${appName(useSettings.getState().lang)}`;
   try {
-    new Notification(title, { body, icon: "/icons/icon-192.png", tag: title });
+    new Notification(full, { body, ...NOTIFY, tag: title });
   } catch {
     /* some mobile browsers only allow notifications from a service worker */
-    void navigator.serviceWorker?.ready.then((r) => r.showNotification(title, { body, icon: "/icons/icon-192.png", tag: title }));
+    void navigator.serviceWorker?.ready.then((r) => r.showNotification(full, { body, ...NOTIFY, tag: title }));
   }
 }
 

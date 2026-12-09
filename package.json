@@ -1,5 +1,5 @@
 {
-  "name": "tilawa",
+  "name": "rahiqna",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,7 +9,7 @@
     "lint": "tsc -p . && node --experimental-strip-types scripts/check-contrast.ts && node --experimental-strip-types scripts/check-hadith.ts && node --experimental-strip-types scripts/check-review.ts",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
-    "assets": "node scripts/generate-assets.mjs",
+    "assets": "node --experimental-strip-types scripts/generate-assets.mjs",
     "build:quran": "node --experimental-strip-types scripts/build-quran-data.ts",
     "check:morocco": "node --experimental-strip-types scripts/check-morocco-method.ts",
     "build:cities": "node --experimental-strip-types scripts/build-cities.ts",

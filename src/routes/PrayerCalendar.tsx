@@ -62,7 +62,7 @@ export default function PrayerCalendar() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
-      <title>{`${t("prayer.monthly")} | ${t("site.name")}`}</title>
+      <title>{`${t("prayer.monthly")} · ${t("site.name")}`}</title>
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
       <PageHeader title={t("prayer.monthly")} subtitle={place?.name} />
 

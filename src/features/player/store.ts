@@ -63,7 +63,7 @@ export const usePlayer = create<PlayerState>()(
       set: (p) => set(p),
     }),
     {
-      name: "tilawa-player",
+      name: "rahiqna-player",
       version: 1,
       partialize: (s) => ({
         reciterId: s.reciterId,

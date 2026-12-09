@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/Toast";
 import { create } from "zustand";
 import { activeSection, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
-import { LogoMark } from "@/components/layout/Header";
+import { BrandMark } from "@/components/layout/Brand";
 import { useThemeToggle } from "@/components/layout/ThemeToggle";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
@@ -36,7 +36,7 @@ const useTabLast = create<{ last: Record<string, string>; set: (tab: string, pat
 
 /** The page's title from <title>. */
 function usePageTitle() {
-  // First segment only: "كتاب الإيمان · صحيح البخاري · تلاوة" → "كتاب الإيمان" (fits the compact bar).
+  // First segment only: "كتاب الإيمان · صحيح البخاري · رحيقنا" → "كتاب الإيمان" (fits the compact bar).
   const read = () => document.title.split(/\s[|·]\s/)[0]?.trim() ?? "";
   const [title, setTitle] = useState(read);
   useEffect(() => {
@@ -105,7 +105,7 @@ function AppBar() {
         {pathname === "/" ? (
           // The logo appears only on Home; other tab roots show just their title.
           <Link to="/" aria-label={t("site.name")} className="press inline-flex h-11 w-11 items-center justify-center rounded-full">
-            <LogoMark size={32} />
+            <BrandMark size={32} className="text-text" />
           </Link>
         ) : root ? (
           <span className="w-2" aria-hidden="true" />

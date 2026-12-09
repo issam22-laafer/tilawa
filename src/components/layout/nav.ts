@@ -1,4 +1,5 @@
-import { BookOpen, BookOpenText, Bookmark, CircleDot, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, Settings, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
+import { Tasbih } from "@/components/ui/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { create } from "zustand";
 
@@ -18,7 +19,7 @@ export interface Section {
 export const SECTIONS: Section[] = [
   { key: "quran", to: "/quran", label: "nav.quranFull", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/search"] },
   { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"] },
-  { key: "hadith", to: "/hadith", label: "nav.hadithFull", short: "nav.hadith", icon: BookOpenText, match: ["/hadith"] },
+  { key: "hadith", to: "/hadith", label: "nav.hadithFull", short: "nav.hadith", icon: ScrollText, match: ["/hadith"] },
   { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"] },
   { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"] },
   { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"] },
@@ -37,7 +38,7 @@ export interface Extra {
 export const EXTRAS: Extra[] = [
   // Memorization: opens the reader where you left off, with the mode on and its panel open.
   { key: "memo", to: "/continue?memo=1", label: "memo.tile", icon: EyeOff, group: "worship", section: "adhkar" },
-  { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: CircleDot, group: "worship", section: "adhkar" },
+  { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: Tasbih, group: "worship", section: "adhkar" },
   { key: "qibla", to: "/prayer-times/qibla", label: "prayer.qibla", icon: Compass, group: "worship", section: "prayer" },
   { key: "khatma", to: "/library?tab=khatma", label: "library.khatma", icon: Target, group: "worship", section: "library" },
   { key: "downloads", to: "/settings/offline", label: "mobile.downloads", icon: Download, group: "library", section: "neutral" },

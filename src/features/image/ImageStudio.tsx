@@ -6,7 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl, Switch } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
-import { APP_NAME } from "@/config/app";
+import { BRAND } from "@/config/brand";
 
 /**
  * Shareable image of a text (ayah or hadith), drawn on a canvas: three templates, three sizes, the
@@ -215,7 +215,7 @@ export function ImageStudio({
   useEffect(() => {
     if (!open || !ready || !canvasRef.current || !tokens.length) return;
     setFits(
-      draw(canvasRef.current, { template, size, tokens, style, refLine, subLine, translation: withTranslation ? translation : undefined, mark: APP_NAME.ar }),
+      draw(canvasRef.current, { template, size, tokens, style, refLine, subLine, translation: withTranslation ? translation : undefined, mark: `${BRAND.nameAr} · ${BRAND.domain}` }),
     );
   }, [open, ready, template, size, tokens, style, refLine, subLine, translation, withTranslation]);
 
