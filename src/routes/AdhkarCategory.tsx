@@ -9,7 +9,7 @@ import { IconButton, ICON } from "@/components/ui/IconButton";
 import { ProgressBar } from "@/components/ui/Display";
 import { Sheet, ConfirmSheet } from "@/components/ui/Sheet";
 import { Slider, Switch } from "@/components/ui/Controls";
-import { MENU, MENU_ITEM, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
+import { MENU, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "@/components/ui/menuStyle";
 import { toast } from "@/components/ui/Toast";
 import NotFound from "./NotFound";
 import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/adhkar/data";
@@ -311,7 +311,7 @@ export default function AdhkarCategory() {
                       <Share2 size={20} strokeWidth={1.5} aria-hidden="true" />
                       {t("reader.share")}
                     </Menu.Item>
-                    <Menu.Separator className="my-1 h-px bg-border" />
+                    <Menu.Separator className={MENU_SEPARATOR} />
                     <Menu.Item className={MENU_ITEM_DANGER} disabled={done === 0} onSelect={() => setConfirmReset(true)}>
                       <RotateCcw size={20} strokeWidth={1.5} aria-hidden="true" />
                       {t("adhkar.resetToday")}

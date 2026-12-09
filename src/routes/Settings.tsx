@@ -313,7 +313,7 @@ export default function Settings() {
         </div>
       </div>
 
-      <Sheet open={translationsOpen} onOpenChange={setTranslationsOpen} title={t("settings.translations")}>
+      <Sheet variant="center" open={translationsOpen} onOpenChange={setTranslationsOpen} title={t("settings.translations")}>
         <TranslationPicker />
       </Sheet>
 

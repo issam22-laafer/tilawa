@@ -11,6 +11,8 @@ import { useSearchItems, textQueryOf, type SearchItem } from "@/features/search/
 import { useSettings, type Lang, type Theme } from "@/features/settings/store";
 import { usePlayer } from "@/features/player/store";
 import { toggle } from "@/features/player/engine";
+import { useBackCloses } from "@/components/ui/Sheet";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 type PaletteItem = (SearchItem | { id: string; group: "actions" | "recent"; title: string; meta?: string; to?: string; run?: () => void; icon?: typeof Play }) & {
   run?: () => void;
@@ -40,6 +42,8 @@ export function CommandPalette() {
   const open = useUi((s) => s.paletteOpen);
   const initial = useUi((s) => s.paletteQuery);
   const setOpen = useUi((s) => s.setPaletteOpen);
+  // Like every sheet: on phones the Back button closes it first.
+  useBackCloses(open, useMediaQuery("(max-width: 767px)"), () => setOpen(false));
   const setCityOpen = useUi((s) => s.setCityOpen);
   const settings = useSettings();
   const loaded = usePlayer((s) => s.status !== "idle" && s.surah != null);
@@ -122,7 +126,7 @@ export function CommandPalette() {
         <Dialog.Content
           onEscapeKeyDown={keepOpenWhileClearing}
           aria-describedby={undefined}
-          className="fixed inset-x-4 top-[15vh] z-[70] mx-auto flex max-h-[70vh] max-w-[640px] flex-col overflow-hidden rounded-[var(--r-xl)] border border-border bg-surface shadow-2"
+          className="float-panel fixed inset-x-4 top-[15vh] z-[70] mx-auto flex max-h-[70vh] max-w-[640px] flex-col overflow-hidden rounded-[var(--r-xl)] border border-border bg-surface shadow-2 outline-none"
         >
           <Dialog.Title className="sr-only">{t("nav.search")}</Dialog.Title>
           <div className="border-b border-border p-2">

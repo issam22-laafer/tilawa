@@ -1,5 +1,6 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { TOOLTIP } from "./menuStyle";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
@@ -30,7 +31,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{button}</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content sideOffset={4} className="z-[60] rounded-[var(--r-sm)] bg-text px-2 py-1 text-[13px] text-bg">
+        <Tooltip.Content sideOffset={4} className={TOOLTIP}>
           {label}
         </Tooltip.Content>
       </Tooltip.Portal>

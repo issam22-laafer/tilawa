@@ -1,19 +1,16 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SearchField, keepOpenWhileClearing } from "@/components/ui/SearchField";
-import * as Dialog from "@radix-ui/react-dialog";
-import { Check, LocateFixed, X } from "lucide-react";
+import { SearchField } from "@/components/ui/SearchField";
+import { Check, LocateFixed } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 import { useGeoLocate } from "./useGeoLocate";
 import { useUi } from "@/components/ui/uiStore";
-import { IconButton, ICON } from "@/components/ui/IconButton";
 import { useCitySearch } from "@/lib/api/geocode";
 import { cityName, countryName, distanceKm, loadCities, searchCities, type City } from "@/lib/cities";
 import { useDebounced } from "@/lib/useDebounced";
 import { useSettings } from "@/features/settings/store";
 import { useLocation, type Place } from "./locationStore";
-import { useBackCloses } from "@/components/ui/Sheet";
-import { useIsMobile } from "@/lib/useIsMobile";
+import { Sheet } from "@/components/ui/Sheet";
 
 /** Shown before typing; matched against the bundled list by Latin name (largest match wins). */
 const POPULAR = ["Mecca", "Medina", "Cairo", "Casablanca", "Rabat", "Riyadh", "Dubai", "Istanbul", "Algiers", "Tunis", "Amman", "Jakarta", "London", "Paris"];
@@ -33,7 +30,6 @@ export function CityDialog() {
   const lang = useSettings((s) => s.lang);
   const open = useUi((s) => s.cityOpen);
   const setOpen = useUi((s) => s.setCityOpen);
-  useBackCloses(open, useIsMobile(), () => setOpen(false));
   const recent = useLocation((s) => s.recent);
   const current = useLocation((s) => s.current);
   const setPlace = useLocation((s) => s.setPlace);
@@ -146,28 +142,13 @@ export function CityDialog() {
   const nRecent = searching ? 0 : recent.length;
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="sheet-backdrop fixed inset-0 z-50 bg-[var(--backdrop)]" />
-        <Dialog.Content
-          onEscapeKeyDown={keepOpenWhileClearing}
-          aria-describedby={undefined}
-          data-section="prayer"
-          className="sheet-panel fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-[var(--r-xl)] border border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2 md:inset-x-4 md:top-[10vh] md:bottom-auto md:max-h-[80vh] md:max-w-[560px] md:rounded-[var(--r-xl)] md:p-6"
-        >
-          <div className="flex items-center justify-between">
-            <Dialog.Title className="text-[length:var(--fs-heading)] font-semibold">{t("prayer.cityTitle")}</Dialog.Title>
-            <Dialog.Close asChild>
-              <IconButton label={t("nav.close")} className="-me-2">
-                <X {...ICON} />
-              </IconButton>
-            </Dialog.Close>
-          </div>
+    <Sheet open={open} onOpenChange={setOpen} variant="center" title={t("prayer.cityTitle")}>
+      <div data-section="prayer">
           <button
             type="button"
             onClick={geo.locate}
             disabled={geo.status === "locating"}
-            className="press mt-3 flex min-h-14 w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-2 text-start hover:bg-surface-2"
+            className="press flex min-h-14 w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-2 text-start hover:bg-surface-2"
           >
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--r-md)] bg-accent-tint text-accent" aria-hidden="true">
               <LocateFixed size={20} strokeWidth={1.5} />
@@ -183,7 +164,7 @@ export function CityDialog() {
             </p>
           )}
           <SearchField
-            autoFocus
+            data-autofocus
             className="mt-3"
             value={q}
             onValueChange={setQ}
@@ -219,8 +200,7 @@ export function CityDialog() {
               </Fragment>
             ))}
           </ul>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+      </div>
+    </Sheet>
   );
 }

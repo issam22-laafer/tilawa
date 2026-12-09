@@ -15,6 +15,8 @@ interface Props {
   /**
    * Desktop placement: "side" = drawer on the inline end, "center" = dialog, "bottom" = panel.
    * On phones (<768px) every variant is a bottom sheet with a drag handle (swipe down to close).
+   * Which to use: "center" for dialogs, pickers and confirmations (city, reciter, translations, notes, install);
+   * "side" for settings and display panels (reader settings, memorization, hadith/adhkar display, tafsir).
    */
   variant?: "side" | "center" | "bottom";
   headerExtra?: ReactNode;
@@ -32,10 +34,20 @@ let sheetSeq = 0;
 export function useBackCloses(open: boolean, enabled: boolean, close: () => void) {
   const closeRef = useRef(close);
   closeRef.current = close;
+  // A history.back() scheduled by the last cleanup; an immediate re-run (StrictMode remount of a sheet that mounts
+  // already open, e.g. the lazy city picker) cancels it and keeps its entry, instead of being closed by its popstate.
+  const pending = useRef<{ id: number; timer: ReturnType<typeof setTimeout> } | null>(null);
   useEffect(() => {
     if (!open || !enabled) return;
-    const id = ++sheetSeq;
-    history.pushState({ ...history.state, sheet: id }, "");
+    let id: number;
+    if (pending.current) {
+      clearTimeout(pending.current.timer);
+      id = pending.current.id;
+      pending.current = null;
+    } else {
+      id = ++sheetSeq;
+      history.pushState({ ...history.state, sheet: id }, "");
+    }
     let popped = false;
     const onPop = () => {
       popped = true;
@@ -45,7 +57,13 @@ export function useBackCloses(open: boolean, enabled: boolean, close: () => void
     return () => {
       removeEventListener("popstate", onPop);
       // Closed from the UI: drop our entry — unless a link inside the sheet already navigated on top of it.
-      if (!popped && (history.state as { sheet?: number } | null)?.sheet === id) history.back();
+      const ours = () => (history.state as { sheet?: number } | null)?.sheet === id;
+      if (popped || !ours()) return;
+      const timer = setTimeout(() => {
+        pending.current = null;
+        if (ours()) history.back();
+      }, 0);
+      pending.current = { id, timer };
     };
   }, [open, enabled]);
 }

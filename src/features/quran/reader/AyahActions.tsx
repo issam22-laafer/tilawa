@@ -11,6 +11,7 @@ import { useSettings } from "@/features/settings/store";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useReaderUi } from "./readerUi";
+import { POPOVER } from "@/components/ui/menuStyle";
 
 export interface AyahRef {
   surah: number;
@@ -187,7 +188,7 @@ export function AyahSheet({ resolve }: { resolve: (key: string) => AyahRef | nul
           sideOffset={6}
           collisionPadding={12}
           aria-label={title}
-          className="surface z-50 max-h-[var(--radix-popover-content-available-height)] w-72 overflow-y-auto px-4 pt-3 pb-1"
+          className={`${POPOVER} w-72 !px-4 !pt-3 !pb-1`}
         >
           <p className="pb-1 text-[13px] text-muted">{title}</p>
           {a && <AyahActionList a={a} onDone={close} />}

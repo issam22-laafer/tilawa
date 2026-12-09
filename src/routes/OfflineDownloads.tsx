@@ -148,7 +148,7 @@ function MoreTranslations() {
       <Button variant="ghost" size="sm" className="mt-3 -ms-3" disabled={!navigator.onLine} onClick={() => setOpen(true)}>
         {t("offline.moreTranslations")}
       </Button>
-      <Sheet open={open} onOpenChange={setOpen} title={t("offline.moreTranslations")}>
+      <Sheet variant="center" open={open} onOpenChange={setOpen} title={t("offline.moreTranslations")}>
         <SearchField data-autofocus label={t("reader.findTranslation")} value={filter} onValueChange={setFilter} />
         {q.isPending && <div className="skeleton mt-4 h-24" />}
         {q.isError && <LoadErrorOrOffline onRetry={() => q.refetch()} />}

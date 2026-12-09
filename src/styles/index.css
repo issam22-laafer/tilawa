@@ -1122,6 +1122,15 @@ html:not(.is-mobile) {
     animation: fade-in calc(var(--dur-base) * 0.7) var(--ease-in) reverse;
   }
 }
+/* Menus, popovers, select lists, tooltips and the search palette: one short rise on open, a fade on close. */
+.float-panel[data-state="open"],
+.float-panel[data-state="delayed-open"],
+.float-panel[data-state="instant-open"] {
+  animation: rise-in var(--dur-fast) var(--ease-out);
+}
+.float-panel[data-state="closed"] {
+  animation: fade-in calc(var(--dur-fast) * 0.7) var(--ease-in) reverse;
+}
 .toast-in {
   animation: rise-in var(--dur-base) var(--ease-out);
 }

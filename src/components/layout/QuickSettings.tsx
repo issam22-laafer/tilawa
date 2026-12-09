@@ -9,6 +9,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { QURAN_FONT_FAMILY, useSettings, type DigitPref, type Theme } from "@/features/settings/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { LANGS } from "./Header";
+import { POPOVER } from "@/components/ui/menuStyle";
 
 /** Digit-style options with live examples, shared by /settings. */
 export function useDigitOptions() {
@@ -58,7 +59,7 @@ export function QuickSettings() {
           align="end"
           sideOffset={12}
           collisionPadding={12}
-          className="z-50 w-[340px] rounded-[var(--r-md)] border border-border bg-surface p-4 shadow-1"
+          className={`${POPOVER} w-[340px]`}
           aria-label={t("nav.settings")}
         >
           <p className="text-[length:var(--fs-heading)] font-semibold">{t("nav.settings")}</p>

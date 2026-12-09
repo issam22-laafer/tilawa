@@ -5,6 +5,7 @@ import { Check, ChevronDown, Minus, Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { haptic } from "@/lib/haptics";
+import { LISTBOX } from "./menuStyle";
 
 /**
  * SegmentedControl (role="radiogroup"): a --surface-2 track, the selected segment raised on --surface
@@ -314,7 +315,7 @@ export function Select<T extends string | number>({
             e.preventDefault();
             (canSearch ? searchRef.current : listRef.current)?.focus();
           }}
-          className="z-[60] flex max-h-[min(360px,var(--radix-popover-content-available-height))] min-w-[12rem] flex-col overflow-hidden rounded-[var(--r-md)] border border-border bg-surface p-1 shadow-1"
+          className={LISTBOX}
           style={{ width: "var(--radix-popover-trigger-width)" }}
         >
           {canSearch && (
@@ -361,7 +362,7 @@ export function Select<T extends string | number>({
                   aria-selected={selected}
                   onPointerMove={() => i !== idx && setActive(i)}
                   onClick={() => choose(o)}
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--r-sm)] px-3 py-1.5 text-[15px] ${
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--r-md)] px-3 py-1.5 text-[15px] ${
                     i === idx ? "bg-surface-2" : ""
                   } ${selected ? "font-medium text-accent" : "text-text"}`}
                 >

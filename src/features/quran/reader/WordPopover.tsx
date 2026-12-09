@@ -4,6 +4,7 @@ import type { Verse } from "@/lib/api/quran";
 import { Sheet } from "@/components/ui/Sheet";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { POPOVER } from "@/components/ui/menuStyle";
 
 export interface WordTarget {
   verse: Verse;
@@ -69,7 +70,7 @@ export function WordPopover({ target, onClose, surahName }: { target: WordTarget
           sideOffset={6}
           collisionPadding={12}
           aria-label={t("reader.wordMeaning")}
-          className="surface z-50 max-h-[var(--radix-popover-content-available-height)] w-64 overflow-y-auto p-4"
+          className={`${POPOVER} w-64`}
         >
           {target && <Body target={target} surahName={surahName} />}
         </Popover.Content>
