@@ -6,8 +6,7 @@ import { Toaster } from "@/components/ui/Toast";
 import { create } from "zustand";
 import { activeSection, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
-import { BrandMark } from "@/components/layout/Brand";
-import { useThemeToggle } from "@/components/layout/ThemeToggle";
+import { Wordmark } from "@/components/layout/Brand";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
 import { PlayerBar } from "@/features/player/PlayerBar";
@@ -47,43 +46,37 @@ function usePageTitle() {
   return title;
 }
 
-const iconBtn = "press inline-flex h-11 w-11 items-center justify-center rounded-full";
+const iconBtn = "press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-2";
 
 /**
- * Top app bar: 56px + the safe area, on --bg. A hairline fades in once the page has scrolled.
- *  Root pages: app mark on the start side; the page's large title sits under the bar and the bar's small
- *  title fades in once it has scrolled away. Search and the theme toggle (and settings on Home) on the end side.
- *  Sub-pages: back chevron (mirrored in Arabic), a centred title from the start.
- *  Reader: back · surah + juz · the reader's own actions (portalled into #appbar-actions).
+ * Top app bar, the same three slots on every screen (56px + the safe area, on --bg; a hairline once scrolled):
+ *  start   Home: the lockup (mark + name, links home) · other tab roots: nothing · sub-pages: back (mirrored in RTL)
+ *  title   always shown, on the start side, one line (the reader adds the juz as a second line)
+ *  end     the page's own actions (#appbar-actions, the reader) · search (not on /search or the reader)
+ *          · settings on the tab roots
+ * Theme lives in Settings › المظهر, not in the bar.
  */
 function AppBar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const goBack = useGoBack();
   const sub = useChrome((s) => s.sub);
+  const home = pathname === "/";
   const root = isTabRoot(pathname);
   const reader = isReaderPath(pathname);
   const pageTitle = usePageTitle();
   const [scrolled, setScrolled] = useState(false);
-  // Large titles: the page's own tile shows its title; the bar's small title fades in once it scrolls away.
-  const [past, setPast] = useState(false);
-  // Home keeps its large title in the page; every other screen shows its title in the bar (Amiri 22).
-  const showTitle = pathname !== "/" || past;
   const ref = useRef<HTMLElement>(null);
   const tab = tabOf(pathname);
-  const title = pathname === "/" ? t("site.name") : root && tab ? t(tab.label) : pageTitle;
-  const themeToggle = useThemeToggle();
+  const title = root && tab ? t(tab.label) : pageTitle;
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(scrollY > 8);
-      setPast(scrollY > 96);
-    };
+    const onScroll = () => setScrolled(scrollY > 8);
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     return () => removeEventListener("scroll", onScroll);
   }, [pathname]);
-  // Sticky things inside pages sit under the bar (--header-h), and slide up with it in the reader.
+  // Sticky things inside pages sit under the bar (--header-h).
   useEffect(() => {
     const el = ref.current!;
     const apply = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
@@ -101,47 +94,36 @@ function AppBar() {
         scrolled ? "border-border" : "border-transparent"
       }`}
     >
-      <div className="relative flex h-14 items-center gap-1 px-2">
-        {pathname === "/" ? (
-          // The logo appears only on Home; other tab roots show just their title.
-          <Link to="/" aria-label={t("site.name")} className="press inline-flex h-11 w-11 items-center justify-center rounded-full">
-            <BrandMark size={32} className="text-text" />
+      <div className="flex h-14 items-center gap-1 ps-2 pe-1">
+        {home ? (
+          <Link to="/" aria-label={t("site.name")} className="press flex h-11 min-w-0 flex-1 items-center rounded-full px-2">
+            <Wordmark size={22} />
           </Link>
-        ) : root ? (
-          <span className="w-2" aria-hidden="true" />
         ) : (
-          <button type="button" onClick={goBack} aria-label={t("mobile.back")} className={`${iconBtn} text-text hover:bg-surface-2`}>
-            <Chevron size={24} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          <>
+            {!root && (
+              <button type="button" onClick={goBack} aria-label={t("mobile.back")} className={`${iconBtn} text-text`}>
+                <Chevron size={24} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
+            {/* The page keeps its own h1 for screen readers; this is the visible label of the screen. */}
+            <div className={`min-w-0 flex-1 ${root ? "ps-2" : ""}`} aria-hidden="true">
+              <p className="truncate font-display text-[22px] font-bold leading-tight text-text">{title}</p>
+              {reader && sub && <p className="truncate text-[13px] leading-snug text-text-2">{sub}</p>}
+            </div>
+          </>
         )}
 
-        {/* Centred, with room for the widest side (three end buttons on Home, two elsewhere). The reader has
-            three actions, so its title sits next to the back button instead, as in native apps. */}
-        <p
-          className={`pointer-events-none leading-tight transition-[opacity,transform] duration-[var(--dur-fast)] ${showTitle ? "opacity-100" : "translate-y-1 opacity-0"} ${
-            reader ? "min-w-0 flex-1 ps-1 text-start" : `absolute text-center ${pathname === "/" ? "inset-x-[148px]" : "inset-x-[104px]"}`
-          }`}
-          aria-hidden="true"
-        >
-          <span className="block truncate font-display text-[22px] font-bold leading-tight text-text">{title}</span>
-          {reader && sub && <span className="block truncate text-[13px] text-text-2">{sub}</span>}
-        </p>
-
-        <div className="ms-auto flex items-center gap-1">
+        <div className="flex shrink-0 items-center">
           {reader && <div id="appbar-actions" className="flex items-center" />}
           {!reader && pathname !== "/search" && (
-            <Link to="/search" aria-label={t("nav.search")} className={`${iconBtn} text-text-2 hover:bg-surface-2`}>
-              <Search size={24} strokeWidth={1.5} aria-hidden="true" />
+            <Link to="/search" aria-label={t("nav.search")} className={`${iconBtn} text-text-2`}>
+              <Search size={22} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           )}
-          {!reader && (
-            <button type="button" onClick={themeToggle.toggle} aria-label={themeToggle.label} className={`${iconBtn} text-text-2 hover:bg-surface-2`}>
-              <themeToggle.icon size={22} strokeWidth={1.5} aria-hidden="true" />
-            </button>
-          )}
-          {pathname === "/" && (
-            <Link to="/settings" aria-label={t("nav.settings")} className={`${iconBtn} text-text-2 hover:bg-surface-2`}>
-              <Settings size={24} strokeWidth={1.5} aria-hidden="true" />
+          {root && (
+            <Link to="/settings" aria-label={t("nav.settings")} className={`${iconBtn} text-text-2`}>
+              <Settings size={22} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           )}
         </div>
