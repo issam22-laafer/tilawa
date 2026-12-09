@@ -78,7 +78,7 @@ function ControlRow({ icon: Icon, title, hint, inline, children }: { icon: Lucid
             {hint && <p className="text-[14px] text-text-3">{hint}</p>}
           </div>
         )}
-        <div className={title && !inline ? "mt-2.5" : ""}>{children}</div>
+        <div className={`min-w-0 max-w-full ${title && !inline ? "mt-2.5" : ""}`}>{children}</div>
       </div>
     </li>
   );

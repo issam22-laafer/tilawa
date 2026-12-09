@@ -616,6 +616,15 @@
     text-decoration-color: var(--accent);
     text-decoration-thickness: 2px;
   }
+  /* Touch screens: links get a 44px-tall tap area without moving any text (padding on inline links does not
+     change the line; inline-block links take it back with an equal negative margin). */
+  @media (pointer: coarse) {
+    .link,
+    .link-quiet {
+      padding-block: 10px;
+      margin-block: -10px;
+    }
+  }
   /* Quiet links (footer, legal): secondary text until hovered. */
   .link-quiet {
     color: var(--text-2);
@@ -627,15 +636,24 @@
     color: var(--accent);
     text-decoration-color: var(--accent);
   }
-  /* Notes the user must not miss (limits, privacy, tips): a soft honey box, the kit's colour for highlights
-     that are not actions. Warning tone for problems the user can fix. */
+  /*
+   * Notes and tips (one design for every highlight box): a light wash of the tone's colour, a solid 3px bar on
+   * the inline-start edge (square there), the icon in the same colour, ink text.
+   *  info (default)  honey: things the user must not miss (limits, privacy) — the kit's non-action highlight
+   *  tip             the section colour: how to do something here, or an action to take
+   *  warning         amber: a problem the user can fix
+   */
   .note {
+    --note: var(--honey);
     display: flex;
     align-items: flex-start;
     gap: 10px;
     padding: 12px 14px;
+    border-inline-start: 3px solid var(--note);
     border-radius: var(--r-md);
-    background: var(--honey-tint);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    background: color-mix(in oklab, var(--note) 9%, var(--bg));
     color: var(--text);
     font-size: 14px;
     line-height: 1.7;
@@ -643,13 +661,13 @@
   .note > svg {
     flex-shrink: 0;
     margin-top: 3px;
-    color: var(--honey);
+    color: var(--note);
+  }
+  .note[data-tone="tip"] {
+    --note: var(--accent);
   }
   .note[data-tone="warning"] {
-    background: var(--warning-tint);
-  }
-  .note[data-tone="warning"] > svg {
-    color: var(--warning);
+    --note: var(--warning);
   }
   /* Links inside running text (tafsir, about): accent, so they read as links within prose. */
   .prose-link {

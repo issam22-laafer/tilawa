@@ -47,7 +47,8 @@ export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevro
           <span className={`block truncate text-[16px] ${danger ? "text-danger" : "text-text"}`}>{title}</span>
           {subtitle && <span className="block truncate text-[14px] text-text-2">{subtitle}</span>}
         </span>
-        {trailing && <span className="shrink-0 text-[14px] text-text-2">{trailing}</span>}
+        {/* The current value: up to half the row, wrapping to two lines, so a long name never widens the page. */}
+        {trailing && <span className="line-clamp-2 min-w-0 max-w-[50%] text-end text-[14px] text-text-2">{trailing}</span>}
         {chevron && <Chevron size={18} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />}
       </span>
     </>

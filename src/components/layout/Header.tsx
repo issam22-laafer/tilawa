@@ -32,26 +32,31 @@ export function Header() {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setStuck(scrollY > 80);
+    // Hysteresis: compact past 80px, full again only near the top, so it can never flip back and forth.
+    const onScroll = () => setStuck((was) => (was ? scrollY > 24 : scrollY > 80));
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     return () => removeEventListener("scroll", onScroll);
   }, []);
-  // Sticky toolbars inside pages sit under the header.
+  // Sticky toolbars inside pages sit under the header (--header-h).
   useEffect(() => {
     const el = ref.current!;
     const apply = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
     apply();
     const ro = new ResizeObserver(apply);
-    ro.observe(el);
+    ro.observe(el, { box: "border-box" }); // the shrink is padding: watch the whole box
     return () => ro.disconnect();
   }, []);
 
   return (
     <header
       ref={ref}
-      className={`chrome sticky top-0 z-20 border-b transition-[padding,background-color,border-color] duration-[var(--dur-base)] print:hidden ${
-        stuck ? "border-border bg-bg/92 py-3.5 supports-[backdrop-filter]:backdrop-blur-[12px]" : "border-transparent py-7"
+      data-stuck={stuck || undefined}
+      // Compact: 28px less padding, given back as bottom margin in the same transition, so the header's
+      // footprint never changes — shrinking moves neither the content nor the scroll position (which used to
+      // pull the page back under the threshold and make it flicker).
+      className={`chrome sticky top-0 z-20 border-b transition-[padding,margin,background-color,border-color] duration-[var(--dur-base)] print:hidden ${
+        stuck ? "mb-7 border-border bg-bg/92 py-3.5 supports-[backdrop-filter]:backdrop-blur-[12px]" : "mb-0 border-transparent py-7"
       }`}
     >
       <div className="container-page flex items-center gap-6">

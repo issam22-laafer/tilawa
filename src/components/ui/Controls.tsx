@@ -1,6 +1,6 @@
 import * as RSlider from "@radix-ui/react-slider";
 import * as Popover from "@radix-ui/react-popover";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Minus, Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeArabic } from "@/lib/arabic-normalize";
@@ -31,7 +31,33 @@ export function SegmentedControl<T extends string | number>({
   stretch?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const enabled = options.filter((o) => !o.disabled);
+  // When the pill does not fit (phones, long French labels), the options become chips that wrap onto more
+  // lines, so every option stays visible instead of hiding past the edge. The pill's natural width is
+  // measured while it is a pill and re-measured whenever the labels change.
+  const [wrap, setWrap] = useState(false);
+  const natural = useRef(0);
+  const labelsKey = options.map((o) => String(o.value) + (typeof o.label === "string" ? o.label : "")).join("|");
+  useLayoutEffect(() => {
+    setWrap(false);
+    natural.current = 0;
+  }, [labelsKey]);
+  useLayoutEffect(() => {
+    const box = wrapRef.current;
+    if (!box) return;
+    const check = () => {
+      if (!wrap && ref.current) natural.current = ref.current.scrollWidth;
+      const room = box.clientWidth;
+      if (room && natural.current) setWrap(natural.current > room + 1);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(box);
+    // The pill too: web fonts arriving late widen it after the first measure.
+    if (!wrap && ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, [wrap, labelsKey]);
   // Keep the selected segment visible when the control scrolls sideways (many views on a phone).
   // Only the control's own scroller moves (never the page), and only when it overflows.
   useEffect(() => {
@@ -57,13 +83,18 @@ export function SegmentedControl<T extends string | number>({
   }
 
   return (
-    <div className={`max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] ${className}`}>
+    <div ref={wrapRef} className={`max-w-full ${wrap ? "" : "overflow-x-auto overscroll-x-contain [scrollbar-width:none]"} ${className}`}>
       <div
         ref={ref}
         role="radiogroup"
         aria-label={label}
         onKeyDown={onKey}
-        className={`min-w-max gap-0.5 rounded-full border border-border-input p-[3px] ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`}
+        data-wrap={wrap || undefined}
+        className={
+          wrap
+            ? "flex flex-wrap gap-2"
+            : `min-w-max gap-0.5 rounded-full border border-border-input p-[3px] ${stretch ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex"}`
+        }
       >
         {options.map((o) => {
           const active = o.value === value;
@@ -76,7 +107,7 @@ export function SegmentedControl<T extends string | number>({
               disabled={o.disabled}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(o.value)}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-3.5 ${stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-3.5 ${wrap ? `border ${active ? "border-transparent" : "border-border-input"}` : stretch ? "flex-1 sm:flex-none" : ""} disabled:opacity-40 ${
                 size === "sm" ? "h-8 text-[14px] pointer-coarse:h-10" : "h-9 text-[15px] pointer-coarse:h-11"
               } ${active ? "bg-accent-tint font-semibold text-text" : "font-medium text-text-2 hover:text-text"}`}
             >

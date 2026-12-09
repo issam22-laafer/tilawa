@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
-import { Info, TriangleAlert } from "lucide-react";
+import { Info, Lightbulb, TriangleAlert, type LucideIcon } from "lucide-react";
 
-/** A note the user must not miss (a limit, privacy, a tip): soft honey box with an icon; warning tone for fixable problems. */
-export function Note({ children, tone = "info", className = "" }: { children: ReactNode; tone?: "info" | "warning"; className?: string }) {
-  const Icon = tone === "warning" ? TriangleAlert : Info;
+/**
+ * A note or tip (see .note): info (honey) for what the user must not miss, tip (section colour) for how-to and
+ * calls to action, warning for fixable problems. `icon` replaces the tone's default icon.
+ */
+export function Note({ children, tone = "info", icon, className = "" }: { children: ReactNode; tone?: "info" | "tip" | "warning"; icon?: LucideIcon; className?: string }) {
+  const Icon = icon ?? (tone === "warning" ? TriangleAlert : tone === "tip" ? Lightbulb : Info);
   return (
     <div role="note" data-tone={tone} className={`note ${className}`}>
       <Icon size={18} strokeWidth={1.75} aria-hidden="true" />

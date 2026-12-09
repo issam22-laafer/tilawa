@@ -133,7 +133,7 @@ export default function PrayerTimes() {
             <IconButton label={t("prayer.prevDay")} onClick={() => setOffset((o) => o - 1)}>
               <Prev size={20} strokeWidth={1.5} />
             </IconButton>
-            <p className="min-w-0 flex-1 truncate text-center text-[15px] text-text" aria-live="polite">
+            <p className="min-w-0 flex-1 text-center text-[15px] leading-snug text-text [text-wrap:balance]" aria-live="polite">
               <bdi>{dayLabel}</bdi>
             </p>
             <IconButton label={t("prayer.nextDay")} onClick={() => setOffset((o) => o + 1)}>
@@ -204,19 +204,22 @@ export default function PrayerTimes() {
           {/* 7. Adhan. */}
           <section id="adhan" aria-labelledby="adhan-h" className="mt-14 md:mt-20">
             <SectionHeader id="adhan-h" title={t("prayer.adhan")} />
+            {/* The same note design for everything here, all on one edge: the call to allow notifications (or the
+                warning that they are blocked), the honest limit, then the settings. */}
             {typeof Notification !== "undefined" && Notification.permission !== "granted" && (
-              <div className="card mt-3 flex flex-wrap items-center gap-3 p-4 md:p-5">
-                <BellRing size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
-                <p className="min-w-[200px] flex-1 text-text">{Notification.permission === "denied" ? t("adhan.blockedNote") : t("adhan.permissionCard")}</p>
-                {Notification.permission === "default" && (
-                  <Button variant="primary" size="sm" onClick={() => void Notification.requestPermission().then(() => bump((x) => x + 1))}>
-                    {t("adhan.allow")}
-                  </Button>
-                )}
-              </div>
+              <Note tone={Notification.permission === "denied" ? "warning" : "tip"} icon={Notification.permission === "denied" ? undefined : BellRing} className="mt-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <span>{Notification.permission === "denied" ? t("adhan.blockedNote") : t("adhan.permissionCard")}</span>
+                  {Notification.permission === "default" && (
+                    <Button variant="primary" size="sm" onClick={() => void Notification.requestPermission().then(() => bump((x) => x + 1))}>
+                      {t("adhan.allow")}
+                    </Button>
+                  )}
+                </div>
+              </Note>
             )}
             <Note className="mt-3">{t("adhan.honestNote")}</Note>
-            <div className="card mt-3 px-4 md:px-5 [&>div>*:last-child]:border-b-0">
+            <div className="mt-2">
               <AdhanSettings perPrayer={false} />
             </div>
           </section>

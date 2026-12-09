@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Field, Switch, TextToggle } from "@/components/ui/Controls";
+import { Switch, TextToggle } from "@/components/ui/Controls";
 import { useNumber } from "@/lib/format";
 import { FIVE, usePrayerSettings } from "./prayerStore";
 import { useLocation } from "./locationStore";
@@ -11,7 +11,8 @@ import { APP_SLUG } from "@/config/app";
 import { Button } from "@/components/ui/Button";
 import { playAdhan, stopAdhan } from "./AdhanScheduler";
 import { buttonClass } from "@/components/ui/Button";
-import { Play, Square } from "lucide-react";
+import { Bell, CalendarPlus, CircleCheck, Play, Square, Timer, Volume2, type LucideIcon } from "lucide-react";
+import { IconBadge } from "@/components/ui/IconBadge";
 import { Note } from "@/components/ui/Display";
 
 /** Export the next 30 days with alarms: the phone's calendar then reminds even when the app is closed. */
@@ -37,6 +38,19 @@ export function useIcsExport() {
   };
 }
 
+/** One setting of the adhan section: its icon on the section tint, a title, then the control. */
+function Block({ icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
+  return (
+    <section className="flex gap-3 border-b border-border py-5 last:border-b-0">
+      <IconBadge icon={icon} />
+      <div className="min-w-0 flex-1">
+        <h3 className="pt-2 text-[16px] font-semibold leading-snug text-text">{title}</h3>
+        <div className="mt-3">{children}</div>
+      </div>
+    </section>
+  );
+}
+
 function CalendarReminders() {
   const { t } = useTranslation();
   const { n } = useNumber();
@@ -44,7 +58,7 @@ function CalendarReminders() {
   const [before, setBefore] = useState(0);
   if (!exportIcs) return null;
   return (
-    <Field label={t("adhan.calendarTitle")}>
+    <Block icon={CalendarPlus} title={t("adhan.calendarTitle")}>
       <Note>{t("adhan.calendarHint")}</Note>
       <TextToggle<number>
         className="mt-3 text-[14px]"
@@ -53,10 +67,11 @@ function CalendarReminders() {
         onChange={setBefore}
         options={[0, 5, 10, 15].map((v) => ({ value: v, label: v ? t("adhan.minutesBefore", { n: n(v) }) : t("adhan.atTime") }))}
       />
-      <Button size="sm" className="mt-3" onClick={() => exportIcs(before)}>
+      {/* Long labels (French) wrap instead of widening the page. */}
+      <Button variant="tonal" icon={<CalendarPlus />} className="mt-3 h-auto min-h-10 max-w-full !whitespace-normal py-2 text-start" onClick={() => exportIcs(before)}>
         {t("adhan.calendarExport", { n: n(30) })}
       </Button>
-    </Field>
+    </Block>
   );
 }
 
@@ -65,25 +80,33 @@ export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
   const { t } = useTranslation();
   const { n } = useNumber();
   const p = usePrayerSettings();
-  const [perm, setPerm] = useState(typeof Notification !== "undefined" ? Notification.permission : "denied");
+  const perm = typeof Notification !== "undefined" ? Notification.permission : "denied";
   const [testing, setTesting] = useState(false);
   const supported = typeof Notification !== "undefined";
-  const anyOn = FIVE.some((k) => p.adhan.enabled[k]);
 
   return (
     <div>
-      <p className="border-b border-rule pb-4 text-[14px] text-muted">{t("adhan.onlyWhileOpen")}</p>
-      {!perPrayer && <p className="border-b border-rule py-4 text-[14px] text-muted">{t("adhan.bellHint")}</p>}
-      {perPrayer && FIVE.map((k) => (
-        <div key={k} className="border-b border-rule">
-          <Switch
-            checked={p.adhan.enabled[k]}
-            onChange={(v) => p.set({ adhan: { ...p.adhan, enabled: { ...p.adhan.enabled, [k]: v } } })}
-            label={t(`prayer.${k.toLowerCase()}`)}
-          />
-        </div>
-      ))}
-      <Field label={t("adhan.sound")}>
+      {/* Status first: notifications on (the prayer page's card above asks for them when they are not). */}
+      {supported && perm === "granted" && (
+        <p className="flex items-center gap-2 border-b border-border py-4 text-[14px] font-medium text-success">
+          <CircleCheck size={18} strokeWidth={1.75} aria-hidden="true" />
+          {t("adhan.notificationsOn")}
+        </p>
+      )}
+      {!supported && <Note tone="warning" className="my-4">{t("adhan.noNotifications")}</Note>}
+      {/* Where the per-prayer switches are: the bell in each prayer cell above, said once, clearly. */}
+      {!perPrayer && (
+        <Note tone="tip" icon={Bell} className="mt-4">
+          {t("adhan.bellHint")}
+        </Note>
+      )}
+      {perPrayer &&
+        FIVE.map((k) => (
+          <div key={k} className="border-b border-border">
+            <Switch checked={p.adhan.enabled[k]} onChange={(v) => p.set({ adhan: { ...p.adhan, enabled: { ...p.adhan.enabled, [k]: v } } })} label={t(`prayer.${k.toLowerCase()}`)} />
+          </div>
+        ))}
+      <Block icon={Volume2} title={t("adhan.sound")}>
         <TextToggle
           label={t("adhan.sound")}
           value={p.adhan.sound}
@@ -97,7 +120,8 @@ export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
         {p.adhan.sound !== "none" && (
           <button
             type="button"
-            className={buttonClass("secondary", "sm", "mt-3")}
+            aria-pressed={testing}
+            className={buttonClass("tonal", "sm", "mt-3")}
             onClick={() => {
               if (testing) {
                 stopAdhan();
@@ -112,26 +136,16 @@ export function AdhanSettings({ perPrayer = true }: { perPrayer?: boolean }) {
             {testing ? t("adhan.stop") : t("adhan.preview")}
           </button>
         )}
-      </Field>
-      <Field label={t("adhan.remind")}>
+      </Block>
+      <Block icon={Timer} title={t("adhan.remind")}>
         <TextToggle<number>
           label={t("adhan.remind")}
           value={p.adhan.remindBefore}
           onChange={(v) => p.set({ adhan: { ...p.adhan, remindBefore: v } })}
           options={[0, 5, 10, 15, 30].map((v) => ({ value: v, label: v ? t("player.minutesShort", { n: n(v) }) : t("player.repeatOff") }))}
         />
-      </Field>
+      </Block>
       <CalendarReminders />
-      <div className="py-4 text-[14px]">
-        {!supported && <p className="text-muted">{t("adhan.noNotifications")}</p>}
-        {supported && perm === "granted" && <p className="text-muted">{t("adhan.notificationsOn")}</p>}
-        {supported && perm === "denied" && <p className="text-warn">{t("adhan.notificationsBlocked")}</p>}
-        {supported && perm === "default" && (anyOn || p.adhan.remindBefore > 0) && (
-          <button type="button" className={buttonClass("primary", "sm")} onClick={async () => setPerm(await Notification.requestPermission())}>
-            {t("adhan.allowNotifications")}
-          </button>
-        )}
-      </div>
     </div>
   );
 }
