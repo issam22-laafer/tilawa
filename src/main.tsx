@@ -8,9 +8,12 @@ import { del, get, set } from "idb-keyval";
 import "@/styles/index.css";
 import { initI18n } from "@/lib/i18n";
 import App from "@/app/App";
+import { watchScrollFades } from "@/lib/scrollFade";
 import { queryClient } from "@/lib/queryClient";
 
 import { listenForInstall } from "@/features/pwa/pwa";
+
+watchScrollFades();
 
 listenForInstall();
 // Routes render their own <meta name="description">; drop the static fallback used by non-JS crawlers.

@@ -4,7 +4,7 @@ import { DirectionProvider } from "@radix-ui/react-direction";
 import { Layout } from "./Layout";
 import Home from "@/routes/Home";
 import NotFound from "@/routes/NotFound";
-import { resolveTheme, useSettings } from "@/features/settings/store";
+import { applyTheme, useSettings } from "@/features/settings/store";
 import { applyLang } from "@/lib/i18n";
 import { useLibrary } from "@/features/library/store";
 
@@ -61,20 +61,7 @@ function useThemeAndLang() {
 
   useEffect(() => {
     const mq = matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      const root = document.documentElement;
-      const resolved = resolveTheme(theme);
-      // Instant switch: no colour transitions for the frame the palette changes in.
-      root.classList.add("theme-switching");
-      root.dataset.theme = resolved;
-      root.classList.toggle("dark", resolved === "dark");
-      // The status bar matches the app bar (--surface) of the theme just applied (manual or system).
-      const surface = getComputedStyle(root).getPropertyValue("--surface").trim();
-      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
-        m.content = surface;
-      });
-      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
-    };
+    const apply = () => applyTheme(theme);
     apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);

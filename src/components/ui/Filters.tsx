@@ -42,18 +42,22 @@ export function FilterBar({
         </div>
       )}
       {(rowSearch || children || summary) && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
-          {rowSearch && field("w-full sm:me-2 sm:w-[300px] lg:w-[340px]")}
-          {children}
+        // Phones: search full width, the filters on one line that scrolls sideways, then the summary line.
+        // From md the filter strip dissolves (display: contents) into one wrapping row with the summary at its end.
+        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-x-2">
+          {rowSearch && field("md:me-2 md:w-[300px] lg:w-[340px]")}
+          {children && (
+            <div className="tab-scroller flex items-center gap-2 max-md:-mx-[var(--page-pad)] max-md:overflow-x-auto max-md:px-[var(--page-pad)] md:contents [&>*]:shrink-0">{children}</div>
+          )}
           {summary && (
-            <div className="ms-auto flex min-h-9 flex-wrap items-center gap-x-1 text-[14px] text-text-2" aria-live="polite">
+            <div className="flex min-h-9 flex-wrap items-center gap-x-1 text-[14px] text-text-2 md:ms-auto" aria-live="polite">
               <span>{summary.text}</span>
               {summary.onReset && (
                 <Button variant="ghost" size="sm" onClick={summary.onReset}>
                   {t("quran.reset")}
                 </Button>
               )}
-              {summary.action && <span className="ms-2">{summary.action}</span>}
+              {summary.action && <span className="ms-auto md:ms-2">{summary.action}</span>}
             </div>
           )}
         </div>

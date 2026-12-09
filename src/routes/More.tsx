@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/Page";
 import { APP_VERSION } from "@/config/app";
 
 const pick = (key: string) => [...SECTIONS, ...EXTRAS].find((x) => x.key === key)!;
-const TILES = ["hadith", "listen", "library", "memo", "tasbih", "qibla", "khatma", "downloads"].map(pick);
+const TILES = ["adhkar", "library", "memo", "tasbih", "qibla", "downloads"].map(pick);
 
 /** Phone "More" tab: the destinations without a tab, then the app pages. */
 export default function More() {

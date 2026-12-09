@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Moon, Search, Sun } from "lucide-react";
+import { Search } from "lucide-react";
+import { useThemeToggle } from "./ThemeToggle";
 import { useUi } from "@/components/ui/uiStore";
 import { IconButton } from "@/components/ui/IconButton";
-import { isDarkTheme, useSettings, type Lang } from "@/features/settings/store";
+import { type Lang } from "@/features/settings/store";
 import { activeSection, SECTIONS } from "./nav";
 import { QuickSettings } from "./QuickSettings";
 
@@ -37,10 +38,8 @@ export function Header() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const openPalette = useUi((s) => s.openPalette);
-  const theme = useSettings((s) => s.theme);
-  const setTheme = useSettings((s) => s.setTheme);
+  const themeToggle = useThemeToggle();
   const current = activeSection(pathname);
-  const dark = isDarkTheme(theme);
   const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
   const [stuck, setStuck] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -108,8 +107,8 @@ export function Header() {
               {mac ? "⌘K" : "Ctrl K"}
             </kbd>
           </button>
-          <IconButton label={dark ? t("nav.toLight") : t("nav.toDark")} onClick={() => setTheme(dark ? "light" : "dark")}>
-            {dark ? <Sun size={20} strokeWidth={1.5} /> : <Moon size={20} strokeWidth={1.5} />}
+          <IconButton label={themeToggle.label} onClick={themeToggle.toggle}>
+            <themeToggle.icon size={20} strokeWidth={1.5} />
           </IconButton>
           <QuickSettings />
         </div>

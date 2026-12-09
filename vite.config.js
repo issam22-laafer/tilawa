@@ -12,7 +12,7 @@ const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع 
 // Status bar / manifest colours come from the tokens file, so the CSS stays the only source.
 const tokens = readTokens();
 
-/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --surface) in index.html and emits sitemap + robots. */
+/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __SITE_URL__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --bg, the paper the app bar sits on) in index.html and emits sitemap + robots. */
 function brand(siteUrl) {
   const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
     "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about",
@@ -25,9 +25,9 @@ function brand(siteUrl) {
         .replaceAll("__APP_NAME_AR__", app.nameAr)
         .replaceAll("__APP_NAME_LATIN__", app.nameLatin)
         .replaceAll("__SITE_URL__", siteUrl)
-        .replaceAll("__THEME_LIGHT__", tokens.light.surface)
-        .replaceAll("__THEME_DARK__", tokens.dark.surface)
-        .replaceAll("__THEME_SEPIA__", tokens.sepia.surface),
+        .replaceAll("__THEME_LIGHT__", tokens.light.bg)
+        .replaceAll("__THEME_DARK__", tokens.dark.bg)
+        .replaceAll("__THEME_SEPIA__", tokens.sepia.bg),
     generateBundle() {
       const urls = [
         ...pages.map((p) => `  <url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : "0.8"}</priority></url>`),
@@ -87,7 +87,7 @@ export default defineConfig(({ mode }) => {
           scope: "/",
           display: "standalone",
           background_color: tokens.light.bg,
-          theme_color: tokens.light.surface,
+          theme_color: tokens.light.bg,
           categories: ["books", "education", "lifestyle"],
           icons: [
             { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

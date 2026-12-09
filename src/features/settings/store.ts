@@ -85,7 +85,17 @@ export const useSettings = create<SettingsState>()(
       tafsirId: null,
       readerMode: "ayah",
       set: (patch) => set(patch),
-      setTheme: (theme) => set({ theme }),
+      setTheme: (theme) => {
+        // Crossfade the whole page at once (one snapshot), instead of the root fading while bars snap.
+        const run = () => {
+          set({ theme });
+          applyTheme(theme);
+        };
+        const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
+        if (vt && !still) vt.call(document, run);
+        else run();
+      },
       setLang: (lang) => set({ lang }),
       setDigits: (digits) => set({ digits }),
     }),
@@ -100,6 +110,18 @@ export function isDarkTheme(theme: Theme): boolean {
 /** The palette on <html data-theme>: "system" resolves to light or dark. */
 export function resolveTheme(theme: Theme): "light" | "sepia" | "dark" {
   return theme === "sepia" ? "sepia" : isDarkTheme(theme) ? "dark" : "light";
+}
+
+/** Puts the theme on <html> now (data-theme, .dark) and matches the status bar to the page paper (--bg). */
+export function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  const resolved = resolveTheme(theme);
+  root.classList.add("theme-switching"); // no colour transitions for the frame the palette changes in
+  root.dataset.theme = resolved;
+  root.classList.toggle("dark", resolved === "dark");
+  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = bg));
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
 }
 
 export function resolveDigits(pref: DigitPref, lang: Lang): Digits {

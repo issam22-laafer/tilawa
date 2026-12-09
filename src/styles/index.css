@@ -401,8 +401,6 @@
     font-size: 16px;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
-    /* The theme change itself is a soft fade on the root (children switch instantly, see .theme-switching). */
-    transition: background-color 0.25s ease, color 0.25s ease;
     text-rendering: optimizeLegibility;
   }
   body {
@@ -960,6 +958,12 @@
   html.tafsir-split .split-shift {
     margin-inline-end: max(0px, calc(440px - (100vw - 1080px) / 2 + 16px));
   }
+}
+
+/* Theme switch: the browser crossfades one snapshot of the whole page (see setTheme). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
 }
 
 /* Horizontally scrolling tab rows: no scrollbar, a soft fade at the far edge while more tabs are off-screen. */

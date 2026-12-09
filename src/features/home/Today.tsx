@@ -94,7 +94,8 @@ export function PrayerSection() {
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap gap-2">
+      {/* Phones: one line that scrolls sideways instead of wrapping onto two. */}
+      <div className="tab-scroller mt-5 flex gap-2 max-md:-mx-[var(--page-pad)] max-md:overflow-x-auto max-md:px-[var(--page-pad)] md:flex-wrap [&>*]:shrink-0">
         <Link to="/prayer-times/calendar" className={buttonClass("secondary", "md")}>
           <CalendarDays />
           {t("prayer.monthly")}
@@ -131,15 +132,18 @@ export function ContinueAdhkarSplit() {
   const done = items ? items.filter((d) => (counts[`${slug}:${d.id}`] ?? 0) >= d.count).length : 0;
   const reached = lastRead ? (progress[lastRead.surah] ?? lastRead.ayah) : 0;
 
-  const side = "flex min-w-0 flex-col items-start px-0 py-7 md:px-8 md:first:ps-0";
+  // Side by side on phones too (smaller type and buttons), so both fit in one glance.
+  const side = "flex min-w-0 flex-col items-start px-4 py-5 first:ps-0 last:pe-0 md:px-8 md:py-7";
+  const title = "mt-1 w-full truncate font-display text-[22px] font-bold leading-snug text-text md:text-[30px]";
+  const btn = "mt-4 max-md:h-9 max-md:px-4 max-md:text-[14px] md:mt-5";
   return (
-    <div className="grid border-y border-border md:grid-cols-2 md:divide-x md:divide-border max-md:divide-y max-md:divide-border">
+    <div className="grid grid-cols-2 divide-x divide-border border-y border-border">
       <section className={side} data-section="quran" aria-labelledby="home-continue-h">
         <p className="text-[14px] text-text-2">{lastRead ? t("home.continue") : t("home.beginTitle")}</p>
-        <h2 id="home-continue-h" className="mt-1 font-display text-[30px] font-bold leading-snug text-text">
+        <h2 id="home-continue-h" className={title}>
           {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
         </h2>
-        <p className="mt-1 text-[15px] text-text-2">
+        <p className="mt-1 text-[14px] text-text-2 md:text-[15px]">
           {lastRead && ch ? (
             <>
               {t("quran.ayahN", { n: n(lastRead.ayah) })} · <bdi>{of(reached, ch.verses_count)}</bdi>
@@ -148,17 +152,17 @@ export function ContinueAdhkarSplit() {
             t("home.startHint")
           )}
         </p>
-        <Link to={lastRead ? "/continue" : "/surah/1"} className={buttonClass("primary", "md", "mt-5")}>
+        <Link to={lastRead ? "/continue" : "/surah/1"} className={buttonClass("primary", "md", btn)}>
           {lastRead ? t("home.continue") : t("home.beginFatiha")}
         </Link>
       </section>
       <section className={side} data-section="adhkar" aria-labelledby="home-adhkar-h">
         <p className="text-[14px] text-text-2">{t("home.adhkarLabel")}</p>
-        <h2 id="home-adhkar-h" className="mt-1 font-display text-[30px] font-bold leading-snug text-text">
+        <h2 id="home-adhkar-h" className={title}>
           {t(`adhkar.${slug}`)}
         </h2>
-        <p className="mt-1 text-[15px] text-text-2">{items ? <bdi>{of(done, items.length)}</bdi> : t("adhkar.hisn")}</p>
-        <Link to={`/adhkar/${slug}`} className={buttonClass("secondary", "md", "mt-5")}>
+        <p className="mt-1 text-[14px] text-text-2 md:text-[15px]">{items ? <bdi>{of(done, items.length)}</bdi> : t("adhkar.hisn")}</p>
+        <Link to={`/adhkar/${slug}`} className={buttonClass("secondary", "md", btn)}>
           {items && done >= items.length ? t("adhkar.doneToday") : t("home.startAdhkar")}
         </Link>
       </section>

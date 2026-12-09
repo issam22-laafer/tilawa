@@ -69,13 +69,17 @@ export function HeroAyah() {
         )}
         {verse.isError && <LoadErrorOrOffline onRetry={() => verse.refetch()} />}
         {verse.data && (
-          <p className="quran-text text-[32px] leading-[2.1] text-text md:text-[44px]">
+          <p className="quran-text text-[26px] leading-[2.1] text-text md:text-[44px]">
             {verse.data.text_uthmani} <span className="whitespace-nowrap text-accent">﴿{ayahNumber(a)}﴾</span>
           </p>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-1 gap-y-2">
-        <Link to={`/surah/${s}/${a}`} className="link me-3 text-[15px] text-text-2">
+      <Link to={`/surah/${s}/${a}`} className="link mt-3 inline-block text-[15px] text-text-2 md:hidden">
+        {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
+      </Link>
+      {/* Phones: the surah link sits above, and the four actions fit on one line. */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 md:mt-4">
+        <Link to={`/surah/${s}/${a}`} className="link me-3 text-[15px] text-text-2 max-md:hidden">
           {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
         </Link>
         <Button variant="ghost" size="sm" icon={playing ? <Pause /> : <Play />} disabled={!verse.data} onClick={() => (loaded ? toggle() : void playSurah(s, a))}>
@@ -91,8 +95,9 @@ export function HeroAyah() {
           {t("hero.share")}
         </Button>
       </div>
+      {/* Phones have search in the app bar on every screen. */}
       <form
-        className="mx-auto mt-10 max-w-[520px]"
+        className="mx-auto mt-10 max-w-[520px] max-md:hidden"
         onSubmit={(e) => {
           e.preventDefault();
           if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
@@ -137,7 +142,7 @@ export function SurahTabs() {
             </Tabs.Trigger>
           </Tabs.List>
           {tab === "surahs" && (
-            <div className="mb-1.5 shrink-0">
+            <div className="mb-1.5 shrink-0 max-md:hidden">
               <SortMenu label={t("quran.sort")} value={order} onChange={setOrder} options={ORDERS.map((o) => ({ value: o, label: t(`index.order_${o}`) }))} />
             </div>
           )}

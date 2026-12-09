@@ -53,11 +53,11 @@ export interface Tab {
   match: string[];
 }
 
-// Five tabs: Home · Quran · Listen · Prayer · More. Adhkar, Hadith and Library live under More.
-const TAB_SECTIONS = ["quran", "listen", "prayer"];
+// Six tabs: Home · Quran · Listen · Hadith · Prayer · More. Adhkar and Library live under More.
+const TAB_SECTIONS = ["quran", "listen", "hadith", "prayer"];
 const section = (key: string) => SECTIONS.find((s) => s.key === key)!;
 
-/** Phone tab bar (five). Sections without a tab, and every settings-like page, live under More. */
+/** Phone tab bar (six). Sections without a tab, and every settings-like page, live under More. */
 export const TABS: Tab[] = [
   { key: "home", root: "/", label: "nav.home", icon: Home, match: [] },
   ...TAB_SECTIONS.map((k) => ({ key: k, root: section(k).to, label: section(k).short, icon: section(k).icon, match: section(k).match })),
@@ -92,7 +92,7 @@ export function parentOf(pathname: string): string {
   if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
   if (pathname === "/tasbih") return "/adhkar";
   if (pathname === "/search") return "/";
-  if (["/library", "/settings", "/about", "/adhkar", "/hadith"].includes(pathname)) return "/more";
+  if (["/library", "/settings", "/about", "/adhkar"].includes(pathname)) return "/more";
   const m = pathname.match(/^\/hadith\/([^/]+)\/(section\/[^/]+|[^/]+)$/);
   if (m) return `/hadith/${m[1]}`;
   return pathname.replace(/\/[^/]+$/, "") || "/";

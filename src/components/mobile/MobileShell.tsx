@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { activeSection, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { LogoMark } from "@/components/layout/Header";
+import { useThemeToggle } from "@/components/layout/ThemeToggle";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
 import { PlayerBar } from "@/features/player/PlayerBar";
@@ -51,7 +52,7 @@ const iconBtn = "press inline-flex h-11 w-11 items-center justify-center rounded
 /**
  * Top app bar: 56px + the safe area, on --bg. A hairline fades in once the page has scrolled.
  *  Root pages: app mark on the start side; the page's large title sits under the bar and the bar's small
- *  title fades in once it has scrolled away. Search (and settings on Home) on the end side.
+ *  title fades in once it has scrolled away. Search and the theme toggle (and settings on Home) on the end side.
  *  Sub-pages: back chevron (mirrored in Arabic), a centred title from the start.
  *  Reader: back · surah + juz · the reader's own actions (portalled into #appbar-actions).
  */
@@ -71,6 +72,7 @@ function AppBar() {
   const ref = useRef<HTMLElement>(null);
   const tab = tabOf(pathname);
   const title = pathname === "/" ? t("site.name") : root && tab ? t(tab.label) : pageTitle;
+  const themeToggle = useThemeToggle();
 
   useEffect(() => {
     const onScroll = () => {
@@ -113,11 +115,11 @@ function AppBar() {
           </button>
         )}
 
-        {/* Centred, with room for the widest side (two end buttons on Home, one elsewhere). The reader has
+        {/* Centred, with room for the widest side (three end buttons on Home, two elsewhere). The reader has
             three actions, so its title sits next to the back button instead, as in native apps. */}
         <p
           className={`pointer-events-none leading-tight transition-[opacity,transform] duration-[var(--dur-fast)] ${showTitle ? "opacity-100" : "translate-y-1 opacity-0"} ${
-            reader ? "min-w-0 flex-1 ps-1 text-start" : `absolute text-center ${pathname === "/" ? "inset-x-[104px]" : "inset-x-[60px]"}`
+            reader ? "min-w-0 flex-1 ps-1 text-start" : `absolute text-center ${pathname === "/" ? "inset-x-[148px]" : "inset-x-[104px]"}`
           }`}
           aria-hidden="true"
         >
@@ -131,6 +133,11 @@ function AppBar() {
             <Link to="/search" aria-label={t("nav.search")} className={`${iconBtn} text-text-2 hover:bg-surface-2`}>
               <Search size={24} strokeWidth={1.5} aria-hidden="true" />
             </Link>
+          )}
+          {!reader && (
+            <button type="button" onClick={themeToggle.toggle} aria-label={themeToggle.label} className={`${iconBtn} text-text-2 hover:bg-surface-2`}>
+              <themeToggle.icon size={22} strokeWidth={1.5} aria-hidden="true" />
+            </button>
           )}
           {pathname === "/" && (
             <Link to="/settings" aria-label={t("nav.settings")} className={`${iconBtn} text-text-2 hover:bg-surface-2`}>
@@ -197,7 +204,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
                 }}
                 aria-current={active ? "page" : undefined}
                 tabIndex={hidden ? -1 : undefined}
-                className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 text-[13px] before:absolute before:inset-x-5 before:top-0 before:h-0.5 before:rounded-full before:content-[''] ${active ? "font-semibold text-text before:bg-accent" : "font-medium text-text-2"}`}
+                className={`relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 text-[13px] before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-full before:content-[''] ${active ? "font-semibold text-text before:bg-accent" : "font-medium text-text-2"}`}
               >
                 <span className="relative inline-flex h-7 w-10 items-center justify-center">
                   <tab.icon size={24} strokeWidth={1.5} className={active ? "text-accent" : ""} aria-hidden="true" />
