@@ -184,18 +184,18 @@ export default function PrayerTimes() {
             </dl>
           )}
 
-          {/* Tools: secondary buttons. */}
+          {/* Tools: tonal buttons, one hue each (lapis calendar, green qibla, honey export) so they are told apart. */}
           <div className="mt-8 flex flex-wrap gap-2">
-            <Link to="/prayer-times/calendar" className={buttonClass("tonal", "md")}>
+            <Link to="/prayer-times/calendar" data-section="lapis" className={buttonClass("tonal", "md")}>
               <CalendarDays />
               {ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")}
             </Link>
-            <Link to="/prayer-times/qibla" className={buttonClass("tonal", "md")}>
+            <Link to="/prayer-times/qibla" data-section="green" className={buttonClass("tonal", "md")}>
               <Compass />
               {t("prayer.qibla")}
             </Link>
             {exportIcs && (
-              <Button variant="tonal" icon={<Download />} onClick={() => exportIcs(0)}>
+              <Button variant="tonal" data-section="honey" icon={<Download />} onClick={() => exportIcs(0)}>
                 {t("prayer.exportIcsShort")}
               </Button>
             )}

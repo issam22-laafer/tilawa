@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { activeSection, SECTIONS } from "@/components/layout/nav";
-import { IconBadge } from "./IconBadge";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, ChevronLeft, ChevronRight, WifiOff, type LucideIcon } from "lucide-react";
 import { Button, buttonClass } from "./Button";
@@ -14,7 +12,7 @@ export interface Crumb {
 }
 
 /**
- * Every page opens with its header: optional breadcrumbs (desktop), the section icon on its tint, the title, an
+ * Every page opens with its header: optional breadcrumbs (desktop), the title, an
  * optional one-line subtitle in --text-2 and actions on the end side.
  * On phones the title is the large title under the app bar, which takes it over once scrolled away.
  */
@@ -33,18 +31,13 @@ export function PageHeader({
   className?: string;
   children?: ReactNode;
 }) {
-  // The section's icon on its tint before the title (desktop; phones show it in the app bar).
-  const section = SECTIONS.find((s) => s.key === activeSection(useLocation().pathname));
   return (
     <header className={`pb-2 ${className}`}>
       {crumbs && crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 items-center gap-4">
-          {section && <IconBadge icon={section.icon} size="lg" className="max-md:hidden" />}
-          <div className="min-w-0">
-            <h1 className="page-title">{title}</h1>
-            {subtitle && <div className="mt-1 text-[15px] leading-[1.6] text-text-2">{subtitle}</div>}
-          </div>
+        <div className="min-w-0">
+          <h1 className="page-title">{title}</h1>
+          {subtitle && <div className="mt-1 text-[15px] leading-[1.6] text-text-2">{subtitle}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

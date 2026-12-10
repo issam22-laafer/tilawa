@@ -64,20 +64,9 @@
     </script>
   </head>
   <body>
-    <div id="root">
-      <!-- Static shell: paints the header as soon as CSS arrives; React replaces it on first render. -->
-      <div class="container-page" style="min-height: 100dvh">
-        <header style="display: flex; height: 80px; align-items: center">
-          <span id="shell-logo" class="font-display" style="font-size: 30px; font-weight: 700; line-height: 1">__APP_NAME_AR__</span>
-        </header>
-      </div>
-      <script>
-        try {
-          if ((JSON.parse(localStorage.getItem("rahiqna-settings") || localStorage.getItem("tilawa-settings") || "{}").state || {}).lang in { en: 1, fr: 1 })
-            document.getElementById("shell-logo").textContent = "__APP_NAME_LATIN__";
-        } catch (e) {}
-      </script>
-    </div>
+    <!-- Empty until the app renders (about 0.3 s): the paper colour of the saved theme is already set above, so
+         there is no flash. A lone name here read as a broken page on every reload, then jumped to the real header. -->
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

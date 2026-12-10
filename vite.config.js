@@ -13,7 +13,7 @@ const FULL_NAME_AR = `${BRAND.nameAr} · القرآن والحديث ومواق�
 // Status bar / manifest colours come from the tokens file, so the CSS stays the only source.
 const tokens = readTokens();
 
-/** Replaces __APP_NAME_AR__ / __APP_NAME_LATIN__ / __APP_FULL_NAME_AR__ / __TAGLINE_AR__ / __SITE_URL__ / __SITE_HOST__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --bg, the paper the app bar sits on) in index.html and emits sitemap + robots. */
+/** Replaces __APP_NAME_AR__ / __APP_FULL_NAME_AR__ / __TAGLINE_AR__ / __SITE_URL__ / __SITE_HOST__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --bg, the paper the app bar sits on) in index.html and emits sitemap + robots. */
 function brand(siteUrl) {
   const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
     "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about",
@@ -25,7 +25,6 @@ function brand(siteUrl) {
       html
         .replaceAll("__APP_FULL_NAME_AR__", FULL_NAME_AR)
         .replaceAll("__APP_NAME_AR__", BRAND.nameAr)
-        .replaceAll("__APP_NAME_LATIN__", BRAND.nameLatin)
         .replaceAll("__TAGLINE_AR__", BRAND.taglineAr)
         .replaceAll("__SITE_HOST__", new URL(siteUrl).host)
         .replaceAll("__SITE_URL__", siteUrl)

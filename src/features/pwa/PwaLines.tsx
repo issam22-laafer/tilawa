@@ -10,9 +10,9 @@ import { isIosSafari, usePwa } from "./pwa";
 import { startInstall } from "./InstallDialog";
 
 /**
- * New version waiting → one toast per session (10 s), never while audio plays or a sheet is open.
- * "Not now" hides it for 24 h. The update stays reachable in Settings ("Update available").
- * Nothing reloads unless the user asks.
+ * New version waiting → a toast that stays until the user answers (it used to vanish after 8 s and not come
+ * back that session, easy to miss), never while audio plays or a sheet is open. "Not now" hides it for 24 h. The update stays
+ * reachable in Settings ("Update available"). Nothing reloads unless the user asks.
  */
 const LATER_KEY = "rahiqna-update-later-until";
 export function UpdatePrompt() {
@@ -32,7 +32,8 @@ export function UpdatePrompt() {
     setPwa({ updateReady: needRefresh, applyUpdate: needRefresh ? () => void updateServiceWorker(true) : null });
   }, [needRefresh, updateServiceWorker, setPwa]);
   useEffect(() => {
-    if (!needRefresh || playing || sessionStorage.getItem("update-shown")) return;
+    // No once-per-session flag: until the user answers, the toast comes back after audio stops or on the next load.
+    if (!needRefresh || playing) return;
     if (Number(localStorage.getItem(LATER_KEY) || 0) > Date.now()) return;
     let id = 0;
     let retry: ReturnType<typeof setTimeout> | undefined;
@@ -42,9 +43,8 @@ export function UpdatePrompt() {
         retry = setTimeout(show, 4000);
         return;
       }
-      sessionStorage.setItem("update-shown", "1");
       id = toast(t("pwa.updateReady"), {
-        duration: 8_000,
+        sticky: true,
         action: { label: t("pwa.update"), run: () => void updateServiceWorker(true) },
         secondary: { label: t("install.later"), run: () => localStorage.setItem(LATER_KEY, String(Date.now() + 24 * 3600 * 1000)) },
       });
@@ -60,15 +60,15 @@ export function UpdatePrompt() {
 
 /**
  * Inline install offer (Home), after real engagement: the 2nd visit or the first bookmark. Never in the
- * installed app, never floating over content; "×" dismisses it for good (persisted).
+ * installed app, never floating over content; "Not now" snoozes it for 30 days (persisted).
  */
 export function InstallCard() {
   const { t } = useTranslation();
   const engaged = usePwa((s) => s.visits >= 2);
   const bookmarked = useLibrary((s) => s.bookmarks.length > 0);
-  const dismissed = usePwa((s) => s.installPromptDismissed || s.installed);
+  const dismissed = usePwa((s) => s.installed || s.installPromptUntil > Date.now());
   if (dismissed || !(engaged || bookmarked)) return null;
-  const dismiss = () => usePwa.getState().set({ installPromptDismissed: true });
+  const dismiss = () => usePwa.getState().set({ installPromptUntil: Date.now() + 30 * 86_400_000 });
   return (
     <aside className="card mt-10 flex flex-wrap items-center gap-3 p-4 md:p-5">
       <Smartphone size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />

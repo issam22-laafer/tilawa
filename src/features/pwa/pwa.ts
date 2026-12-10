@@ -11,7 +11,8 @@ interface PwaState {
   installed: boolean;
   iosHintDismissed: boolean;
   visits: number;
-  installPromptDismissed: boolean;
+  /** The Home install card is hidden until this time ("Not now" snoozes it for 30 days). */
+  installPromptUntil: number;
   /** A new version is waiting; applyUpdate activates it and reloads (session only). */
   updateReady: boolean;
   applyUpdate: (() => void) | null;
@@ -24,11 +25,17 @@ const standalone = () =>
 
 export const usePwa = create<PwaState>()(
   persist(
-    (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptDismissed: false, updateReady: false, applyUpdate: null, set: (p) => set(p) }),
+    (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptUntil: 0, updateReady: false, applyUpdate: null, set: (p) => set(p) }),
     {
       name: "rahiqna-pwa",
-      version: 1,
-      partialize: (s) => ({ iosHintDismissed: s.iosHintDismissed, visits: s.visits, installPromptDismissed: s.installPromptDismissed }),
+      version: 2,
+      partialize: (s) => ({ iosHintDismissed: s.iosHintDismissed, visits: s.visits, installPromptUntil: s.installPromptUntil }),
+      // v1 hid the card for good on "Not now"; those users get it back after the 30-day snooze from now.
+      migrate: (state, version) => {
+        const s = state as { installPromptDismissed?: boolean; installPromptUntil?: number };
+        if (version < 2) return { ...s, installPromptUntil: s.installPromptDismissed ? Date.now() + 30 * 86_400_000 : 0 } as PwaState;
+        return state as PwaState;
+      },
     },
   ),
 );

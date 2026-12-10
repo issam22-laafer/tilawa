@@ -97,15 +97,16 @@ export function PrayerSection() {
 
       {/* Phones: one line that scrolls sideways instead of wrapping onto two. */}
       <div className="tab-scroller mt-5 flex gap-2 max-md:-mx-[var(--page-pad)] max-md:overflow-x-auto max-md:px-[var(--page-pad)] md:flex-wrap [&>*]:shrink-0">
-        <Link to="/prayer-times/calendar" className={buttonClass("tonal", "md")}>
+        {/* One hue each, as on the prayer page: lapis calendar, green qibla, honey adhan. */}
+        <Link to="/prayer-times/calendar" data-section="lapis" className={buttonClass("tonal", "md")}>
           <CalendarDays />
           {t("prayer.monthly")}
         </Link>
-        <Link to="/prayer-times/qibla" className={buttonClass("tonal", "md")}>
+        <Link to="/prayer-times/qibla" data-section="green" className={buttonClass("tonal", "md")}>
           <Compass />
           {t("prayer.qibla")}
         </Link>
-        <Link to="/prayer-times#adhan" className={buttonClass("tonal", "md")}>
+        <Link to="/prayer-times#adhan" data-section="honey" className={buttonClass("tonal", "md")}>
           <Bell />
           {t("prayer.adhan")}
         </Link>

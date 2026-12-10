@@ -7,7 +7,6 @@ import { create } from "zustand";
 import { activeSection, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { Wordmark } from "@/components/layout/Brand";
-import { IconBadge } from "@/components/ui/IconBadge";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
 import { PlayerBar } from "@/features/player/PlayerBar";
@@ -70,8 +69,6 @@ function AppBar() {
   const ref = useRef<HTMLElement>(null);
   const tab = tabOf(pathname);
   const title = root && tab ? t(tab.label) : pageTitle;
-  // The section's icon on its tint beside the title: where you are, in that section's colour.
-  const section = SECTIONS.find((s) => s.key === activeSection(pathname));
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 8);
@@ -110,8 +107,7 @@ function AppBar() {
               </button>
             )}
             {/* The page keeps its own h1 for screen readers; this is the visible label of the screen. */}
-            <div className={`flex min-w-0 flex-1 items-center gap-2.5 ${root ? "ps-2" : ""}`} aria-hidden="true" data-section={section?.key}>
-              {section && <IconBadge icon={section.icon} size="sm" />}
+            <div className={`flex min-w-0 flex-1 items-center ${root ? "ps-2" : ""}`} aria-hidden="true">
               <div className="min-w-0">
                 <p className="truncate font-display text-[22px] font-bold leading-tight text-text">{title}</p>
                 {reader && sub && <p className="truncate text-[13px] leading-snug text-text-2">{sub}</p>}
