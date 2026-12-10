@@ -15,7 +15,8 @@ import { IconBadge } from "./IconBadge";
 /** Ruled grid for destination cells: two columns on phones, three on tablets, four on desktop. */
 export const TILE_GRID = "ledger grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
 /** Ruled grid for quick-access cells: three columns on phones, six on desktop. */
-export const QUICK_GRID = "ledger grid-cols-3 lg:grid-cols-6";
+// Two columns on the narrowest phones, so labels like "Téléchargements" are not split mid-word.
+export const QUICK_GRID = "ledger grid-cols-2 min-[400px]:grid-cols-3 lg:grid-cols-6";
 
 /** A plain line icon in the section accent (no tinted square). */
 export function IconSquare({ icon: Icon }: { icon: LucideIcon }) {
@@ -78,7 +79,7 @@ export function TileCard({
     <>
       {Icon && <IconBadge icon={Icon} size="sm" />}
       <span className="min-w-0">
-        <span className="line-clamp-2 block text-[14px] font-medium leading-snug text-text [overflow-wrap:anywhere]">{title}</span>
+        <span className="line-clamp-2 block hyphens-auto break-words text-[14px] font-medium leading-snug text-text">{title}</span>
         {meta && <span className="mt-0.5 block truncate text-[13px] tabular-nums text-text-2">{meta}</span>}
       </span>
     </>

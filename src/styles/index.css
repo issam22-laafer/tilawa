@@ -40,8 +40,8 @@
   --surface-2: #efeae1; /* ink at ~4%: hover fills, segmented track */
   --surface-3: #e2dccf; /* pressed, hidden-word bars */
   --text: #1e1c18; /* ink */
-  --text-2: #6e675d; /* muted */
-  --text-3: #6e675d; /* faint: the preview value (#756E62, then #8A8377) misses 4.5:1 on hover fills */
+  --text-2: #665f55; /* muted: ≥5:1 on the paper and on every section tint */
+  --text-3: #665f55; /* faint: the preview value (#756E62, then #8A8377) misses 4.5:1 on hover fills and tints */
   --border: #e2dacb; /* rule: hairlines only */
   --border-strong: #cfc6b5;
   --border-input: #8f8571; /* line: control borders, input lines, link underlines (>= 3:1) */
@@ -132,29 +132,38 @@
 }
 
 /*
- * Section hues: each section owns one colour, used for its accents (active tab and nav link, page icon, chips,
- * progress, "now" cells, links). Quran is the brand green, Listen honey; Prayer teal, Adhkar plum, Hadith lapis,
- * Library terracotta. Muted, ink-heavy tones so they sit together on the paper. Primary buttons stay green.
+ * Section hues: each section owns one colour, used for its accents (active tab and nav link, the solid icon
+ * tiles, chips, progress, "now" cells, links). Quran is the brand green, Listen honey (both from the brand kit);
+ * Prayer teal, Adhkar plum, Hadith lapis, Library carnelian, like the pigments of an illuminated mushaf.
+ * Set in OKLCH at one lightness (L 0.47–0.51 light, 0.74 dark: softer on the night page) with clear chroma, so they read as colour and not
+ * as dusty grey; tints share one lightness per theme. Every pair is checked by scripts/check-contrast.ts.
  */
 :root {
-  --teal: #25697a;
-  --teal-tint: #dcebee;
-  --plum: #774a78;
-  --plum-tint: #f2e8f2;
-  --lapis: #3b5b92;
-  --lapis-tint: #e6ebf5;
-  --terra: #9c4a36;
-  --terra-tint: #f7e8e2;
+  --teal: #006a7a;
+  --teal-tint: #d4eff5;
+  --plum: #863b73;
+  --plum-tint: #f8e2f1;
+  --lapis: #3057a3;
+  --lapis-tint: #dfeafe;
+  --terra: #a83f22;
+  --terra-tint: #fde3dc;
 }
 .dark {
-  --teal: #7cc4d2;
-  --teal-tint: #18292d;
-  --plum: #cda6d1;
-  --plum-tint: #2b2030;
-  --lapis: #9ab5e4;
-  --lapis-tint: #1c2536;
-  --terra: #e79f89;
-  --terra-tint: #33221d;
+  --teal: #57b9cc;
+  --teal-tint: #0b2d33;
+  --plum: #d68ec1;
+  --plum-tint: #34202e;
+  --lapis: #83a9ef;
+  --lapis-tint: #1d283b;
+  --terra: #ea8d73;
+  --terra-tint: #39201a;
+}
+/* Sepia paper is warmer and darker: the tints step down with it so they still read as colour. */
+[data-theme="sepia"] {
+  --teal-tint: #cce9ef;
+  --plum-tint: #f2dbea;
+  --lapis-tint: #d7e4f9;
+  --terra-tint: #f7dcd5;
 }
 
 /*
@@ -337,6 +346,8 @@
 /* Resolved per section (they read --accent). */
 :root,
 [data-section] {
+  --tile: var(--accent); /* IconBadge: the solid jewel tile */
+  --on-tile: var(--on-accent);
   --on-tint: var(--accent);
   --accent-hover: color-mix(in oklab, var(--accent) 85%, var(--text));
   --section-tint: var(--accent-tint); /* resolved here, so .tint-tile can re-point --accent-tint inside */
@@ -345,6 +356,11 @@
   --recite: var(--accent);
   --recite-text: var(--accent);
   --recite-wash: var(--accent-tint);
+}
+/* App pages (settings, about, downloads) are not a section: their icon tiles stay quiet, so colour keeps meaning. */
+[data-section="neutral"] {
+  --tile: var(--surface-2);
+  --on-tile: var(--text);
 }
 
 /*

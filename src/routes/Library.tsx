@@ -9,7 +9,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { ChipAction, FilterBar, SortMenu } from "@/components/ui/Filters";
-import { StatCard, TileCard } from "@/components/ui/Card";
+import { QUICK_GRID, StatCard, TileCard } from "@/components/ui/Card";
 import { EmptyState, GroupCaption, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useLibrary, type ReviewEntry } from "@/features/library/store";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
@@ -448,9 +448,9 @@ export default function Library() {
       <PageHeader title={t("nav.library")} subtitle={t("library.subtitle")} />
 
       {/* The overview: one tile per part, in its colour, with what is in it. Picks the part shown below
-          (?tab= in the URL). All six fit on a phone (3 × 2), so nothing hides off-screen. */}
+          (?tab= in the URL). All six fit on a phone (3 × 2, 2 × 3 below 400px), so nothing hides off-screen. */}
       <nav aria-label={t("nav.library")} className="mt-6">
-        <ul className="ledger grid-cols-3 lg:grid-cols-6">
+        <ul className={QUICK_GRID}>
           {TAB_KEYS.map((k) => (
             <TileCard
               key={k}

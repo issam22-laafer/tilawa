@@ -1,11 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { Heart } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { IconButton } from "@/components/ui/IconButton";
 import { useLibrary } from "@/features/library/store";
 import { usePlayer } from "@/features/player/store";
 import type { LibraryReciter } from "@/lib/api/mp3quran";
 import { useNumber } from "@/lib/format";
+import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
+import { setReciter } from "./engine";
+import { reciterName, type Reciter } from "./reciters";
+import { useStyleLabel } from "./ReciterPicker";
 
 /** Reciter card: initials avatar, name, riwayah, surah count, and a heart for favourites. */
 export function ReciterCard({ r }: { r: LibraryReciter }) {
@@ -42,6 +47,42 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
           <Heart size={20} strokeWidth={1.5} fill={fav ? "currentColor" : "none"} />
         </IconButton>
       </span>
+    </li>
+  );
+}
+
+/**
+ * A reciter the reader can follow along with (Listen › "Follows the ayah"). These recordings have no page of
+ * their own: the row makes the reciter the one used while reading, then offers to go back to the reader.
+ */
+export function FollowReciterRow({ r }: { r: Reciter }) {
+  const { t } = useTranslation();
+  const { lang } = useNumber();
+  const navigate = useNavigate();
+  const styleLabel = useStyleLabel();
+  const inUse = usePlayer((s) => s.reciterId === r.id);
+  const name = reciterName(r, lang);
+  return (
+    <li className="list-row">
+      <span className="min-w-0 flex-1">
+        <span className="list-title block truncate">{name}</span>
+        <span className="block truncate text-[14px] text-text-2">
+          {styleLabel(r)} · <span className="text-accent">{t(r.engine === "segments" ? "player.followsWord" : "player.followsAyah")}</span>
+        </span>
+      </span>
+      {inUse ? (
+        <span className="shrink-0 text-[13px] font-medium text-accent">{t("listen.inUse")}</span>
+      ) : (
+        <Button
+          size="sm"
+          onClick={() => {
+            setReciter(r.id);
+            toast(t("listen.chosenForReading", { name }), { action: { label: t("listen.openReader"), run: () => navigate("/continue") } });
+          }}
+        >
+          {t("listen.useForReading")}
+        </Button>
+      )}
     </li>
   );
 }

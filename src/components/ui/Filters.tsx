@@ -47,7 +47,9 @@ export function FilterBar({
         <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-x-2">
           {rowSearch && field("md:me-2 md:w-[300px] lg:w-[340px]")}
           {children && (
-            <div className="tab-scroller flex items-center gap-2 max-md:-mx-[var(--page-pad)] max-md:overflow-x-auto max-md:px-[var(--page-pad)] md:contents [&>*]:shrink-0">{children}</div>
+            // max-w-none: inside the scrolling strip a control keeps its natural width (a SegmentedControl would
+            // otherwise measure the strip as its room and wrap into chips, pushing the sort menu out of view).
+            <div className="tab-scroller flex items-center gap-2 max-md:-mx-[var(--page-pad)] max-md:overflow-x-auto max-md:px-[var(--page-pad)] md:contents [&>*]:shrink-0 max-md:[&>*]:max-w-none">{children}</div>
           )}
           {summary && (
             <div className="flex min-h-9 flex-wrap items-center gap-x-1 text-[14px] text-text-2 md:ms-auto" aria-live="polite">

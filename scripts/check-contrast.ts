@@ -78,6 +78,8 @@ const PAIRS: Pair[] = [
   ["danger", "surface", TEXT, "error text in fields"],
   ["warning", "warning-tint", TEXT, "weak-grade badge"],
   ["danger", "danger-tint", TEXT, "danger badge"],
+  ["on-accent", "danger", TEXT, "icon on a danger tile (Settings › delete data)"],
+  ["text", "surface-2", TEXT, "icon on a quiet app-page tile (neutral)"],
   ["bg", "text", TEXT, "toast text (inverted)"],
   ["toast-accent", "text", TEXT, "toast action (inverted)"],
   ...HUES.flatMap((h): Pair[] => [

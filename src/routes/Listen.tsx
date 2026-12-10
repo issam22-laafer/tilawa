@@ -10,7 +10,9 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useLibrary } from "@/features/library/store";
 import { useMp3Reciters, useRiwayat, type LibraryReciter } from "@/lib/api/mp3quran";
-import { ReciterCard } from "@/features/player/ReciterCard";
+import { FollowReciterRow, ReciterCard } from "@/features/player/ReciterCard";
+import { CURATED, reciterName } from "@/features/player/reciters";
+import { followsAyah } from "@/features/player/follow";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 
@@ -30,6 +32,8 @@ export default function Listen() {
   const full = params.get("full") === "1";
   const sort = params.get("sort") === "az" ? "az" : "default";
   const letter = params.get("letter") ?? "";
+  // "Follows the ayah": the timed / per-ayah recordings the reader can follow (all Hafs, complete), not mp3quran's.
+  const follow = params.get("follow") === "1";
   const setParam = (key: string, value: string | null) => {
     const p = new URLSearchParams(params);
     if (value) p.set(key, value);
@@ -55,6 +59,11 @@ export default function Listen() {
     return sort === "az" ? [...out].sort((a, b) => name(a).localeCompare(name(b), lang)) : out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reciters.data, q, rewaya, style, full, sort, lang]);
+  const followList = useMemo(() => {
+    const nq = normalizeArabic(q).toLowerCase();
+    const out = CURATED.filter((r) => followsAyah(r) && (!nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).toLowerCase().includes(nq)) && (!style || r.style === style));
+    return sort === "az" ? [...out].sort((a, b) => reciterName(a, lang).localeCompare(reciterName(b, lang), lang)) : out;
+  }, [q, style, sort, lang]);
   const favourites = useMemo(() => (reciters.data ?? []).filter((r) => r.moshaf.some((m) => favs.includes(m.id))).slice(0, 8), [reciters.data, favs]);
 
   // Riwayat that have reciters, the ones that matter in Morocco first (Hafs, Warsh, Qalun), then by count.
@@ -68,16 +77,18 @@ export default function Listen() {
     const rank = (nm: string) => (/حفص|hafs/i.test(nm) ? 0 : /ورش|warsh/i.test(nm) ? 1 : /قالون|qalun|qaloun/i.test(nm) ? 2 : 3);
     return (riwayat.data ?? []).filter((r) => count.has(r.id)).sort((a, b) => rank(a.name) - rank(b.name) || (count.get(b.id) ?? 0) - (count.get(a.id) ?? 0));
   }, [riwayat.data, riwayaCount]);
-  const filtered = !!(rewaya || style || full || sort !== "default" || q || letter);
+  const filtered = !!(rewaya || style || full || sort !== "default" || q || letter || follow);
   // Initial letters that have reciters, in the alphabet of the UI language.
   const letters = [...new Set((reciters.data ?? []).map((r) => r.letter).filter(Boolean))].sort((a, b) => a.localeCompare(b, lang));
 
+  const shown = follow ? followList.length : list.length;
   const summaryText = [
-    t("listen.reciterCount", { count: list.length, n: n(list.length) }),
-    rewaya ? riwayaChips.find((r) => r.id === rewaya)?.name : null,
+    t("listen.reciterCount", { count: shown, n: n(shown) }),
+    follow ? t("player.followFilter") : null,
+    !follow && rewaya ? riwayaChips.find((r) => r.id === rewaya)?.name : null,
     style ? t(`listen.style_${style}`) : null,
-    full ? t("listen.fullOnly") : null,
-    letter || null,
+    !follow && full ? t("listen.fullOnly") : null,
+    !follow ? letter || null : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -109,9 +120,12 @@ export default function Listen() {
             options={[{ value: "all", label: t("quran.all") }, ...STYLES.map((st) => ({ value: st, label: t(`listen.style_${st}`) }))]}
           />
         }
-        summary={filtered && reciters.data ? { text: summaryText, onReset: clear } : null}
+        summary={filtered && (follow || reciters.data) ? { text: summaryText, onReset: clear } : null}
       >
-        {letters.length > 0 && (
+        <Chip selected={follow} onClick={() => setParam("follow", follow ? null : "1")}>
+          {t("player.followFilter")}
+        </Chip>
+        {!follow && letters.length > 0 && (
           <FilterMenu
             label={t("listen.letters")}
             value={letter}
@@ -120,16 +134,20 @@ export default function Listen() {
             options={[{ value: "", label: t("quran.all") }, ...letters.map((l) => ({ value: l, label: l }))]}
           />
         )}
-        <FilterMenu
-          label={t("listen.rewaya")}
-          value={rewaya}
-          defaultValue={0}
-          onChange={(v) => setParam("riwayah", v ? String(v) : null)}
-          options={[{ value: 0, label: t("quran.all") }, ...riwayaChips.map((r) => ({ value: r.id, label: r.name, count: riwayaCount.get(r.id) }))]}
-        />
-        <Chip selected={full} onClick={() => setParam("full", full ? null : "1")}>
-          {t("listen.fullOnly")}
-        </Chip>
+        {!follow && (
+          <FilterMenu
+            label={t("listen.rewaya")}
+            value={rewaya}
+            defaultValue={0}
+            onChange={(v) => setParam("riwayah", v ? String(v) : null)}
+            options={[{ value: 0, label: t("quran.all") }, ...riwayaChips.map((r) => ({ value: r.id, label: r.name, count: riwayaCount.get(r.id) }))]}
+          />
+        )}
+        {!follow && (
+          <Chip selected={full} onClick={() => setParam("full", full ? null : "1")}>
+            {t("listen.fullOnly")}
+          </Chip>
+        )}
         <SortMenu
           label={t("quran.sort")}
           value={sort}
@@ -141,16 +159,28 @@ export default function Listen() {
         />
       </FilterBar>
 
-      <div className="mt-4">
-        {reciters.isPending && <RowsSkeleton count={10} />}
-        {reciters.isError && <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />}
-        {reciters.data && list.length === 0 && <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />}
-        <ul className={ROWS_GRID}>
-          {list.map((r) => (
-            <ReciterCard key={r.id} r={r} />
-          ))}
-        </ul>
-      </div>
+      {follow ? (
+        <div className="mt-4">
+          <p className="mb-3 text-[14px] text-text-2">{t("listen.followHint")}</p>
+          {followList.length === 0 && <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />}
+          <ul className={ROWS_GRID} aria-label={t("listen.followTitle")}>
+            {followList.map((r) => (
+              <FollowReciterRow key={r.id} r={r} />
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div className="mt-4">
+          {reciters.isPending && <RowsSkeleton count={10} />}
+          {reciters.isError && <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />}
+          {reciters.data && list.length === 0 && <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />}
+          <ul className={ROWS_GRID}>
+            {list.map((r) => (
+              <ReciterCard key={r.id} r={r} />
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

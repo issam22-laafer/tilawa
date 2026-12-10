@@ -40,7 +40,7 @@ export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevro
   const Chevron = typeof document !== "undefined" && document.documentElement.dir === "rtl" ? ChevronLeft : ChevronRight;
   const body = (
     <>
-      {Icon && <IconBadge icon={Icon} className={`my-2 ${danger ? "!bg-[var(--danger-tint)] !text-danger" : ""}`} />}
+      {Icon && <IconBadge icon={Icon} className={`my-2 ${danger ? "!bg-danger !text-on-accent" : ""}`} />}
       {/* The separator lives on this part, so it starts after the icon (inset hairline). */}
       <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pe-4 [li+li_&]:border-t [li+li_&]:border-border">
         <span className="min-w-0 flex-1 py-3">

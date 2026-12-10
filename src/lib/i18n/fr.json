@@ -529,7 +529,13 @@
     "sort_default": "Ordre du catalogue",
     "sort_az": "A à Z",
     "surahCount_one": "{{n}} sourate",
-    "surahCount_other": "{{n}} sourates"
+    "surahCount_other": "{{n}} sourates",
+    "followTitle": "Récitateurs qui suivent le verset pendant la lecture",
+    "followHint": "Choisissez un récitateur, puis ouvrez une sourate : le verset récité est surligné et la page le suit.",
+    "useForReading": "Choisir pour lire",
+    "inUse": "Votre récitateur",
+    "chosenForReading": "{{name}} récite désormais pendant votre lecture",
+    "openReader": "Reprendre la lecture"
   },
   "player": {
     "label": "Lecteur de récitation",
@@ -587,7 +593,11 @@
     "moveDown": "Descendre",
     "moveUp": "Monter",
     "openInReader": "Ouvrir dans le lecteur",
-    "playingFrom": "Lecture de"
+    "playingFrom": "Lecture de",
+    "followFilter": "Suit le verset",
+    "followsAyah": "suit le verset",
+    "followsWord": "suit le verset et le mot",
+    "noFollow": "ne suit pas le verset"
   },
   "qibla": {
     "aria": "Direction de la qibla : {{n}} degrés depuis le nord",

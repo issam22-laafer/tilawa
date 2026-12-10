@@ -522,7 +522,13 @@
     "sort_default": "Catalogue order",
     "sort_az": "A to Z",
     "surahCount_one": "{{n}} surah",
-    "surahCount_other": "{{n}} surahs"
+    "surahCount_other": "{{n}} surahs",
+    "followTitle": "Reciters that follow the ayah as you read",
+    "followHint": "Choose a reciter, then open a surah: the recited ayah is highlighted and the page moves with it.",
+    "useForReading": "Use for reading",
+    "inUse": "Your reciter",
+    "chosenForReading": "{{name}} now recites as you read",
+    "openReader": "Continue reading"
   },
   "player": {
     "label": "Recitation player",
@@ -580,7 +586,11 @@
     "moveDown": "Move down",
     "moveUp": "Move up",
     "openInReader": "Open in reader",
-    "playingFrom": "Playing from"
+    "playingFrom": "Playing from",
+    "followFilter": "Follows the ayah",
+    "followsAyah": "follows the ayah",
+    "followsWord": "follows the ayah and word",
+    "noFollow": "doesn't follow the ayah"
   },
   "qibla": {
     "aria": "Qibla direction {{n}} degrees from north",

@@ -8,6 +8,7 @@ import i18n from "@/lib/i18n";
 import { toast } from "@/components/ui/Toast";
 import { usePlayer, type QueueItem } from "./store";
 import { ayahFileUrl, CURATED, reciterName, surahFileUrl, type Reciter } from "./reciters";
+import { ayahIndexAt } from "./follow";
 
 /**
  * One <audio> element for the whole app. All UI state is derived from its events;
@@ -201,9 +202,9 @@ function trackSegments() {
     }
   }
 
-  let idx = timestamps.findIndex((t) => ms >= t.timestamp_from && ms < t.timestamp_to);
-  if (idx < 0) idx = ms < timestamps[0].timestamp_from ? 0 : timestamps.length - 1;
+  const idx = ayahIndexAt(timestamps, ms);
   const t = timestamps[idx];
+  if (!t) return; // a recording without timings: nothing to follow
   const ayah = idx + 1;
   const seg = t.segments.find((s) => s.length >= 3 && ms >= s[1] && ms < s[2]);
   const word = seg ? seg[0] : null;

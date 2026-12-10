@@ -11,6 +11,8 @@ import { useNumber } from "@/lib/format";
 import { usePlayer } from "./store";
 import { setReciter } from "./engine";
 import { CURATED, reciterName, type Reciter } from "./reciters";
+import { followsAyah } from "./follow";
+import { Chip } from "@/components/ui/Chip";
 import { useDownloads } from "@/lib/offline";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Button } from "@/components/ui/Button";
@@ -54,7 +56,8 @@ function Row({ r, active, onPick }: { r: Reciter; active: boolean; onPick: () =>
         <span className={`block ${active ? "font-semibold text-recite-text" : needsNet ? "text-muted" : "text-ink"}`}>{reciterName(r, lang)}</span>
         <span className="block text-[13px] text-muted">
           {styleLabel(r)}
-          {r.engine === "segments" && <span> · {t("player.wordSync")}</span>}
+          {/* Whether the reader can follow along with this recording (follow.ts). */}
+          <span className={followsAyah(r) ? "text-accent" : ""}> · {t(r.engine === "segments" ? "player.followsWord" : r.engine === "ayah" ? "player.followsAyah" : "player.noFollow")}</span>
           {needsNet && <span> · {t("offline.needsInternet")}</span>}
           {hasDownloads && <span className="text-accent"> · {t("offline.hasDownloads")}</span>}
         </span>
@@ -81,6 +84,8 @@ export function ReciterPicker() {
   const favIds = useLibrary((s) => s.favoriteReciters);
   const [q, setQ] = useState("");
   const [showMore, setShowMore] = useState(false);
+  // Only reciters the reader can follow along with (timed or per-ayah recordings).
+  const [followOnly, setFollowOnly] = useState(false);
   const mp3 = useMp3Reciters(lang);
   const nq = normalizeArabic(q);
 
@@ -107,14 +112,19 @@ export function ReciterPicker() {
   };
 
   const all = [...CURATED, ...Object.values(extra), ...more];
-  const favorites = favIds.map((id) => all.find((r) => r.id === id)).filter(Boolean) as Reciter[];
+  const favorites = (favIds.map((id) => all.find((r) => r.id === id)).filter(Boolean) as Reciter[]).filter((r) => !followOnly || followsAyah(r));
   const featured = CURATED.filter((r) => r.featured);
   const curatedList = CURATED.filter(match);
-  const moreList = (nq || showMore ? more : []).filter(match).slice(0, nq ? 60 : 120);
+  const moreList = followOnly ? [] : (nq || showMore ? more : []).filter(match).slice(0, nq ? 60 : 120);
 
   return (
     <Sheet open={open} onOpenChange={(o) => set({ pickerOpen: o })} title={t("player.chooseReciter")} variant="center">
       <SearchField data-autofocus label={t("player.searchReciter")} value={q} onValueChange={setQ} />
+      <div className="mt-3">
+        <Chip selected={followOnly} onClick={() => setFollowOnly(!followOnly)}>
+          {t("player.followFilter")}
+        </Chip>
+      </div>
 
       {!nq && (
         <>
@@ -151,12 +161,10 @@ export function ReciterPicker() {
         ))}
       </ul>
 
-      <h3 className="mt-6 text-[13px] text-muted">{t("player.moreReciters")}</h3>
-      {mp3.isPending && (nq || showMore) && <div className="skeleton mt-3 h-20" />}
-      {mp3.isError && (
-        <LoadErrorOrOffline onRetry={() => mp3.refetch()} />
-      )}
-      {!nq && !showMore && (
+      {!followOnly && <h3 className="mt-6 text-[13px] text-muted">{t("player.moreReciters")}</h3>}
+      {!followOnly && mp3.isPending && (nq || showMore) && <div className="skeleton mt-3 h-20" />}
+      {!followOnly && mp3.isError && <LoadErrorOrOffline onRetry={() => mp3.refetch()} />}
+      {!followOnly && !nq && !showMore && (
         <Button variant="ghost" size="sm" className="mt-2 -ms-3" onClick={() => setShowMore(true)}>
           {t("player.showMoreReciters")}
         </Button>

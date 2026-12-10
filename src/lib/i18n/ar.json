@@ -553,7 +553,13 @@
     "sort_default": "ترتيب الفهرس",
     "sort_az": "أ إلى ي",
     "surahCount_one": "سورة واحدة",
-    "surahCount_other": "{{n}} سورة"
+    "surahCount_other": "{{n}} سورة",
+    "followTitle": "قراء يتابعون الآية أثناء القراءة",
+    "followHint": "اختر قارئًا ثم افتح سورة: تُظلَّل الآية المتلوّة وتتحرك الصفحة معها.",
+    "useForReading": "اختر للقراءة",
+    "inUse": "قارئك الحالي",
+    "chosenForReading": "{{name}} يتلو الآن أثناء قراءتك",
+    "openReader": "تابع القراءة"
   },
   "player": {
     "label": "مشغل التلاوة",
@@ -611,7 +617,11 @@
     "moveDown": "نقل للأسفل",
     "moveUp": "نقل للأعلى",
     "openInReader": "فتح في القارئ",
-    "playingFrom": "يُشغَّل من"
+    "playingFrom": "يُشغَّل من",
+    "followFilter": "يتابع الآية",
+    "followsAyah": "يتابع الآية",
+    "followsWord": "يتابع الآية والكلمة",
+    "noFollow": "لا يتابع الآية"
   },
   "qibla": {
     "aria": "اتجاه القبلة {{n}} درجة من الشمال",
