@@ -12,12 +12,16 @@ const SIZE: Record<ButtonSize, string> = {
   md: "h-10 px-4 text-[15px]",
   lg: "h-12 px-6 text-[16px]",
 };
-/** Variants. Tonal: the section tint with its hue (soft, for "on" states and second actions inside a section). */
+/**
+ * Variants. Every one reads as a button at rest (fill or outline) and lights up in the section colour on hover.
+ * Tonal: the section tint with its hue (soft, for "on" states and second actions inside a section).
+ */
 const VARIANT: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent-hover",
-  secondary: "border border-border-input text-text hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)]",
-  tonal: "border border-transparent bg-accent-tint text-on-tint hover:bg-[color-mix(in_oklab,var(--accent)_10%,var(--accent-tint))]",
-  ghost: "text-text-2 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] hover:text-text",
+  secondary: "border border-border-input text-text hover:border-accent hover:bg-accent-tint hover:text-on-tint",
+  tonal: "border border-transparent bg-accent-tint text-on-tint hover:border-accent hover:bg-[color-mix(in_oklab,var(--accent)_16%,var(--accent-tint))]",
+  // A soft fill at rest, so inline actions (listen, copy, share, reset) don't read as plain text.
+  ghost: "bg-surface-2 text-text hover:bg-accent-tint hover:text-on-tint",
   danger: "border border-danger text-danger hover:bg-[color-mix(in_oklab,var(--danger)_8%,transparent)]",
   "danger-fill": "bg-danger text-on-accent hover:bg-[color-mix(in_oklab,var(--danger)_88%,var(--text))]",
   link: "link",

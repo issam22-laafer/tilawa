@@ -71,7 +71,7 @@ export function FilterBar({
 /** The shared pill: every control in a filter row has this size and shape. */
 const PILL =
   "press relative inline-flex h-9 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[14px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']";
-const PILL_IDLE = "border-border-input text-text-2 hover:text-text";
+const PILL_IDLE = "border-border-input text-text-2 hover:border-accent hover:bg-accent-tint hover:text-on-tint";
 const PILL_ON = "border-border-input bg-accent-tint font-semibold text-text";
 
 /** Sort: a pill with an up-down icon and the current order; a menu of radio items. Always last in the row. */
@@ -80,11 +80,11 @@ export function SortMenu<T extends string>({ value, options, onChange, label }: 
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        {/* Sort is a small ghost button with a chevron (no border). */}
+        {/* Sort: the same outlined pill as the other filters, so it reads as a control. */}
         <button
           type="button"
           aria-label={`${label}: ${current?.label ?? ""}`}
-          className={`${PILL} border-transparent text-text-2 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] hover:text-text`}
+          className={`${PILL} ${PILL_IDLE}`}
         >
           <ArrowDownUp size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           <span className="truncate">{current?.label}</span>

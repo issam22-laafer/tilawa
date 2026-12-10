@@ -20,7 +20,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
       ref={ref}
       type="button"
       aria-label={label}
-      className={`press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2 hover:bg-surface-2 hover:text-text disabled:opacity-40 aria-pressed:bg-accent-tint aria-pressed:text-accent ${className}`}
+      className={`press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2 hover:bg-accent-tint hover:text-on-tint disabled:opacity-40 aria-pressed:bg-accent-tint aria-pressed:text-accent ${className}`}
       {...rest}
     >
       {children}

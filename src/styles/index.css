@@ -553,6 +553,22 @@
     outline-offset: 3px;
     border-radius: 2px;
   }
+  /* Everything clickable shows the hand (Tailwind's reset gives buttons the arrow). */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="checkbox"],
+  [role="switch"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="option"] {
+    cursor: pointer;
+  }
   /* Disabled is the one place opacity quiets a control. */
   :disabled,
   [aria-disabled="true"] {
