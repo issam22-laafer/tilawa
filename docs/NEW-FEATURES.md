@@ -167,6 +167,40 @@ Everything stays on the device, like the rest of Rahiqna: there are no accounts,
   - hiding the ayah while it is recited (tasmee');
   - repeating a range with a pause;
   - self-grading that feeds Library › للمراجعة (a spaced-review schedule).
+  - **Reworked (وضع الحفظ والمراجعة):**
+    - **Revealing:**
+      - Tap a hidden word to show the ayah up to that word; the next hidden word acts as a one-word hint.
+      - «إظهار الآية» shows the whole ayah.
+      - The ayah view and the mushaf view behave the same way, and share what has been revealed.
+      - The press-and-hold gesture is gone: it fired while scrolling on phones.
+      - "Blur" now reveals word by word.
+      - «إخفاء الآيات من جديد» in the panel hides everything again for another pass.
+    - **Grading:**
+      - Each answer shows when the ayah will come back (غدًا، خلال ٣ أيام…).
+      - Once graded, the next review date is shown, and the next ayah scrolls up.
+      - Grading again the same day replaces the earlier grade instead of stacking on it.
+      - In the mushaf view, grading is in the ayah sheet (tap the ayah number).
+    - **Schedule** (`src/features/library/review.ts`, tested by `scripts/check-review.ts`):
+      - Missed → tomorrow.
+      - Hard → half the interval.
+      - Got it → one step up a ladder of 3, 7, 14, 30, 60, 120, 240 and 365 days, counted from how long the ayah actually held.
+      - Reviewing early never inflates the interval.
+      - Reviews fall due by calendar day, at midnight.
+      - "Mastered" means an interval of a month or more.
+    - **Review session** (`reviewSession.ts`, `ReviewBar.tsx`):
+      - «بدء المراجعة» in Library › للمراجعة starts a queue of the due ayahs.
+      - A bar at the bottom of the reader shows progress, «لاحقًا» (skip) and end.
+      - Each grade moves on to the next ayah, across surahs.
+      - A summary appears at the end, with a link back to the list.
+      - Tapping a single ayah in the list reviews just that one.
+    - **Phone UI:**
+      - Hidden words are slim bars where the letters sit, not full-height blocks.
+      - Each ayah has a labelled «إظهار الآية» button; the next-word button is only on mouse devices, where tapping isn't the way in.
+      - The panel's actions («ابدأ التسميع», «أخفِ من جديد») stay in a fixed footer.
+      - The review bar names the ayah under review (البقرة · ٢٥٥), the close button is at the end, the skip icon follows the reading direction, and the page leaves room so the bar never covers the last lines.
+      - «اختبر حفظك من هنا» is hidden from the ayah sheet while the mode is on.
+      - A first «صعبة» now comes back in 2 days, so it no longer reads the same as «لم أحفظها».
+      - Fixed «أوائل الحروف»: the first-letter pattern also matched the letters, so whole words stayed visible.
 - **4. Mushaf pages:** «قراءة متصلة» lays the text out by Madani page (604 pages, with page numbers), and «انتقال سريع» jumps to any juz or page (`MushafView.tsx`, `JumpSheet.tsx`).
 - **5. Reading streak and daily goal:** the Khatma planner (Library › الختمة) sets a finish date, computes the daily wird, and tracks the streak (`khatma.ts`).
 - **15. Listening:**

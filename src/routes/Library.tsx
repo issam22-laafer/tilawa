@@ -11,7 +11,8 @@ import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { ChipAction, FilterBar, SortMenu } from "@/components/ui/Filters";
 import { QUICK_GRID, StatCard, TileCard } from "@/components/ui/Card";
 import { EmptyState, GroupCaption, PageHeader, SectionHeader } from "@/components/ui/Page";
-import { useLibrary, type ReviewEntry } from "@/features/library/store";
+import { reviewState, useLibrary, type ReviewState } from "@/features/library/store";
+import { useReviewSession } from "@/features/library/reviewSession";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
@@ -321,14 +322,6 @@ function History() {
   );
 }
 
-type ReviewState = "due" | "learning" | "mastered";
-function reviewState(v: ReviewEntry, now = Date.now()): ReviewState {
-  if (v.state === "review" && (v.due == null || v.due <= now)) return "due";
-  if (v.due != null && v.due <= now) return "due";
-  if (v.state === "ok" && (v.interval ?? 0) >= 28) return "mastered";
-  return "learning";
-}
-
 /** Memorization review queue: counts, Start review, then the ayahs grouped by surah. */
 function Review() {
   const { t } = useTranslation();
@@ -336,6 +329,7 @@ function Review() {
   const name = useSurahName();
   const review = useLibrary((s) => s.review);
   const setReview = useLibrary((s) => s.setReview);
+  const startSession = useReviewSession((s) => s.start);
   const [filter, setFilter] = useState<"due" | "all" | "mastered">("due");
   const entries = Object.entries(review).map(([key, v]) => ({ key, v, state: reviewState(v) }));
   const count = (s: ReviewState) => entries.filter((e) => e.state === s).length;
@@ -358,8 +352,8 @@ function Review() {
         ))}
       </div>
       {first && (
-        <Link to={`/surah/${first[0]}/${first[1]}?memo=1`} className={buttonClass("primary", "md", "mt-4")}>
-          {t("memo.startReview", { n: n(due.length) })}
+        <Link to={`/surah/${first[0]}/${first[1]}`} onClick={() => startSession(due.map((e) => e.key))} className={buttonClass("primary", "md", "mt-4")}>
+          {t("memo.startReview", { count: due.length, n: n(due.length) })}
         </Link>
       )}
       <FilterBar summary={filter !== "due" ? { text: t("library.itemCount", { count: shown.length, n: n(shown.length) }), onReset: () => setFilter("due") } : null}>
@@ -375,7 +369,8 @@ function Review() {
                 const a = Number(key.split(":")[1]);
                 return (
                   <li key={key} className="relative">
-                    <Link to={`/surah/${s}/${a}?memo=1`} className="list-row list-row-link pe-14">
+                    {/* One ayah: a session of one, so it is hidden, graded, and you come back here. */}
+                    <Link to={`/surah/${s}/${a}`} onClick={() => startSession([key])} className="list-row list-row-link pe-14">
                       <span className="list-num">{n(a)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="list-title block">

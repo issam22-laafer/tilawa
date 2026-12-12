@@ -1,29 +1,38 @@
 import type { ReactNode } from "react";
+import { create } from "zustand";
+import { useSettings } from "@/features/settings/store";
+import { usePlayer } from "@/features/player/store";
 
 export type MemoStyle = "all" | "firstWord" | "firstLetters" | "blur";
 
-// First letter plus the marks on it (harakat, small high letters), so the hint keeps its vowels.
-const FIRST = /^\S[ؐ-ًؚ-ٰٟۖ-ۭ]*/;
+/** "Reveal the whole ayah". */
+export const ALL = 1e9;
 
-/** Is word `i` of an ayah hidden right now (blur hides the whole block instead, so never per word)? */
+// First letter plus the marks on it (harakat, small high letters, Quranic marks), so the hint keeps its vowels.
+// Only the mark blocks: a range like ؐ-ً would also take in the letters (U+0621–064A) and show the whole word.
+const FIRST = /^\S[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]*/;
+
+/** Is word `i` (0-based) of an ayah hidden, with its first `revealed` words shown? */
 export function wordHidden(style: MemoStyle, i: number, revealed: number) {
-  if (style === "blur" || i < revealed) return false;
+  if (i < revealed) return false;
   return style !== "firstWord" || i > 0;
 }
 
 /**
- * A memorization-hidden word: a quiet bar the width of the word (layout never jumps), or, for "first
- * letters", the first letter kept visible. Zero-width joiners keep the letter in its joined form.
+ * A memorization-hidden word: a quiet bar the width of the word (layout never jumps), the word blurred, or, for
+ * "first letters", the first letter kept visible. Zero-width joiners keep the letter in its joined form; the rest
+ * is its own box (memo-rest), since a word shaped as one run is painted in the first letter's colour.
  */
 export function MemoWord({ text, hidden, style }: { text: string; hidden: boolean; style: MemoStyle }): ReactNode {
   if (!hidden) return text;
+  if (style === "blur") return <span className="memo-blur">{text}</span>;
   if (style === "firstLetters") {
     const first = text.match(FIRST)?.[0] ?? "";
     return (
       <>
         {first}
         {"‍"}
-        <span className="memo-hidden">
+        <span className="memo-hidden memo-rest">
           {"‍"}
           {text.slice(first.length)}
         </span>
@@ -32,3 +41,31 @@ export function MemoWord({ text, hidden, style }: { text: string; hidden: boolea
   }
   return <span className="memo-hidden">{text}</span>;
 }
+
+/**
+ * How many words of each ayah ("2:255") are revealed, shared by the ayah view, the mushaf and the ayah sheet.
+ * Not saved: every memorization session starts hidden.
+ */
+export const useMemoReveal = create<{
+  shown: Record<string, number>;
+  reveal: (key: string, words: number) => void;
+  reset: () => void;
+}>()((set) => ({
+  shown: {},
+  reveal: (key, words) => set((s) => ((s.shown[key] ?? 0) >= words ? s : { shown: { ...s.shown, [key]: words } })),
+  reset: () => set({ shown: {} }),
+}));
+
+// Turning the mode on or off, or changing how ayahs are hidden, hides everything again.
+useSettings.subscribe((s, p) => {
+  if (s.hideText !== p.hideText || s.memoStyle !== p.memoStyle) useMemoReveal.getState().reset();
+});
+
+// Tasmee': an ayah hidden while it is recited is revealed once the reciter moves past it, so it can be checked.
+usePlayer.subscribe((p, prev) => {
+  const was = prev.status !== "idle" && prev.surah && prev.ayah ? `${prev.surah}:${prev.ayah}` : null;
+  const now = p.status !== "idle" && p.surah && p.ayah ? `${p.surah}:${p.ayah}` : null;
+  if (!was || was === now) return;
+  const s = useSettings.getState();
+  if (s.hideText && s.memoHideWhileReciting) useMemoReveal.getState().reveal(was, ALL);
+});

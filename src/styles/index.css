@@ -824,15 +824,25 @@
     transition: background-color 200ms var(--ease-out);
   }
   /* Memorization: a hidden word keeps its width as a quiet bar; tapping reveals it (see reader/memo.tsx). */
+  /* A hidden word: a slim bar the width of the word, on the line where the letters sit (not a full-height block,
+     so a hidden ayah reads as lines of text rather than a wall). */
   .memo-hidden {
+    --memo-bar: color-mix(in oklab, var(--text) 13%, transparent);
     color: transparent;
-    background-color: var(--surface-3);
-    border-radius: var(--r-sm);
+    background: linear-gradient(var(--memo-bar), var(--memo-bar)) 0 58% / 100% 0.36em no-repeat;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
+  /* "Blur" style: each hidden word blurred on its own, so revealing word by word shows. */
+  .memo-blur {
+    filter: blur(6px);
+  }
+  /* The rest of a word after its visible first letter: shaped on its own, so it can't be painted with the letter. */
+  .memo-rest {
+    display: inline-block;
+  }
   .ayah-playing .memo-hidden {
-    background-color: color-mix(in oklab, var(--accent) 22%, var(--surface-3));
+    --memo-bar: color-mix(in oklab, var(--accent) 35%, transparent);
   }
   /* The ayah whose menu is open: neutral, so it never reads as "playing" or "saved". */
   .ayah-selected {

@@ -27,6 +27,8 @@ import { useIsMobile } from "@/lib/useIsMobile";
 import { AyahBlock } from "@/features/quran/reader/AyahBlock";
 import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
+import { ReviewBar } from "@/features/quran/reader/ReviewBar";
+import { useReviewSession } from "@/features/library/reviewSession";
 import { NoteDialog } from "@/features/quran/reader/NoteDialog";
 import { ReaderSettings } from "@/features/quran/reader/ReaderSettings";
 import { MemoChip, MemoSheet } from "@/features/quran/reader/MemoSheet";
@@ -103,6 +105,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const playerStatus = usePlayer((x) => x.status);
   const [flashKey, setFlashKey] = useState<string | null>(null);
   const [word, setWord] = useState<WordTarget | null>(null);
+  const inReview = useReviewSession((x) => x.queue.length > 0);
   const [autoScrolling, setAutoScrolling] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
@@ -766,9 +769,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         />
       )}
 
-      {/* While following is paused, offer a way back to the recited ayah. */}
+      {/* Room under the last lines, so the review bar never covers them. */}
+      {inReview && <div aria-hidden="true" className="h-24" />}
+
+      {/* While following is paused, offer a way back to the recited ayah (above the review bar when there is one). */}
       {followPaused && offscreen && isThisPlaying && (
-        <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center" style={{ bottom: "calc(var(--dock-h, 0px) + 16px)" }}>
+        <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center" style={{ bottom: `calc(var(--dock-h, 0px) + ${inReview ? 88 : 16}px)` }}>
           <Button
             variant="secondary"
             size="sm"
@@ -788,6 +794,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {chapter && (
         <>
+          <ReviewBar />
           <WordPopover
             // Re-read the ayah so meanings that arrive after the tap show up in the open popover.
             target={word && verses.data ? { ...word, verse: verses.data[word.verse.verse_number - 1] ?? word.verse } : word}

@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
-import { Bookmark, BookOpen, ChevronDown, Copy, EyeOff, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
+import { Bookmark, BookOpen, ChevronDown, Copy, Eye, EyeOff, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
@@ -11,6 +11,8 @@ import { useSettings } from "@/features/settings/store";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useReaderUi } from "./readerUi";
+import { ALL, useMemoReveal } from "./memo";
+import { GradeRow } from "./MemoGrade";
 import { POPOVER } from "@/components/ui/menuStyle";
 
 export interface AyahRef {
@@ -130,11 +132,32 @@ function CopyRow({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowC
   );
 }
 
+/** In memorization mode the sheet starts with the ayah's own steps: show it, then grade it (the mushaf's way in). */
+function MemoActions({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowClass: string }) {
+  const { t } = useTranslation();
+  const reveal = useMemoReveal((s) => s.reveal);
+  const shownAll = useMemoReveal((s) => (s.shown[a.key] ?? 0) >= ALL);
+  return (
+    <div className="border-b border-rule pb-3">
+      {!shownAll && (
+        <button type="button" className={rowClass} onClick={() => reveal(a.key, ALL)}>
+          <Eye size={20} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
+          {t("memo.revealAyah")}
+        </button>
+      )}
+      <GradeRow verseKey={a.key} onGraded={onDone} className="pt-3" />
+    </div>
+  );
+}
+
 export function AyahActionList({ a, onDone }: { a: AyahRef; onDone: () => void }) {
   const actions = useAyahActions(a);
+  const memoOn = useSettings((s) => s.hideText);
   const row = "flex min-h-12 w-full items-center gap-3 border-b border-rule text-start text-[16px] hover:text-accent";
   // Order: listen · save · tafsir · (translation) · copy · share · image · note
   const first = ["play", "bookmark", "tafsir", "translation"];
+  // Already memorizing: "test from here" would only reopen the panel.
+  const shown = memoOn ? actions.filter((x) => x.id !== "memo") : actions;
   const item = (x: Action) => (
     <li key={x.id}>
       <button
@@ -151,11 +174,14 @@ export function AyahActionList({ a, onDone }: { a: AyahRef; onDone: () => void }
     </li>
   );
   return (
-    <ul>
-      {actions.filter((x) => first.includes(x.id)).map(item)}
-      <CopyRow a={a} onDone={onDone} rowClass={row} />
-      {actions.filter((x) => !first.includes(x.id)).map(item)}
-    </ul>
+    <>
+      {memoOn && <MemoActions a={a} onDone={onDone} rowClass={row} />}
+      <ul>
+        {shown.filter((x) => first.includes(x.id)).map(item)}
+        <CopyRow a={a} onDone={onDone} rowClass={row} />
+        {shown.filter((x) => !first.includes(x.id)).map(item)}
+      </ul>
+    </>
   );
 }
 
