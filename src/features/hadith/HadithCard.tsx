@@ -1,7 +1,8 @@
 import { Fragment, lazy, memo, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText, ScrollText } from "lucide-react";
+import { Bookmark as BookmarkIcon, Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText, ScrollText } from "lucide-react";
+import { useLibrary } from "@/features/library/store";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { buttonClass } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -45,6 +46,27 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
         );
       })}
     </ul>
+  );
+}
+
+/** Save / unsave a hadith to the Library (its start is kept, so the list works offline). */
+export function SaveHadithButton({ h }: { h: Hadith }) {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const saved = useLibrary((s) => s.savedHadith.some((x) => x.key === `${h.book}:${h.number}`));
+  const toggle = useLibrary((s) => s.toggleHadith);
+  return (
+    <IconButton
+      label={saved ? t("hadith.unsave") : t("hadith.save")}
+      aria-pressed={saved}
+      className={saved ? "text-accent" : ""}
+      onClick={() => {
+        toggle(h);
+        toast(saved ? t("hadith.unsaved") : t("hadith.saved", { n: n(h.number) }));
+      }}
+    >
+      <BookmarkIcon size={20} strokeWidth={1.5} fill={saved ? "currentColor" : "none"} />
+    </IconButton>
   );
 }
 
@@ -297,6 +319,7 @@ export const HadithCard = memo(function HadithCard({
           </div>
           {h.text.trim() && (
             <div className="-me-2 ms-auto flex items-center">
+              <SaveHadithButton h={h} />
               <IconButton label={t("hadith.copyWithSource")} onClick={() => void copy(true)}>
                 <Copy size={20} strokeWidth={1.5} />
               </IconButton>
@@ -314,6 +337,7 @@ export const HadithCard = memo(function HadithCard({
 
       {!hero && h.text.trim() && (
         <div className="-mx-2 mt-3 flex items-center gap-0.5">
+          <SaveHadithButton h={h} />
           <IconButton label={t("hadith.copyWithSource")} onClick={() => void copy(true)}>
             <Copy size={20} strokeWidth={1.5} />
           </IconButton>

@@ -16,7 +16,13 @@ interface PrayerSettings {
     silent?: Partial<Record<Prayer5, boolean>>;
     /** An id from adhans.ts, or "none" for a notification only. */
     sound: string;
+    /** Fajr's own voice (e.g. with at-tathwib); absent = the same as the others. */
+    fajrSound?: string;
     remindBefore: number; // minutes, 0 = off
+    /** Remind the morning adhkar after Fajr and the evening adhkar after Asr. */
+    adhkarReminders?: boolean;
+    /** Minutes to the next prayer on the app icon (installed app, last hour only). */
+    badge?: boolean;
   };
   /** Keys like "2026-11-30|Dhuhr|adhan" already fired, so a reload doesn't repeat them. */
   fired: string[];

@@ -21,6 +21,7 @@ import {
   Download,
   FileDown,
   FileUp,
+  Share2,
   Globe,
   Hash,
   Headphones,
@@ -110,6 +111,17 @@ export default function Settings() {
   const applyUpdate = usePwa((p) => p.applyUpdate);
   const systemReduce = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const groupTitle = { appearance: t("settings.appearance"), reading: t("settings.reading"), listening: t("settings.listening"), prayer: t("nav.prayer"), data: t("settings.data"), app: t("settings.app") };
+
+  const backupFile = () => new File([exportBackup()], `${APP_SLUG}-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: "application/json" });
+  // Phone to phone: the system share sheet (Nearby Share, AirDrop, a chat with yourself) carries the backup file.
+  const canShareFile = typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [new File(["{}"], "x.json", { type: "application/json" })] });
+  async function shareFile() {
+    try {
+      await navigator.share({ files: [backupFile()], title: t("settings.shareBackup") });
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) exportFile();
+    }
+  }
 
   function exportFile() {
     const url = URL.createObjectURL(new Blob([exportBackup()], { type: "application/json" }));
@@ -272,6 +284,7 @@ export default function Settings() {
           <Group id="data" title={groupTitle.data} footer={t("settings.dataHint")} section="library">
             <Row icon={Download} title={t("offline.title")} trailing={Object.keys(downloads).length ? formatBytes(total, n) : t("offline.summaryEmpty")} to="/settings/offline" />
             <Row icon={FileDown} title={t("settings.export")} subtitle={t("settings.exportHint")} onClick={exportFile} chevron={false} />
+            {canShareFile && <Row icon={Share2} title={t("settings.shareBackup")} subtitle={t("settings.shareBackupHint")} onClick={() => void shareFile()} chevron={false} />}
             <Row icon={FileUp} title={t("settings.import")} onClick={() => fileRef.current?.click()} chevron={false} />
             <Row icon={Trash2} title={t("settings.clear")} onClick={() => setConfirmClear(true)} chevron={false} danger />
           </Group>

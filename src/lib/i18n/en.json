@@ -345,7 +345,16 @@
     "activeFor": "Adhan on for {{n}} of {{total}} prayers",
     "allOff": "Alerts are off for every prayer",
     "perPrayer": "Alert for each prayer",
-    "remindHint": "A notification before the time begins"
+    "remindHint": "A notification before the time begins",
+    "sameAsOthers": "Same as the other prayers",
+    "fajrSound": "Fajr adhan",
+    "adhkarTime_morning": "Time for the morning adhkar",
+    "adhkarTime_evening": "Time for the evening adhkar",
+    "openAdhkar": "Open adhkar",
+    "adhkarReminders": "Morning and evening adhkar reminders",
+    "adhkarRemindersHint": "A quarter of an hour after Fajr and Asr",
+    "badge": "Countdown on the app icon",
+    "badgeHint": "Minutes in the last hour before a prayer (installed app)"
   },
   "adhkar": {
     "morning": "Morning adhkar",
@@ -493,7 +502,8 @@
     "itemCount_one": "{{n}} item",
     "itemCount_other": "{{n}} items",
     "historyCount_one": "{{n}} surah read",
-    "historyCount_other": "{{n}} surahs read"
+    "historyCount_other": "{{n}} surahs read",
+    "savedHadith": "Saved hadiths"
   },
   "listen": {
     "intro": "Reciter library from mp3quran, in several riwayat.",
@@ -716,6 +726,8 @@
     "ayahActionsN": "Ayah {{n}} options",
     "tafsirSourceLabel": "Source",
     "meaningEnglish": "Meaning in English",
+    "meaningError": "Couldn't load the meaning.",
+    "ayahTafsir": "Ayah tafsir",
     "wordMeaning": "Word meaning",
     "noSuchAyah": "No ayah with that number — showing the start of the surah",
     "listen": "Listen",
@@ -735,7 +747,20 @@
     "mushafModeShort": "Continuous",
     "endOf": "End of {{name}}",
     "nextName": "Next: {{name}}",
-    "surah": "Surah"
+    "surah": "Surah",
+    "tajweed": "Tajweed colours",
+    "tajweedHint": "Colour the tajweed rules in ayah-by-ayah view.",
+    "tajweedLegend": "Colour key",
+    "tj_maddNecessary": "Necessary madd",
+    "tj_maddObligatory": "Obligatory madd",
+    "tj_maddPermissible": "Permissible madd",
+    "tj_maddNormal": "Natural madd",
+    "tj_ghunnah": "Ghunnah",
+    "tj_ikhfa": "Ikhfa",
+    "tj_iqlab": "Iqlab",
+    "tj_idgham": "Idgham without ghunnah",
+    "tj_qalqalah": "Qalqalah",
+    "tj_silent": "Not pronounced"
   },
   "settings": {
     "general": "General",
@@ -792,7 +817,9 @@
     "uiSize": "Interface text size",
     "upToDate": "You have the latest version",
     "updateAvailable": "Update available",
-    "version": "Version"
+    "version": "Version",
+    "shareBackup": "Send your data to another device",
+    "shareBackupHint": "With Nearby Share or any app, then import it there"
   },
   "tasbih": {
     "title": "Tasbih",
@@ -1013,7 +1040,11 @@
     "groupForty": "Forty hadith (available offline)",
     "groupSix": "The six books",
     "offlineBadge": "Offline",
-    "subtitleN": "{{n}} collections"
+    "subtitleN": "{{n}} collections",
+    "save": "Save hadith",
+    "unsave": "Remove from saved",
+    "saved": "Hadith {{n}} saved to your library",
+    "unsaved": "Removed from saved"
   },
   "mobile": {
     "worship": "Worship",
@@ -1044,7 +1075,11 @@
     "suggestWord": "patience",
     "suggestions": "Try",
     "tip1": "Check the spelling.",
-    "tip2": "Try fewer words, or a reference like 2:255."
+    "tip2": "Try fewer words, or a reference like 2:255.",
+    "hadith": "Hadith",
+    "hadithNone": "No results in the selected hadiths.",
+    "hadithScope": "Searches the forty-hadith books in full and 365 selected hadiths from the nine books, offline (Arabic text).",
+    "hadithLoading": "Loading…"
   },
   "memo": {
     "title": "Memorization mode",
@@ -1103,5 +1138,30 @@
   "brand": {
     "transferOk": "Your saved items and settings moved to {{brand}}",
     "transferFailed": "Couldn't move your data · import a backup from Settings"
+  },
+  "log": {
+    "title": "Prayer log",
+    "subtitle": "Tick what you prayed and count what to make up. Stays on your device.",
+    "tileSub": "Prayed and to make up",
+    "today": "Today: {{n}} of {{total}}",
+    "streak_one": "{{n}} full day",
+    "streak_other": "{{n}} full days",
+    "history": "Last two weeks",
+    "qada": "Making up missed prayers",
+    "qadaHint": "Add the prayers you missed, and take one off each time you make it up.",
+    "madeUp": "Made up a {{name}} prayer",
+    "addMissed": "Add a missed {{name}} prayer",
+    "qadaTotal": "Total",
+    "private": "Your log is private and never leaves this device; it is included in backups."
+  },
+  "ramadan": {
+    "title": "Ramadan · day {{n}}",
+    "suhoorEnds": "Suhoor ends",
+    "iftar": "Iftar",
+    "juzToday": "Today’s juz: juz {{n}}",
+    "juzDone": "I read today’s juz",
+    "taraweeh": "Taraweeh tonight",
+    "taraweehDone": "I prayed Taraweeh tonight",
+    "month": "Taraweeh {{t}} of 30 · juz {{j}} of 30"
   }
 }

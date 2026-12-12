@@ -20,6 +20,7 @@ import { usePlayer } from "@/features/player/store";
 import { playSurah, readingReciter, toggle } from "@/features/player/engine";
 import { followsAyah } from "@/features/player/follow";
 import { useChapters, useChapterTranslations, useChapterVerses, useTranslationResources, useVerse, useWordMeanings } from "@/lib/api/quran";
+import { useTajweed } from "@/features/quran/reader/tajweed";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useIsMobile } from "@/lib/useIsMobile";
@@ -74,6 +75,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   // Word meanings are an online extra: fetched only once word-by-word is on or a word is tapped.
   const [wantMeanings, setWantMeanings] = useState(false);
   const meanings = useWordMeanings(surah, wantMeanings || s.wordByWord);
+  const tajweed = useTajweed(surah, s.tajweed);
   const mergedVerses = useMemo(() => {
     const base = versesQuery.data;
     const m = meanings.data;
@@ -460,10 +462,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-w]");
     const key = el?.closest<HTMLElement>("[data-key]")?.dataset.key;
     if (!el || !key) return;
+    // Selecting text (to copy) isn't a tap.
+    if (window.getSelection()?.toString().trim()) return;
     const v = verses.data[Number(key.split(":")[1]) - 1];
     if (!v) return;
     setWantMeanings(true);
-    setWord({ verse: v, wordPos: Number(el.dataset.w), rect: el.getBoundingClientRect() });
+    setWord({ verse: v, wordPos: Number(el.dataset.w), el });
   };
 
   const resolveAyah = useCallback(
@@ -704,7 +708,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       )}
 
       {/* Text */}
-      <div onClick={onTextClick}>
+      <div onClick={onTextClick} className={s.wordTap && !s.hideText ? "word-tap" : undefined}>
         {verses.isPending && (
           <div aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => (
@@ -727,6 +731,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                 fontSize={s.quranSize}
                 wordByWord={s.wordByWord}
                 hideText={s.hideText}
+                tajweedHtml={tajweed.data?.[v.verse_key]}
                 flash={flashKey === v.verse_key || (tafsirOpen && ui.tafsirKey === v.verse_key)}
                 translations={translations.map((tr) => ({ name: tr.name, rtl: tr.rtl, text: tr.texts?.[i] }))}
               />

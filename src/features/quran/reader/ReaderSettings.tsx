@@ -13,6 +13,7 @@ import { useReaderUi } from "./readerUi";
 import { useDownloads } from "@/lib/offline";
 import { Link } from "react-router-dom";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
+import { TAJWEED_LEGEND } from "./tajweed";
 
 export function TranslationPicker() {
   const { t } = useTranslation();
@@ -141,6 +142,21 @@ export function ReaderSettings() {
           label={t("reader.wordByWord")}
           hint={t("reader.wordByWordHint")}
         />
+      </div>
+      <div className="border-b border-rule">
+        <Switch checked={s.tajweed} onChange={(v) => s.set({ tajweed: v })} label={t("reader.tajweed")} hint={t("reader.tajweedHint")} />
+        {s.tajweed && (
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 pb-4 text-[13px]" aria-label={t("reader.tajweedLegend")}>
+            {TAJWEED_LEGEND.map((l) => (
+              <li key={l.cls} className="flex items-center gap-1.5 text-text-2">
+                <span className={`tj-${l.cls} font-quran text-[20px] leading-none`} aria-hidden="true">
+                  ●
+                </span>
+                {t(`reader.tj_${l.key}`)}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div className="border-b border-rule">
         <Switch checked={s.wordTap} onChange={(v) => s.set({ wordTap: v })} label={t("reader.wordTap")} hint={t("reader.wordTapHint")} />

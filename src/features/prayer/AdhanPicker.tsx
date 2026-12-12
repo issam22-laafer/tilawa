@@ -10,7 +10,7 @@ import { formatBytes, useDownloads } from "@/lib/offline";
 import { useOnline } from "@/lib/useOnline";
 import { usePrayerSettings } from "./prayerStore";
 import { playAdhan } from "./AdhanScheduler";
-import { ADHANS, NO_ADHAN, adhanFrom, adhanItemId, adhanName, downloadAdhan, getAdhan, isAdhanReady, type Adhan } from "./adhans";
+import { ADHANS, NO_ADHAN, adhanFrom, adhansFor, adhanItemId, adhanName, downloadAdhan, getAdhan, isAdhanReady, type Adhan } from "./adhans";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
@@ -97,15 +97,17 @@ function Row({ a, selected, preview, onPick }: { a: Adhan; selected: boolean; pr
  * Choose the adhan voice. Nothing is downloaded by default: picking a recording that isn't on the device downloads it
  * first and selects it once it's saved, so the chosen adhan always plays at prayer time, online or not.
  */
-export function AdhanPicker({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function AdhanPicker({ open, onOpenChange, target = "main" }: { open: boolean; onOpenChange: (o: boolean) => void; target?: "main" | "fajr" }) {
   const { t } = useTranslation();
   const { lang } = useNumber();
-  const sound = usePrayerSettings((s) => s.adhan.sound);
+  // Fajr: "" = the same voice as the other prayers.
+  const sound = usePrayerSettings((s) => (target === "fajr" ? (s.adhan.fajrSound ?? "") : s.adhan.sound));
   const preview = useAdhanPreview();
   const select = (id: string) => {
     const p = usePrayerSettings.getState();
-    p.set({ adhan: { ...p.adhan, sound: id } });
+    p.set({ adhan: target === "fajr" ? { ...p.adhan, fajrSound: id || undefined } : { ...p.adhan, sound: id } });
   };
+  const top = target === "fajr" ? { id: "", label: t("adhan.sameAsOthers") } : { id: NO_ADHAN, label: t("adhan.silent") };
 
   const pick = (a: Adhan) => {
     if (isAdhanReady(a)) return select(a.id);
@@ -125,23 +127,23 @@ export function AdhanPicker({ open, onOpenChange }: { open: boolean; onOpenChang
         if (!o) preview.stop();
         onOpenChange(o);
       }}
-      title={t("adhan.chooseSound")}
+      title={target === "fajr" ? t("adhan.fajrSound") : t("adhan.chooseSound")}
       variant="center"
     >
       <Note className="mb-2">{t("adhan.catalogHint")}</Note>
       <ul>
         <li className="border-b border-rule">
-          <button type="button" onClick={() => select(NO_ADHAN)} className="flex w-full items-center gap-3 py-3 text-start" aria-pressed={sound === NO_ADHAN}>
+          <button type="button" onClick={() => select(top.id)} className="flex w-full items-center gap-3 py-3 text-start" aria-pressed={sound === top.id}>
             <span
-              className={`grid size-5 shrink-0 place-items-center rounded-full border ${sound === NO_ADHAN ? "border-accent bg-accent text-on-accent" : "border-border"}`}
+              className={`grid size-5 shrink-0 place-items-center rounded-full border ${sound === top.id ? "border-accent bg-accent text-on-accent" : "border-border"}`}
               aria-hidden="true"
             >
-              {sound === NO_ADHAN && <Check size={13} strokeWidth={2.5} />}
+              {sound === top.id && <Check size={13} strokeWidth={2.5} />}
             </span>
-            <span className={sound === NO_ADHAN ? "font-semibold text-accent" : "text-ink"}>{t("adhan.silent")}</span>
+            <span className={sound === top.id ? "font-semibold text-accent" : "text-ink"}>{top.label}</span>
           </button>
         </li>
-        {ADHANS.map((a) => (
+        {adhansFor(target).map((a) => (
           <Row key={a.id} a={a} selected={sound === a.id} preview={preview} onPick={() => pick(a)} />
         ))}
       </ul>

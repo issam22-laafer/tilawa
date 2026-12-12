@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { TextToggle } from "@/components/ui/Controls";
+import { SwitchTrack, TextToggle } from "@/components/ui/Controls";
 import { useNumber } from "@/lib/format";
 import { FIVE, adhanMode, usePrayerSettings } from "./prayerStore";
 import { useLocation } from "./locationStore";
@@ -16,7 +16,7 @@ import { AdhanPicker, useAdhanLabel } from "./AdhanPicker";
 import { AdhanStateButton } from "./PrayerGrid";
 import { NO_ADHAN, adhanFrom, getAdhan, isAdhanReady } from "./adhans";
 import { useDownloads } from "@/lib/offline";
-import { BellOff, BellRing, CalendarPlus, ChevronLeft, ChevronRight, Info, Play, Square, Timer, TriangleAlert, Volume2, type LucideIcon } from "lucide-react";
+import { BadgeInfo, BellOff, BellRing, Sparkles, Sunrise, CalendarPlus, ChevronLeft, ChevronRight, Info, Play, Square, Timer, TriangleAlert, Volume2, type LucideIcon } from "lucide-react";
 
 /** Export the next 30 days with alarms: the phone's calendar then reminds even when the app is closed. */
 export function useIcsExport() {
@@ -88,6 +88,15 @@ export function requestNotifications() {
   return Notification.requestPermission().then(() => permListeners.forEach((l) => l()));
 }
 
+/** A bare switch for a panel row's end (the row carries the title). */
+function SwitchOnly({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className="inline-flex h-11 shrink-0 items-center px-1">
+      <SwitchTrack checked={checked} />
+    </button>
+  );
+}
+
 /** One row of the panel: icon, title and value on one line, an optional control under them, actions at the end. */
 function Row({ icon, title, value, children, end, onClick }: { icon: LucideIcon; title: string; value?: ReactNode; children?: ReactNode; end?: ReactNode; onClick?: () => void }) {
   const Chevron = document.documentElement.dir === "rtl" ? ChevronLeft : ChevronRight;
@@ -119,10 +128,13 @@ function Row({ icon, title, value, children, end, onClick }: { icon: LucideIcon;
 }
 
 /** The adhan voice: what is chosen, a preview, and the picker (tap the row). */
-function SoundRow() {
+function SoundRow({ target = "main" }: { target?: "main" | "fajr" }) {
   const { t } = useTranslation();
   const { lang } = useNumber();
-  const sound = usePrayerSettings((s) => s.adhan.sound);
+  const own = usePrayerSettings((s) => (target === "fajr" ? s.adhan.fajrSound : s.adhan.sound));
+  const main = usePrayerSettings((s) => s.adhan.sound);
+  // Fajr with no voice of its own plays the main one.
+  const sound = own ?? main;
   const label = useAdhanLabel(sound);
   const chosen = getAdhan(sound);
   const missing = useDownloads((s) => !!chosen && !isAdhanReady(chosen, s.items));
@@ -135,13 +147,17 @@ function SoundRow() {
   return (
     <>
       <Row
-        icon={Volume2}
-        title={t("adhan.sound")}
+        icon={target === "fajr" ? Sunrise : Volume2}
+        title={target === "fajr" ? t("adhan.fajrSound") : t("adhan.sound")}
         value={
-          <>
-            <span className="font-medium text-text">{label}</span>
-            {from && <> · {from}</>}
-          </>
+          target === "fajr" && !own ? (
+            t("adhan.sameAsOthers")
+          ) : (
+            <>
+              <span className="font-medium text-text">{label}</span>
+              {from && <> · {from}</>}
+            </>
+          )
         }
         onClick={() => {
           stopTest.current();
@@ -170,7 +186,7 @@ function SoundRow() {
       >
         {missing ? <p className="text-[13px] text-warning">{t("adhan.notDownloadedHint")}</p> : null}
       </Row>
-      <AdhanPicker open={picker} onOpenChange={setPicker} />
+      <AdhanPicker open={picker} onOpenChange={setPicker} target={target} />
     </>
   );
 }
@@ -264,6 +280,7 @@ export function AdhanSettings() {
         </div>
 
         <SoundRow />
+        <SoundRow target="fajr" />
 
         <Row icon={Timer} title={t("adhan.remind")} value={t("adhan.remindHint")}>
           <TextToggle<number>
@@ -273,6 +290,11 @@ export function AdhanSettings() {
             options={[0, 5, 10, 15, 30].map((v) => ({ value: v, label: v ? t("player.minutesShort", { n: n(v) }) : t("player.repeatOff") }))}
           />
         </Row>
+
+        <Row icon={Sparkles} title={t("adhan.adhkarReminders")} value={t("adhan.adhkarRemindersHint")} end={<SwitchOnly label={t("adhan.adhkarReminders")} checked={!!adhan.adhkarReminders} onChange={(v) => set({ adhan: { ...adhan, adhkarReminders: v } })} />} />
+        {"setAppBadge" in navigator && (
+          <Row icon={BadgeInfo} title={t("adhan.badge")} value={t("adhan.badgeHint")} end={<SwitchOnly label={t("adhan.badge")} checked={!!adhan.badge} onChange={(v) => set({ adhan: { ...adhan, badge: v } })} />} />
+        )}
       </div>
 
       <CalendarReminders />

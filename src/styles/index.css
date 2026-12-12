@@ -839,6 +839,22 @@
     background-color: var(--surface-2);
   }
 
+  /* Tap a word for its meaning: words show they can be tapped, and the one whose meaning is open stays marked. */
+  .word-tap [data-w] {
+    cursor: pointer;
+    border-radius: var(--r-sm);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  @media (hover: hover) {
+    .word-tap [data-w]:hover {
+      background-color: var(--surface-2);
+    }
+  }
+  .word-tap [data-w].word-active {
+    background-color: var(--accent-tint);
+  }
+
   /* Page titles (PageHeader): one size and weight everywhere. */
   .page-title {
     font-family: var(--font-display);
@@ -1377,3 +1393,39 @@ html:not(.is-mobile) {
 .ruled > * + * {
   border-block-start: 1px solid var(--border);
 }
+
+/* Tajweed colours (reader option). One hue per family, as printed tajweed mushafs do; lighter in the dark theme. */
+:root {
+  --tj-madd-6: #b3121a;
+  --tj-madd-4: #d9381e;
+  --tj-madd-2: #c96a00;
+  --tj-madd-n: #a47c00;
+  --tj-ghunnah: #1f8a1f;
+  --tj-ikhfa: #8a2bb0;
+  --tj-iqlab: #0e88b8;
+  --tj-idgham: #6b7a89;
+  --tj-qalqalah: #1f5fc4;
+  --tj-silent: #9a9a9a;
+}
+.dark {
+  --tj-madd-6: #ff6b6b;
+  --tj-madd-4: #ff8a5c;
+  --tj-madd-2: #ffad4d;
+  --tj-madd-n: #e8c44a;
+  --tj-ghunnah: #5fd35f;
+  --tj-ikhfa: #d08bf0;
+  --tj-iqlab: #5cc8f2;
+  --tj-idgham: #a5b3c0;
+  --tj-qalqalah: #78a6ff;
+  --tj-silent: #8a8a8a;
+}
+.tj-madda_necessary { color: var(--tj-madd-6); }
+.tj-madda_obligatory { color: var(--tj-madd-4); }
+.tj-madda_permissible { color: var(--tj-madd-2); }
+.tj-madda_normal { color: var(--tj-madd-n); }
+.tj-ghunnah, .tj-idgham_ghunnah { color: var(--tj-ghunnah); }
+.tj-ikhafa, .tj-ikhafa_shafawi { color: var(--tj-ikhfa); }
+.tj-iqlab { color: var(--tj-iqlab); }
+.tj-idgham_wo_ghunnah, .tj-idgham_shafawi, .tj-idgham_mutajanisayn, .tj-idgham_mutaqaribayn { color: var(--tj-idgham); }
+.tj-qalaqah { color: var(--tj-qalqalah); }
+.tj-ham_wasl, .tj-slnt, .tj-laam_shamsiyah { color: var(--tj-silent); }

@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, Fragment } from "react";
+import { memo, useEffect, useMemo, useRef, useState, Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { BookOpenText, Bookmark, MoreHorizontal, Play, WholeWord } from "lucide-react";
 import { playSurah } from "@/features/player/engine";
@@ -22,6 +22,8 @@ interface Props {
   wordByWord: boolean;
   /** Memorization mode on. */
   hideText: boolean;
+  /** Tajweed-coloured text (safe HTML from tajweed.ts), when that option is on and loaded. */
+  tajweedHtml?: string;
   flash: boolean;
 }
 
@@ -41,6 +43,7 @@ export const AyahBlock = memo(function AyahBlock({
   wordByWord,
   hideText: memoOn,
   flash,
+  tajweedHtml,
 }: Props) {
   const { t } = useTranslation();
   const { n } = useNumber();
@@ -98,6 +101,19 @@ export const AyahBlock = memo(function AyahBlock({
 
   // With word timing, the words already recited take the accent colour.
   const wordTone = (pos: number) => (playing > 0 && pos <= playing ? "text-recite-text" : "");
+
+  // Tajweed text arrives as HTML with one <span data-w> per word. Where its word split differs from the reader's
+  // (2 ayahs write two words as one), the numbers are dropped: no taps there rather than the wrong word's meaning.
+  // One object per HTML string: React 19 rewrites innerHTML whenever this object changes, which would replace the
+  // word spans (and drop their marks) on every render.
+  const tajweed = useMemo(() => {
+    if (!tajweedHtml) return null;
+    return { __html: (tajweedHtml.match(/data-w=/g)?.length ?? 0) === words.length ? tajweedHtml : tajweedHtml.replace(/ data-w="\d+"/g, "") };
+  }, [tajweedHtml, words.length]);
+  const tajweedRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    tajweedRef.current?.querySelectorAll<HTMLElement>("[data-w]").forEach((el) => el.classList.toggle("text-recite-text", playing > 0 && Number(el.dataset.w) <= playing));
+  }, [playing, tajweed, memoOn]);
 
   // Tapping the ayah-number marker opens the ayah's actions too, but only "⋯" is exposed to keyboards
   // and screen readers, so each ayah has one accessible control (the number stays readable as text).
@@ -219,6 +235,15 @@ export const AyahBlock = memo(function AyahBlock({
             ))}
             <span className="self-start">{marker}</span>
           </div>
+        ) : tajweed && !memoOn ? (
+          // Tajweed: coloured words (tappable, and recited words marked, through the data-w spans).
+          <p>
+            <span ref={tajweedRef} dangerouslySetInnerHTML={tajweed} />{" "}
+            {marker}
+            {verse.sajdah_number && (
+              <span className="ms-2 inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-accent-tint px-2 align-middle font-ui text-[13px] font-medium text-accent">{t("reader.sajda")}</span>
+            )}
+          </p>
         ) : (
           <p>
             {words.map((w, i) => (

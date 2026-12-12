@@ -9,7 +9,8 @@ import { FIVE, usePrayerSettings } from "./prayerStore";
 import { appName } from "@/config/app";
 import { useSettings } from "@/features/settings/store";
 import { usePlayer } from "@/features/player/store";
-import { DEFAULT_ADHAN, NO_ADHAN, getAdhan, resolveAdhanSrc, type AdhanId } from "./adhans";
+import { DEFAULT_ADHAN, NO_ADHAN, getAdhan, resolveAdhanSrc, soundFor, type AdhanId } from "./adhans";
+import { toast } from "@/components/ui/Toast";
 
 /**
  * One audio element for every adhan, reused: browsers (Safari above all) only let a page start sound on its own once
@@ -143,7 +144,14 @@ export function AdhanBanner() {
 /** The brand's app icon, and the monochrome seal Android shows in the status bar (badge). */
 const NOTIFY = { icon: "/icons/icon-192.png", badge: "/icons/badge-96.png" };
 
-function notify(title: string, body: string) {
+/** Open an in-app path from outside React (a notification tap): the router follows popstate. */
+function openPath(url: string) {
+  if (location.pathname === url) return;
+  history.pushState(null, "", url);
+  dispatchEvent(new PopStateEvent("popstate"));
+}
+
+function notify(title: string, body: string, url = "/prayer-times") {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   // "Maghrib · رحيقنا": the site name in the title, since a web notification may show only the browser's name.
   const full = `${title} · ${appName(useSettings.getState().lang)}`;
@@ -151,6 +159,7 @@ function notify(title: string, body: string) {
     const n = new Notification(full, { body, ...NOTIFY, tag: title });
     n.onclick = () => {
       focus();
+      openPath(url);
       n.close();
     };
   } catch {
@@ -160,7 +169,7 @@ function notify(title: string, body: string) {
         body,
         ...NOTIFY,
         tag: title,
-        data: { url: "/prayer-times" },
+        data: { url },
       }),
     );
   }
@@ -196,9 +205,9 @@ function useReliableTick() {
 export function AdhanScheduler() {
   const { t } = useTranslation();
   useReliableTick();
-  const { place, q, nowMin, date } = usePrayerDay(20_000);
+  const { place, q, nowMin, date, next } = usePrayerDay(20_000);
   const adhan = usePrayerSettings((s) => s.adhan);
-  const wantsSound = adhan.sound !== NO_ADHAN && FIVE.some((k) => adhan.enabled[k] && !adhan.silent?.[k]);
+  const wantsSound = FIVE.some((k) => adhan.enabled[k] && !adhan.silent?.[k] && soundFor(adhan, k) !== NO_ADHAN);
 
   // Unlock sound on the first tap of the session, so the adhan can start later without one.
   useEffect(() => {
@@ -235,14 +244,38 @@ export function AdhanScheduler() {
       // Within the 2 minutes after the time — never fire hours late after the tab wakes up.
       if (nowMin >= at && nowMin < at + 2)
         fire(`${date}|${k}|adhan`, () => {
-          if (!adhan.silent?.[k]) playAdhan(adhan.sound, undefined, name);
+          if (!adhan.silent?.[k]) playAdhan(soundFor(adhan, k), undefined, name);
           notify(t("adhan.timeFor", { name }), place.name);
         });
       const r = adhan.remindBefore;
       if (r > 0 && nowMin >= at - r && nowMin < at - r + 2)
         fire(`${date}|${k}|remind`, () => notify(t("adhan.reminder", { name, n: r }), place.name));
     }
+
+    // Morning adhkar 15 minutes after Fajr, evening adhkar 15 minutes after Asr (their customary times).
+    if (adhan.adhkarReminders)
+      for (const [k, slug] of [
+        ["Fajr", "morning"],
+        ["Asr", "evening"],
+      ] as const) {
+        const at = toMinutes(timings[k]) + 15;
+        if (nowMin >= at && nowMin < at + 2)
+          fire(`${date}|${k}|adhkar`, () => {
+            const title = t(`adhan.adhkarTime_${slug}`);
+            const url = `/adhkar/${slug}`;
+            if (document.visibilityState === "visible") toast(title, { action: { label: t("adhan.openAdhkar"), run: () => openPath(url) } });
+            else notify(title, t(`adhkar.${slug}`), url);
+          });
+      }
   }, [q.data, nowMin, date, place, adhan, t]);
+
+  // The app icon counts down the last hour before the next prayer (installed app; Chromium and Safari).
+  useEffect(() => {
+    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    if (!nav.setAppBadge) return;
+    if (adhan.badge && next && next.minutesLeft <= 60) void nav.setAppBadge(Math.max(1, Math.ceil(next.minutesLeft))).catch(() => {});
+    else void nav.clearAppBadge?.().catch(() => {});
+  }, [adhan.badge, next?.minutesLeft, next]);
 
   return <AdhanBanner />;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation as useRouterLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Compass, LocateFixed, MapPin } from "lucide-react";
+import { CalendarDays, ListChecks, ChevronDown, ChevronLeft, ChevronRight, Compass, LocateFixed, MapPin } from "lucide-react";
 import { IconBadge } from "@/components/ui/IconBadge";
 import { Button } from "@/components/ui/Button";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
@@ -11,6 +11,7 @@ import { usePrayerDay } from "@/features/prayer/usePrayerDay";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
 import { CalcSettings } from "@/features/prayer/CalcSettings";
 import { AdhanSettings } from "@/features/prayer/AdhanSettings";
+import { RamadanCard } from "@/features/ramadan/RamadanCard";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
 import { NextPrayerCard, PrayerDayList } from "@/features/prayer/PrayerDay";
 import { isRamadan } from "@/features/home/Today";
@@ -187,11 +188,14 @@ export default function PrayerTimes() {
                 onToday={offset !== 0 ? () => setOffset(0) : undefined}
               />
             </div>
-            <div className="grid content-start gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-2">
+            <div className="grid content-start gap-3 sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1">
               <ToolTile to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} sub={t("prayer.thisMonth")} />
               <ToolTile to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} sub={place.name} />
+              <ToolTile to="/prayer-times/log" icon={ListChecks} section="honey" title={t("log.title")} sub={t("log.tileSub")} />
             </div>
           </div>
+
+          <RamadanCard className="mt-6" />
 
           {/* Settings: adhan and calculation, side by side on wide screens. */}
           <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">

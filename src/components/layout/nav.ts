@@ -1,4 +1,4 @@
-import { BookOpen, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
 import { Tasbih } from "@/components/ui/icons";
 import { useLocation, useNavigate } from "react-router-dom";
 import { create } from "zustand";
@@ -40,6 +40,7 @@ export const EXTRAS: Extra[] = [
   { key: "memo", to: "/continue?memo=1", label: "memo.tile", icon: EyeOff, group: "worship", section: "adhkar" },
   { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: Tasbih, group: "worship", section: "adhkar" },
   { key: "qibla", to: "/prayer-times/qibla", label: "prayer.qibla", icon: Compass, group: "worship", section: "prayer" },
+  { key: "prayerLog", to: "/prayer-times/log", label: "log.title", icon: ListChecks, group: "worship", section: "prayer" },
   { key: "khatma", to: "/library?tab=khatma", label: "library.khatma", icon: Target, group: "worship", section: "library" },
   { key: "downloads", to: "/settings/offline", label: "mobile.downloads", icon: Download, group: "library", section: "neutral" },
   { key: "settings", to: "/settings", label: "nav.settings", icon: Settings, group: "app", section: "neutral" },

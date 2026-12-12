@@ -21,6 +21,8 @@ interface SettingsState {
   translations: (number | string)[]; // 0–2: quran.com ids (online) or "aq:<edition>" (downloaded, offline)
   showTranslation: boolean;
   wordByWord: boolean;
+  /** Colour the tajweed rules in the ayah text (ayah-by-ayah view). */
+  tajweed: boolean;
   /** Memorization mode (وضع الحفظ): ayahs hidden until tapped. */
   hideText: boolean;
   /** How hidden ayahs look: all words, all but the first word, first letters only, or blurred. */
@@ -55,6 +57,7 @@ export const READER_DEFAULTS = {
   quranSize: 32,
   showTranslation: true,
   wordByWord: false,
+  tajweed: false,
   hideText: false,
   autoScrollSpeed: 0,
   wordTap: typeof window !== "undefined" ? matchMedia("(pointer: fine)").matches : true,

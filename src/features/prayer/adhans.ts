@@ -25,6 +25,8 @@ export interface Adhan {
   seconds: number;
   /** Ships with the app: always available. */
   bundled?: boolean;
+  /** Has "as-salātu khayrun min an-nawm": offered for Fajr only. */
+  fajrOnly?: boolean;
 }
 
 const REPO = "https://cdn.jsdelivr.net/gh/abodehq/Athan-MP3@cf1a9dd4f1e5e10009439099c5af74479ad332c0/Sounds/";
@@ -144,7 +146,21 @@ export const ADHANS: Adhan[] = [
     bytes: 422_016,
     seconds: 210,
   },
+  {
+    id: "fajr",
+    name: { ar: "أذان الفجر (بالتثويب)", en: "Fajr adhan (with at-tathwib)", fr: "Adhan du Fajr (avec at-tathwib)" },
+    from: { ar: "«الصلاة خير من النوم»", en: "“Prayer is better than sleep”", fr: "« La prière vaut mieux que le sommeil »" },
+    url: remote("Al-fajer - Malek chebae"),
+    bytes: 2_008_922,
+    seconds: 250,
+    fajrOnly: true,
+  },
 ];
+
+/** The voices offered for a target: Fajr may use any; the other prayers never the Fajr-only call. */
+export const adhansFor = (target: "main" | "fajr") => ADHANS.filter((a) => target === "fajr" || !a.fajrOnly);
+/** The sound a prayer's adhan uses: Fajr's own voice when one is set. */
+export const soundFor = (adhan: { sound: string; fajrSound?: string }, prayer: string) => (prayer === "Fajr" && adhan.fajrSound ? adhan.fajrSound : adhan.sound);
 
 export const getAdhan = (id: AdhanId) => ADHANS.find((a) => a.id === id) ?? null;
 export const adhanName = (a: Adhan, lang: string) => (lang === "ar" ? a.name.ar : lang === "fr" ? (a.name.fr ?? a.name.en) : a.name.en);

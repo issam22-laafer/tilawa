@@ -16,6 +16,15 @@ export interface Bookmark {
   collection: string;
 }
 
+/** A saved hadith: where it is, and the start of its text (the Library lists it with no network). */
+export interface SavedHadith {
+  key: string; // "bukhari:1"
+  book: string;
+  number: number;
+  text: string;
+  at: number;
+}
+
 export interface Note {
   key: string;
   text: string;
@@ -32,6 +41,8 @@ interface LibraryState {
   collections: string[];
   notes: Record<string, Note>;
   favoriteReciters: string[];
+  savedHadith: SavedHadith[];
+  toggleHadith: (h: { book: string; number: number; text: string }) => void;
   /** Memorization self-check per ayah ("2:255"): mastered, or needs review (the "للمراجعة" list). */
   review: Record<string, ReviewEntry>;
   setReview: (key: string, state: "ok" | "review" | null) => void;
@@ -59,6 +70,14 @@ export const useLibrary = create<LibraryState>()(
       collections: [DEFAULT_COLLECTION],
       notes: {},
       favoriteReciters: [],
+      savedHadith: [],
+      toggleHadith: (h) =>
+        set((s) => {
+          const key = `${h.book}:${h.number}`;
+          return s.savedHadith.some((x) => x.key === key)
+            ? { savedHadith: s.savedHadith.filter((x) => x.key !== key) }
+            : { savedHadith: [{ key, book: h.book, number: h.number, text: h.text.slice(0, 240), at: Date.now() }, ...s.savedHadith] };
+        }),
       review: {},
       setReview: (key, state) =>
         set((s) => {

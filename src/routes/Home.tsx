@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { ContinueAdhkarSplit, PrayerSection } from "@/features/home/Today";
 import { HeroAyah, SurahTabs } from "@/features/home/Daily";
 import { InstallCard } from "@/features/pwa/PwaLines";
+import { RamadanCard } from "@/features/ramadan/RamadanCard";
 
 /**
  * Home, as in the original "paper & ink" preview: hero ayah and search, prayer times, continue reading | adhkar,
@@ -17,6 +18,7 @@ export default function Home() {
       <h1 className="sr-only">{t("site.name")}</h1>
       <HeroAyah />
       <PrayerSection />
+      <RamadanCard className="-mt-6 md:-mt-12" />
       <ContinueAdhkarSplit />
       <div>
         <SurahTabs />
