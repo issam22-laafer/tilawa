@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { SegmentedControl, Switch } from "@/components/ui/Controls";
 import { Fwd } from "@/components/ui/Fwd";
 import { useSettings } from "@/features/settings/store";
-import { getReciter, playSurah } from "@/features/player/engine";
+import { playSurah, readingReciter } from "@/features/player/engine";
 import { usePlayer } from "@/features/player/store";
 import { RepeatControls } from "@/features/player/RepeatControls";
 import { useReaderUi } from "./readerUi";
@@ -22,7 +22,8 @@ export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count:
   const setUi = useReaderUi((u) => u.set);
   const s = useSettings();
   const repeat = usePlayer((p) => p.repeat);
-  const timed = usePlayer((p) => getReciter(p.reciterId).engine !== "surah");
+  // Hiding the ayah being recited needs a recording that follows the ayah.
+  const timed = usePlayer((p) => readingReciter(surah, p).engine !== "surah");
   const close = () => setUi({ memoOpen: false });
 
   const start = () => {

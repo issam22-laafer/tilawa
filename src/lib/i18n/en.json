@@ -259,7 +259,8 @@
     "backOnline": "Back online",
     "copy": "Copy",
     "copied": "Copied",
-    "dismiss": "Got it"
+    "dismiss": "Got it",
+    "close": "Close"
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -330,7 +331,21 @@
     "mode_off": "Off",
     "mode_sound_toast": "Adhan on for {{name}}",
     "mode_silent_toast": "Silent reminder for {{name}}",
-    "mode_off_toast": "Reminder off for {{name}}"
+    "mode_off_toast": "Reminder off for {{name}}",
+    "builtIn": "Built in",
+    "onDevice": "On this device",
+    "notDownloaded": "Not downloaded",
+    "notDownloadedHint": "This adhan isn’t on the device: it will stream, and with no connection the built-in adhan plays instead.",
+    "chooseSound": "Choose the adhan",
+    "changeSound": "Change adhan",
+    "catalogHint": "The short adhan is built in. Pick another and it downloads once, then plays on time even offline. Nothing is downloaded automatically.",
+    "catalogCredit": "Recordings from the open Athan-MP3 collection on GitHub; rights belong to their owners.",
+    "readyToast": "{{name}} downloaded: it will play at prayer times",
+    "playNow": "Play adhan",
+    "activeFor": "Adhan on for {{n}} of {{total}} prayers",
+    "allOff": "Alerts are off for every prayer",
+    "perPrayer": "Alert for each prayer",
+    "remindHint": "A notification before the time begins"
   },
   "adhkar": {
     "morning": "Morning adhkar",
@@ -590,7 +605,10 @@
     "followFilter": "Follows the ayah",
     "followsAyah": "follows the ayah",
     "followsWord": "follows the ayah and word",
-    "noFollow": "doesn't follow the ayah"
+    "noFollow": "doesn't follow the ayah",
+    "missingSurahFallback": "{{reciter}} has no recording of this surah, so it plays with {{fallback}}.",
+    "fromStartOnly": "This recording is one file for the whole surah, so it starts from the beginning.",
+    "otherRiwayah": "a different riwayah from the text shown"
   },
   "qibla": {
     "aria": "Qibla direction {{n}} degrees from north",
@@ -832,7 +850,7 @@
     "notDownloadable": "This reciter's server doesn't allow downloads; listening works online only.",
     "perSurahHint": "To download one surah, use the download button on the surah or reciter page.",
     "adhan": "Adhan sound",
-    "adhanHint": "The short adhan is already included. The full adhan is optional.",
+    "adhanHint": "The short adhan is built in. Download other adhan voices so they play on time without internet.",
     "mushafWarning": "This downloads the whole mushaf recited by {{reciter}} ({{size}}). It's large; Wi-Fi is recommended.",
     "sizeUnknown": "size not known in advance",
     "ready": "Available offline",
@@ -864,7 +882,8 @@
     "downloadedBadge": "Downloaded",
     "protect": "Protect downloads from automatic clean-up",
     "protectHint": "Asks the browser not to delete your downloads when space runs low.",
-    "reDownloadAudio": "Download your surahs again to listen offline"
+    "reDownloadAudio": "Download your surahs again to listen offline",
+    "availableOffline": "Available offline"
   },
   "install": {
     "ios": [

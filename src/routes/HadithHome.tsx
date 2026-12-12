@@ -44,18 +44,19 @@ export default function HadithHome() {
         </Link>
       )}
 
-      {/* The one regular place for musk (kit): the hadith of the day on its tint, with a musk label. */}
-      <section className="mt-14 rounded-[var(--r-lg)] bg-musk-tint px-4 pt-5 pb-2 md:mt-20 md:px-6 md:pt-6" aria-labelledby="daily-h" data-section="musk">
+      {/* The one regular place for musk (kit): the hadith of the day as one card on the musk tint. */}
+      <section className="mt-14 md:mt-20" aria-labelledby="daily-h" data-section="musk">
         <SectionHeader id="daily-h" title={<span className="text-musk">{t("hadith.ofTheDay")}</span>} />
         {daily.h && daily.book ? (
           <HadithCard h={daily.h} book={daily.book} link hero />
         ) : daily.isError ? (
           <LoadErrorOrOffline onRetry={daily.retry} />
         ) : (
-          <div className="card space-y-3 p-4 md:p-5" aria-hidden="true">
-            <div className="skeleton h-5 w-full" />
-            <div className="skeleton h-5 w-11/12" />
-            <div className="skeleton h-5 w-2/3" />
+          <div className="flex flex-col items-center gap-3 rounded-[var(--r-lg)] bg-accent-tint px-5 py-8 md:px-12" aria-hidden="true">
+            <div className="skeleton h-4 w-3/4 max-w-[520px]" />
+            <div className="skeleton mt-2 h-6 w-full max-w-[680px]" />
+            <div className="skeleton h-6 w-11/12 max-w-[640px]" />
+            <div className="skeleton h-6 w-2/3 max-w-[480px]" />
           </div>
         )}
       </section>

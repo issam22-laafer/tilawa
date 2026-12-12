@@ -9,6 +9,7 @@ import { type Lang } from "@/features/settings/store";
 import { activeSection, SECTIONS } from "./nav";
 import { QuickSettings } from "./QuickSettings";
 import { Wordmark } from "./Brand";
+import { LanguageMenu } from "./LanguageMenu";
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "ar", label: "العربية" },
@@ -99,6 +100,7 @@ export function Header() {
               {mac ? "⌘K" : "Ctrl K"}
             </kbd>
           </button>
+          <LanguageMenu />
           <IconButton label={themeToggle.label} onClick={themeToggle.toggle}>
             <themeToggle.icon size={20} strokeWidth={1.5} />
           </IconButton>

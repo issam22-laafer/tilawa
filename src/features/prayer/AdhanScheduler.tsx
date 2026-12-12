@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
-import { BellRing } from "lucide-react";
+import { BellRing, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "react-i18next";
 import { toMinutes } from "@/lib/api/prayer";
@@ -8,43 +8,132 @@ import { usePrayerDay } from "./usePrayerDay";
 import { FIVE, usePrayerSettings } from "./prayerStore";
 import { appName } from "@/config/app";
 import { useSettings } from "@/features/settings/store";
+import { usePlayer } from "@/features/player/store";
+import { DEFAULT_ADHAN, NO_ADHAN, getAdhan, resolveAdhanSrc, type AdhanId } from "./adhans";
 
-let adhanAudio: HTMLAudioElement | null = null;
+/**
+ * One audio element for every adhan, reused: browsers (Safari above all) only let a page start sound on its own once
+ * that element has played inside a tap. `primeAdhanAudio` does that silently on the first tap of the session, so the
+ * adhan can start at prayer time with nobody touching the screen.
+ */
+let el: HTMLAudioElement | null = null;
+let current: object | null = null;
+let primed = false;
+let revokeSrc: (() => void) | undefined;
+let endCb: (() => void) | undefined;
+/** 0.05 s of silence. */
+const SILENCE = `data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA${"gICA".repeat(133)}`;
 
-/** The prayer whose adhan is playing right now (drives the banner). */
-const useAdhanNow = create<{ name: string | null }>()(() => ({ name: null }));
-
-export function playAdhan(sound: "adhan-1" | "adhan-2" | "none", onEnd?: () => void, bannerName?: string) {
-  if (sound === "none") return;
-  stopAdhan();
-  adhanAudio = new Audio(`/audio/${sound}.mp3`);
-  const end = () => {
-    useAdhanNow.setState({ name: null });
-    onEnd?.();
-  };
-  adhanAudio.addEventListener("ended", end);
-  if (bannerName) useAdhanNow.setState({ name: bannerName });
-  void adhanAudio.play().catch(end);
+function audioEl() {
+  if (!el) {
+    el = new Audio();
+    el.preload = "auto";
+  }
+  return el;
 }
 
+export function primeAdhanAudio() {
+  if (primed || useAdhanNow.getState().name || endCb) return;
+  primed = true;
+  const a = audioEl();
+  a.src = SILENCE;
+  a.muted = true;
+  void a
+    .play()
+    .then(() => a.pause())
+    .catch(() => (primed = false))
+    .finally(() => (a.muted = false));
+}
+
+/** The prayer whose adhan is playing right now (drives the banner); `blocked` when the browser refused to start the sound. */
+const useAdhanNow = create<{
+  name: string | null;
+  blocked: boolean;
+  retry?: () => void;
+}>()(() => ({ name: null, blocked: false }));
+
+/**
+ * Play an adhan from adhans.ts; falls back to the bundled one when the chosen recording can't be had (offline, removed).
+ * Returns a stop that only stops this playback (a preview's cleanup must not cut a prayer's adhan that took over).
+ */
+export function playAdhan(sound: AdhanId, onEnd?: () => void, bannerName?: string): () => void {
+  if (sound === NO_ADHAN) return () => {};
+  stopAdhan();
+  const a = audioEl();
+  const token = {};
+  current = token;
+  const end = () => {
+    if (current !== token) return;
+    current = null;
+    useAdhanNow.setState({ name: null, blocked: false, retry: undefined });
+    revokeSrc?.();
+    revokeSrc = undefined;
+    endCb = undefined;
+    onEnd?.();
+  };
+  endCb = end;
+  if (bannerName)
+    useAdhanNow.setState({
+      name: bannerName,
+      blocked: false,
+      retry: undefined,
+    });
+  // The recitation would talk over the adhan.
+  if (usePlayer.getState().status === "playing") void import("@/features/player/engine").then((m) => m.pause());
+
+  const start = (src: string, isFallback: boolean) => {
+    if (current !== token) return;
+    a.onended = end;
+    // A stream that fails (offline, host down): the bundled adhan rather than silence.
+    a.onerror = () => (isFallback ? end() : start(getAdhan(DEFAULT_ADHAN)!.url, true));
+    a.src = src;
+    a.currentTime = 0;
+    a.play().catch((e: unknown) => {
+      if (current !== token) return;
+      // Autoplay refused (no tap yet this session): keep the banner with a play button instead of failing silently.
+      if (bannerName && e instanceof DOMException && e.name === "NotAllowedError")
+        useAdhanNow.setState({
+          blocked: true,
+          retry: () => void a.play().then(() => useAdhanNow.setState({ blocked: false }), end),
+        });
+      else if (!(e instanceof DOMException && e.name === "AbortError")) end();
+    });
+  };
+  void resolveAdhanSrc(sound).then(({ src, fallback, revoke }) => {
+    if (current !== token) return revoke?.();
+    revokeSrc = revoke;
+    start(src, fallback);
+  });
+  return () => current === token && stopAdhan();
+}
+
+/** Stop whatever adhan plays (its onEnd runs, so a preview button resets too). */
 export function stopAdhan() {
-  adhanAudio?.pause();
-  adhanAudio = null;
-  useAdhanNow.setState({ name: null });
+  if (el) {
+    el.onended = el.onerror = null;
+    el.pause();
+  }
+  if (endCb) endCb();
+  else useAdhanNow.setState({ name: null, blocked: false, retry: undefined });
 }
 
 /** Non-blocking banner at the top while an adhan plays with the app open: "It's time for Dhuhr" + Stop. */
 export function AdhanBanner() {
   const { t } = useTranslation();
-  const name = useAdhanNow((s) => s.name);
+  const { name, blocked, retry } = useAdhanNow();
   if (!name) return null;
   return (
     <div className="toast-in fixed inset-x-0 top-[calc(env(safe-area-inset-top)+8px)] z-[60] flex justify-center px-4 md:start-[var(--rail-w)]" data-section="prayer" role="status">
       <div className="flex max-w-[480px] flex-1 items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface py-2 ps-4 pe-2 shadow-2">
         <BellRing size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
         <p className="min-w-0 flex-1 font-medium text-text">{t("adhan.timeFor", { name })}</p>
+        {blocked && retry && (
+          <Button size="sm" icon={<Play />} onClick={retry}>
+            {t("adhan.playNow")}
+          </Button>
+        )}
         <Button size="sm" variant="secondary" onClick={stopAdhan}>
-          {t("adhan.stop")}
+          {blocked ? t("common.close") : t("adhan.stop")}
         </Button>
       </div>
     </div>
@@ -59,10 +148,21 @@ function notify(title: string, body: string) {
   // "Maghrib · رحيقنا": the site name in the title, since a web notification may show only the browser's name.
   const full = `${title} · ${appName(useSettings.getState().lang)}`;
   try {
-    new Notification(full, { body, ...NOTIFY, tag: title });
+    const n = new Notification(full, { body, ...NOTIFY, tag: title });
+    n.onclick = () => {
+      focus();
+      n.close();
+    };
   } catch {
     /* some mobile browsers only allow notifications from a service worker */
-    void navigator.serviceWorker?.ready.then((r) => r.showNotification(full, { body, ...NOTIFY, tag: title }));
+    void navigator.serviceWorker?.ready.then((r) =>
+      r.showNotification(full, {
+        body,
+        ...NOTIFY,
+        tag: title,
+        data: { url: "/prayer-times" },
+      }),
+    );
   }
 }
 
@@ -98,6 +198,24 @@ export function AdhanScheduler() {
   useReliableTick();
   const { place, q, nowMin, date } = usePrayerDay(20_000);
   const adhan = usePrayerSettings((s) => s.adhan);
+  const wantsSound = adhan.sound !== NO_ADHAN && FIVE.some((k) => adhan.enabled[k] && !adhan.silent?.[k]);
+
+  // Unlock sound on the first tap of the session, so the adhan can start later without one.
+  useEffect(() => {
+    if (!wantsSound) return;
+    const opts = { capture: true, passive: true } as const;
+    const off = () => {
+      removeEventListener("pointerdown", once, opts);
+      removeEventListener("keydown", once, opts);
+    };
+    const once = () => {
+      primeAdhanAudio();
+      off();
+    };
+    addEventListener("pointerdown", once, opts);
+    addEventListener("keydown", once, opts);
+    return off;
+  }, [wantsSound]);
 
   useEffect(() => {
     const timings = q.data?.timings;

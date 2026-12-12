@@ -7,8 +7,9 @@ import { audioItemId, savedTimestamps } from "./downloads";
 import i18n from "@/lib/i18n";
 import { toast } from "@/components/ui/Toast";
 import { usePlayer, type QueueItem } from "./store";
-import { ayahFileUrl, CURATED, reciterName, surahFileUrl, type Reciter } from "./reciters";
+import { ayahFileUrl, CURATED, DEFAULT_RECITER, reciterName, surahFileUrl, type Reciter } from "./reciters";
 import { ayahIndexAt } from "./follow";
+import { adjacentSurah, hasSurah } from "./choose";
 
 /**
  * One <audio> element for the whole app. All UI state is derived from its events;
@@ -54,6 +55,18 @@ export function getReciter(id: string): Reciter {
   return CURATED.find((r) => r.id === id) ?? get().extraReciters[id] ?? CURATED[0];
 }
 
+/** Id of the reciter whose audio is loaded; the default when nothing is. */
+export const playingReciterId = (s = get()) => s.playingId ?? s.reciterId;
+
+/**
+ * The reciter that plays `surah` from the reader: the default, or (for a library recording that lacks this
+ * surah) the house default, which has all 114.
+ */
+export function readingReciter(surah: number, s = get()): Reciter {
+  const r = getReciter(s.reciterId);
+  return hasSurah(r, surah) ? r : getReciter(DEFAULT_RECITER);
+}
+
 /** Bundled chapter list (offline). */
 function chapters(): Promise<Chapter[]> {
   return loadChapters();
@@ -94,14 +107,14 @@ export function playableOffline(reciterId: string, surah: number) {
 
 async function updateMediaSession() {
   if (!("mediaSession" in navigator)) return;
-  const { surah, ayah, reciterId } = get();
+  const { surah, ayah } = get();
   if (!surah) return;
   const ch = (await chapters())[surah - 1];
   const lang = i18n.language;
   const title = lang === "ar" ? `سورة ${ch.name_arabic}` : `Surah ${ch.name_simple}`;
   navigator.mediaSession.metadata = new MediaMetadata({
     title: ayah ? `${title} · ${ayah}` : title,
-    artist: reciterName(getReciter(reciterId), lang),
+    artist: reciterName(getReciter(playingReciterId()), lang),
     album: i18n.t("site.name"),
     artwork: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -176,7 +189,7 @@ function stopLoop() {
 }
 
 function trackSegments() {
-  if (!timestamps || getReciter(get().reciterId).engine !== "segments") return;
+  if (!timestamps || getReciter(playingReciterId()).engine !== "segments") return;
   // Until the seek to the chosen ayah lands, currentTime is 0 and would read as ayah 1.
   if (pendingSeekMs != null || audio.readyState < 1) return;
   const ms = audio.currentTime * 1000;
@@ -220,16 +233,48 @@ function trackSegments() {
 
 /* ---------------- Loading ---------------- */
 
-export async function playSurah(surah: number, fromAyah = 1, opts: { reciterId?: string; autoplay?: boolean } = {}) {
+/**
+ * Load a surah and (by default) play it. Without `reciterId` it plays with the default reciter, the one the reader
+ * uses, falling back to a complete recording when the default lacks this surah. With `reciterId` (Listen, the
+ * queue, continuing) it plays exactly that reciter and never changes the default.
+ * A surah that cannot play (offline and not downloaded, or not recorded) only shows a message: whatever is
+ * playing keeps playing.
+ */
+export async function playSurah(
+  surah: number,
+  fromAyah = 1,
+  opts: { reciterId?: string; autoplay?: boolean; continuous?: boolean } = {},
+) {
+  const requested = opts.reciterId ? getReciter(opts.reciterId) : null;
+  const reciter = requested ?? readingReciter(surah);
+  const reciterId = opts.reciterId ?? reciter.id;
+  if (!hasSurah(reciter, surah)) {
+    toast(i18n.t("player.missingSurah"));
+    return;
+  }
+  if (!navigator.onLine && !playableOffline(reciterId, surah)) {
+    toast(i18n.t("player.needsInternet"));
+    return;
+  }
+  if (!requested) {
+    const preferred = getReciter(get().reciterId);
+    if (preferred.id !== reciter.id) {
+      const lang = i18n.language;
+      toast(i18n.t("player.missingSurahFallback", { reciter: reciterName(preferred, lang), fallback: reciterName(reciter, lang) }));
+    }
+  }
+  // One file per surah: it can only start at the beginning.
+  if (reciter.engine === "surah" && fromAyah > 1) toast(i18n.t("player.fromStartOnly"));
+
   const token = ++loadToken;
-  const reciterId = opts.reciterId ?? get().reciterId;
-  const reciter = getReciter(reciterId);
+  clearTimeout(gapTimer);
   const { repeat } = get();
   set({
     surah,
     ayah: reciter.engine === "surah" ? null : fromAyah,
     word: null,
-    reciterId,
+    playingId: reciterId,
+    continuous: opts.continuous ?? false,
     status: "loading",
     position: 0,
     duration: 0,
@@ -239,16 +284,6 @@ export async function playSurah(surah: number, fromAyah = 1, opts: { reciterId?:
   preloader.removeAttribute("src");
 
   try {
-    if (!navigator.onLine && !playableOffline(reciterId, surah)) {
-      set({ status: "idle", surah: null, ayah: null });
-      toast(i18n.t("player.needsInternet"));
-      return;
-    }
-    if (reciter.engine === "surah" && !reciter.surahs.includes(surah)) {
-      set({ status: "error" });
-      toast(i18n.t("player.missingSurah"));
-      return;
-    }
     let src: string;
     if (reciter.engine === "segments") {
       const file = await fetchTimestamps(reciter.qdcId, surah);
@@ -277,16 +312,16 @@ export async function playSurah(surah: number, fromAyah = 1, opts: { reciterId?:
 }
 
 async function preloadNextAyah() {
-  const { surah, ayah, reciterId } = get();
-  const r = getReciter(reciterId);
+  const { surah, ayah } = get();
+  const r = getReciter(playingReciterId());
   if (r.engine !== "ayah" || !surah || !ayah) return;
   if (ayah >= (await versesCount(surah))) return;
   preloader.src = ayahFileUrl(r, surah, ayah + 1, await globalAyah(surah, ayah + 1));
 }
 
 async function playAyahFile(ayah: number) {
-  const { surah, reciterId } = get();
-  const r = getReciter(reciterId);
+  const { surah } = get();
+  const r = getReciter(playingReciterId());
   if (!surah || r.engine !== "ayah") return;
   set({ ayah, word: null });
   audio.src = ayahFileUrl(r, surah, ayah, await globalAyah(surah, ayah));
@@ -297,8 +332,8 @@ async function playAyahFile(ayah: number) {
 }
 
 async function onEnded() {
-  const { surah, ayah, reciterId, repeat, repeatLeft } = get();
-  const r = getReciter(reciterId);
+  const { surah, ayah, repeat, repeatLeft } = get();
+  const r = getReciter(playingReciterId());
   if (!surah) return;
 
   if (r.engine === "ayah" && ayah) {
@@ -335,14 +370,14 @@ async function onSurahEnd() {
   const [next, ...rest] = s.queue;
   if (next && canPlay(next.reciterId, next.surah)) {
     set({ queue: rest });
-    return void playSurah(next.surah, 1, { reciterId: next.reciterId });
+    return void playSurah(next.surah, 1, { reciterId: next.reciterId, continuous: s.continuous });
   }
-  if (s.autoContinue && s.surah && s.surah < 114) {
-    const r = getReciter(s.reciterId);
-    let n = s.surah + 1;
-    if (r.engine === "surah") while (n <= 114 && !r.surahs.includes(n)) n++;
-    if (n <= 114 && canPlay(s.reciterId, n)) return void playSurah(n, 1);
-    if (n <= 114) toast(i18n.t("player.needsInternet"));
+  if ((s.autoContinue || s.continuous) && s.surah) {
+    // Go on with the same recording, skipping surahs it does not have.
+    const id = playingReciterId(s);
+    const n = adjacentSurah(getReciter(id), s.surah, 1);
+    if (n && canPlay(id, n)) return void playSurah(n, 1, { reciterId: id, continuous: s.continuous });
+    if (n) toast(i18n.t("player.needsInternet"));
   }
   set({ status: "paused" });
 }
@@ -352,8 +387,8 @@ async function onSurahEnd() {
 export function toggle() {
   clearTimeout(gapTimer); // the user's own play/pause wins over a pending repeat
   if (!audio.src) {
-    const { surah } = get();
-    if (surah) void playSurah(surah, get().ayah ?? 1);
+    const s = get();
+    if (s.surah) void playSurah(s.surah, s.ayah ?? 1, { reciterId: playingReciterId(s), continuous: s.continuous });
     return;
   }
   if (audio.paused) void audio.play();
@@ -371,9 +406,9 @@ export function seek(seconds: number) {
 }
 
 export async function goToAyah(ayah: number) {
-  const { surah, reciterId } = get();
+  const { surah } = get();
   if (!surah) return;
-  const r = getReciter(reciterId);
+  const r = getReciter(playingReciterId());
   const count = await versesCount(surah);
   if (ayah < 1 || ayah > count) return;
   if (r.engine === "segments" && timestamps) {
@@ -384,29 +419,31 @@ export async function goToAyah(ayah: number) {
 }
 
 export async function nextAyah() {
-  const { ayah, surah, reciterId } = get();
-  if (getReciter(reciterId).engine === "surah") return seek(audio.currentTime + 10);
+  const { ayah, surah } = get();
+  if (getReciter(playingReciterId()).engine === "surah") return seek(audio.currentTime + 10);
   if (!surah || !ayah) return;
   if (ayah >= (await versesCount(surah))) return nextSurah();
   return goToAyah(ayah + 1);
 }
 
 export async function prevAyah() {
-  const { ayah, reciterId } = get();
-  if (getReciter(reciterId).engine === "surah") return seek(audio.currentTime - 10);
+  const { ayah } = get();
+  if (getReciter(playingReciterId()).engine === "surah") return seek(audio.currentTime - 10);
   if (!ayah) return;
   return goToAyah(Math.max(1, ayah - 1));
 }
 
-export function nextSurah() {
-  const { surah } = get();
-  if (surah && surah < 114) void playSurah(surah + 1, 1);
+/** Next / previous surah with the same recording, skipping surahs it does not have. */
+function stepSurah(dir: 1 | -1) {
+  const s = get();
+  if (!s.surah) return;
+  const id = playingReciterId(s);
+  const n = adjacentSurah(getReciter(id), s.surah, dir);
+  if (n) void playSurah(n, 1, { reciterId: id, continuous: s.continuous });
 }
 
-export function prevSurah() {
-  const { surah } = get();
-  if (surah && surah > 1) void playSurah(surah - 1, 1);
-}
+export const nextSurah = () => stepSurah(1);
+export const prevSurah = () => stepSurah(-1);
 
 export function setSpeed(speed: number) {
   set({ speed });
@@ -418,11 +455,20 @@ export function setVolume(volume: number) {
   audio.volume = volume;
 }
 
+/**
+ * Make `id` the default reciter. What is loaded switches to it when it was playing the default, or when the
+ * choice is made from the full player ("Change reciter"); a recording opened from Listen keeps playing otherwise.
+ */
 export function setReciter(id: string, reciter?: Reciter) {
-  if (reciter?.engine === "surah") set({ extraReciters: { ...get().extraReciters, [id]: reciter } });
-  const { surah, ayah, status } = get();
+  const s = get();
+  if (reciter?.engine === "surah") set({ extraReciters: { ...s.extraReciters, [id]: reciter } });
+  const followsDefault = playingReciterId(s) === s.reciterId;
   set({ reciterId: id });
-  if (surah && status !== "idle") void playSurah(surah, ayah ?? 1, { reciterId: id, autoplay: status === "playing" });
+  if (!s.surah || s.status === "idle" || playingReciterId(s) === id || !(followsDefault || s.expanded)) return;
+  const next = getReciter(id);
+  // The new reciter lacks this surah: keep the current one rather than stop.
+  if (!hasSurah(next, s.surah)) return toast(i18n.t("player.missingSurah"));
+  void playSurah(s.surah, next.engine === "surah" ? 1 : (s.ayah ?? 1), { reciterId: id, autoplay: s.status === "playing", continuous: s.continuous });
 }
 
 export function setRepeat(repeat: ReturnType<typeof get>["repeat"]) {
@@ -457,6 +503,6 @@ export function stop() {
   preloader.removeAttribute("src");
   timestamps = null;
   clearTimeout(sleepTimer);
-  set({ status: "idle", surah: null, ayah: null, word: null, position: 0, duration: 0, expanded: false, sleep: { mode: "off" } });
+  set({ status: "idle", surah: null, ayah: null, word: null, playingId: null, continuous: false, position: 0, duration: 0, expanded: false, sleep: { mode: "off" } });
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
 }

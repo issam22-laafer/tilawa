@@ -67,13 +67,15 @@ export function Overlays() {
   const city = useOnce(useUi((s) => s.cityOpen));
   const sheet = useOnce(usePlayer((s) => s.expanded));
   const picker = useOnce(usePlayer((s) => s.pickerOpen));
+  // One boundary each: the first open of one overlay (its chunk loading) must not hide the others, which
+  // unmounted the open player sheet's effects for a moment when the reciter picker first opened over it.
   return (
-    <Suspense fallback={null}>
-      {palette && <CommandPalette />}
-      {city && <CityDialog />}
-      {sheet && <PlayerSheet />}
-      {picker && <ReciterPicker />}
-    </Suspense>
+    <>
+      <Suspense fallback={null}>{palette && <CommandPalette />}</Suspense>
+      <Suspense fallback={null}>{city && <CityDialog />}</Suspense>
+      <Suspense fallback={null}>{sheet && <PlayerSheet />}</Suspense>
+      <Suspense fallback={null}>{picker && <ReciterPicker />}</Suspense>
+    </>
   );
 }
 

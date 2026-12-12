@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "@/components/ui/dropdown";
 import { Avatar, ProgressRing } from "@/components/ui/Display";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Controls";
@@ -7,18 +7,19 @@ import { FilterBar } from "@/components/ui/Filters";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { MENU, MENU_ITEM, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { normalizeArabic } from "@/lib/arabic-normalize";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
-import { CircleCheck, Download, Heart, ListPlus, MoreHorizontal, Pause, Play, RotateCw, Share2, Trash2 } from "lucide-react";
+import { BookOpenText, CircleCheck, Download, Heart, ListPlus, MoreHorizontal, Pause, Play, RotateCw, Share2, Trash2 } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toast";
 import { RowsSkeleton } from "@/features/quran/IndexRows";
 import { useLibrary } from "@/features/library/store";
 import { usePlayer } from "@/features/player/store";
-import { enqueue, playSurah, toggle } from "@/features/player/engine";
+import { enqueue, playSurah, setReciter, toggle } from "@/features/player/engine";
 import { surahFileUrl, type SurahReciter } from "@/features/player/reciters";
+import { preferredMoshaf } from "@/features/player/choose";
 import { useMp3Reciters } from "@/lib/api/mp3quran";
 import { useChapters } from "@/lib/api/quran";
 import { formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
@@ -34,18 +35,22 @@ function ensure(r: SurahReciter) {
 
 export default function ReciterPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const reciters = useMp3Reciters(lang);
   const { data: chapters } = useChapters();
-  const [moshafIdx, setMoshafIdx] = useState(0);
+  // The recording picked from the menu; otherwise the one in use, a favourite, or the best (choose.ts).
+  const [chosen, setChosen] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const stopAll = useRef(false);
   const downloads = useDownloads((s) => s.items);
   const active = useDownloads((s) => s.active);
   const favs = useLibrary((s) => s.favoriteReciters);
   const toggleFav = useLibrary((s) => s.toggleFavoriteReciter);
-  const playing = usePlayer((s) => (s.status !== "idle" ? `${s.reciterId}|${s.surah}|${s.status}` : ""));
+  const playingId = usePlayer((s) => s.playingId);
+  const defaultId = usePlayer((s) => s.reciterId);
+  const playing = usePlayer((s) => (s.status !== "idle" ? `${s.playingId}|${s.surah}|${s.status}` : ""));
 
   if (reciters.isPending)
     return (
@@ -62,7 +67,9 @@ export default function ReciterPage() {
     );
   const rec = reciters.data.find((r) => String(r.id) === id);
   if (!rec) return <NotFound />;
-  const m = rec.moshaf[Math.min(moshafIdx, rec.moshaf.length - 1)];
+  const picked = rec.moshaf.findIndex((x) => x.id === chosen);
+  const moshafIdx = picked >= 0 ? picked : preferredMoshaf(rec.moshaf, [playingId, defaultId, ...favs]);
+  const m = rec.moshaf[moshafIdx];
   const name = lang === "ar" ? rec.name_ar : rec.name_en;
   const fav = favs.includes(m.id);
 
@@ -125,14 +132,26 @@ export default function ReciterPage() {
             icon={<Play size={18} strokeWidth={1.5} />}
             onClick={() => {
               ensure(m);
-              void playSurah(m.surahs[0] ?? 1, 1, { reciterId: m.id });
-              for (const s of m.surahs.slice(1, 20)) usePlayer.getState().set({ queue: [...usePlayer.getState().queue, { surah: s, reciterId: m.id }] });
+              // Every surah of this recording in order, whatever the auto-continue setting; the queue is left alone.
+              void playSurah(m.surahs[0] ?? 1, 1, { reciterId: m.id, continuous: true });
             }}
           >
             {t("listen.playAll")}
           </Button>
           <Button variant="secondary" icon={<Download size={18} strokeWidth={1.5} />} onClick={() => void downloadEverything()}>
             {t("listen.downloadAll")}
+          </Button>
+          {/* Playing here never changes the reader's reciter; this does, on purpose (same as "Follows the ayah"). */}
+          <Button
+            variant={defaultId === m.id ? "tonal" : "secondary"}
+            disabled={defaultId === m.id}
+            icon={defaultId === m.id ? <CircleCheck size={18} strokeWidth={1.5} /> : <BookOpenText size={18} strokeWidth={1.5} />}
+            onClick={() => {
+              setReciter(m.id, m);
+              toast(t("listen.chosenForReading", { name }), { action: { label: t("listen.openReader"), run: () => navigate("/continue") } });
+            }}
+          >
+            {defaultId === m.id ? t("listen.inUse") : t("listen.useForReading")}
           </Button>
           <Button
             variant="secondary"
@@ -167,7 +186,7 @@ export default function ReciterPage() {
         view={
           rec.moshaf.length > 1 && (
             <div className="max-w-[560px]">
-              <Select<number> label={t("listen.moshaf")} value={moshafIdx} onChange={setMoshafIdx} options={rec.moshaf.map((x, i) => ({ value: i, label: x.moshafName }))} />
+              <Select<number> label={t("listen.moshaf")} value={moshafIdx} onChange={(i) => setChosen(rec.moshaf[i].id)} options={rec.moshaf.map((x, i) => ({ value: i, label: x.moshafName }))} />
             </div>
           )
         }

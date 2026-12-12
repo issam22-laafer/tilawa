@@ -13,6 +13,7 @@ import { PlayerBar } from "@/features/player/PlayerBar";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
 import { UpdatePrompt } from "@/features/pwa/PwaLines";
 import { haptic } from "@/lib/haptics";
+import { LanguageMenu } from "@/components/layout/LanguageMenu";
 
 const APPBAR = 56; // px, plus the safe area on top
 const rtl = () => document.documentElement.dir === "rtl";
@@ -123,6 +124,7 @@ function AppBar() {
               <Search size={22} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           )}
+          {!reader && <LanguageMenu />}
           {root && (
             <Link to="/settings" aria-label={t("nav.settings")} className={`${iconBtn} text-text-2`}>
               <Settings size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -162,7 +164,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
     // On the paper with a hairline on top; the active tab: accent icon, ink label and a 2px accent bar.
     <nav
       aria-label={t("nav.sections")}
-      className="chrome border-t border-border bg-bg pb-[env(safe-area-inset-bottom)]"
+      className={`chrome border-t bg-bg pb-[env(safe-area-inset-bottom)] ${hidden ? "border-transparent" : "border-border"}`}
       aria-hidden={hidden}
     >
       <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
@@ -204,29 +206,54 @@ function TabBar({ hidden }: { hidden: boolean }) {
   );
 }
 
-/** Mini player above the tab bar (or alone at the bottom on focus screens), then the safe area. */
-function Dock({ tabsHidden }: { tabsHidden: boolean }) {
+/**
+ * Mini player above the tab bar, then the safe area.
+ * - `tabsHidden` (reading, scrolling down): only the tab bar slides away; the player stays docked at the bottom,
+ *   so what is being recited can still be paused while reading along.
+ * - `allHidden` (on-screen keyboard): everything slides away.
+ * Two heights go to the page: --dock-space, the full dock, which never changes while scrolling (shrinking the
+ * page's bottom padding mid-scroll made the end of a surah jump and the bar flicker in and out), and --dock-h,
+ * the part on screen now, for things that float above it (toasts, "back to the ayah being recited").
+ */
+function Dock({ tabsHidden, allHidden }: { tabsHidden: boolean; allHidden: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [down, setDown] = useState(0);
   useEffect(() => {
     const el = ref.current!;
-    const apply = () => document.documentElement.style.setProperty("--dock-h", tabsHidden ? "0px" : `${el.offsetHeight}px`);
+    const root = document.documentElement;
+    const apply = () => {
+      const full = el.offsetHeight;
+      const nav = el.querySelector("nav");
+      const hasPlayer = (el.firstElementChild?.childElementCount ?? 0) > 0;
+      const safe = nav ? parseFloat(getComputedStyle(nav).paddingBottom) || 0 : 0;
+      const tabs = nav ? nav.offsetHeight - safe : 0;
+      const shift = allHidden || (tabsHidden && !hasPlayer) ? full : tabsHidden ? tabs : 0;
+      setDown(shift);
+      root.style.setProperty("--dock-space", `${full}px`);
+      root.style.setProperty("--dock-h", `${full - shift}px`);
+    };
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [tabsHidden]);
+    // The player card appearing or going away changes what "hidden" leaves on screen.
+    const mo = new MutationObserver(apply);
+    if (el.firstElementChild) mo.observe(el.firstElementChild, { childList: true });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [tabsHidden, allHidden]);
   return (
     // The mini-player card floats 8px above the full-width tab bar.
     <div
       ref={ref}
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 transition-transform duration-[var(--dur-base)] [&>*]:pointer-events-auto ${
-        tabsHidden ? "translate-y-full" : ""
-      }`}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 transition-transform duration-[var(--dur-base)] [&>*]:pointer-events-auto"
+      style={{ transform: down ? `translateY(${down}px)` : undefined }}
     >
       <div className="mx-2 mb-2 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface shadow-2 empty:hidden">
         <PlayerBar />
       </div>
-      <TabBar hidden={tabsHidden} />
+      <TabBar hidden={tabsHidden || allHidden} />
     </div>
   );
 }
@@ -343,7 +370,12 @@ function Screen() {
   );
 }
 
-/** In the reader the tab bar steps aside while scrolling down and returns on scroll up (or near the top). */
+/**
+ * In the reader the tab bar steps aside while scrolling down and returns on scroll up (or near the top).
+ * It hides only after a real run downwards (48px in one direction): the browser's own small nudges (scroll
+ * anchoring when an ayah above grows as its font loads, a few px) used to read as "down" right after the reader
+ * scrolled up, so the bar came back and vanished again. Any run upwards (6px) brings it back.
+ */
 function useReadingScroll(enabled: boolean) {
   const [down, setDown] = useState(false);
   useEffect(() => {
@@ -352,14 +384,18 @@ function useReadingScroll(enabled: boolean) {
       return;
     }
     let last = scrollY;
+    let run = 0; // px moved in the current direction (+ down, − up)
     let frame = 0;
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const y = scrollY;
-        if (Math.abs(y - last) < 6) return;
-        setDown(y > last && y > 160);
+        const dy = y - last;
         last = y;
+        if (!dy) return;
+        run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
+        if (y <= 160 || run <= -6) setDown(false);
+        else if (run >= 48) setDown(true);
       });
     };
     addEventListener("scroll", onScroll, { passive: true });
@@ -383,11 +419,11 @@ export default function MobileShell() {
   }, [pathname, search, remember]);
 
   return (
-    <div style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
+    <div style={{ paddingBottom: "calc(var(--dock-space, 0px) + 16px)" }}>
       <AppBar />
       <Screen />
       {/* The tab bar steps aside for the on-screen keyboard, and in the reader while scrolling down. */}
-      <Dock tabsHidden={keyboard || readingDown} />
+      <Dock tabsHidden={readingDown} allHidden={keyboard} />
       <Overlays />
       <UpdatePrompt />
       <InstallDialog />

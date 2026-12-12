@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "@/components/ui/dropdown";
 import { BookOpen, Check, CircleDashed, MoreHorizontal, X } from "lucide-react";
 import { RadioList, SegmentedControl, Stepper } from "@/components/ui/Controls";
 import { Chip, ChipRow } from "@/components/ui/Chip";

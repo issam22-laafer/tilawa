@@ -261,7 +261,8 @@
     "backOnline": "De nouveau en ligne",
     "copy": "Copier",
     "copied": "Copié",
-    "dismiss": "Compris"
+    "dismiss": "Compris",
+    "close": "Fermer"
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -332,7 +333,21 @@
     "mode_off": "Désactivé",
     "mode_sound_toast": "Adhan activé pour {{name}}",
     "mode_silent_toast": "Rappel silencieux pour {{name}}",
-    "mode_off_toast": "Rappel désactivé pour {{name}}"
+    "mode_off_toast": "Rappel désactivé pour {{name}}",
+    "builtIn": "Intégré",
+    "onDevice": "Sur l’appareil",
+    "notDownloaded": "Non téléchargé",
+    "notDownloadedHint": "Cet adhan n’est pas sur l’appareil : il sera diffusé en ligne, et sans connexion l’adhan intégré le remplace.",
+    "chooseSound": "Choisir l’adhan",
+    "changeSound": "Changer d’adhan",
+    "catalogHint": "L’adhan court est intégré. Choisissez-en un autre : il se télécharge une fois puis retentit à l’heure, même hors ligne. Rien n’est téléchargé automatiquement.",
+    "catalogCredit": "Enregistrements de la collection libre Athan-MP3 sur GitHub ; droits à leurs auteurs.",
+    "readyToast": "{{name}} téléchargé : il retentira aux heures de prière",
+    "playNow": "Lancer l’adhan",
+    "activeFor": "Adhan activé pour {{n}} prières sur {{total}}",
+    "allOff": "Alertes désactivées pour toutes les prières",
+    "perPrayer": "Alerte pour chaque prière",
+    "remindHint": "Une notification avant l’heure"
   },
   "adhkar": {
     "morning": "Adhkar du matin",
@@ -597,7 +612,10 @@
     "followFilter": "Suit le verset",
     "followsAyah": "suit le verset",
     "followsWord": "suit le verset et le mot",
-    "noFollow": "ne suit pas le verset"
+    "noFollow": "ne suit pas le verset",
+    "missingSurahFallback": "{{reciter}} n'a pas enregistré cette sourate : elle est lue par {{fallback}}.",
+    "fromStartOnly": "Cet enregistrement couvre toute la sourate en un seul fichier : la lecture commence au début.",
+    "otherRiwayah": "autre lecture que le texte affiché"
   },
   "qibla": {
     "aria": "Direction de la qibla : {{n}} degrés depuis le nord",
@@ -841,7 +859,7 @@
     "notDownloadable": "Le serveur de ce récitateur n'autorise pas le téléchargement ; l'écoute fonctionne en ligne uniquement.",
     "perSurahHint": "Pour une seule sourate, utilisez le bouton de téléchargement sur la page de la sourate ou du récitateur.",
     "adhan": "Son de l'adhan",
-    "adhanHint": "L'adhan court est déjà inclus. L'adhan complet est facultatif.",
+    "adhanHint": "L’adhan court est intégré. Téléchargez d’autres voix pour qu’elles retentissent à l’heure sans internet.",
     "mushafWarning": "Le mushaf complet récité par {{reciter}} sera téléchargé ({{size}}). C'est volumineux ; le Wi-Fi est conseillé.",
     "sizeUnknown": "taille inconnue à l'avance",
     "ready": "Disponible hors ligne",
@@ -873,7 +891,8 @@
     "downloadedBadge": "Téléchargé",
     "protect": "Protéger les téléchargements du nettoyage automatique",
     "protectHint": "Demande au navigateur de ne pas supprimer vos téléchargements quand l’espace manque.",
-    "reDownloadAudio": "Retéléchargez vos sourates pour les écouter hors ligne"
+    "reDownloadAudio": "Retéléchargez vos sourates pour les écouter hors ligne",
+    "availableOffline": "Disponible hors ligne"
   },
   "install": {
     "ios": [

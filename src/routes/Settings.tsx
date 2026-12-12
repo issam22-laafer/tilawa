@@ -248,7 +248,7 @@ export default function Settings() {
               <Switch checked={autoContinue} onChange={(v) => setPlayer({ autoContinue: v })} label={t("player.continue")} />
             </ControlRow>
             <ControlRow icon={Gauge} title={t("player.speed")} inline>
-              <TextToggle<number> label={t("player.speed")} value={speed} onChange={setSpeed} options={[0.75, 1, 1.25, 1.5].map((v) => ({ value: v, label: `${n(v)}×` }))} />
+              <TextToggle<number> label={t("player.speed")} value={speed} onChange={setSpeed} options={[0.75, 1, 1.25, 1.5, 2].map((v) => ({ value: v, label: `${n(v)}×` }))} />
             </ControlRow>
           </Group>
 

@@ -12,6 +12,7 @@ import { usePlayer } from "./store";
 import { setReciter } from "./engine";
 import { CURATED, reciterName, type Reciter } from "./reciters";
 import { followsAyah } from "./follow";
+import { compareMoshaf, isHafs } from "./choose";
 import { Chip } from "@/components/ui/Chip";
 import { useDownloads } from "@/lib/offline";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
@@ -58,6 +59,8 @@ function Row({ r, active, onPick }: { r: Reciter; active: boolean; onPick: () =>
           {styleLabel(r)}
           {/* Whether the reader can follow along with this recording (follow.ts). */}
           <span className={followsAyah(r) ? "text-accent" : ""}> · {t(r.engine === "segments" ? "player.followsWord" : r.engine === "ayah" ? "player.followsAyah" : "player.noFollow")}</span>
+          {/* The reader shows the Hafs text: say when this recording reads differently. */}
+          {!isHafs(r) && <span className="text-warning"> · {t("player.otherRiwayah")}</span>}
           {needsNet && <span> · {t("offline.needsInternet")}</span>}
           {hasDownloads && <span className="text-accent"> · {t("offline.hasDownloads")}</span>}
         </span>
@@ -91,20 +94,24 @@ export function ReciterPicker() {
 
   const match = (r: Reciter) => !nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).includes(nq);
 
-  // Library reciters, de-duplicated against the curated list by name + style + rewaya.
+  // Library reciters, de-duplicated against the curated list by name + style + rewaya. When one reciter has
+  // several recordings of the same kind, keep the most complete one (not whichever the catalogue lists first),
+  // unless one of them is already in use or a favourite.
   const more = useMemo<Reciter[]>(() => {
     if (!mp3.data) return [];
-    const seen = new Set(CURATED.map((r) => `${firstLast(r.name_ar)}|${r.style}|${normalizeArabic(r.rewaya_ar)}`));
-    const out: Reciter[] = [];
+    const key = (r: Reciter) => `${firstLast(r.name_ar)}|${r.style}|${normalizeArabic(r.rewaya_ar)}`;
+    const curated = new Set(CURATED.map(key));
+    const best = new Map<string, Reciter & { engine: "surah" }>();
     for (const rec of mp3.data)
       for (const m of rec.moshaf) {
-        const k = `${firstLast(m.name_ar)}|${m.style}|${normalizeArabic(m.rewaya_ar)}`;
-        if (seen.has(k)) continue;
-        seen.add(k);
-        out.push(m);
+        const k = key(m);
+        if (curated.has(k)) continue;
+        const kept = best.get(k);
+        const keep = (x: Reciter) => x.id === current || favIds.includes(x.id);
+        if (!kept || (!keep(kept) && (keep(m) || compareMoshaf(m, kept) < 0))) best.set(k, m);
       }
-    return out;
-  }, [mp3.data]);
+    return [...best.values()];
+  }, [mp3.data, current, favIds]);
 
   const pick = (r: Reciter) => {
     setReciter(r.id, r);

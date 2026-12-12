@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "@/components/ui/dropdown";
 import { Bell, BellOff, Volume2 } from "lucide-react";
 import { MENU, MENU_ITEM } from "@/components/ui/menuStyle";
 import { toast } from "@/components/ui/Toast";
@@ -11,8 +11,11 @@ import { useRemaining } from "./usePrayerDay";
 
 const MODE_ICON: Record<AdhanMode, typeof Bell> = { sound: Volume2, silent: Bell, off: BellOff };
 
-/** Adhan state for one prayer: sound, silent notification or off, as a small menu on an icon button. */
-export function AdhanStateButton({ k }: { k: Prayer5 }) {
+/**
+ * Adhan state for one prayer: sound, silent notification or off, as a small menu on an icon button
+ * ("cell": a tile with the prayer's name and the state, for the adhan panel's row of five).
+ */
+export function AdhanStateButton({ k, variant = "icon" }: { k: Prayer5; variant?: "icon" | "cell" }) {
   const { t } = useTranslation();
   const adhan = usePrayerSettings((s) => s.adhan);
   const setPrayer = usePrayerSettings((s) => s.set);
@@ -28,17 +31,29 @@ export function AdhanStateButton({ k }: { k: Prayer5 }) {
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          title={label}
-          className={`inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-[color-mix(in_oklab,var(--text)_6%,transparent)] ${mode === "off" ? "text-text-2" : "text-accent"}`}
-        >
-          <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
-        </button>
+        {variant === "cell" ? (
+          <button
+            type="button"
+            aria-label={label}
+            className={`flex min-h-[84px] w-full min-w-0 flex-col items-center justify-center gap-1 px-1 py-3 transition-colors hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] ${mode === "off" ? "" : "bg-accent-tint"}`}
+          >
+            <Icon size={20} strokeWidth={1.6} className={mode === "off" ? "text-text-3" : "text-accent"} aria-hidden="true" />
+            <span className={`max-w-full truncate text-[14px] ${mode === "off" ? "text-text-2" : "font-semibold text-text"}`}>{name}</span>
+            <span className={`max-w-full truncate text-[11px] ${mode === "off" ? "text-text-3" : "text-accent"}`}>{t(`adhan.mode_${mode}`)}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-label={label}
+            title={label}
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-[color-mix(in_oklab,var(--text)_6%,transparent)] ${mode === "off" ? "text-text-2" : "text-accent"}`}
+          >
+            <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        )}
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={4} className={MENU}>
+        <Menu.Content align={variant === "cell" ? "center" : "end"} sideOffset={4} className={MENU}>
           <Menu.RadioGroup value={mode} onValueChange={(v) => void choose(v as AdhanMode)}>
             {(["sound", "silent", "off"] as const).map((m) => {
               const I = MODE_ICON[m];

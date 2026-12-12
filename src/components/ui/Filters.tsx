@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "./dropdown";
 import { ArrowDownUp, Check, ChevronDown, Plus } from "lucide-react";
 import { SearchField } from "./SearchField";
 import { MENU, MENU_ITEM } from "./menuStyle";

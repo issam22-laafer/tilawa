@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "@/components/ui/dropdown";
 import { Bookmark, Check, FolderInput, MoreHorizontal, StickyNote, Trash2 } from "lucide-react";
 import { DEFAULT_COLLECTION, useLibrary, type Bookmark as BM } from "@/features/library/store";
 import { useChapters, useVerse } from "@/lib/api/quran";

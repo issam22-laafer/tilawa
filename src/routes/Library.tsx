@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "@/components/ui/dropdown";
 import { Bookmark, Headphones, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Target, Trash2, type LucideIcon } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { Badge } from "@/components/ui/Display";

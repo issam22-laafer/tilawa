@@ -8,7 +8,6 @@ import { getJson } from "@/lib/api/http";
 import { useNumber } from "@/lib/format";
 import {
   cancelDownload,
-  downloadAudio,
   downloadText,
   formatBytes,
   removeAllDownloads,
@@ -28,6 +27,9 @@ import { Button } from "@/components/ui/Button";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { AUDIO_NOTE } from "@/lib/storage";
 import { Note } from "@/components/ui/Display";
+import { useOnline } from "@/lib/useOnline";
+import { ADHANS, adhanItemId, adhanName } from "@/features/prayer/adhans";
+import { AdhanPicker } from "@/features/prayer/AdhanPicker";
 
 /** After the move from the old site: audio files stay behind (per-origin caches), so say once to download again. */
 function AudioMovedNote() {
@@ -50,20 +52,6 @@ function AudioMovedNote() {
       </Button>
     </div>
   );
-}
-
-function useOnline() {
-  const [online, setOnline] = useState(navigator.onLine);
-  useEffect(() => {
-    const on = () => setOnline(navigator.onLine);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", on);
-    return () => {
-      window.removeEventListener("online", on);
-      window.removeEventListener("offline", on);
-    };
-  }, []);
-  return online;
 }
 
 /** One row: name · size/status · download / cancel / retry / delete. */
@@ -163,6 +151,32 @@ function MoreTranslations() {
   );
 }
 
+/** Downloaded adhans (removable here), and the picker to add more: nothing is downloaded by default. */
+function AdhanDownloads() {
+  const { t } = useTranslation();
+  const { lang } = useNumber();
+  const [open, setOpen] = useState(false);
+  const items = useDownloads((s) => s.items);
+  const active = useDownloads((s) => s.active);
+  const ids = ADHANS.filter((a) => !a.bundled && (items[adhanItemId(a.id)] || active[adhanItemId(a.id)]));
+  return (
+    <>
+      {ids.length > 0 && (
+        <ul className="border-y border-border">
+          {ids.map((a) => (
+            <DownloadRow key={a.id} id={adhanItemId(a.id)} title={adhanName(a, lang)} onDownload={() => {}} />
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-[14px] text-text-2">{t("offline.adhanHint")}</p>
+      <Button variant="tonal" className="mt-3" icon={<Download />} onClick={() => setOpen(true)}>
+        {t("adhan.chooseSound")}
+      </Button>
+      <AdhanPicker open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
 export default function OfflineDownloads() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
@@ -199,7 +213,14 @@ export default function OfflineDownloads() {
 
       {/* Storage: space used against what the browser allows; ask it to keep downloads. */}
       <div className="card mt-6 p-4 md:p-5">
-        <p className="text-[15px] text-text">{est ? t("offline.usage", { used: formatBytes(est.usage, n), quota: formatBytes(est.quota, n) }) : "—"}</p>
+        <p className="text-[15px] text-text">
+          {est
+            ? t("offline.usage", {
+                used: formatBytes(est.usage, n),
+                quota: formatBytes(est.quota, n),
+              })
+            : "—"}
+        </p>
         {est && est.quota > 0 && <ProgressBar value={(est.usage / est.quota) * 100} label={t("offline.storage")} className="mt-3" />}
         {est && est.quota > 0 && est.usage / est.quota > 0.85 && (
           <p className="mt-3 flex items-center gap-2 text-[14px] text-warning" role="status">
@@ -243,7 +264,15 @@ export default function OfflineDownloads() {
           </Button>
         </div>
         {downloadable ? (
-          <Button className="mt-3" disabled={!online} onClick={async () => setConfirmAll({ size: await fullMushafSize(reciter).catch(() => null) })}>
+          <Button
+            className="mt-3"
+            disabled={!online}
+            onClick={async () =>
+              setConfirmAll({
+                size: await fullMushafSize(reciter).catch(() => null),
+              })
+            }
+          >
             {t("offline.downloadMushaf")}
           </Button>
         ) : (
@@ -263,14 +292,7 @@ export default function OfflineDownloads() {
       </ul>
 
       <SectionHeader className="mt-14 md:mt-20" title={t("offline.adhan")} />
-      <ul className="border-y border-border">
-        <DownloadRow
-          id="adhan:adhan-2"
-          title={t("adhan.sound2")}
-          sub={t("offline.adhanHint")}
-          onDownload={() => void downloadAudio("adhan:adhan-2", t("adhan.sound2"), [`${location.origin}/audio/adhan-2.mp3`])}
-        />
-      </ul>
+      <AdhanDownloads />
 
       <div className="mt-10 border-t border-border pt-6">
         <Button variant="danger" icon={<Trash2 size={18} strokeWidth={1.5} />} onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length}>
@@ -289,7 +311,10 @@ export default function OfflineDownloads() {
           void downloadAll(reciter, surahTitle, () => stopAll.current || !navigator.onLine);
         }}
       >
-        {t("offline.mushafWarning", { reciter: reciterName(reciter, lang), size: confirmAll?.size ? formatBytes(confirmAll.size, n) : t("offline.sizeUnknown") })}
+        {t("offline.mushafWarning", {
+          reciter: reciterName(reciter, lang),
+          size: confirmAll?.size ? formatBytes(confirmAll.size, n) : t("offline.sizeUnknown"),
+        })}
       </ConfirmSheet>
 
       <ConfirmSheet
@@ -304,7 +329,9 @@ export default function OfflineDownloads() {
           setConfirmClear(false);
         }}
       >
-        {t("offline.clearConfirmSize", { size: est ? formatBytes(est.usage, n) : "" })}
+        {t("offline.clearConfirmSize", {
+          size: est ? formatBytes(est.usage, n) : "",
+        })}
       </ConfirmSheet>
     </section>
   );

@@ -1,24 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation as useRouterLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BellRing, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Compass, Download, LocateFixed, MapPin } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Compass, LocateFixed, MapPin } from "lucide-react";
 import { IconBadge } from "@/components/ui/IconBadge";
-import { Button, buttonClass } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
+import { Button } from "@/components/ui/Button";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useUi } from "@/components/ui/uiStore";
 import { useSettings } from "@/features/settings/store";
 import { usePrayerDay } from "@/features/prayer/usePrayerDay";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
 import { CalcSettings } from "@/features/prayer/CalcSettings";
-import { AdhanSettings, useIcsExport } from "@/features/prayer/AdhanSettings";
+import { AdhanSettings } from "@/features/prayer/AdhanSettings";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
-import { PrayerGrid } from "@/features/prayer/PrayerGrid";
+import { NextPrayerCard, PrayerDayList } from "@/features/prayer/PrayerDay";
 import { isRamadan } from "@/features/home/Today";
 import { dateInZone, hijriDate, toMinutes, useCalcParams, useTimings } from "@/lib/api/prayer";
 import { methodName } from "@/lib/prayer/methods";
 import { formatClock, useNumber } from "@/lib/format";
-import { Note } from "@/components/ui/Display";
 
 
 /** No saved place: the only thing to do is set one. */
@@ -45,6 +43,32 @@ function EmptyLocation() {
   );
 }
 
+/** A large tappable tile for a prayer tool (monthly table, qibla): icon, title, one line under it. */
+function ToolTile({ to, icon, title, sub, section }: { to: string; icon: typeof Compass; title: string; sub: string; section: string }) {
+  const Chevron = document.documentElement.dir === "rtl" ? ChevronLeft : ChevronRight;
+  return (
+    <Link to={to} data-section={section} className="clickable group flex min-h-[72px] items-center gap-3 rounded-[var(--r-lg)] border border-border bg-surface p-4">
+      <IconBadge icon={icon} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-text">{title}</span>
+        <span className="block truncate text-[13px] text-text-2">{sub}</span>
+      </span>
+      <Chevron size={18} strokeWidth={1.5} className="shrink-0 text-text-3 transition-transform group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5" aria-hidden="true" />
+    </Link>
+  );
+}
+
+/** A titled block of the page's lower half: heading, a one-line explanation, then its content. */
+function Part({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="mt-12 scroll-mt-24 md:mt-16">
+      <SectionHeader id={`${id}-h`} title={title} />
+      {intro && <p className="-mt-1 mb-4 max-w-[680px] text-[14px] leading-[1.7] text-text-2">{intro}</p>}
+      {children}
+    </section>
+  );
+}
+
 export default function PrayerTimes() {
   const { t } = useTranslation();
   const { digits, lang, n } = useNumber();
@@ -54,12 +78,9 @@ export default function PrayerTimes() {
   const { place, q: todayQ, nowMin, next } = usePrayerDay(15_000);
   const calc = useCalcParams(place);
   const geo = useGeoLocate(lang);
-  const exportIcs = useIcsExport();
   const { hash } = useRouterLocation();
   const [calcOpen, setCalcOpen] = useState(hash === "#calc");
-  const [moreOpen, setMoreOpen] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [, bump] = useState(0); // re-render after the notification permission changes
 
   useEffect(() => {
     if (hash === "#calc") setCalcOpen(true);
@@ -74,21 +95,25 @@ export default function PrayerTimes() {
   const today = todayQ.data?.timings;
 
   const fmt = (v?: string) => (v ? formatClock(v, clock, digits, lang) : "—");
-  const dayLabel = (() => {
-    if (!dayDate) return "";
+  const [dayLabel, dayHijri] = (() => {
+    if (!dayDate) return ["", ""];
     const [dd, mm, yyyy] = dayDate.split("-").map(Number);
     let greg = dayDate;
     try {
-      greg = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC", numberingSystem: digits }).format(Date.UTC(yyyy, mm - 1, dd));
+      greg = new Intl.DateTimeFormat(lang, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: "UTC",
+        numberingSystem: digits,
+      }).format(Date.UTC(yyyy, mm - 1, dd));
     } catch {
       /* keep the raw date */
     }
-    return `${greg} · ${hijriDate(dayDate, hijriOffset, lang, digits)}`;
+    return [offset === 0 ? `${t("prayer.today")} · ${greg}` : greg, hijriDate(dayDate, hijriOffset, lang, digits)];
   })();
   const friday = dayDate ? new Date(Date.UTC(+dayDate.slice(6), +dayDate.slice(3, 5) - 1, +dayDate.slice(0, 2))).getUTCDay() === 5 : false;
   const ramadan = isRamadan();
-  const Prev = lang === "ar" ? ChevronRight : ChevronLeft;
-  const Next = lang === "ar" ? ChevronLeft : ChevronRight;
 
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
@@ -100,24 +125,27 @@ export default function PrayerTimes() {
 
       {place && (
         <>
-          {/* Location line: city, country, then Change and Use my location; the method underneath jumps to #calc. */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="min-w-0 text-[16px] text-text">
-              {place.name}
-              {place.country && <span className="text-text-2"> · {place.country}</span>}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" size="sm" icon={<MapPin />} onClick={() => setCityOpen(true)}>
-                {t("prayer.change")}
-              </Button>
-              <Button variant="secondary" size="sm" icon={<LocateFixed />} loading={geo.status === "locating"} onClick={geo.locate}>
-                {t("prayer.useMyLocation")}
-              </Button>
-            </div>
-            <a href="#calc" onClick={() => setCalcOpen(true)} className="link w-full text-[14px]">
-              {methodName(calc.method, lang)}
+          {/* Where and how: the city (tap to change), locate me, and the method, which jumps to its settings. */}
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <button
+              type="button"
+              onClick={() => setCityOpen(true)}
+              aria-label={`${t("prayer.changeCity")}: ${place.name}`}
+              className="clickable inline-flex h-10 min-w-0 max-w-full items-center gap-2 rounded-full border border-border bg-surface ps-3 pe-4 text-[15px]"
+            >
+              <MapPin size={18} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate font-medium text-text">{place.name}</span>
+              {place.country && <span className="hidden truncate text-text-2 sm:inline">· {place.country}</span>}
+              <ChevronDown size={16} strokeWidth={1.75} className="shrink-0 text-text-2" aria-hidden="true" />
+            </button>
+            <Button variant="ghost" size="sm" icon={<LocateFixed />} loading={geo.status === "locating"} onClick={geo.locate}>
+              {t("prayer.useMyLocation")}
+            </Button>
+            <a href="#calc" onClick={() => setCalcOpen(true)} className="link basis-full text-[13px] sm:ms-auto sm:basis-auto">
+              {t("prayer.methodLine", { name: methodName(calc.method, lang) })}
             </a>
           </div>
+          {geo.status === "denied" && <p className="mt-2 text-[14px] text-text-2">{t("prayer.geoBlocked")}</p>}
 
           {todayQ.isError && !todayQ.data && (
             <div className="mt-6 flex flex-wrap items-center gap-3" role="alert">
@@ -128,127 +156,78 @@ export default function PrayerTimes() {
             </div>
           )}
 
-          {/* Day selector, then the preview's hairline grid, larger here (Amiri 40px) with a bell in each cell. */}
-          <div className="mt-8 flex items-center gap-1">
-            <IconButton label={t("prayer.prevDay")} onClick={() => setOffset((o) => o - 1)}>
-              <Prev size={20} strokeWidth={1.5} />
-            </IconButton>
-            <p className="min-w-0 flex-1 text-center text-[15px] leading-snug text-text [text-wrap:balance]" aria-live="polite">
-              <bdi>{dayLabel}</bdi>
-            </p>
-            <IconButton label={t("prayer.nextDay")} onClick={() => setOffset((o) => o + 1)}>
-              <Next size={20} strokeWidth={1.5} />
-            </IconButton>
-            {offset !== 0 && (
-              <Button variant="ghost" size="sm" onClick={() => setOffset(0)}>
-                {t("prayer.today")}
-              </Button>
-            )}
-          </div>
-          <div className="mt-3">
-            <PrayerGrid timings={timings} nowMin={nowMin} next={next} live={offset === 0} large bells friday={friday} />
-          </div>
-          {ramadan && today && offset === 0 && (
-            <p className="mt-3 text-[15px] text-accent">
-              <bdi>
-                {toMinutes(today.Fajr) <= nowMin && nowMin < toMinutes(today.Maghrib) ? t("prayer.iftarAt", { time: fmt(today.Maghrib) }) : t("prayer.suhoorAt", { time: fmt(today.Fajr) })}
-              </bdi>
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={() => setMoreOpen((o) => !o)}
-            aria-expanded={moreOpen}
-            aria-controls="more-times"
-            className={buttonClass("ghost", "sm", "mt-3")}
-          >
-            {t("prayer.moreTimes")}
-            <ChevronDown className={`transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-          </button>
-          {moreOpen && (
-            <dl id="more-times" className="ledger mt-2 grid-cols-3">
-              {(
-                [
-                  ["imsak", timings?.Imsak],
-                  ["midnight", timings?.Midnight],
-                  ["lastThird", timings?.Lastthird],
-                ] as const
-              ).map(([k, v]) => (
-                <div key={k} className="px-4 py-3">
-                  <dt className="text-[14px] text-text-2">{t(`prayer.${k}`)}</dt>
-                  <dd className="mt-0.5 font-display text-[24px] font-bold tabular-nums text-text">
-                    <bdi>{fmt(v)}</bdi>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {/* Tools: tonal buttons, one hue each (lapis calendar, green qibla, honey export) so they are told apart. */}
-          <div className="mt-8 flex flex-wrap gap-2">
-            <Link to="/prayer-times/calendar" data-section="lapis" className={buttonClass("tonal", "md")}>
-              <CalendarDays />
-              {ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")}
-            </Link>
-            <Link to="/prayer-times/qibla" data-section="green" className={buttonClass("tonal", "md")}>
-              <Compass />
-              {t("prayer.qibla")}
-            </Link>
-            {exportIcs && (
-              <Button variant="tonal" data-section="honey" icon={<Download />} onClick={() => exportIcs(0)}>
-                {t("prayer.exportIcsShort")}
-              </Button>
-            )}
-          </div>
-
-          {/* 7. Adhan. */}
-          <section id="adhan" aria-labelledby="adhan-h" className="mt-14 md:mt-20">
-            <SectionHeader id="adhan-h" title={t("prayer.adhan")} />
-            {/* The same note design for everything here, all on one edge: the call to allow notifications (or the
-                warning that they are blocked), the honest limit, then the settings. */}
-            {typeof Notification !== "undefined" && Notification.permission !== "granted" && (
-              <Note tone={Notification.permission === "denied" ? "warning" : "tip"} icon={Notification.permission === "denied" ? undefined : BellRing} className="mt-3">
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                  <span>{Notification.permission === "denied" ? t("adhan.blockedNote") : t("adhan.permissionCard")}</span>
-                  {Notification.permission === "default" && (
-                    <Button variant="primary" size="sm" onClick={() => void Notification.requestPermission().then(() => bump((x) => x + 1))}>
-                      {t("adhan.allow")}
-                    </Button>
-                  )}
-                </div>
-              </Note>
-            )}
-            <Note className="mt-3">{t("adhan.honestNote")}</Note>
-            <div className="mt-2">
-              <AdhanSettings perPrayer={false} />
+          {/* Today at a glance. Phones: hero, the day, tools. Desktop: hero over tools on one side, the day on the other. */}
+          <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-6">
+            <NextPrayerCard
+              timings={today}
+              tz={place.timezone}
+              nowMin={nowMin}
+              next={next}
+              extra={
+                ramadan && today ? (
+                  <p className="mt-4 border-t border-[color-mix(in_oklab,var(--accent)_20%,transparent)] pt-3 text-[15px] font-medium text-accent">
+                    <bdi>
+                      {toMinutes(today.Fajr) <= nowMin && nowMin < toMinutes(today.Maghrib) ? t("prayer.iftarAt", { time: fmt(today.Maghrib) }) : t("prayer.suhoorAt", { time: fmt(today.Fajr) })}
+                    </bdi>
+                  </p>
+                ) : undefined
+              }
+            />
+            <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <PrayerDayList
+                timings={timings}
+                nowMin={nowMin}
+                next={next}
+                live={offset === 0}
+                friday={friday}
+                dayLabel={dayLabel}
+                hijri={dayHijri}
+                onPrev={() => setOffset((o) => o - 1)}
+                onNext={() => setOffset((o) => o + 1)}
+                onToday={offset !== 0 ? () => setOffset(0) : undefined}
+              />
             </div>
-          </section>
+            <div className="grid content-start gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-2">
+              <ToolTile to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} sub={t("prayer.thisMonth")} />
+              <ToolTile to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} sub={place.name} />
+            </div>
+          </div>
 
-          {/* 6. Calculation. */}
-          <section id="calc" aria-labelledby="calc-h" className="card mt-6 px-4 md:px-5">
-            <h2 id="calc-h" className="m-0">
-              <button
-                type="button"
-                className="flex min-h-16 w-full items-center justify-between gap-4 py-3 text-start"
-                aria-expanded={calcOpen}
-                aria-controls="calc-body"
-                onClick={() => setCalcOpen((o) => !o)}
-              >
-                <span>
-                  <span className="block text-[length:var(--fs-heading)] font-semibold">{t("prayer.calcSettings")}</span>
-                  <span className="mt-0.5 block text-[14px] font-normal text-text-2">{t("prayer.methodLine", { name: methodName(calc.method, lang) })}</span>
-                </span>
-                <ChevronDown size={20} strokeWidth={1.5} className={`shrink-0 text-text-2 transition-transform ${calcOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-              </button>
-            </h2>
-            {calcOpen && (
-              <div id="calc-body" className="pb-6">
-                <p className="text-[14px] leading-[1.7] text-text-3">{t("prayer.howCalculatedBody")}</p>
-                <CalcSettings />
+          {/* Settings: adhan and calculation, side by side on wide screens. */}
+          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+            {/* Adhan: the panel holds its own status, the five prayers, the voice and the reminders. */}
+            <Part id="adhan" title={t("prayer.adhan")}>
+              <AdhanSettings />
+            </Part>
+
+            {/* Calculation: collapsed by default, in the same card. */}
+            <Part id="calc" title={t("prayer.calcSettings")}>
+              <div className="rounded-[var(--r-lg)] border border-border bg-surface px-4 md:px-6">
+                <h3 className="m-0">
+                  <button
+                    type="button"
+                    className="flex min-h-16 w-full items-center justify-between gap-4 py-3 text-start"
+                    aria-expanded={calcOpen}
+                    aria-controls="calc-body"
+                    onClick={() => setCalcOpen((o) => !o)}
+                  >
+                    <span>
+                      <span className="block font-semibold text-text">{methodName(calc.method, lang)}</span>
+                      <span className="mt-0.5 block text-[14px] font-normal text-text-2">{t("prayer.howCalculated")}</span>
+                    </span>
+                    <ChevronDown size={20} strokeWidth={1.5} className={`shrink-0 text-text-2 transition-transform ${calcOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                  </button>
+                </h3>
+                {calcOpen && (
+                  <div id="calc-body" className="border-t border-border pt-4 pb-6">
+                    <p className="text-[14px] leading-[1.7] text-text-2">{t("prayer.howCalculatedBody")}</p>
+                    <CalcSettings />
+                  </div>
+                )}
               </div>
-            )}
-          </section>
-          <p className="mt-4 text-[13px] text-text-3">{t("prayer.privacyNote", { n: n(1) })}</p>
+              <p className="mt-4 text-[13px] text-text-3">{t("prayer.privacyNote", { n: n(1) })}</p>
+            </Part>
+          </div>
         </>
       )}
     </section>
