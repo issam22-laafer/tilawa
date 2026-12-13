@@ -35,34 +35,34 @@
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
   --khatam: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2724%27%20transform%3D%27rotate(45%2028%2028)%27%2F%3E%3Cpath%20d%3D%27M0%200L11%2011M56%200L45%2011M0%2056L11%2045M56%2056L45%2045M28%200V8M28%2056V48M0%2028H8M56%2028H48%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   /* Paper & ink (the original preview): warm paper, ink text, one quiet green accent. */
-  --bg: #f6f2ea;
-  --surface: #fbf8f2; /* sheets, popovers, sticky bars, list groups: one step lighter than paper (kit) */
-  --surface-2: #efeae1; /* ink at ~4%: hover fills, segmented track */
-  --surface-3: #e2dccf; /* pressed, hidden-word bars */
+  --bg: #ece6da; /* a warm parchment, clearly darker than white (was #f6f2ea) */
+  --surface: #f4efe6; /* sheets, popovers, sticky bars, list groups: one step lighter than paper (kit) */
+  --surface-2: #e3dccf; /* ink at ~6%: hover fills, segmented track */
+  --surface-3: #d8d0c1; /* pressed, hidden-word bars */
   --text: #1e1c18; /* ink */
-  --text-2: #665f55; /* muted: ≥5:1 on the paper and on every section tint */
-  --text-3: #665f55; /* faint: the preview value (#756E62, then #8A8377) misses 4.5:1 on hover fills and tints */
-  --border: #e2dacb; /* rule: hairlines only */
-  --border-strong: #cfc6b5;
-  --border-input: #8f8571; /* line: control borders, input lines, link underlines (>= 3:1) */
+  --text-2: #5c554b; /* muted: ≥5:1 on the paper and on every section tint */
+  --text-3: #5c554b; /* faint: the preview value (#756E62, then #8A8377) misses 4.5:1 on hover fills and tints */
+  --border: #d9d0bf; /* rule: hairlines only */
+  --border-strong: #c6bca8;
+  --border-input: #82796a; /* line: control borders, input lines, link underlines (>= 3:1) */
 
   --green: #2b5d4a;
   --green-deep: #1f4537; /* brand fill: app icon, splash, large brand blocks */
-  --green-tint: #e4ece6;
+  --green-tint: #d8e0da;
   /* Honey (the nectar): highlights that are never actions. Musk (the seal): rare, hadith of the day. */
-  --honey: #8a5a12;
+  --honey: #80530f;
   --honey-bright: #e0b060; /* brand graphics only, never text on paper */
-  --honey-tint: #f3e6cc;
+  --honey-tint: #e7dac1;
   --musk: #6e3b5a;
-  --musk-tint: #f1e3ea;
+  --musk-tint: #e5d7de;
 
   --gold: var(--green); /* ayah markers and ornaments are always the accent */
   --mark: var(--honey-tint); /* search match background */
   --on-accent: #f6f2ea;
-  --warning: #8a5a00;
-  --warning-tint: #f5e6c8;
+  --warning: #7a5000;
+  --warning-tint: #e9dabd;
   --danger: #9c3d2e;
-  --danger-tint: #f5e1dc;
+  --danger-tint: #e9d5d0;
   --backdrop: rgb(0 0 0 / 0.4);
 
   /* Shadows only on things that float (menus, sheets, tab bar, mini player). */
@@ -140,13 +140,14 @@
  */
 :root {
   --teal: #006a7a;
-  --teal-tint: #d4eff5;
+  /* Tints sit one step below the parchment paper (OKLCH lightness ~0.89), keeping their hue and chroma. */
+  --teal-tint: #c8e3e9;
   --plum: #863b73;
-  --plum-tint: #f8e2f1;
+  --plum-tint: #ecd6e5;
   --lapis: #3057a3;
-  --lapis-tint: #dfeafe;
+  --lapis-tint: #d3def2;
   --terra: #a83f22;
-  --terra-tint: #fde3dc;
+  --terra-tint: #f1d7d0;
 }
 .dark {
   --teal: #57b9cc;

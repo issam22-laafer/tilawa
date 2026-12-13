@@ -38,7 +38,7 @@ export function ReviewBar() {
   }, [tick, navigate]);
 
   if (!queue.length) return null;
-  const btn = "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] text-text-2 hover:bg-surface-2 hover:text-text";
+  const btn = "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] text-text-2 hover:bg-text/[.07] hover:text-text";
   // "البقرة · ٢٥٥": which ayah is under review.
   const where = (key: string) => {
     const [s, a] = key.split(":").map(Number);
@@ -52,12 +52,12 @@ export function ReviewBar() {
   );
   return (
     <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3" style={{ bottom: "calc(var(--dock-h, 0px) + 12px)" }} data-section="adhkar">
-      <div className="surface pointer-events-auto w-full max-w-md overflow-hidden rounded-[var(--r-lg)] bg-bg font-ui shadow-lg" role="region" aria-label={t("memo.session")}>
+      <div className="surface pointer-events-auto w-full max-w-md overflow-hidden rounded-[var(--r-lg)] !border-border-strong !bg-surface-3 font-ui shadow-lg" role="region" aria-label={t("memo.session")}>
         <div className="flex items-center gap-1 p-1.5">
           {cur ? (
             <>
               {/* The label takes you back to the ayah under review if you scrolled away. */}
-              <button type="button" className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[var(--r-md)] px-2.5 text-start hover:bg-surface-2" onClick={() => goTo(navigate, cur)}>
+              <button type="button" className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[var(--r-md)] px-2.5 text-start hover:bg-text/[.07]" onClick={() => goTo(navigate, cur)}>
                 <RotateCcw size={18} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
                 <span className="min-w-0 leading-tight">
                   <span className="flex items-baseline gap-2">
@@ -98,7 +98,7 @@ export function ReviewBar() {
             </>
           )}
         </div>
-        <div className="h-1 bg-surface-2" aria-hidden="true">
+        <div className="h-1 bg-border-strong" aria-hidden="true">
           <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${(count / queue.length) * 100}%` }} />
         </div>
       </div>
