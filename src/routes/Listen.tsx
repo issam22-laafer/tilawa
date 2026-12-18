@@ -174,11 +174,14 @@ export default function Listen() {
           {reciters.isPending && <RowsSkeleton count={10} />}
           {reciters.isError && <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />}
           {reciters.data && list.length === 0 && <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />}
-          <ul className={ROWS_GRID}>
-            {list.map((r) => (
-              <ReciterCard key={r.id} r={r} />
-            ))}
-          </ul>
+          {/* Only once loaded: an empty list under the placeholder jumped up when the catalogue arrived. */}
+          {reciters.data && (
+            <ul className={ROWS_GRID}>
+              {list.map((r) => (
+                <ReciterCard key={r.id} r={r} />
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </section>

@@ -15,6 +15,7 @@ import { startInstall } from "./InstallDialog";
  * reachable in Settings ("Update available"). Nothing reloads unless the user asks.
  */
 const LATER_KEY = "rahiqna-update-later-until";
+let updateTimer: ReturnType<typeof setInterval> | undefined;
 export function UpdatePrompt() {
   const { t } = useTranslation();
   const playing = usePlayer((s) => s.status === "playing");
@@ -24,8 +25,8 @@ export function UpdatePrompt() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
-      // Look for a new deploy every hour while the app stays open.
-      if (reg) setInterval(() => void reg.update(), 60 * 60 * 1000);
+      // Look for a new deploy every hour while the app stays open (one timer, even when the layout remounts).
+      if (reg && !updateTimer) updateTimer = setInterval(() => void reg.update(), 60 * 60 * 1000);
     },
   });
   useEffect(() => {

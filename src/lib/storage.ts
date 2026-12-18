@@ -1,6 +1,6 @@
 import { createStore, entries, setMany } from "idb-keyval";
-import { z } from "zod";
 import { BRAND, LEGACY } from "@/config/brand";
+import { parseBackup, type Backup } from "./backupFormat";
 
 /**
  * Storage names after the rename (تلاوة → رحيقنا) and the one-time moves from the old names.
@@ -64,13 +64,7 @@ export async function migrateIndexedDb() {
 }
 
 /** The backup file and the hand-off payload: same shape, from either brand. */
-export const BackupSchema = z.object({
-  app: z.enum([BRAND.storagePrefix, LEGACY.backupApp]),
-  version: z.number(),
-  exportedAt: z.string().optional(),
-  data: z.record(z.string(), z.unknown()),
-});
-export type Backup = z.infer<typeof BackupSchema>;
+export const readBackup = (v: unknown): Backup => parseBackup(v, [BRAND.storagePrefix, LEGACY.backupApp]);
 
 type Persisted = { state?: Record<string, unknown>; version?: number };
 type Stamped = { at?: number };
@@ -161,7 +155,7 @@ export async function receiveTransfer(): Promise<boolean> {
   const payload = location.hash.slice("#transfer=".length);
   history.replaceState(history.state, "", location.pathname + location.search);
   try {
-    const backup = BackupSchema.parse(await decodePayload(payload));
+    const backup = readBackup(await decodePayload(payload));
     mergeInto(backup.data);
     sessionStorage.setItem(TRANSFER_RESULT, "ok");
   } catch {

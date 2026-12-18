@@ -227,21 +227,45 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   useEffect(() => {
     if (!verses.data || !target || target > verses.data.length) return;
     const key = `${surah}:${target}`;
+    const find = () => document.querySelector<HTMLElement>(`[data-key="${key}"]`);
+    let cancelled = false;
+    let ro: ResizeObserver | undefined;
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    // The reader takes over as soon as they touch, scroll with a wheel or press a key.
+    const release = () => {
+      ro?.disconnect();
+      ro = undefined;
+    };
+    const events = ["wheel", "touchstart", "keydown", "mousedown"] as const;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        const el = document.querySelector<HTMLElement>(`[data-key="${key}"]`);
+        if (cancelled) return;
+        const el = find();
         if (!el) return;
         const r = el.getBoundingClientRect();
         // Everything fixed or sticky above the text: the phone app bar (--header-h) and the reading toolbar.
         const css = getComputedStyle(document.documentElement);
         const top = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0);
-        // Already fully visible (e.g. tafsir next/prev) → don't move the page.
-        if (r.top < top + 8 || r.bottom > innerHeight - 80) el.scrollIntoView({ block: "start" });
         setFlashKey(key);
+        // Already fully visible (e.g. tafsir next/prev) → don't move the page.
+        if (!(r.top < top + 8 || r.bottom > innerHeight - 80)) return;
+        el.scrollIntoView({ block: "start" });
+        // Keep it pinned while the page settles: the Quran font and the rest of the ayahs arrive after this
+        // jump and grow the text above, which pushed the ayah thousands of pixels down (wrong ayah on open).
+        ro = new ResizeObserver(() => find()?.scrollIntoView({ block: "start" }));
+        ro.observe(document.body);
+        events.forEach((e) => addEventListener(e, release, { passive: true, once: true }));
+        settle = setTimeout(release, 2500);
       }),
     );
     const id = setTimeout(() => setFlashKey(null), 2200);
-    return () => clearTimeout(id);
+    return () => {
+      cancelled = true;
+      release();
+      clearTimeout(settle);
+      clearTimeout(id);
+      events.forEach((e) => removeEventListener(e, release));
+    };
   }, [verses.data, target, surah, s.readerMode]);
 
   // Track the ayah at the top of the viewport (indicator, last-read, progress line) and reading-focus chrome.

@@ -124,7 +124,7 @@ export default defineConfig(({ mode }) => {
         input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), moved: fileURLToPath(new URL("./moved.html", import.meta.url)) },
         output: {
           manualChunks: {
-            react: ["react", "react-dom", "react-router-dom"],
+            react: ["react", "react-dom", "react-dom/client", "react-router-dom"],
             query: ["@tanstack/react-query", "@tanstack/react-query-persist-client", "@tanstack/query-async-storage-persister", "idb-keyval"],
           },
         },

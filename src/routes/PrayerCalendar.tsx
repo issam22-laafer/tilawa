@@ -153,8 +153,9 @@ export default function PrayerCalendar() {
               </tr>
             </thead>
             <tbody>
+              {/* One placeholder row per day of the month: 10 rows grew to 31 when the data came (layout shift). */}
               {q.isPending &&
-                Array.from({ length: 10 }, (_, i) => (
+                Array.from({ length: new Date(ym.y, ym.m, 0).getDate() }, (_, i) => (
                   <tr key={i} className="border-b border-border">
                     <td colSpan={8} className="py-3">
                       <div className="skeleton h-4 w-full" />

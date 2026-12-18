@@ -166,7 +166,9 @@ function DesktopLayout() {
       <OfflineBanner />
       <IosInstallHint />
       <Header />
-      <main id="main" className="container-page" tabIndex={-1} data-section={section}>
+      {/* At least a screen tall, so the footer starts below the fold while a page loads its data instead of
+          showing at the top and jumping down (the main source of layout shift on desktop). */}
+      <main id="main" className="container-page min-h-[100dvh]" tabIndex={-1} data-section={section}>
         <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>

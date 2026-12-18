@@ -1,6 +1,6 @@
 import { clear as clearIdb } from "idb-keyval";
 import { BRAND } from "@/config/brand";
-import { BackupSchema, idbStore, mapKey, PREFIX } from "@/lib/storage";
+import { idbStore, mapKey, PREFIX, readBackup } from "@/lib/storage";
 
 // The query cache lives in IndexedDB and is rebuilt from the APIs — never part of a backup.
 
@@ -20,10 +20,9 @@ export function exportBackup(): string {
 
 /** Restores a backup over this device's data. Files from before the rename (app: "tilawa") map to the new keys. */
 export function importBackup(json: string): number {
-  const parsed = BackupSchema.safeParse(JSON.parse(json));
-  if (!parsed.success) throw new Error("invalid");
+  const backup = readBackup(JSON.parse(json)); // throws on anything that is not a backup
   let n = 0;
-  for (const [k, v] of Object.entries(parsed.data.data)) {
+  for (const [k, v] of Object.entries(backup.data)) {
     const to = mapKey(k);
     if (!to) continue;
     localStorage.setItem(to, typeof v === "string" ? v : JSON.stringify(v));
