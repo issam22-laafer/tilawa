@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
-import * as Dropdown from "@radix-ui/react-dropdown-menu";
+import * as Dropdown from "@/components/ui/dropdown";
 import { BookOpenText, CornerDownLeft, EyeOff, Keyboard, MoreHorizontal, Navigation, Pause, Play, Rows3, SlidersHorizontal } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton, ICON } from "@/components/ui/IconButton";
@@ -17,14 +17,18 @@ import { useChrome } from "@/components/layout/nav";
 import { QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
 import { useLibrary } from "@/features/library/store";
 import { usePlayer } from "@/features/player/store";
-import { playSurah, toggle } from "@/features/player/engine";
+import { playSurah, readingReciter, toggle } from "@/features/player/engine";
+import { followsAyah } from "@/features/player/follow";
 import { useChapters, useChapterTranslations, useChapterVerses, useTranslationResources, useVerse, useWordMeanings } from "@/lib/api/quran";
+import { useTajweed } from "@/features/quran/reader/tajweed";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { AyahBlock } from "@/features/quran/reader/AyahBlock";
 import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
+import { ReviewBar } from "@/features/quran/reader/ReviewBar";
+import { useReviewSession } from "@/features/library/reviewSession";
 import { NoteDialog } from "@/features/quran/reader/NoteDialog";
 import { ReaderSettings } from "@/features/quran/reader/ReaderSettings";
 import { MemoChip, MemoSheet } from "@/features/quran/reader/MemoSheet";
@@ -73,6 +77,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   // Word meanings are an online extra: fetched only once word-by-word is on or a word is tapped.
   const [wantMeanings, setWantMeanings] = useState(false);
   const meanings = useWordMeanings(surah, wantMeanings || s.wordByWord);
+  const tajweed = useTajweed(surah, s.tajweed);
   const mergedVerses = useMemo(() => {
     const base = versesQuery.data;
     const m = meanings.data;
@@ -100,6 +105,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const playerStatus = usePlayer((x) => x.status);
   const [flashKey, setFlashKey] = useState<string | null>(null);
   const [word, setWord] = useState<WordTarget | null>(null);
+  const inReview = useReviewSession((x) => x.queue.length > 0);
   const [autoScrolling, setAutoScrolling] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
@@ -360,24 +366,52 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     if (out || r.top > innerHeight * 0.65) scrollToPlaying();
   }, [playerAyah, playerSurah, playerStatus, surah, s.autoFollow, scrollToPlaying]);
 
-  // Auto-scroll for reading without audio.
+  // Auto-scroll for reading without audio: a steady pace until the end of the surah.
+  const allShown = !total || limit >= total;
+  const allShownRef = useRef(allShown);
+  allShownRef.current = allShown;
   useEffect(() => {
     if (!autoScrolling || !s.autoScrollSpeed) return;
+    // The speeds are set for the default text size (32px): larger text moves faster, so the pace in lines holds.
+    const pxPerSec = (s.autoScrollSpeed * s.quranSize) / 32;
     let last = performance.now();
+    // Sub-pixel progress carried over: the browser drops a scrollBy() under one pixel, so at the slow speeds
+    // (a quarter of a pixel a frame) the page never moved at all.
+    let carry = 0;
     let raf = requestAnimationFrame(function step(now) {
-      window.scrollBy(0, (s.autoScrollSpeed * (now - last)) / 1000);
+      // A hidden tab or a long frame must not leap down the page when it comes back.
+      const dt = Math.min(now - last, 100);
       last = now;
+      carry += (pxPerSec * dt) / 1000;
+      const px = Math.floor(carry);
+      if (px >= 1) {
+        carry -= px;
+        scrollBy(0, px);
+        // The end of the surah (every ayah rendered, bottom reached): stop rather than run on unseen.
+        const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+        if (bottom && allShownRef.current) return setAutoScrolling(false);
+      }
       raf = requestAnimationFrame(step);
     });
+    // The reader takes over: a wheel, a drag (not a tap, so tapping a word keeps it going) or a scrolling key.
     const stop = () => setAutoScrolling(false);
-    window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchstart", stop, { passive: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End", " ", "Escape", "j", "k"].includes(e.key)) stop();
+    };
+    addEventListener("wheel", stop, { passive: true });
+    addEventListener("touchmove", stop, { passive: true });
+    addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
+      removeEventListener("wheel", stop);
+      removeEventListener("touchmove", stop);
+      removeEventListener("keydown", onKey);
     };
-  }, [autoScrolling, s.autoScrollSpeed]);
+  }, [autoScrolling, s.autoScrollSpeed, s.quranSize]);
+  // The recitation following the ayah moves the page itself: two things scrolling at once fight.
+  useEffect(() => {
+    if (s.autoFollow && isThisPlaying && playerStatus === "playing") setAutoScrolling(false);
+  }, [s.autoFollow, isThisPlaying, playerStatus]);
 
   const scrollToAyah = useCallback(
     (a: number) => {
@@ -391,6 +425,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   /* ---------- Play: keep the scroll position; offer "from here / from the start" ---------- */
   const startPlay = useCallback(() => {
     if (isThisPlaying) return toggle();
+    // A whole-surah recording can only start at the beginning: no question to ask.
+    if (!followsAyah(readingReciter(surah))) return void playSurah(surah, 1);
     const va = Number(useReaderUi.getState().visibleKey?.split(":")[1] ?? 1);
     const pref = useSettings.getState().playStart;
     if (va <= 1 || pref === "visible") return void playSurah(surah, va);
@@ -453,10 +489,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-w]");
     const key = el?.closest<HTMLElement>("[data-key]")?.dataset.key;
     if (!el || !key) return;
+    // Selecting text (to copy) isn't a tap.
+    if (window.getSelection()?.toString().trim()) return;
     const v = verses.data[Number(key.split(":")[1]) - 1];
     if (!v) return;
     setWantMeanings(true);
-    setWord({ verse: v, wordPos: Number(el.dataset.w), rect: el.getBoundingClientRect() });
+    setWord({ verse: v, wordPos: Number(el.dataset.w), el });
   };
 
   const resolveAyah = useCallback(
@@ -697,7 +735,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       )}
 
       {/* Text */}
-      <div onClick={onTextClick}>
+      <div onClick={onTextClick} className={s.wordTap && !s.hideText ? "word-tap" : undefined}>
         {verses.isPending && (
           <div aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => (
@@ -720,6 +758,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                 fontSize={s.quranSize}
                 wordByWord={s.wordByWord}
                 hideText={s.hideText}
+                tajweedHtml={tajweed.data?.[v.verse_key]}
                 flash={flashKey === v.verse_key || (tafsirOpen && ui.tafsirKey === v.verse_key)}
                 translations={translations.map((tr) => ({ name: tr.name, rtl: tr.rtl, text: tr.texts?.[i] }))}
               />
@@ -754,9 +793,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         />
       )}
 
-      {/* While following is paused, offer a way back to the recited ayah. */}
+      {/* Room under the last lines, so the review bar never covers them. */}
+      {inReview && <div aria-hidden="true" className="h-24" />}
+
+      {/* While following is paused, offer a way back to the recited ayah (above the review bar when there is one). */}
       {followPaused && offscreen && isThisPlaying && (
-        <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center" style={{ bottom: "calc(var(--dock-h, 0px) + 16px)" }}>
+        <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center" style={{ bottom: `calc(var(--dock-h, 0px) + ${inReview ? 88 : 16}px)` }}>
           <Button
             variant="secondary"
             size="sm"
@@ -776,6 +818,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {chapter && (
         <>
+          <ReviewBar />
           <WordPopover
             // Re-read the ayah so meanings that arrive after the tap show up in the open popover.
             target={word && verses.data ? { ...word, verse: verses.data[word.verse.verse_number - 1] ?? word.verse } : word}

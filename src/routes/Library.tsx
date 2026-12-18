@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Bookmark, Headphones, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Target, Trash2, type LucideIcon } from "lucide-react";
+import * as Menu from "@/components/ui/dropdown";
+import { Bookmark, Headphones, ScrollText, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Target, Trash2, type LucideIcon } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { Badge } from "@/components/ui/Display";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -11,7 +11,8 @@ import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { ChipAction, FilterBar, SortMenu } from "@/components/ui/Filters";
 import { QUICK_GRID, StatCard, TileCard } from "@/components/ui/Card";
 import { EmptyState, GroupCaption, PageHeader, SectionHeader } from "@/components/ui/Page";
-import { useLibrary, type ReviewEntry } from "@/features/library/store";
+import { reviewState, useLibrary, type ReviewState } from "@/features/library/store";
+import { useReviewSession } from "@/features/library/reviewSession";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
@@ -26,6 +27,8 @@ import { useChapters } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { Note } from "@/components/ui/Display";
+import { useHadithBooks } from "@/features/hadith/api";
+import { bookName } from "@/features/hadith/meta";
 
 /*
  * The Library uses the parts of every other page: PageHeader, an overview of tile cards (as on Adhkar) that
@@ -40,6 +43,46 @@ function useSurahName() {
     const c = data?.[s - 1];
     return c ? (lang === "ar" ? c.name_arabic : c.name_simple) : String(s);
   };
+}
+
+/** Saved hadiths, newest first: book · number, the start of the text, and a remove button. */
+function SavedHadiths() {
+  const { t } = useTranslation();
+  const { n, lang } = useNumber();
+  const saved = useLibrary((s) => s.savedHadith);
+  const toggle = useLibrary((s) => s.toggleHadith);
+  const books = useHadithBooks().data;
+  if (!saved.length) return null;
+  const title = (key: string) => {
+    const b = books?.find((x) => x.key === key);
+    return b ? bookName(b, lang) : key;
+  };
+  return (
+    <section aria-labelledby="saved-hadith-h" data-section="hadith" className="mt-10">
+      <h3 id="saved-hadith-h" className="mb-3 flex items-center gap-2 font-semibold text-text">
+        <ScrollText size={18} strokeWidth={1.6} className="text-accent" aria-hidden="true" />
+        {t("library.savedHadith")}
+        <span className="text-[13px] font-normal text-text-2">· {n(saved.length)}</span>
+      </h3>
+      <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+        {saved.map((h) => (
+          <li key={h.key} className="flex items-start gap-1 border-b border-border last:border-b-0">
+            <Link to={`/hadith/${h.book}/${h.number}`} className="min-w-0 flex-1 px-4 py-3 hover:bg-surface-2">
+              <span className="block text-[13px] font-medium text-accent">
+                {title(h.book)} · {n(h.number)}
+              </span>
+              <span className="mt-1 line-clamp-2 block font-naskh text-[16px] leading-[1.9] text-text" lang="ar" dir="rtl">
+                {h.text}
+              </span>
+            </Link>
+            <button type="button" onClick={() => toggle(h)} aria-label={t("hadith.unsave")} className="m-1 grid size-11 shrink-0 place-items-center rounded-full text-text-3 hover:bg-surface-2 hover:text-danger">
+              <Trash2 size={18} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function Saved() {
@@ -81,7 +124,7 @@ function Saved() {
     setSort("newest");
   };
 
-  if (!lib.bookmarks.length) return <SavedEmpty />;
+  if (!lib.bookmarks.length) return lib.savedHadith.length ? null : <SavedEmpty />;
   return (
     <>
       <FilterBar
@@ -279,14 +322,6 @@ function History() {
   );
 }
 
-type ReviewState = "due" | "learning" | "mastered";
-function reviewState(v: ReviewEntry, now = Date.now()): ReviewState {
-  if (v.state === "review" && (v.due == null || v.due <= now)) return "due";
-  if (v.due != null && v.due <= now) return "due";
-  if (v.state === "ok" && (v.interval ?? 0) >= 28) return "mastered";
-  return "learning";
-}
-
 /** Memorization review queue: counts, Start review, then the ayahs grouped by surah. */
 function Review() {
   const { t } = useTranslation();
@@ -294,6 +329,7 @@ function Review() {
   const name = useSurahName();
   const review = useLibrary((s) => s.review);
   const setReview = useLibrary((s) => s.setReview);
+  const startSession = useReviewSession((s) => s.start);
   const [filter, setFilter] = useState<"due" | "all" | "mastered">("due");
   const entries = Object.entries(review).map(([key, v]) => ({ key, v, state: reviewState(v) }));
   const count = (s: ReviewState) => entries.filter((e) => e.state === s).length;
@@ -316,8 +352,8 @@ function Review() {
         ))}
       </div>
       {first && (
-        <Link to={`/surah/${first[0]}/${first[1]}?memo=1`} className={buttonClass("primary", "md", "mt-4")}>
-          {t("memo.startReview", { n: n(due.length) })}
+        <Link to={`/surah/${first[0]}/${first[1]}`} onClick={() => startSession(due.map((e) => e.key))} className={buttonClass("primary", "md", "mt-4")}>
+          {t("memo.startReview", { count: due.length, n: n(due.length) })}
         </Link>
       )}
       <FilterBar summary={filter !== "due" ? { text: t("library.itemCount", { count: shown.length, n: n(shown.length) }), onReset: () => setFilter("due") } : null}>
@@ -333,7 +369,8 @@ function Review() {
                 const a = Number(key.split(":")[1]);
                 return (
                   <li key={key} className="relative">
-                    <Link to={`/surah/${s}/${a}?memo=1`} className="list-row list-row-link pe-14">
+                    {/* One ayah: a session of one, so it is hidden, graded, and you come back here. */}
+                    <Link to={`/surah/${s}/${a}`} onClick={() => startSession([key])} className="list-row list-row-link pe-14">
                       <span className="list-num">{n(a)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="list-title block">
@@ -434,7 +471,7 @@ export default function Library() {
   const notes = Object.values(lib.notes).filter((x) => x.text.trim()).length;
   // What each tile says under its name: how much is in it, or what to do next.
   const meta: Record<TabKey, string> = {
-    saved: items(lib.bookmarks.length),
+    saved: items(lib.bookmarks.length + lib.savedHadith.length),
     notes: items(notes),
     history: t("library.historyCount", { count: lib.history.length, n: n(lib.history.length) }),
     review: due ? `${n(due)} · ${t("memo.state_due")}` : items(Object.keys(lib.review).length),
@@ -470,7 +507,12 @@ export default function Library() {
       <div data-section={PART[tab].hue} className="mt-12">
         <SectionHeader title={t(`library.${tab}`)} />
         <div role="region" aria-label={t(`library.${tab}`)} className="[&>*:first-child]:!mt-4">
-        {tab === "saved" && <Saved />}
+        {tab === "saved" && (
+          <>
+            <Saved />
+            <SavedHadiths />
+          </>
+        )}
         {tab === "notes" && <Notes />}
         {tab === "history" && <History />}
         {tab === "reciters" && <Reciters />}

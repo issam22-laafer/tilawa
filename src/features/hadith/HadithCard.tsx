@@ -1,7 +1,8 @@
 import { Fragment, lazy, memo, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText, ScrollText } from "lucide-react";
+import { Bookmark as BookmarkIcon, Copy, ImageIcon, Link2, MoreHorizontal, BookOpenText, ScrollText } from "lucide-react";
+import { useLibrary } from "@/features/library/store";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { buttonClass } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -45,6 +46,27 @@ export function GradeBadges({ h, book }: { h: Hadith; book: HadithBook }) {
         );
       })}
     </ul>
+  );
+}
+
+/** Save / unsave a hadith to the Library (its start is kept, so the list works offline). */
+export function SaveHadithButton({ h }: { h: Hadith }) {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const saved = useLibrary((s) => s.savedHadith.some((x) => x.key === `${h.book}:${h.number}`));
+  const toggle = useLibrary((s) => s.toggleHadith);
+  return (
+    <IconButton
+      label={saved ? t("hadith.unsave") : t("hadith.save")}
+      aria-pressed={saved}
+      className={saved ? "text-accent" : ""}
+      onClick={() => {
+        toggle(h);
+        toast(saved ? t("hadith.unsaved") : t("hadith.saved", { n: n(h.number) }));
+      }}
+    >
+      <BookmarkIcon size={20} strokeWidth={1.5} fill={saved ? "currentColor" : "none"} />
+    </IconButton>
   );
 }
 
@@ -159,7 +181,10 @@ export const HadithCard = memo(function HadithCard({
   /** The source line links to the single-hadith page. */
   link?: boolean;
   contextLink?: boolean;
-  /** Hadith of the day: set like the home hero (centred, Noto Naskh 24px, no rules). */
+  /**
+   * Hadith of the day: one tinted card, centred column. The saying leads (Noto Naskh, 20–26px with the width),
+   * the chain sits quietly above it, and the source, grade and actions share one footer under a hairline.
+   */
   hero?: boolean;
 }) {
   const { t } = useTranslation();
@@ -176,48 +201,86 @@ export const HadithCard = memo(function HadithCard({
   const showArabicNo = h.arabicNumber != null && h.arabicNumber !== h.number;
   const source = `${bookName(book, lang)} · ${t("hadith.numberN", { n: n(h.number) })}`;
 
+  // Book + number, with a 20px icon in the section accent (the header of every content card; the hero's footer).
+  const sourceLabel = (
+    <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
+      <ScrollText size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
+      {link ? (
+        <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="truncate hover:text-accent hover:underline">
+          {source}
+        </Link>
+      ) : (
+        <span className="truncate">{source}</span>
+      )}
+      {showArabicNo && <span className="shrink-0 text-[13px] font-normal text-text-3">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
+    </p>
+  );
+  const moreButton = (
+    <IconButton label={t("hadith.actionsN", { n: n(h.number) })} className={hero ? "" : "-me-2"} onClick={() => setOpen(true)}>
+      <MoreHorizontal {...ICON} />
+    </IconButton>
+  );
+  const toggleIsnad = (extra = "") => (
+    <button
+      type="button"
+      aria-expanded={showIsnad}
+      onClick={() => setHadith({ showIsnad: !showIsnad })}
+      className={hero ? "inline-flex min-h-11 items-center px-2 text-[13px] font-medium text-text-2 underline-offset-4 hover:text-accent hover:underline" : buttonClass("ghost", "sm", `shrink-0 ${extra}`)}
+    >
+      {showIsnad ? t("hadith.hideSanad") : t("hadith.showSanad")}
+    </button>
+  );
+
   return (
     <article
       data-hadith={h.number}
       aria-labelledby={`${id}-src`}
-      className={`${hero ? "text-center" : "card p-4 md:p-5"} ${highlight ? "ayah-flash" : ""}`}
+      className={`${hero ? "rounded-[var(--r-lg)] bg-accent-tint px-5 pt-6 pb-3 text-center sm:px-8 md:px-12 md:pt-8" : "card p-4 md:p-5"} ${highlight ? "ayah-flash" : ""}`}
       style={{ scrollMarginTop: "calc(var(--header-h, 0px) + var(--toolbar-h, 0px) + 12px)" }}
     >
-      <div className={`flex items-center gap-3 ${hero ? "justify-center" : "justify-between"}`}>
-        {/* Same header as every content card: a 20px icon in the section accent and a small label. */}
-        <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
-          <ScrollText size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
-          {link ? (
-            <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="truncate hover:text-accent hover:underline">
-              {source}
-            </Link>
-          ) : (
-            <span className="truncate">{source}</span>
-          )}
-          {showArabicNo && <span className="shrink-0 text-[13px] font-normal text-text-3">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
-        </p>
-        <span className="flex items-center gap-1">
-          <GradeBadges h={h} book={book} />
-          <IconButton label={t("hadith.actionsN", { n: n(h.number) })} className="-me-2" onClick={() => setOpen(true)}>
-            <MoreHorizontal {...ICON} />
-          </IconButton>
-        </span>
-      </div>
+      {!hero && (
+        <div className="flex items-center justify-between gap-3">
+          {sourceLabel}
+          <span className="flex items-center gap-1">
+            <GradeBadges h={h} book={book} />
+            {moreButton}
+          </span>
+        </div>
+      )}
 
       {h.text.trim() ? (
         <>
-          {/* Isnad: one quiet line ending with "…" and a toggle; expanded, the full chain. */}
-          {isnad && (
-            <div className="mt-2 flex items-baseline gap-2">
-              <p className={`min-w-0 flex-1 font-naskh text-[16px] leading-[1.9] text-text-2 ${showIsnad ? "" : "truncate"}`} lang="ar" dir="rtl" title={t("hadith.sanad")}>
-                {isnad}
-              </p>
-              <button type="button" aria-expanded={showIsnad} onClick={() => setHadith({ showIsnad: !showIsnad })} className={buttonClass("ghost", "sm", "shrink-0")}>
-                {showIsnad ? t("hadith.hideSanad") : t("hadith.showSanad")}
-              </button>
-            </div>
-          )}
-          <p className={`mt-2 font-naskh leading-[1.95] text-text ${hero ? "mx-auto max-w-[820px]" : "measure"}`} style={{ fontSize: hero ? 24 : size }} lang="ar" dir="rtl">
+          {/* Isnad, set apart: collapsed, one quiet line ending with "…" beside its toggle (two centred lines in the
+              hero); expanded, the full chain with the toggle under it, so the text never wraps in a narrow column. */}
+          {isnad &&
+            (hero ? (
+              <div className="mx-auto max-w-[640px]">
+                <p className={`font-naskh text-[15px] leading-[1.9] text-text-2 ${showIsnad ? "" : "line-clamp-2"}`} lang="ar" dir="rtl" title={t("hadith.sanad")}>
+                  {isnad}
+                </p>
+                {toggleIsnad()}
+              </div>
+            ) : showIsnad ? (
+              <div className="mt-2">
+                <p className="font-naskh text-[16px] leading-[1.9] text-text-2" lang="ar" dir="rtl" title={t("hadith.sanad")}>
+                  {isnad}
+                </p>
+                {toggleIsnad("-ms-3")}
+              </div>
+            ) : (
+              <div className="mt-2 flex items-baseline gap-2">
+                <p className="min-w-0 flex-1 truncate font-naskh text-[16px] leading-[1.9] text-text-2" lang="ar" dir="rtl" title={t("hadith.sanad")}>
+                  {isnad}
+                </p>
+                {toggleIsnad()}
+              </div>
+            ))}
+          <p
+            className={`font-naskh text-text ${hero ? "mx-auto mt-3 max-w-[720px] text-[clamp(20px,5.2vw,26px)] leading-[2]" : "measure mt-2 leading-[1.95]"}`}
+            style={hero ? undefined : { fontSize: size }}
+            lang="ar"
+            dir="rtl"
+          >
             {parts.map((p, i) =>
               !p.quote ? (
                 <Fragment key={i}>{p.text}</Fragment>
@@ -238,13 +301,43 @@ export const HadithCard = memo(function HadithCard({
       {h.plain && <p className="mt-1 text-[13px] text-text-3">{t("hadith.plainEdition")}</p>}
 
       {h.translation && (
-        <p className="hadith-tr mt-3 max-w-[68ch] border-t border-border pt-3 text-[16px] leading-[1.65] text-text-2" dir="ltr" lang={lang === "fr" ? "fr" : "en"}>
+        <p
+          className={`hadith-tr mt-3 max-w-[68ch] text-[16px] leading-[1.65] text-text-2 ${hero ? "mx-auto" : "border-t border-border pt-3"}`}
+          dir="ltr"
+          lang={lang === "fr" ? "fr" : "en"}
+        >
           {h.translation}
         </p>
       )}
 
-      {h.text.trim() && (
-        <div className={`mt-3 flex items-center gap-0.5 ${hero ? "justify-center" : "-mx-2"}`}>
+      {/* Hero footer: source and grade on the start side, actions on the end side; on a phone they wrap to two rows. */}
+      {hero && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[color-mix(in_oklab,var(--accent)_20%,transparent)] pt-2 text-start">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1">
+            {sourceLabel}
+            <GradeBadges h={h} book={book} />
+          </div>
+          {h.text.trim() && (
+            <div className="-me-2 ms-auto flex items-center">
+              <SaveHadithButton h={h} />
+              <IconButton label={t("hadith.copyWithSource")} onClick={() => void copy(true)}>
+                <Copy size={20} strokeWidth={1.5} />
+              </IconButton>
+              <IconButton label={t("hadith.share")} onClick={() => void share()}>
+                <Link2 size={20} strokeWidth={1.5} />
+              </IconButton>
+              <IconButton label={t("hadith.image")} onClick={() => setImageOpen(true)}>
+                <ImageIcon size={20} strokeWidth={1.5} />
+              </IconButton>
+              {moreButton}
+            </div>
+          )}
+        </div>
+      )}
+
+      {!hero && h.text.trim() && (
+        <div className="-mx-2 mt-3 flex items-center gap-0.5">
+          <SaveHadithButton h={h} />
           <IconButton label={t("hadith.copyWithSource")} onClick={() => void copy(true)}>
             <Copy size={20} strokeWidth={1.5} />
           </IconButton>

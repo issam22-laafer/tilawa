@@ -19,7 +19,7 @@ export function PlayerBar() {
   const status = usePlayer((s) => s.status);
   const surah = usePlayer((s) => s.surah);
   const ayah = usePlayer((s) => s.ayah);
-  const reciterId = usePlayer((s) => s.reciterId);
+  const reciterId = usePlayer((s) => s.playingId ?? s.reciterId);
   const position = usePlayer((s) => s.position);
   const duration = usePlayer((s) => s.duration);
   const set = usePlayer((s) => s.set);

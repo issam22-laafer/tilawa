@@ -3,7 +3,7 @@ import { Check, Download, Loader2 } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toast";
-import { getReciter } from "@/features/player/engine";
+import { readingReciter } from "@/features/player/engine";
 import { audioItemId, downloadSurah, reciterDownloadable } from "@/features/player/downloads";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
@@ -17,9 +17,9 @@ import { useNumber } from "@/lib/format";
 export function SurahDownload({ surah, surahName, labeled = false }: { surah: number; surahName: string; labeled?: boolean }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
-  const reciterId = usePlayer((s) => s.reciterId);
-  const reciter = getReciter(reciterId);
-  const id = audioItemId(reciterId, surah);
+  // The recording the reader plays for this surah (the default, or a complete one when the default lacks it).
+  const reciter = usePlayer((s) => readingReciter(surah, s));
+  const id = audioItemId(reciter.id, surah);
   const done = useDownloads((s) => !!s.items[id]);
   const active = useDownloads((s) => s.active[id]);
   if (!reciterDownloadable(reciter)) return null;

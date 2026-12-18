@@ -259,7 +259,8 @@
     "backOnline": "Back online",
     "copy": "Copy",
     "copied": "Copied",
-    "dismiss": "Got it"
+    "dismiss": "Got it",
+    "close": "Close"
   },
   "notFound": {
     "title": "This page doesn't exist",
@@ -330,7 +331,30 @@
     "mode_off": "Off",
     "mode_sound_toast": "Adhan on for {{name}}",
     "mode_silent_toast": "Silent reminder for {{name}}",
-    "mode_off_toast": "Reminder off for {{name}}"
+    "mode_off_toast": "Reminder off for {{name}}",
+    "builtIn": "Built in",
+    "onDevice": "On this device",
+    "notDownloaded": "Not downloaded",
+    "notDownloadedHint": "This adhan isn’t on the device: it will stream, and with no connection the built-in adhan plays instead.",
+    "chooseSound": "Choose the adhan",
+    "changeSound": "Change adhan",
+    "catalogHint": "The short adhan is built in. Pick another and it downloads once, then plays on time even offline. Nothing is downloaded automatically.",
+    "catalogCredit": "Recordings from the open Athan-MP3 collection on GitHub; rights belong to their owners.",
+    "readyToast": "{{name}} downloaded: it will play at prayer times",
+    "playNow": "Play adhan",
+    "activeFor": "Adhan on for {{n}} of {{total}} prayers",
+    "allOff": "Alerts are off for every prayer",
+    "perPrayer": "Alert for each prayer",
+    "remindHint": "A notification before the time begins",
+    "sameAsOthers": "Same as the other prayers",
+    "fajrSound": "Fajr adhan",
+    "adhkarTime_morning": "Time for the morning adhkar",
+    "adhkarTime_evening": "Time for the evening adhkar",
+    "openAdhkar": "Open adhkar",
+    "adhkarReminders": "Morning and evening adhkar reminders",
+    "adhkarRemindersHint": "A quarter of an hour after Fajr and Asr",
+    "badge": "Countdown on the app icon",
+    "badgeHint": "Minutes in the last hour before a prayer (installed app)"
   },
   "adhkar": {
     "morning": "Morning adhkar",
@@ -478,7 +502,8 @@
     "itemCount_one": "{{n}} item",
     "itemCount_other": "{{n}} items",
     "historyCount_one": "{{n}} surah read",
-    "historyCount_other": "{{n}} surahs read"
+    "historyCount_other": "{{n}} surahs read",
+    "savedHadith": "Saved hadiths"
   },
   "listen": {
     "intro": "Reciter library from mp3quran, in several riwayat.",
@@ -590,7 +615,10 @@
     "followFilter": "Follows the ayah",
     "followsAyah": "follows the ayah",
     "followsWord": "follows the ayah and word",
-    "noFollow": "doesn't follow the ayah"
+    "noFollow": "doesn't follow the ayah",
+    "missingSurahFallback": "{{reciter}} has no recording of this surah, so it plays with {{fallback}}.",
+    "fromStartOnly": "This recording is one file for the whole surah, so it starts from the beginning.",
+    "otherRiwayah": "a different riwayah from the text shown"
   },
   "qibla": {
     "aria": "Qibla direction {{n}} degrees from north",
@@ -698,6 +726,8 @@
     "ayahActionsN": "Ayah {{n}} options",
     "tafsirSourceLabel": "Source",
     "meaningEnglish": "Meaning in English",
+    "meaningError": "Couldn't load the meaning.",
+    "ayahTafsir": "Ayah tafsir",
     "wordMeaning": "Word meaning",
     "noSuchAyah": "No ayah with that number — showing the start of the surah",
     "listen": "Listen",
@@ -717,7 +747,20 @@
     "mushafModeShort": "Continuous",
     "endOf": "End of {{name}}",
     "nextName": "Next: {{name}}",
-    "surah": "Surah"
+    "surah": "Surah",
+    "tajweed": "Tajweed colours",
+    "tajweedHint": "Colour the tajweed rules in ayah-by-ayah view.",
+    "tajweedLegend": "Colour key",
+    "tj_maddNecessary": "Necessary madd",
+    "tj_maddObligatory": "Obligatory madd",
+    "tj_maddPermissible": "Permissible madd",
+    "tj_maddNormal": "Natural madd",
+    "tj_ghunnah": "Ghunnah",
+    "tj_ikhfa": "Ikhfa",
+    "tj_iqlab": "Iqlab",
+    "tj_idgham": "Idgham without ghunnah",
+    "tj_qalqalah": "Qalqalah",
+    "tj_silent": "Not pronounced"
   },
   "settings": {
     "general": "General",
@@ -774,7 +817,9 @@
     "uiSize": "Interface text size",
     "upToDate": "You have the latest version",
     "updateAvailable": "Update available",
-    "version": "Version"
+    "version": "Version",
+    "shareBackup": "Send your data to another device",
+    "shareBackupHint": "With Nearby Share or any app, then import it there"
   },
   "tasbih": {
     "title": "Tasbih",
@@ -832,7 +877,7 @@
     "notDownloadable": "This reciter's server doesn't allow downloads; listening works online only.",
     "perSurahHint": "To download one surah, use the download button on the surah or reciter page.",
     "adhan": "Adhan sound",
-    "adhanHint": "The short adhan is already included. The full adhan is optional.",
+    "adhanHint": "The short adhan is built in. Download other adhan voices so they play on time without internet.",
     "mushafWarning": "This downloads the whole mushaf recited by {{reciter}} ({{size}}). It's large; Wi-Fi is recommended.",
     "sizeUnknown": "size not known in advance",
     "ready": "Available offline",
@@ -864,7 +909,8 @@
     "downloadedBadge": "Downloaded",
     "protect": "Protect downloads from automatic clean-up",
     "protectHint": "Asks the browser not to delete your downloads when space runs low.",
-    "reDownloadAudio": "Download your surahs again to listen offline"
+    "reDownloadAudio": "Download your surahs again to listen offline",
+    "availableOffline": "Available offline"
   },
   "install": {
     "ios": [
@@ -994,7 +1040,11 @@
     "groupForty": "Forty hadith (available offline)",
     "groupSix": "The six books",
     "offlineBadge": "Offline",
-    "subtitleN": "{{n}} collections"
+    "subtitleN": "{{n}} collections",
+    "save": "Save hadith",
+    "unsave": "Remove from saved",
+    "saved": "Hadith {{n}} saved to your library",
+    "unsaved": "Removed from saved"
   },
   "mobile": {
     "worship": "Worship",
@@ -1025,14 +1075,18 @@
     "suggestWord": "patience",
     "suggestions": "Try",
     "tip1": "Check the spelling.",
-    "tip2": "Try fewer words, or a reference like 2:255."
+    "tip2": "Try fewer words, or a reference like 2:255.",
+    "hadith": "Hadith",
+    "hadithNone": "No results in the selected hadiths.",
+    "hadithScope": "Searches the forty-hadith books in full and 365 selected hadiths from the nine books, offline (Arabic text).",
+    "hadithLoading": "Loading…"
   },
   "memo": {
     "title": "Memorization mode",
     "chip": "Memorizing",
     "exit": "Exit memorization",
     "on": "Turn on memorization mode",
-    "onHint": "Ayahs are hidden. Tap an ayah to reveal it, or press and hold to reveal it word by word.",
+    "onHint": "Ayahs are hidden so you recite them from memory. Tap a word to show the ayah up to that word, or “Reveal ayah” to show all of it, then grade yourself.",
     "style": "Hide",
     "styleAll": "All",
     "styleFirstWord": "First word",
@@ -1058,13 +1112,23 @@
     "grade_good": "Got it",
     "nothingHere": "Nothing here.",
     "removeFromReview": "Remove from review",
-    "startReview": "Start review ({{n}} ayahs)",
+    "startReview_one": "Start review (1 ayah)",
+    "startReview_other": "Start review ({{n}} ayahs)",
     "state_due": "Due today",
     "state_learning": "Learning",
     "state_mastered": "Mastered",
     "filter_due": "Due",
     "filter_all": "All",
-    "filter_mastered": "Mastered"
+    "filter_mastered": "Mastered",
+    "tapHint": "Tap a word to show the ayah up to that word",
+    "selfCheckHint": "Once an ayah is shown: “Missed” comes back tomorrow, “Hard” soon, and “Got it” spaces out: 3 days, then a week, two weeks, a month…",
+    "nextReview": "Next review: {{when}}",
+    "session": "Review",
+    "skip": "Later",
+    "endSession": "End review",
+    "sessionDone": "Review finished · {{n}}",
+    "backToReview": "Review list",
+    "hideAgain": "Hide again"
   },
   "welcome": {
     "label": "Welcome",
@@ -1084,5 +1148,30 @@
   "brand": {
     "transferOk": "Your saved items and settings moved to {{brand}}",
     "transferFailed": "Couldn't move your data · import a backup from Settings"
+  },
+  "log": {
+    "title": "Prayer log",
+    "subtitle": "Tick what you prayed and count what to make up. Stays on your device.",
+    "tileSub": "Prayed and to make up",
+    "today": "Today: {{n}} of {{total}}",
+    "streak_one": "{{n}} full day",
+    "streak_other": "{{n}} full days",
+    "history": "Last two weeks",
+    "qada": "Making up missed prayers",
+    "qadaHint": "Add the prayers you missed, and take one off each time you make it up.",
+    "madeUp": "Made up a {{name}} prayer",
+    "addMissed": "Add a missed {{name}} prayer",
+    "qadaTotal": "Total",
+    "private": "Your log is private and never leaves this device; it is included in backups."
+  },
+  "ramadan": {
+    "title": "Ramadan · day {{n}}",
+    "suhoorEnds": "Suhoor ends",
+    "iftar": "Iftar",
+    "juzToday": "Today’s juz: juz {{n}}",
+    "juzDone": "I read today’s juz",
+    "taraweeh": "Taraweeh tonight",
+    "taraweehDone": "I prayed Taraweeh tonight",
+    "month": "Taraweeh {{t}} of 30 · juz {{j}} of 30"
   }
 }

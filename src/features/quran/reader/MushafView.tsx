@@ -1,11 +1,11 @@
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useMemo } from "react";
 import type { Verse, Word } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { openAyahSheet } from "./readerUi";
-import { MemoWord, wordHidden } from "./memo";
+import { MemoWord, useMemoReveal, wordHidden } from "./memo";
 
 interface PageChunk {
   page: number;
@@ -54,17 +54,11 @@ const Page = memo(function Page({
   );
   const [pAyah, pWord] = playing ? playing.split(":").map(Number) : [-1, -1];
 
-  // Memorization, per ayah: tap a hidden ayah to reveal it; tasmee' reveals each ayah once recited.
+  // Memorization, as in the ayah view: tap a hidden word to show the ayah up to it; the ayah sheet (its number)
+  // shows it all and grades it. Tasmee' keeps the recited ayah hidden (memo.tsx reveals it afterwards).
   const style = useSettings((s) => s.memoStyle);
   const hideWhileReciting = useSettings((s) => s.memoHideWhileReciting);
-  const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
-  useEffect(() => setRevealed(new Set()), [hideText, style]);
-  const lastPlayed = useRef(-1);
-  useEffect(() => {
-    const prev = lastPlayed.current;
-    if (prev > 0 && prev !== pAyah && hideText && hideWhileReciting) setRevealed((r) => new Set(r).add(prev));
-    lastPlayed.current = pAyah;
-  }, [pAyah, hideText, hideWhileReciting]);
+  const reveal = useMemoReveal((s) => s.reveal);
   // Consecutive words of the same ayah on this page, so each ayah renders as one run.
   const runs = useMemo(() => {
     const out: { verse: Verse; words: Word[] }[] = [];
@@ -75,7 +69,11 @@ const Page = memo(function Page({
     }
     return out;
   }, [chunk.items]);
-  const ayahHidden = (ayah: number) => hideText && (!revealed.has(ayah) || (hideWhileReciting && ayah === pAyah));
+  // Words revealed per ayah on this page, as one string so only this page re-renders when they change.
+  const revealedSig = useMemoReveal((s) => (hideText ? runs.map((r) => s.shown[r.verse.verse_key] ?? 0).join(",") : ""));
+  const revealedOf = useMemo(() => new Map(revealedSig ? revealedSig.split(",").map((v, i) => [runs[i].verse.verse_key, Number(v)]) : []), [revealedSig, runs]);
+  const recitedHidden = (ayah: number) => hideText && hideWhileReciting && ayah === pAyah;
+  const hiddenWord = (key: string, ayah: number, pos: number) => hideText && (recitedHidden(ayah) || wordHidden(style, pos - 1, revealedOf.get(key) ?? 0));
 
   return (
     <section data-page={chunk.page} aria-label={`${n(chunk.page)}`}>
@@ -88,12 +86,18 @@ const Page = memo(function Page({
         {runs.map(({ verse, words }) => {
           const ayah = verse.verse_number;
           const isPlaying = ayah === pAyah;
-          const hiddenAyah = ayahHidden(ayah);
-          const reveal =
-            hiddenAyah && !(hideWhileReciting && isPlaying)
-              ? (e: React.MouseEvent) => {
+          const key = verse.verse_key;
+          const hiddenAyah = hideText && words.some((w) => w.char_type_name !== "end" && hiddenWord(key, ayah, w.position));
+          const onWord =
+            hiddenAyah && !recitedHidden(ayah)
+              ? (e: React.MouseEvent<HTMLElement>) => {
                   e.stopPropagation();
-                  setRevealed((r) => new Set(r).add(ayah));
+                  const pos = Number(e.currentTarget.dataset.w);
+                  if (hiddenWord(key, ayah, pos)) reveal(key, pos);
+                  else {
+                    const next = verse.words.find((w) => w.char_type_name !== "end" && hiddenWord(key, ayah, w.position));
+                    if (next) reveal(key, next.position);
+                  }
                 }
               : undefined;
           // One element per ayah, so the playing ayah's gold wash is a single band (rounded per line).
@@ -117,12 +121,10 @@ const Page = memo(function Page({
                       <span
                         data-key={verse.verse_key}
                         data-w={word.position}
-                        onClick={reveal}
-                        className={`${isPlaying && pWord > 0 && word.position <= pWord ? "text-recite-text" : ""} ${hiddenAyah ? "cursor-pointer" : ""} ${
-                          hiddenAyah && style === "blur" ? "blur-sm" : ""
-                        }`}
+                        onClick={onWord}
+                        className={`${isPlaying && pWord > 0 && word.position <= pWord ? "text-recite-text" : ""} ${onWord ? "cursor-pointer" : ""}`}
                       >
-                        <MemoWord text={word.text_uthmani} hidden={hiddenAyah && wordHidden(style, word.position - 1, 0)} style={style} />
+                        <MemoWord text={word.text_uthmani} hidden={hiddenWord(key, ayah, word.position)} style={style} />
                       </span>{" "}
                     </Fragment>
                   ),

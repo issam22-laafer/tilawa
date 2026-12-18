@@ -59,7 +59,7 @@ export function PlayerSheet() {
   const { data: chapters } = useChapters();
   const [now, setNow] = useState(Date.now());
   const ch = p.surah ? chapters?.[p.surah - 1] : undefined;
-  const reciter = getReciter(p.reciterId);
+  const reciter = getReciter(p.playingId ?? p.reciterId);
   const timed = reciter.engine !== "surah";
   const rtl = document.documentElement.dir === "rtl";
   const verse = useVerse(p.expanded && timed && p.surah && p.ayah ? `${p.surah}:${p.ayah}` : null);

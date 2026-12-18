@@ -6,6 +6,7 @@ import { SearchField } from "@/components/ui/SearchField";
 import { PageHeader } from "@/components/ui/Page";
 import { Button } from "@/components/ui/Button";
 import { TextSearchResults } from "@/features/quran/TextSearchResults";
+import { HadithSearchResults } from "@/features/hadith/HadithSearch";
 import { textQueryOf, useSearchItems } from "@/features/search/useSearchItems";
 import { useDebounced } from "@/lib/useDebounced";
 
@@ -24,6 +25,13 @@ export default function Search() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const urlQ = params.get("q") ?? "";
+  // Text shared from another app (manifest share_target) may come as the title only, or carry a link: keep the words.
+  useEffect(() => {
+    if (!params.has("title") && !params.has("url") && !/https?:\/\//.test(urlQ)) return;
+    const words = (params.get("q") || params.get("title") || "").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
+    setParams(words ? { q: words } : {}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [q, setQ] = useState(urlQ);
   const [recent, setRecent] = useState(readRecent);
   const dq = useDebounced(q, 250);
@@ -151,6 +159,7 @@ export default function Search() {
           <TextSearchResults q={textQ} />
         </section>
       )}
+      {dq && <HadithSearchResults q={dq} />}
     </section>
   );
 }

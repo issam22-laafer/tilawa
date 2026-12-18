@@ -18,6 +18,7 @@ const Surah = lazy(() => import("@/routes/Surah"));
 const PrayerTimes = lazy(() => import("@/routes/PrayerTimes"));
 const PrayerCalendar = lazy(() => import("@/routes/PrayerCalendar"));
 const Qibla = lazy(() => import("@/routes/Qibla"));
+const PrayerLog = lazy(() => import("@/routes/PrayerLog"));
 const Adhkar = lazy(() => import("@/routes/Adhkar"));
 const AdhkarCategory = lazy(() => import("@/routes/AdhkarCategory"));
 const Tasbih = lazy(() => import("@/routes/Tasbih"));
@@ -170,6 +171,7 @@ export default function App() {
         <Route path="prayer-times" element={<PrayerTimes />} />
         <Route path="prayer-times/calendar" element={<PrayerCalendar />} />
         <Route path="prayer-times/qibla" element={<Qibla />} />
+        <Route path="prayer-times/log" element={<PrayerLog />} />
         <Route path="adhkar" element={<Adhkar />} />
         <Route path="adhkar/:slug" element={<AdhkarCategory />} />
         <Route path="tasbih" element={<Tasbih />} />

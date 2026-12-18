@@ -4,7 +4,7 @@
  * a mark after a word attaches to it, a leading mark (e.g. ۞ rub el-hizb) attaches to the next word.
  * Shared by scripts/build-quran-data.ts (which verifies it against the API for all 6236 ayahs).
  */
-const MARK_ONLY = /^[ۖ-ࣰۭ-ࣿؕ-ؚ]+$/;
+export const MARK_ONLY = /^[ۖ-ࣰۭ-ࣿؕ-ؚ]+$/;
 
 export function splitWords(u: string): string[] {
   const out: string[] = [];

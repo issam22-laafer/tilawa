@@ -110,7 +110,11 @@ export default defineConfig(({ mode }) => {
             { name: ar.nav.adhkar, url: "/adhkar", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
             { name: ar.home.continue, short_name: ar.home.continue, url: "/continue", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
             { name: ar.tasbih.title, url: "/tasbih", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: ar.prayer.qibla, url: "/prayer-times/qibla", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+            { name: ar.log.title, url: "/prayer-times/log", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
           ],
+          // "Share to رحيقنا" from any app: the shared words (an ayah, "2:255", a surah name, a hadith phrase) open in Search.
+          share_target: { action: "/search", method: "GET", params: { title: "title", text: "q", url: "url" } },
         },
       }),
     ],

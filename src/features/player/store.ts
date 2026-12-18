@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { DEFAULT_RECITER, type SurahReciter } from "./reciters";
+import { CURATED, DEFAULT_RECITER, type SurahReciter } from "./reciters";
 
 export interface Repeat {
   mode: "off" | "ayah" | "range";
@@ -18,6 +18,10 @@ export interface QueueItem {
 
 export interface PlayerState {
   // preferences (persisted)
+  /**
+   * The default reciter: what plays from the reader, Home and the index, what Settings shows and what downloads
+   * are offered for. Only an explicit choice changes it (picker, "Use for reading"), never playing from Listen.
+   */
   reciterId: string;
   /** mp3quran reciters chosen from the library are remembered here so they can be resolved by id. */
   extraReciters: Record<string, SurahReciter>;
@@ -25,6 +29,10 @@ export interface PlayerState {
   volume: number;
   autoContinue: boolean;
   // session
+  /** The reciter of what is loaded (a Listen recording, or a fallback for a surah the default lacks); null when idle. */
+  playingId: string | null;
+  /** "Play all" from a reciter's page: go on to the next surah even with auto-continue off. */
+  continuous: boolean;
   status: "idle" | "loading" | "playing" | "paused" | "error";
   surah: number | null;
   ayah: number | null;
@@ -48,6 +56,8 @@ export const usePlayer = create<PlayerState>()(
       speed: 1,
       volume: 1,
       autoContinue: true,
+      playingId: null,
+      continuous: false,
       status: "idle",
       surah: null,
       ayah: null,
@@ -74,6 +84,13 @@ export const usePlayer = create<PlayerState>()(
         // Remember range, count and pause for next time, but always start with repeat off.
         repeat: { ...s.repeat, mode: "off" as const },
       }),
+      // A default that can no longer be resolved (an old backup, a library entry that was dropped) goes back to
+      // the house default, so the name shown, the audio played and the downloads offered always agree.
+      merge: (persisted, current) => {
+        const p = { ...current, ...(persisted as Partial<PlayerState>) };
+        if (!CURATED.some((r) => r.id === p.reciterId) && !p.extraReciters?.[p.reciterId]) p.reciterId = DEFAULT_RECITER;
+        return p;
+      },
     },
   ),
 );

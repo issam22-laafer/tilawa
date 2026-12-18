@@ -127,6 +127,28 @@ export function useWordMeanings(chapter: number | null, enabled: boolean) {
   });
 }
 
+/**
+ * One ayah's word meanings: a single small request, so a tapped word shows its meaning at once while the surah's
+ * full list (useWordMeanings, several pages) is still loading. Keyed by word position.
+ */
+export function useVerseWordMeanings(verseKey: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["word-meanings-verse", verseKey],
+    enabled: !!verseKey && enabled,
+    retry: 1,
+    queryFn: async ({ signal }) => {
+      type R = { verse: { words: (Word & { translation?: { text: string | null }; transliteration?: { text: string | null } })[] } };
+      const d = await getJson<R>(`${QURAN_COM}/verses/by_key/${verseKey}?words=true&word_fields=text_uthmani`, signal);
+      const map: Record<number, WordMeaning> = {};
+      for (const w of d.verse.words)
+        if (w.char_type_name === "word") map[w.position] = { translation: w.translation?.text ?? null, transliteration: w.transliteration?.text ?? null };
+      return map;
+    },
+    staleTime: FOREVER,
+    gcTime: 7 * 24 * 60 * 60 * 1000,
+  });
+}
+
 /** Strip footnote markers and any HTML from translation text. */
 export function cleanTranslation(html: string): string {
   return html

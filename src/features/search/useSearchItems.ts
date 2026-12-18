@@ -35,7 +35,8 @@ export function useSearchItems(q: string, textQ: string) {
     const out: SearchItem[] = [];
     if (!chapters) return out;
 
-    const ref = raw.match(/^(\d{1,3})\s*[:：/.]\s*(\d{1,3})$/);
+    // "2:255" on its own, or inside a sentence (text shared from another app: "آية الكرسي 2:255").
+    const ref = raw.match(/^(\d{1,3})\s*[:：/.]\s*(\d{1,3})$/) ?? raw.match(/(?:^|\s|\()(\d{1,3})\s*[:：]\s*(\d{1,3})(?=$|[\s).,،])/);
     if (ref) {
       const s = Number(ref[1]);
       const a = Number(ref[2]);

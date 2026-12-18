@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Play, X } from "lucide-react";
+import { EyeOff, Play, X } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl, Switch } from "@/components/ui/Controls";
 import { Fwd } from "@/components/ui/Fwd";
 import { useSettings } from "@/features/settings/store";
-import { getReciter, playSurah } from "@/features/player/engine";
+import { playSurah, readingReciter } from "@/features/player/engine";
 import { usePlayer } from "@/features/player/store";
 import { RepeatControls } from "@/features/player/RepeatControls";
 import { useReaderUi } from "./readerUi";
-import type { MemoStyle } from "./memo";
+import { useMemoReveal, type MemoStyle } from "./memo";
 
 /**
  * وضع الحفظ والمراجعة: one panel for everything memorization needs — on/off, how ayahs are hidden,
@@ -22,7 +22,8 @@ export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count:
   const setUi = useReaderUi((u) => u.set);
   const s = useSettings();
   const repeat = usePlayer((p) => p.repeat);
-  const timed = usePlayer((p) => getReciter(p.reciterId).engine !== "surah");
+  // Hiding the ayah being recited needs a recording that follows the ayah.
+  const timed = usePlayer((p) => readingReciter(surah, p).engine !== "surah");
   const close = () => setUi({ memoOpen: false });
 
   const start = () => {
@@ -32,7 +33,31 @@ export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count:
   };
 
   return (
-    <Sheet open={open} onOpenChange={(o) => setUi({ memoOpen: o })} title={t("memo.title")}>
+    <Sheet
+      open={open}
+      onOpenChange={(o) => setUi({ memoOpen: o })}
+      title={t("memo.title")}
+      // The actions stay in view on phones, below the settings (which scroll).
+      footer={
+        <div data-section="adhkar" className={`grid gap-2 ${s.hideText ? "grid-cols-2" : ""} sm:flex sm:justify-end`}>
+          {s.hideText && (
+            // Everything revealed so far is hidden again: go over the same ayahs once more.
+            <Button
+              icon={<EyeOff size={16} strokeWidth={1.75} />}
+              onClick={() => {
+                useMemoReveal.getState().reset();
+                close();
+              }}
+            >
+              {t("memo.hideAgain")}
+            </Button>
+          )}
+          <Button variant="primary" icon={<Play size={16} strokeWidth={1.75} />} onClick={start}>
+            {t("memo.startRecitation")}
+          </Button>
+        </div>
+      }
+    >
       <div data-section="adhkar">
         <div className="border-b border-rule">
           <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("memo.on")} hint={t("memo.onHint")} />
@@ -64,32 +89,14 @@ export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count:
         {/* Repeat range lives here too, so hide-while-reciting and repetition are set up together. */}
         {timed && <RepeatControls count={count} />}
         <div className="border-b border-rule">
-          <Switch checked={s.memoSelfCheck} onChange={(v) => s.set({ memoSelfCheck: v })} label={t("memo.selfCheck")} />
+          <Switch checked={s.memoSelfCheck} onChange={(v) => s.set({ memoSelfCheck: v })} label={t("memo.selfCheck")} hint={t("memo.selfCheckHint")} />
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/library?tab=review" onClick={close} className="link text-[15px]">
-          {t("memo.reviewList")}
-          <Fwd />
-        </Link>
-        <div className="flex flex-wrap gap-3">
-          {s.hideText && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                s.set({ hideText: false });
-                close();
-              }}
-            >
-              {t("memo.exit")}
-            </Button>
-          )}
-          <Button variant="primary" icon={<Play size={16} strokeWidth={1.75} />} onClick={start}>
-            {t("memo.startRecitation")}
-          </Button>
-        </div>
-      </div>
+      <Link to="/library?tab=review" onClick={close} className="link mt-5 inline-flex text-[15px]">
+        {t("memo.reviewList")}
+        <Fwd />
+      </Link>
     </Sheet>
   );
 }

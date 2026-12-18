@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { DAY, nextInterval, type Grade, type ReviewEntry } from "./review";
+import { dueAt, gradeBase, nextInterval, type Grade, type ReviewEntry } from "./review";
 
 export interface LastRead {
   surah: number;
@@ -14,6 +14,15 @@ export interface Bookmark {
   key: string; // "2:255"
   at: number;
   collection: string;
+}
+
+/** A saved hadith: where it is, and the start of its text (the Library lists it with no network). */
+export interface SavedHadith {
+  key: string; // "bukhari:1"
+  book: string;
+  number: number;
+  text: string;
+  at: number;
 }
 
 export interface Note {
@@ -32,6 +41,8 @@ interface LibraryState {
   collections: string[];
   notes: Record<string, Note>;
   favoriteReciters: string[];
+  savedHadith: SavedHadith[];
+  toggleHadith: (h: { book: string; number: number; text: string }) => void;
   /** Memorization self-check per ayah ("2:255"): mastered, or needs review (the "للمراجعة" list). */
   review: Record<string, ReviewEntry>;
   setReview: (key: string, state: "ok" | "review" | null) => void;
@@ -47,7 +58,7 @@ interface LibraryState {
 
 export const DEFAULT_COLLECTION = "default";
 
-export { nextInterval, type Grade, type ReviewEntry } from "./review";
+export { nextInterval, reviewState, type Grade, type ReviewEntry, type ReviewState } from "./review";
 
 export const useLibrary = create<LibraryState>()(
   persist(
@@ -59,6 +70,14 @@ export const useLibrary = create<LibraryState>()(
       collections: [DEFAULT_COLLECTION],
       notes: {},
       favoriteReciters: [],
+      savedHadith: [],
+      toggleHadith: (h) =>
+        set((s) => {
+          const key = `${h.book}:${h.number}`;
+          return s.savedHadith.some((x) => x.key === key)
+            ? { savedHadith: s.savedHadith.filter((x) => x.key !== key) }
+            : { savedHadith: [{ key, book: h.book, number: h.number, text: h.text.slice(0, 240), at: Date.now() }, ...s.savedHadith] };
+        }),
       review: {},
       setReview: (key, state) =>
         set((s) => {
@@ -69,9 +88,11 @@ export const useLibrary = create<LibraryState>()(
         }),
       grade: (key, g) =>
         set((s) => {
-          const interval = nextInterval(s.review[key], g);
           const now = Date.now();
-          return { review: { ...s.review, [key]: { state: g === "good" ? "ok" : "review", at: now, due: now + interval * DAY, interval, last: g } } };
+          const base = gradeBase(s.review[key], now);
+          const interval = nextInterval(base, g, now);
+          const prev = base && { ...base, prev: undefined };
+          return { review: { ...s.review, [key]: { state: g === "good" ? "ok" : "review", at: now, due: dueAt(interval, now), interval, last: g, prev } } };
         }),
       setLastRead: (r) =>
         set((s) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "@/components/ui/dropdown";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Maximize2, MoreHorizontal, RotateCcw, Share2, Type, Undo2, X } from "lucide-react";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Button, buttonClass } from "@/components/ui/Button";

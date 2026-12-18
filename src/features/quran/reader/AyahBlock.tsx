@@ -1,16 +1,17 @@
-import { memo, useEffect, useRef, useState, Fragment } from "react";
+import { memo, useEffect, useMemo, useRef, Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenText, Bookmark, MoreHorizontal, Play, WholeWord } from "lucide-react";
+import { BookOpenText, Bookmark, Eye, MoreHorizontal, Play, WholeWord } from "lucide-react";
 import { playSurah } from "@/features/player/engine";
 import { toast } from "@/components/ui/Toast";
-import { Button } from "@/components/ui/Button";
 import type { Verse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { useLibrary } from "@/features/library/store";
 import { LINE_HEIGHT, useSettings } from "@/features/settings/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { openAyahSheet, useReaderUi } from "./readerUi";
-import { MemoWord, wordHidden } from "./memo";
+import { ALL, MemoWord, useMemoReveal, wordHidden } from "./memo";
+import { GradeRow } from "./MemoGrade";
+import { currentKey, useReviewSession } from "@/features/library/reviewSession";
 
 interface Props {
   verse: Verse;
@@ -22,10 +23,10 @@ interface Props {
   wordByWord: boolean;
   /** Memorization mode on. */
   hideText: boolean;
+  /** Tajweed-coloured text (safe HTML from tajweed.ts), when that option is on and loaded. */
+  tajweedHtml?: string;
   flash: boolean;
 }
-
-const ALL = Number.POSITIVE_INFINITY;
 
 /** -1 = not playing; 0 = playing without word data; >0 = current word position. */
 function usePlayingWord(surah: number, ayah: number) {
@@ -41,6 +42,7 @@ export const AyahBlock = memo(function AyahBlock({
   wordByWord,
   hideText: memoOn,
   flash,
+  tajweedHtml,
 }: Props) {
   const { t } = useTranslation();
   const { n } = useNumber();
@@ -50,8 +52,6 @@ export const AyahBlock = memo(function AyahBlock({
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
   const note = useLibrary((s) => s.notes[verse.verse_key]);
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
-  const lastGrade = useLibrary((s) => s.review[verse.verse_key]?.last);
-  const grade = useLibrary((s) => s.grade);
   const style = useSettings((s) => s.memoStyle);
   const lineSpacing = useSettings((s) => s.lineSpacing) ?? "normal";
   const hideWhileReciting = useSettings((s) => s.memoHideWhileReciting);
@@ -59,45 +59,54 @@ export const AyahBlock = memo(function AyahBlock({
   const words = verse.words.filter((w) => w.char_type_name === "word");
   const ayahLabel = t("reader.ayahActionsN", { n: n(verse.verse_number) });
 
-  // Memorization: how many words are revealed (ALL = the whole ayah).
-  const [revealed, setRevealed] = useState(0);
-  useEffect(() => setRevealed(0), [memoOn, style]); // a new session (or style) starts hidden again
-  // Tasmee': while this ayah is recited it stays hidden; once the reciter moves on, it is revealed.
+  // Memorization: how many words are revealed (shared with the mushaf and the ayah sheet; ALL = the whole ayah).
+  const key = verse.verse_key;
+  const revealed = useMemoReveal((s) => s.shown[key] ?? 0);
+  const reveal = useMemoReveal((s) => s.reveal);
+  const inSession = useReviewSession((s) => s.queue.includes(key));
+  const underReview = useReviewSession((s) => currentKey(s) === key);
+  // Tasmee': while this ayah is recited it stays hidden (memo.tsx reveals it once the reciter moves on).
   const recitedHidden = memoOn && hideWhileReciting && playing >= 0;
-  const wasPlaying = useRef(false);
-  useEffect(() => {
-    if (wasPlaying.current && playing < 0 && memoOn && hideWhileReciting) setRevealed(ALL);
-    wasPlaying.current = playing >= 0;
-  }, [playing, memoOn, hideWhileReciting]);
   const shown = recitedHidden ? 0 : revealed;
   const isHidden = (i: number) => memoOn && wordHidden(style, i, shown);
-  const anyHidden = memoOn && (style === "blur" ? shown < words.length : words.some((_, i) => wordHidden(style, i, shown)));
-  const blurred = memoOn && style === "blur" && anyHidden;
+  const anyHidden = memoOn && words.some((_, i) => isHidden(i));
   const revealNextWord = () => {
-    const next = words.findIndex((_, i) => wordHidden(style === "blur" ? "all" : style, i, shown));
-    setRevealed(next < 0 ? ALL : next + 1);
+    const next = words.findIndex((_, i) => isHidden(i));
+    reveal(key, next < 0 ? ALL : next + 1);
   };
-
-  // Press and hold reveals one more word; a tap reveals the whole ayah.
-  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; fired: boolean } | null>(null);
-  const holdHandlers = anyHidden
-    ? {
-        onPointerDown: () => {
-          const h = { fired: false, timer: setTimeout(() => ((h.fired = true), revealNextWord()), 450) };
-          hold.current = h;
-        },
-        onPointerUp: () => clearTimeout(hold.current?.timer),
-        onPointerLeave: () => clearTimeout(hold.current?.timer),
-        onClick: () => {
-          if (hold.current?.fired) return;
-          if (!recitedHidden) setRevealed(ALL);
-        },
-        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
-      }
-    : {};
+  // A tap on a hidden word shows the ayah up to that word (the next hidden word = a one-word hint); anywhere
+  // else, the next word. «إظهار الآية» shows it all.
+  const memoHandlers =
+    anyHidden && !recitedHidden
+      ? {
+          onClick: (e: React.MouseEvent) => {
+            const pos = Number((e.target as HTMLElement).closest<HTMLElement>("[data-w]")?.dataset.w);
+            if (pos && isHidden(pos - 1)) reveal(key, pos);
+            else revealNextWord();
+          },
+        }
+      : {};
+  // Graded outside a review session: bring the next ayah up, as the next card to recite.
+  const onGraded = () => {
+    if (inSession) return;
+    setTimeout(() => document.getElementById(`ayah-${verse.verse_number + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 450);
+  };
 
   // With word timing, the words already recited take the accent colour.
   const wordTone = (pos: number) => (playing > 0 && pos <= playing ? "text-recite-text" : "");
+
+  // Tajweed text arrives as HTML with one <span data-w> per word. Where its word split differs from the reader's
+  // (2 ayahs write two words as one), the numbers are dropped: no taps there rather than the wrong word's meaning.
+  // One object per HTML string: React 19 rewrites innerHTML whenever this object changes, which would replace the
+  // word spans (and drop their marks) on every render.
+  const tajweed = useMemo(() => {
+    if (!tajweedHtml) return null;
+    return { __html: (tajweedHtml.match(/data-w=/g)?.length ?? 0) === words.length ? tajweedHtml : tajweedHtml.replace(/ data-w="\d+"/g, "") };
+  }, [tajweedHtml, words.length]);
+  const tajweedRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    tajweedRef.current?.querySelectorAll<HTMLElement>("[data-w]").forEach((el) => el.classList.toggle("text-recite-text", playing > 0 && Number(el.dataset.w) <= playing));
+  }, [playing, tajweed, memoOn]);
 
   // Tapping the ayah-number marker opens the ayah's actions too, but only "⋯" is exposed to keyboards
   // and screen readers, so each ayah has one accessible control (the number stays readable as text).
@@ -167,9 +176,20 @@ export const AyahBlock = memo(function AyahBlock({
           </button>
         </span>
         {anyHidden && !recitedHidden && (
-          <button type="button" onClick={stop(revealNextWord)} aria-label={t("memo.revealWord")} title={t("memo.revealWord")} className={iconBtn}>
-            <WholeWord size={18} strokeWidth={1.5} aria-hidden="true" />
-          </button>
+          <>
+            {/* Next word: a tap on the text does it on touch screens; the button is for mouse and keyboard. */}
+            <button type="button" onClick={stop(revealNextWord)} aria-label={t("memo.revealWord")} title={t("memo.revealWord")} className={`${iconBtn} pointer-coarse:hidden`}>
+              <WholeWord size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={stop(() => reveal(key, ALL))}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-text-2 hover:bg-surface-2 hover:text-text pointer-coarse:h-11"
+            >
+              <Eye size={16} strokeWidth={1.6} aria-hidden="true" />
+              {t("memo.revealAyah")}
+            </button>
+          </>
         )}
         <button
           type="button"
@@ -187,7 +207,7 @@ export const AyahBlock = memo(function AyahBlock({
     </div>
   );
 
-  const state = playing >= 0 ? "ayah-playing" : selected ? "ayah-selected" : "";
+  const state = playing >= 0 ? "ayah-playing" : selected || underReview ? "ayah-selected" : "";
   return (
     <article
       data-key={verse.verse_key}
@@ -198,12 +218,12 @@ export const AyahBlock = memo(function AyahBlock({
     >
       {topRow}
       <div
-        className={`quran-text text-text ${anyHidden ? "cursor-pointer select-none" : ""} ${blurred ? "blur-md" : ""}`}
+        className={`quran-text text-text ${anyHidden ? "cursor-pointer select-none" : ""}`}
         style={{ fontFamily, fontSize, lineHeight: LINE_HEIGHT[lineSpacing] }}
         lang="ar"
         dir="rtl"
-        title={anyHidden ? t("reader.reveal") : undefined}
-        {...holdHandlers}
+        title={anyHidden && !recitedHidden ? t("memo.tapHint") : undefined}
+        {...memoHandlers}
       >
         {wordByWord ? (
           <div className="flex flex-wrap items-start gap-x-3 gap-y-4">
@@ -219,6 +239,15 @@ export const AyahBlock = memo(function AyahBlock({
             ))}
             <span className="self-start">{marker}</span>
           </div>
+        ) : tajweed && !memoOn ? (
+          // Tajweed: coloured words (tappable, and recited words marked, through the data-w spans).
+          <p>
+            <span ref={tajweedRef} dangerouslySetInnerHTML={tajweed} />{" "}
+            {marker}
+            {verse.sajdah_number && (
+              <span className="ms-2 inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-accent-tint px-2 align-middle font-ui text-[13px] font-medium text-accent">{t("reader.sajda")}</span>
+            )}
+          </p>
         ) : (
           <p>
             {words.map((w, i) => (
@@ -258,25 +287,8 @@ export const AyahBlock = memo(function AyahBlock({
         </button>
       )}
 
-      {/* Self-grading once the ayah is revealed: Missed tomorrow, Hard in 3 days, Got it in 7 (then doubling). */}
-      {memoOn && selfCheck && !anyHidden && (
-        <div className="mt-3 flex flex-wrap gap-2 font-ui" role="group" aria-label={t("memo.gradeLabel")}>
-          {(["missed", "hard", "good"] as const).map((g) => (
-            <Button
-              key={g}
-              size="sm"
-              variant={lastGrade === g ? "tonal" : "secondary"}
-              aria-pressed={lastGrade === g}
-              onClick={(e) => {
-                e.stopPropagation();
-                grade(verse.verse_key, g);
-              }}
-            >
-              {t(`memo.grade_${g}`)}
-            </Button>
-          ))}
-        </div>
-      )}
+      {/* Self-grading once the ayah is revealed: each answer shows when the ayah comes back (review.ts). */}
+      {memoOn && (selfCheck || inSession) && !anyHidden && !recitedHidden && <GradeRow verseKey={key} onGraded={onGraded} className="mt-4" />}
     </article>
   );
 });

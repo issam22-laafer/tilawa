@@ -261,7 +261,8 @@
     "backOnline": "De nouveau en ligne",
     "copy": "Copier",
     "copied": "Copié",
-    "dismiss": "Compris"
+    "dismiss": "Compris",
+    "close": "Fermer"
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -332,7 +333,30 @@
     "mode_off": "Désactivé",
     "mode_sound_toast": "Adhan activé pour {{name}}",
     "mode_silent_toast": "Rappel silencieux pour {{name}}",
-    "mode_off_toast": "Rappel désactivé pour {{name}}"
+    "mode_off_toast": "Rappel désactivé pour {{name}}",
+    "builtIn": "Intégré",
+    "onDevice": "Sur l’appareil",
+    "notDownloaded": "Non téléchargé",
+    "notDownloadedHint": "Cet adhan n’est pas sur l’appareil : il sera diffusé en ligne, et sans connexion l’adhan intégré le remplace.",
+    "chooseSound": "Choisir l’adhan",
+    "changeSound": "Changer d’adhan",
+    "catalogHint": "L’adhan court est intégré. Choisissez-en un autre : il se télécharge une fois puis retentit à l’heure, même hors ligne. Rien n’est téléchargé automatiquement.",
+    "catalogCredit": "Enregistrements de la collection libre Athan-MP3 sur GitHub ; droits à leurs auteurs.",
+    "readyToast": "{{name}} téléchargé : il retentira aux heures de prière",
+    "playNow": "Lancer l’adhan",
+    "activeFor": "Adhan activé pour {{n}} prières sur {{total}}",
+    "allOff": "Alertes désactivées pour toutes les prières",
+    "perPrayer": "Alerte pour chaque prière",
+    "remindHint": "Une notification avant l’heure",
+    "sameAsOthers": "Comme les autres prières",
+    "fajrSound": "Adhan du Fajr",
+    "adhkarTime_morning": "C’est l’heure des adhkar du matin",
+    "adhkarTime_evening": "C’est l’heure des adhkar du soir",
+    "openAdhkar": "Ouvrir les adhkar",
+    "adhkarReminders": "Rappels des adhkar du matin et du soir",
+    "adhkarRemindersHint": "Un quart d’heure après le Fajr et le Asr",
+    "badge": "Compte à rebours sur l’icône",
+    "badgeHint": "Les minutes de la dernière heure avant la prière (app installée)"
   },
   "adhkar": {
     "morning": "Adhkar du matin",
@@ -483,7 +507,8 @@
     "itemCount_one": "{{n}} élément",
     "itemCount_other": "{{n}} éléments",
     "historyCount_one": "{{n}} sourate lue",
-    "historyCount_other": "{{n}} sourates lues"
+    "historyCount_other": "{{n}} sourates lues",
+    "savedHadith": "Hadiths enregistrés"
   },
   "listen": {
     "intro": "Bibliothèque de récitateurs de mp3quran, en plusieurs riwayat.",
@@ -597,7 +622,10 @@
     "followFilter": "Suit le verset",
     "followsAyah": "suit le verset",
     "followsWord": "suit le verset et le mot",
-    "noFollow": "ne suit pas le verset"
+    "noFollow": "ne suit pas le verset",
+    "missingSurahFallback": "{{reciter}} n'a pas enregistré cette sourate : elle est lue par {{fallback}}.",
+    "fromStartOnly": "Cet enregistrement couvre toute la sourate en un seul fichier : la lecture commence au début.",
+    "otherRiwayah": "autre lecture que le texte affiché"
   },
   "qibla": {
     "aria": "Direction de la qibla : {{n}} degrés depuis le nord",
@@ -707,6 +735,8 @@
     "ayahActionsN": "Options du verset {{n}}",
     "tafsirSourceLabel": "Source",
     "meaningEnglish": "Sens en anglais",
+    "meaningError": "Impossible de charger le sens.",
+    "ayahTafsir": "Tafsir du verset",
     "wordMeaning": "Sens du mot",
     "noSuchAyah": "Ce verset n’existe pas — affichage du début de la sourate",
     "listen": "Écouter",
@@ -726,7 +756,20 @@
     "mushafModeShort": "Continu",
     "endOf": "Fin de {{name}}",
     "nextName": "Suivante : {{name}}",
-    "surah": "Sourate"
+    "surah": "Sourate",
+    "tajweed": "Couleurs du tajwid",
+    "tajweedHint": "Colore les règles du tajwid en vue verset par verset.",
+    "tajweedLegend": "Légende",
+    "tj_maddNecessary": "Madd nécessaire",
+    "tj_maddObligatory": "Madd obligatoire",
+    "tj_maddPermissible": "Madd permis",
+    "tj_maddNormal": "Madd naturel",
+    "tj_ghunnah": "Ghunna",
+    "tj_ikhfa": "Ikhfa",
+    "tj_iqlab": "Iqlab",
+    "tj_idgham": "Idgham sans ghunna",
+    "tj_qalqalah": "Qalqala",
+    "tj_silent": "Non prononcé"
   },
   "settings": {
     "general": "Général",
@@ -783,7 +826,9 @@
     "uiSize": "Taille du texte de l’interface",
     "upToDate": "Vous avez la dernière version",
     "updateAvailable": "Mise à jour disponible",
-    "version": "Version"
+    "version": "Version",
+    "shareBackup": "Envoyer vos données vers un autre appareil",
+    "shareBackupHint": "Par partage à proximité ou une app, puis importez-les là-bas"
   },
   "tasbih": {
     "title": "Tasbih",
@@ -841,7 +886,7 @@
     "notDownloadable": "Le serveur de ce récitateur n'autorise pas le téléchargement ; l'écoute fonctionne en ligne uniquement.",
     "perSurahHint": "Pour une seule sourate, utilisez le bouton de téléchargement sur la page de la sourate ou du récitateur.",
     "adhan": "Son de l'adhan",
-    "adhanHint": "L'adhan court est déjà inclus. L'adhan complet est facultatif.",
+    "adhanHint": "L’adhan court est intégré. Téléchargez d’autres voix pour qu’elles retentissent à l’heure sans internet.",
     "mushafWarning": "Le mushaf complet récité par {{reciter}} sera téléchargé ({{size}}). C'est volumineux ; le Wi-Fi est conseillé.",
     "sizeUnknown": "taille inconnue à l'avance",
     "ready": "Disponible hors ligne",
@@ -873,7 +918,8 @@
     "downloadedBadge": "Téléchargé",
     "protect": "Protéger les téléchargements du nettoyage automatique",
     "protectHint": "Demande au navigateur de ne pas supprimer vos téléchargements quand l’espace manque.",
-    "reDownloadAudio": "Retéléchargez vos sourates pour les écouter hors ligne"
+    "reDownloadAudio": "Retéléchargez vos sourates pour les écouter hors ligne",
+    "availableOffline": "Disponible hors ligne"
   },
   "install": {
     "ios": [
@@ -1003,7 +1049,11 @@
     "groupForty": "Les quarante hadiths (disponibles hors ligne)",
     "groupSix": "Les six livres",
     "offlineBadge": "Hors ligne",
-    "subtitleN": "{{n}} recueils"
+    "subtitleN": "{{n}} recueils",
+    "save": "Enregistrer le hadith",
+    "unsave": "Retirer des enregistrements",
+    "saved": "Hadith {{n}} enregistré dans votre bibliothèque",
+    "unsaved": "Retiré des enregistrements"
   },
   "mobile": {
     "worship": "Adoration",
@@ -1034,14 +1084,18 @@
     "suggestWord": "lumière",
     "suggestions": "Essayez",
     "tip1": "Vérifiez l’orthographe.",
-    "tip2": "Essayez moins de mots, ou une référence comme 2:255."
+    "tip2": "Essayez moins de mots, ou une référence comme 2:255.",
+    "hadith": "Hadiths",
+    "hadithNone": "Aucun résultat dans les hadiths sélectionnés.",
+    "hadithScope": "Recherche dans les recueils de quarante hadiths et 365 hadiths choisis des neuf livres, hors ligne (texte arabe).",
+    "hadithLoading": "Chargement…"
   },
   "memo": {
     "title": "Mode mémorisation",
     "chip": "Mémorisation",
     "exit": "Quitter la mémorisation",
     "on": "Activer le mode mémorisation",
-    "onHint": "Les versets sont masqués. Touchez un verset pour l'afficher, ou maintenez pour l'afficher mot par mot.",
+    "onHint": "Les versets sont masqués pour les réciter de mémoire. Touchez un mot pour afficher le verset jusqu’à ce mot, ou « Afficher le verset » pour tout afficher, puis évaluez-vous.",
     "style": "Masquer",
     "styleAll": "Tout",
     "styleFirstWord": "1er mot",
@@ -1067,13 +1121,23 @@
     "grade_good": "Acquis",
     "nothingHere": "Rien ici.",
     "removeFromReview": "Retirer de la révision",
-    "startReview": "Commencer la révision ({{n}} versets)",
+    "startReview_one": "Commencer la révision (1 verset)",
+    "startReview_other": "Commencer la révision ({{n}} versets)",
     "state_due": "À revoir aujourd’hui",
     "state_learning": "En cours",
     "state_mastered": "Maîtrisés",
     "filter_due": "À revoir",
     "filter_all": "Tous",
-    "filter_mastered": "Maîtrisés"
+    "filter_mastered": "Maîtrisés",
+    "tapHint": "Touchez un mot pour afficher le verset jusqu’à ce mot",
+    "selfCheckHint": "Une fois le verset affiché : « Raté » revient demain, « Difficile » bientôt, et « Acquis » s’espace : 3 jours, puis une semaine, deux semaines, un mois…",
+    "nextReview": "Prochaine révision : {{when}}",
+    "session": "Révision",
+    "skip": "Plus tard",
+    "endSession": "Terminer la révision",
+    "sessionDone": "Révision terminée · {{n}}",
+    "backToReview": "Liste de révision",
+    "hideAgain": "Masquer à nouveau"
   },
   "welcome": {
     "label": "Bienvenue",
@@ -1093,5 +1157,30 @@
   "brand": {
     "transferOk": "Vos favoris et réglages ont été transférés vers {{brand}}",
     "transferFailed": "Transfert impossible · importez une sauvegarde depuis les Réglages"
+  },
+  "log": {
+    "title": "Journal des prières",
+    "subtitle": "Cochez ce que vous avez prié et comptez ce qui reste à rattraper. Reste sur votre appareil.",
+    "tileSub": "Priées et à rattraper",
+    "today": "Aujourd’hui : {{n}} sur {{total}}",
+    "streak_one": "{{n}} jour complet",
+    "streak_other": "{{n}} jours complets",
+    "history": "Les deux dernières semaines",
+    "qada": "Rattrapage des prières",
+    "qadaHint": "Ajoutez les prières manquées, et retirez-en une à chaque rattrapage.",
+    "madeUp": "Prière de {{name}} rattrapée",
+    "addMissed": "Ajouter une prière de {{name}} manquée",
+    "qadaTotal": "Total",
+    "private": "Votre journal est privé et ne quitte pas cet appareil ; il est inclus dans les sauvegardes."
+  },
+  "ramadan": {
+    "title": "Ramadan · jour {{n}}",
+    "suhoorEnds": "Fin du suhour",
+    "iftar": "Iftar",
+    "juzToday": "Juz du jour : juz {{n}}",
+    "juzDone": "J’ai lu le juz du jour",
+    "taraweeh": "Tarawih ce soir",
+    "taraweehDone": "J’ai prié les tarawih ce soir",
+    "month": "Tarawih {{t}} sur 30 · juz {{j}} sur 30"
   }
 }

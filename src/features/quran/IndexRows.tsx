@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as Menu from "@radix-ui/react-dropdown-menu";
+import * as Menu from "@/components/ui/dropdown";
 import { BookOpenText, Bookmark, EyeOff, MoreHorizontal, Play } from "lucide-react";
 import type { Chapter, Juz } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";

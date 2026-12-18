@@ -28,7 +28,8 @@ interface Props {
   backCloses?: boolean;
 }
 
-let sheetSeq = 0;
+/** Grows across reloads too (entries from before a reload keep their ids), so a later sheet always has a higher id. */
+let sheetSeq = Date.now();
 
 /** While open on a phone, push a same-URL history entry; Back pops it and closes the sheet. */
 export function useBackCloses(open: boolean, enabled: boolean, close: () => void) {
@@ -50,15 +51,22 @@ export function useBackCloses(open: boolean, enabled: boolean, close: () => void
     }
     let popped = false;
     const onPop = () => {
+      // A sheet opened on top of this one (the reciter picker over the player) dropping its own entry lands back
+      // on ours: that Back belongs to the other sheet, so stay open. Only leaving our entry closes this one.
+      const at = (history.state as { sheet?: number } | null)?.sheet;
+      if (at != null && at >= id) return;
       popped = true;
       closeRef.current();
     };
     addEventListener("popstate", onPop);
     return () => {
       removeEventListener("popstate", onPop);
-      // Closed from the UI: drop our entry — unless a link inside the sheet already navigated on top of it.
+      if (popped) return;
+      // Closed from the UI: drop our entry — unless something sits on top of it (a link inside the sheet navigated,
+      // or another sheet is open over this one). Either way keep the id for an immediate re-run: an effect re-run
+      // while still open (StrictMode, a sibling overlay suspending) must not push a second entry, which left a dead
+      // Back press and stopped the sheet on top from dropping its own.
       const ours = () => (history.state as { sheet?: number } | null)?.sheet === id;
-      if (popped || !ours()) return;
       const timer = setTimeout(() => {
         pending.current = null;
         if (ours()) history.back();

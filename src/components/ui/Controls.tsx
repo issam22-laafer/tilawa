@@ -38,18 +38,39 @@ export function SegmentedControl<T extends string | number>({
   // measured while it is a pill and re-measured whenever the labels change.
   const [wrap, setWrap] = useState(false);
   const natural = useRef(0);
+  // The box's width can depend on the mode: beside a label that can shrink (the player's speed and sleep rows),
+  // the chips' larger natural width wins it more of the row than the pill had. Comparing the pill's width with
+  // that larger room unwrapped it, which shrank the room and wrapped it again — forever ("Maximum update depth
+  // exceeded"). So on wrapping, note the pill's room, then the extra the chips get (once), and unwrap only when
+  // the room the pill would have now really fits it.
+  const pillRoom = useRef(0);
+  const extra = useRef<number | null>(null);
   const labelsKey = options.map((o) => String(o.value) + (typeof o.label === "string" ? o.label : "")).join("|");
   useLayoutEffect(() => {
     setWrap(false);
     natural.current = 0;
+    extra.current = null;
   }, [labelsKey]);
   useLayoutEffect(() => {
     const box = wrapRef.current;
     if (!box) return;
     const check = () => {
-      if (!wrap && ref.current) natural.current = ref.current.scrollWidth;
       const room = box.clientWidth;
-      if (room && natural.current) setWrap(natural.current > room + 1);
+      if (!room) return;
+      if (!wrap) {
+        if (ref.current) natural.current = ref.current.scrollWidth;
+        if (natural.current > room + 1) {
+          pillRoom.current = room;
+          extra.current = null;
+          setWrap(true);
+        }
+        return;
+      }
+      if (extra.current == null) {
+        extra.current = Math.max(0, room - pillRoom.current);
+        return;
+      }
+      if (natural.current + 1 < room - extra.current) setWrap(false);
     };
     check();
     const ro = new ResizeObserver(check);

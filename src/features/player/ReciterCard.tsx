@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/Toast";
 import { setReciter } from "./engine";
 import { reciterName, type Reciter } from "./reciters";
 import { useStyleLabel } from "./ReciterPicker";
+import { preferredMoshaf } from "./choose";
 
 /** Reciter card: initials avatar, name, riwayah, surah count, and a heart for favourites. */
 export function ReciterCard({ r }: { r: LibraryReciter }) {
@@ -18,7 +19,10 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
   const { n, lang } = useNumber();
   const favs = useLibrary((s) => s.favoriteReciters);
   const toggleFav = useLibrary((s) => s.toggleFavoriteReciter);
-  const m = r.moshaf[0];
+  const playingId = usePlayer((s) => s.playingId);
+  const defaultId = usePlayer((s) => s.reciterId);
+  // The same recording the reciter's page opens on, so the card and the page agree.
+  const m = r.moshaf[preferredMoshaf(r.moshaf, [playingId, defaultId, ...favs])];
   const fav = r.moshaf.some((x) => favs.includes(x.id));
   const name = lang === "ar" ? r.name_ar : r.name_en;
   const total = Math.max(...r.moshaf.map((x) => x.surahs.length));
