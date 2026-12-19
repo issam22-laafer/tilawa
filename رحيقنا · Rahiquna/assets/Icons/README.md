@@ -1,6 +1,6 @@
 # Icons
 
-Rahiqna's own concept icons: 24 px grid, 1.75 stroke, round caps and joins. They're drawn in ink `#1E1C18`. In the app, use them inline with `currentColor`: `muted` by default, `ink` on hover, `green` when selected. Use Lucide for generic actions.
+Rahiquna's own concept icons: 24 px grid, 1.75 stroke, round caps and joins. They're drawn in ink `#1E1C18`. In the app, use them inline with `currentColor`: `muted` by default, `ink` on hover, `green` when selected. Use Lucide for generic actions.
 
 - `mushaf.svg`: the Quran / reader (القرآن).
 - `listen.svg`: listening / reciters (الاستماع).

@@ -1,6 +1,6 @@
-# رحيقنا · Rahiqna
+# رحيقنا · Rahiquna
 
-**Rahiqna** is a free Islamic platform for reading and listening to the Quran, reading hadith, prayer times, adhan and adhkar. It works on the web and as an installed app, with no sign-up, no ads, and all data kept on the user's device.
+**Rahiquna** is a free Islamic platform for reading and listening to the Quran, reading hadith, prayer times, adhan and adhkar. It works on the web and as an installed app, with no sign-up, no ads, and all data kept on the user's device.
 
 The name comes from ﴿يُسْقَوْنَ مِن رَّحِيقٍ مَّخْتُومٍ ۝ خِتَامُهُ مِسْكٌ﴾ (المطففين ٢٥–٢٦). *Raḥīq* is the pure, sealed nectar of Paradise; *-nā* means "ours". The identity comes from that verse:
 - **the seal** (khatam), an eight-point star, gives the mark;
@@ -42,17 +42,17 @@ The interface itself stays quiet, like paper and ink, so the Quran text is alway
 
 **The wordmark** is always **live text**, never an image of text:
 - Arabic: **رحيقنا** in Amiri 700;
-- Latin: **Rahiqna** in IBM Plex Sans 600, letter-spacing −0.01em (style `wordmark-latin`).
+- Latin: **Rahiquna** in IBM Plex Sans 600, letter-spacing −0.01em (style `wordmark-latin`).
 
 **Lockup:** the mark sits on the start side of the wordmark (to its right in RTL, to its left in LTR). The mark is 1.1× the wordmark's cap/x-height, and the gap is 0.4× the text height.
 
 | File | Use |
 |---|---|
-| `rahiqna-mark-ink.svg` | Default mark on paper: ink seal `#1E1C18`, green drop `#2B5D4A` |
-| `rahiqna-mark-green.svg` | Brand-coloured mark on paper: green seal, honey drop `#8A5A12` |
-| `rahiqna-mark-paper.svg` | Mark on dark or green grounds: paper seal `#ECE6D9`, honey drop `#E0B060` |
-| `rahiqna-app-icon.svg` | App icon / PWA / splash: `green-deep` square (radius 22% of side), paper seal, honey drop. Keep the mark inside the central 80% for maskable icons |
-| `rahiqna-favicon.svg` | Favicon: ink seal, green drop |
+| `rahiquna-mark-ink.svg` | Default mark on paper: ink seal `#1E1C18`, green drop `#2B5D4A` |
+| `rahiquna-mark-green.svg` | Brand-coloured mark on paper: green seal, honey drop `#8A5A12` |
+| `rahiquna-mark-paper.svg` | Mark on dark or green grounds: paper seal `#ECE6D9`, honey drop `#E0B060` |
+| `rahiquna-app-icon.svg` | App icon / PWA / splash: `green-deep` square (radius 22% of side), paper seal, honey drop. Keep the mark inside the central 80% for maskable icons |
+| `rahiquna-favicon.svg` | Favicon: ink seal, green drop |
 
 **Rules:**
 - Clear space around the mark is at least ¼ of its width.
@@ -166,5 +166,5 @@ Motion is short and quiet:
 
 - **Tokens:** read `tokens.json`, or use the generated CSS variables (`--paper`, `--ink`, `--green` …). Set the theme with `data-theme="light|dark"` on `<html>`.
 - **Component styles:** `components/bundle.css` has reference classes (`.rq-btn`, `.rq-seg`, `.rq-row`, `.rq-prayers` …) that the component previews use. Port them into the app's own components; don't copy the hex values.
-- **Assets:** the logo files under `assets/Logos` are the source of truth. Export PNGs (16–512) and the maskable icon from `rahiqna-app-icon.svg`.
-- **Name:** use رحيقنا in Arabic and Rahiqna in Latin scripts. The domain is `rahiqna.com`. Never write "Rahiqna" in the Arabic UI or "رحيقنا" in the English UI, except in the lockup.
+- **Assets:** the logo files under `assets/Logos` are the source of truth. Export PNGs (16–512) and the maskable icon from `rahiquna-app-icon.svg`.
+- **Name:** use رحيقنا in Arabic and Rahiquna in Latin scripts. The domain is `rahiquna.com`. Never write "Rahiquna" in the Arabic UI or "رحيقنا" in the English UI, except in the lockup.

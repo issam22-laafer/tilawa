@@ -1,7 +1,7 @@
 {
   "manifestVersion": 3,
-  "name": "رحيقنا · Rahiqna",
-  "namespace": "Rahiqna",
+  "name": "رحيقنا · Rahiquna",
+  "namespace": "Rahiquna",
   "files": [
     "assets/Icons/README.md",
     "assets/Logos/README.md",
@@ -58,31 +58,31 @@
       "name": "Logos",
       "tile": "l",
       "order": [
-        "rahiqna-mark-ink.svg",
-        "rahiqna-mark-green.svg",
-        "rahiqna-mark-paper.svg",
-        "rahiqna-app-icon.svg",
-        "rahiqna-favicon.svg"
+        "rahiquna-mark-ink.svg",
+        "rahiquna-mark-green.svg",
+        "rahiquna-mark-paper.svg",
+        "rahiquna-app-icon.svg",
+        "rahiquna-favicon.svg"
       ],
       "files": [
         {
-          "path": "assets/Logos/rahiqna-mark-ink.svg",
+          "path": "assets/Logos/rahiquna-mark-ink.svg",
           "id": "bc635a20378387977b79b50c1fd32438"
         },
         {
-          "path": "assets/Logos/rahiqna-mark-green.svg",
+          "path": "assets/Logos/rahiquna-mark-green.svg",
           "id": "315e8af3cdad5dbb4e2f59edd5f7e07f"
         },
         {
-          "path": "assets/Logos/rahiqna-mark-paper.svg",
+          "path": "assets/Logos/rahiquna-mark-paper.svg",
           "id": "5c11911daa74bd6f24b378d4ddeabff0"
         },
         {
-          "path": "assets/Logos/rahiqna-app-icon.svg",
+          "path": "assets/Logos/rahiquna-app-icon.svg",
           "id": "d3ffb1ecfa75af06246e3cc1c9b939f6"
         },
         {
-          "path": "assets/Logos/rahiqna-favicon.svg",
+          "path": "assets/Logos/rahiquna-favicon.svg",
           "id": "0a05ffa3710c07562325d407857b139b"
         }
       ]
@@ -186,31 +186,31 @@
         "bytes": 557,
         "type": "image/svg+xml"
       },
-      "assets/Logos/rahiqna-app-icon.svg": {
+      "assets/Logos/rahiquna-app-icon.svg": {
         "store": "blob",
         "id": "d3ffb1ecfa75af06246e3cc1c9b939f6",
         "bytes": 549,
         "type": "image/svg+xml"
       },
-      "assets/Logos/rahiqna-favicon.svg": {
+      "assets/Logos/rahiquna-favicon.svg": {
         "store": "blob",
         "id": "0a05ffa3710c07562325d407857b139b",
         "bytes": 424,
         "type": "image/svg+xml"
       },
-      "assets/Logos/rahiqna-mark-green.svg": {
+      "assets/Logos/rahiquna-mark-green.svg": {
         "store": "blob",
         "id": "315e8af3cdad5dbb4e2f59edd5f7e07f",
         "bytes": 438,
         "type": "image/svg+xml"
       },
-      "assets/Logos/rahiqna-mark-ink.svg": {
+      "assets/Logos/rahiquna-mark-ink.svg": {
         "store": "blob",
         "id": "bc635a20378387977b79b50c1fd32438",
         "bytes": 438,
         "type": "image/svg+xml"
       },
-      "assets/Logos/rahiqna-mark-paper.svg": {
+      "assets/Logos/rahiquna-mark-paper.svg": {
         "store": "blob",
         "id": "5c11911daa74bd6f24b378d4ddeabff0",
         "bytes": 438,
