@@ -36,7 +36,7 @@ export const useAdhkar = create<AdhkarState>()(
           counts: Object.fromEntries(Object.entries(s.counts).filter(([k]) => !k.startsWith(`${slug}:`))),
         })),
     }),
-    { name: "rahiqna-adhkar", version: 1 },
+    { name: "rahiquna-adhkar", version: 1 },
   ),
 );
 
@@ -89,7 +89,7 @@ export const useTasbih = create<TasbihState>()(
       reset: () => set({ count: 0 }),
       set: (p) => set(p),
     }),
-    { name: "rahiqna-tasbih", version: 1 },
+    { name: "rahiquna-tasbih", version: 1 },
   ),
 );
 
@@ -106,6 +106,6 @@ interface AdhkarDisplay {
 export const useAdhkarDisplay = create<AdhkarDisplay>()(
   persist(
     (set) => ({ size: 22, translation: null, virtue: true, source: true, autoAdvance: true, set: (p) => set(p) }),
-    { name: "rahiqna-adhkar-display", version: 1 },
+    { name: "rahiquna-adhkar-display", version: 1 },
   ),
 );

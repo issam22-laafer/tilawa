@@ -66,6 +66,6 @@ export const useKhatma = create<KhatmaState>()(
       },
       cancel: () => set({ plan: null }),
     }),
-    { name: "rahiqna-khatma", version: 1 },
+    { name: "rahiquna-khatma", version: 1 },
   ),
 );

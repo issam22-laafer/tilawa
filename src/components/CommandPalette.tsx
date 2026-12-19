@@ -19,7 +19,7 @@ type PaletteItem = (SearchItem | { id: string; group: "actions" | "recent"; titl
   icon?: typeof Play;
 };
 
-const RECENT_KEY = "rahiqna-palette-recent";
+const RECENT_KEY = "rahiquna-palette-recent";
 const readRecent = (): { id: string; title: string; to: string }[] => {
   try {
     return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");

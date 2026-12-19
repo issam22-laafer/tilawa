@@ -1,0 +1,51 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رحيقنا · Rahiquna</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--paper); color:var(--ink); font-family:var(--font-ui); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; direction:ltr; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .green { fill:var(--green); }
+  .honey { fill:var(--honey-bright); }
+  .musk { fill:var(--musk); }
+  .ink { fill:var(--ink); }
+  .blk { rx:var(--radius-lg); }
+  .seal-on { fill:none; stroke:var(--paper); stroke-width:2; stroke-linejoin:round; }
+  .seal-g { fill:none; stroke:var(--green); stroke-width:2; stroke-linejoin:round; }
+  .words { position:absolute; left:var(--space-8); bottom:var(--space-8); width:440px; direction:rtl; text-align:right; }
+  .name { margin:0; font-family:var(--font-display); font-size:112px; line-height:.95; font-weight:700; color:var(--ink); }
+  .tag { margin:var(--space-3) 0 0; font-size:14px; line-height:22px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      green 192x272 slab bled off the top (the brand) · honey-bright 96x80 pill (the nectar drop) · musk 96x80 (the seal's musk, used rarely) · ink 160x96 bleeding off the right edge — about 30% of 960x288
+  arrangement one tall green slab with satellites, bottoms on one line space-12 above the edge, space-4 gutters
+  pattern     the brand's literal motif: eight-point khatam seals (two squares merged), outlined in paper on the slab and once in green on the ground — "رحيق مختوم", sealed nectar
+  scales      sides in space-4 multiples; gutters space-4; corners radius-lg; the pill rx = half its height
+-->
+<rect class="green blk" x="0" y="-16" width="192" height="256" rx="16"/>
+<rect class="musk blk" x="208" y="64" width="96" height="80" rx="16"/>
+<rect class="honey" x="208" y="160" width="96" height="80" rx="40"/>
+<rect class="ink blk" x="320" y="144" width="176" height="96" rx="16"/>
+<polygon class="seal-on" points="144.1,88.0 130.0,102.1 130.0,122.0 110.1,122.0 96.0,136.1 81.9,122.0 62.0,122.0 62.0,102.1 47.9,88.0 62.0,73.9 62.0,54.0 81.9,54.0 96.0,39.9 110.1,54.0 130.0,54.0 130.0,73.9"/>
+<polygon class="seal-on" points="82.6,176.0 76.0,182.6 76.0,192.0 66.6,192.0 60.0,198.6 53.4,192.0 44.0,192.0 44.0,182.6 37.4,176.0 44.0,169.4 44.0,160.0 53.4,160.0 60.0,153.4 66.6,160.0 76.0,160.0 76.0,169.4"/>
+<polygon class="seal-on" points="171.1,196.0 162.0,205.1 162.0,218.0 149.1,218.0 140.0,227.1 130.9,218.0 118.0,218.0 118.0,205.1 108.9,196.0 118.0,186.9 118.0,174.0 130.9,174.0 140.0,164.9 149.1,174.0 162.0,174.0 162.0,186.9"/>
+<polygon class="seal-g" points="422.6,64.0 416.0,70.6 416.0,80.0 406.6,80.0 400.0,86.6 393.4,80.0 384.0,80.0 384.0,70.6 377.4,64.0 384.0,57.4 384.0,48.0 393.4,48.0 400.0,41.4 406.6,48.0 416.0,48.0 416.0,57.4"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">رحيقنا</h1>
+<p class="tag">القرآن والحديث ومواقيت الصلاة، بلا تسجيل ولا إعلانات.</p>
+</div>
+</div>
+</body>
+</html>

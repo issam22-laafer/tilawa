@@ -1,7 +1,7 @@
 import { createLucideIcon } from "lucide-react";
 
 /**
- * Rahiqna's own concept icon that Lucide lacks (kit: assets/Icons/tasbih.svg): a string of prayer beads.
+ * Rahiquna's own concept icon that Lucide lacks (kit: assets/Icons/tasbih.svg): a string of prayer beads.
  * The kit's other concept icons are Lucide's own (mushaf = BookOpen, listen = Headphones, prayer-time = Clock,
  * qibla = Compass, adhan = Bell, bookmark = Bookmark, hadith = ScrollText).
  */

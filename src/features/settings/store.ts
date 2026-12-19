@@ -102,7 +102,7 @@ export const useSettings = create<SettingsState>()(
       setLang: (lang) => set({ lang }),
       setDigits: (digits) => set({ digits }),
     }),
-    { name: "rahiqna-settings", version: 1 },
+    { name: "rahiquna-settings", version: 1 },
   ),
 );
 

@@ -3,13 +3,13 @@ import { BRAND, LEGACY } from "@/config/brand";
 import { parseBackup, type Backup } from "./backupFormat";
 
 /**
- * Storage names after the rename (تلاوة → رحيقنا) and the one-time moves from the old names.
- *  localStorage   "rahiqna-<store>" (was "tilawa-<store>"; recent searches were unprefixed)
- *  IndexedDB      database "rahiqna-db" (was idb-keyval's default "keyval-store")
- *  Cache Storage  "rahiqna-*-v1" (renamed in the service worker, which carries downloaded audio over)
+ * Storage names after the renames (تلاوة "tilawa" → "rahiqna" → "rahiquna") and the one-time moves from the old names.
+ *  localStorage   "rahiquna-<store>" (was "rahiqna-<store>", before that "tilawa-<store>"; recent searches were unprefixed)
+ *  IndexedDB      database "rahiquna-db" (was "rahiqna-db", before that idb-keyval's default "keyval-store")
+ *  Cache Storage  "rahiquna-*-v1" (renamed in the service worker, which carries downloaded audio over)
  */
 export const PREFIX = `${BRAND.storagePrefix}-`;
-const OLD_PREFIX = `${LEGACY.storagePrefix}-`;
+const OLD_PREFIXES = LEGACY.prefixes.map((p) => `${p}-`);
 const MIGRATED = `${BRAND.storagePrefix}:migrated-v1`;
 /** Set when a hand-off brought data from the old site: Settings › Downloads shows a one-time note. */
 export const AUDIO_NOTE = `${BRAND.storagePrefix}:audio-note`;
@@ -20,10 +20,11 @@ export const idbStore = createStore(`${BRAND.storagePrefix}-db`, "keyval");
 
 const UNPREFIXED: Record<string, string> = { "palette-recent": "palette-recent", "search-recent": "search-recent" };
 
-/** New key for an old one ("tilawa-library" → "rahiqna-library"), the key itself if already new, or null to drop it. */
+/** New key for an old one ("rahiqna-library" or "tilawa-library" → "rahiquna-library"), the key itself if already new, or null to drop it. */
 export function mapKey(k: string): string | null {
   if (k.startsWith(PREFIX)) return k;
-  if (k.startsWith(OLD_PREFIX)) return PREFIX + k.slice(OLD_PREFIX.length);
+  const old = OLD_PREFIXES.find((p) => k.startsWith(p));
+  if (old) return PREFIX + k.slice(old.length);
   if (k in UNPREFIXED) return PREFIX + UNPREFIXED[k];
   return null;
 }
@@ -45,17 +46,18 @@ export function migrateLocalStorage() {
   }
 }
 
-/** Background: offline text packs move from idb-keyval's default database to "rahiqna-db"; the query cache is rebuilt. */
+/** Background: offline text packs and saved timings move from the older databases to "rahiquna-db"; the query cache is rebuilt. */
 export async function migrateIndexedDb() {
   const flag = `${MIGRATED}:idb`;
   if (localStorage.getItem(flag) || typeof indexedDB === "undefined") return;
   try {
-    const known = (await indexedDB.databases?.())?.some((d) => d.name === "keyval-store") ?? true;
-    if (known) {
-      const old = createStore("keyval-store", "keyval");
-      const rows = (await entries(old)).filter(([k]) => !String(k).startsWith(`${LEGACY.storagePrefix}-query-cache`));
+    const names = (await indexedDB.databases?.())?.map((d) => d.name);
+    for (const db of ["keyval-store", ...LEGACY.prefixes.map((p) => `${p}-db`)]) {
+      if (names && !names.includes(db)) continue;
+      const old = createStore(db, "keyval");
+      const rows = (await entries(old)).filter(([k]) => !/-query-cache/.test(String(k)));
       if (rows.length) await setMany(rows, idbStore);
-      indexedDB.deleteDatabase("keyval-store");
+      indexedDB.deleteDatabase(db);
     }
     localStorage.setItem(flag, "1");
   } catch {
@@ -64,7 +66,7 @@ export async function migrateIndexedDb() {
 }
 
 /** The backup file and the hand-off payload: same shape, from either brand. */
-export const readBackup = (v: unknown): Backup => parseBackup(v, [BRAND.storagePrefix, LEGACY.backupApp]);
+export const readBackup = (v: unknown): Backup => parseBackup(v, [BRAND.storagePrefix, ...LEGACY.apps]);
 
 type Persisted = { state?: Record<string, unknown>; version?: number };
 type Stamped = { at?: number };

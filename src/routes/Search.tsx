@@ -10,7 +10,7 @@ import { HadithSearchResults } from "@/features/hadith/HadithSearch";
 import { textQueryOf, useSearchItems } from "@/features/search/useSearchItems";
 import { useDebounced } from "@/lib/useDebounced";
 
-const RECENT_KEY = "rahiqna-search-recent";
+const RECENT_KEY = "rahiquna-search-recent";
 const readRecent = (): string[] => {
   try {
     return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");

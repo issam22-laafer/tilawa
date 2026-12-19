@@ -30,7 +30,7 @@ const LOCAL_HADITH = new Set(["books", "sections", "daily", "forty"]);
 // Query cache lives in IndexedDB so repeat visits are instant and work offline.
 const persister = createAsyncStoragePersister({
   storage: { getItem: (k) => get(k, idbStore), setItem: (k, v) => set(k, v, idbStore), removeItem: (k) => del(k, idbStore) },
-  key: "rahiqna-query-cache",
+  key: "rahiquna-query-cache",
   throttleTime: 2000,
 });
 

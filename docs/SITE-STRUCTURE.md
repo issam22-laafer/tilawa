@@ -1,4 +1,4 @@
-# رحيقنا · Rahiqna: site structure, paths and routes
+# رحيقنا · Rahiquna: site structure, paths and routes
 
 How the website is organised: the two layouts, the navigation, every URL (with its parameters and
 the file that renders it), redirects and the source folders.
@@ -42,7 +42,7 @@ toasts, the update and install prompts, and the adhan scheduler. Only desktop sh
 ## 2. Navigation map
 
 ```
-Rahiqna
+Rahiquna
 ├── Home                               /
 ├── Quran (القرآن الكريم)               /quran
 │   ├── Surah reader                   /surah/:id[/:ayah]
@@ -194,7 +194,7 @@ bundled and work offline.
 | `/PrayerTimes` (old) | `/prayer-times`, permanent | `vercel.json` (301) and `App.tsx` |
 | `/quran?mode=text&q=…` (old) | `/search?q=…` | `src/routes/QuranIndex.tsx` |
 | `/quran?tab=juz` | treated as `?tab=juzs` | `src/routes/QuranIndex.tsx` |
-| any path on `tilawa-website.vercel.app` (old host) | `moved.html`: carries the visitor's data to `https://rahiqna.com{same path}` in `#transfer=…`, or offers a backup file | `vercel.json` (host rewrite), `moved.html`, `src/lib/storage.ts` |
+| any path on `tilawa-website.vercel.app` (old host) | `moved.html`: carries the visitor's data to `https://rahiquna.com{same path}` in `#transfer=…`, or offers a backup file | `vercel.json` (host rewrite), `moved.html`, `src/lib/storage.ts` |
 | `#transfer=<payload>` on any page | merged into this device's data, fragment removed, toast shown | `src/lib/storage.ts` (`receiveTransfer`), `src/main.tsx` |
 
 **PWA shortcuts** (long-press on the installed app icon): `/quran`, `/prayer-times`, `/adhkar`, `/continue`, `/tasbih`.

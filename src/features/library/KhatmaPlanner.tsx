@@ -230,7 +230,7 @@ export function KhatmaPlanner() {
       )}
 
       {/* The plan's days: icon and word per day (Done, Missed, Today, Upcoming). */}
-      <ol className="-mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]" aria-label={t("khatma.strip")}>
+      <ol className="relative -mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]" aria-label={t("khatma.strip")}>
         {strip.map((d) => {
           const state = plan.done[d] ? "done" : d === today ? "today" : parse(d) < parse(today) ? "missed" : "upcoming";
           const Icon = STATE_ICON[state];

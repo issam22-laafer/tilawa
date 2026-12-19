@@ -1,4 +1,4 @@
-# رحيقنا · Rahiqna
+# رحيقنا · Rahiquna
 
 Quran, hadith and prayer times. No sign-up, no ads. Read and listen to the Quran, hadith, prayer
 times and adhan, adhkar. Arabic-first (RTL), with English and French. No backend, no account:
@@ -6,7 +6,7 @@ everything personal is stored on the device.
 
 The name comes from ﴿يُسْقَوْنَ مِن رَّحِيقٍ مَّخْتُومٍ﴾ (المطففين ٢٥): pure, sealed nectar.
 
-Live: https://rahiqna.com (the old address, tilawa-website.vercel.app, hands visitors and their data over;
+Live: https://rahiquna.com (the old address, tilawa-website.vercel.app, hands visitors and their data over;
 see [docs/domain-move.md](docs/domain-move.md)).
 
 > The brand (names, taglines, domain, storage prefix) lives in `src/config/brand.ts`; the logo files are in
@@ -43,14 +43,14 @@ After one visit (or installing), this works with no connection:
 | Adhkar, tasbih, bookmarks, notes, khatma, settings | bundled JSON + localStorage/IndexedDB |
 | Adhan while the app is open; reminders when closed | bundled short adhan; 30-day `.ics` with alarms for the phone calendar |
 | Translations, Tafsir al-Muyassar | Settings → Offline (alquran.cloud editions → IndexedDB) |
-| Recitations | Settings → Offline / reader / reciter page (Cache Storage `rahiqna-audio-v1`, Range requests) |
+| Recitations | Settings → Offline / reader / reciter page (Cache Storage `rahiquna-audio-v1`, Range requests) |
 
 Precache ≈ 4.4 MB (≈ 193 entries): app JS/CSS, Arabic + Latin font subsets, icons, Quran data
 (1.6 MB), search text (0.75 MB), short adhan. Screenshots, the cities list and the full adhan load on demand.
 
-Caching: `rahiqna-data-v1` CacheFirst (on-demand `/data`), `rahiqna-api-v1` StaleWhileRevalidate (tafsir, translations,
+Caching: `rahiquna-data-v1` CacheFirst (on-demand `/data`), `rahiquna-api-v1` StaleWhileRevalidate (tafsir, translations,
 word meanings, timings, catalogues; 200 entries / 60 days), NetworkOnly for Open-Meteo, BigDataCloud
-and Aladhan, `rahiqna-audio-v1` CacheFirst for downloads only. Updates never auto-reload: a "new version"
+and Aladhan, `rahiquna-audio-v1` CacheFirst for downloads only. Updates never auto-reload: a "new version"
 line appears and reloads when tapped.
 
 Audio hosts checked for CORS (needed to store full, range-servable responses):

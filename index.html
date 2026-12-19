@@ -45,8 +45,8 @@
       // Apply saved theme + language before first paint (no flash).
       (function () {
         try {
-          // The settings key moved with the rename (rahiqna-); the app migrates it on start, so read both once.
-          var s = JSON.parse(localStorage.getItem("rahiqna-settings") || localStorage.getItem("tilawa-settings") || "{}").state || {};
+          // The settings key moved with each rename (now rahiquna-); the app migrates it on start, so read the old ones once.
+          var s = JSON.parse(localStorage.getItem("rahiquna-settings") || localStorage.getItem("rahiqna-settings") || localStorage.getItem("tilawa-settings") || "{}").state || {};
           var theme = s.theme || "system";
           var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           var resolved = theme === "sepia" ? "sepia" : dark ? "dark" : "light";

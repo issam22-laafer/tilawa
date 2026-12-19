@@ -5,21 +5,24 @@
  */
 export const BRAND = {
   nameAr: "رحيقنا",
-  nameLatin: "Rahiqna",
+  nameLatin: "Rahiquna",
   shortAr: "رحيقنا",
-  shortLatin: "Rahiqna",
+  shortLatin: "Rahiquna",
   taglineAr: "القرآن والحديث ومواقيت الصلاة، بلا تسجيل ولا إعلانات",
   taglineEn: "Quran, hadith and prayer times. No sign-up, no ads.",
   taglineFr: "Coran, hadiths et horaires de prière. Sans inscription, sans publicité.",
-  domain: "rahiqna.com",
-  siteUrl: "https://rahiqna.com",
+  domain: "rahiquna.com",
+  siteUrl: "https://www.rahiquna.com",
   legacyHosts: ["tilawa-website.vercel.app"],
-  storagePrefix: "rahiqna",
+  storagePrefix: "rahiquna",
   // Theme colours are not here: they live in src/styles/index.css (--bg), read by vite.config.js for the manifest.
 } as const;
 
-/** Storage names of the previous brand: read once by the migration and the old-site hand-off, never written. */
-export const LEGACY = { storagePrefix: "tilawa", backupApp: "tilawa" } as const;
+/**
+ * Storage names of the earlier spellings (تلاوة "tilawa", then "rahiqna"): read once by the migration, backup import
+ * and the old-site hand-off, never written. `storagePrefix` is the first brand's, still used by moved.html.
+ */
+export const LEGACY = { storagePrefix: "tilawa", backupApp: "tilawa", prefixes: ["rahiqna", "tilawa"], apps: ["rahiqna", "tilawa"] } as const;
 
 export const brandName = (lang: "ar" | "en" | "fr" | string) => (lang === "ar" ? BRAND.nameAr : BRAND.nameLatin);
 export const brandTagline = (lang: "ar" | "en" | "fr" | string) => (lang === "ar" ? BRAND.taglineAr : lang === "fr" ? BRAND.taglineFr : BRAND.taglineEn);

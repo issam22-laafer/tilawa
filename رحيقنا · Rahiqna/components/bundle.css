@@ -1,0 +1,77 @@
+/* Rahiquna reference component styles — read with tokens.css (CSS variables named after tokens.json). */
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@600&family=Noto+Naskh+Arabic:wght@400;500&display=swap");
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.7; }
+.rq-pad { padding: var(--space-6); }
+.rq-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.rq-row-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rq-label { font-size: 13px; color: var(--faint); margin: 0 0 var(--space-2); }
+
+/* Buttons */
+.rq-btn { display: inline-flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; border: 1px solid transparent; transition: background-color .15s, color .15s, transform .08s; }
+.rq-btn:active { transform: scale(.97); }
+.rq-btn:focus-visible, .rq-seg button:focus-visible, .rq-icon-btn:focus-visible, .rq-row:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.rq-btn svg { width: 18px; height: 18px; flex: none; }
+.rq-btn--primary { background: var(--green); color: var(--on-green); border-color: var(--green); }
+.rq-btn--primary:hover { filter: brightness(.92); }
+[data-theme="dark"] .rq-btn--primary:hover { filter: brightness(1.08); }
+.rq-btn--secondary { background: transparent; color: var(--ink); border-color: var(--line); }
+.rq-btn--secondary:hover { background: rgba(127,120,105,.12); }
+.rq-btn--ghost { background: transparent; color: var(--muted); padding: 0 var(--space-3); }
+.rq-btn--ghost:hover { color: var(--ink); background: rgba(127,120,105,.12); }
+.rq-btn--danger { background: transparent; color: var(--error); border-color: var(--error); }
+.rq-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.rq-icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); border: 0; background: none; color: var(--muted); cursor: pointer; }
+.rq-icon-btn:hover { color: var(--ink); background: rgba(127,120,105,.12); }
+.rq-icon-btn[aria-pressed="true"] { color: var(--green); }
+
+/* Segmented control */
+.rq-seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); }
+.rq-seg button { height: 34px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.rq-seg button:hover { color: var(--ink); }
+.rq-seg button[aria-checked="true"] { background: var(--green-tint); color: var(--ink); font-weight: 600; }
+
+/* Prayer times — hairline grid */
+.rq-prayers { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); }
+.rq-prayer { position: relative; background: var(--paper); padding: var(--space-4); }
+.rq-prayer__name { font-size: 14px; color: var(--muted); }
+.rq-prayer__time { font-size: 28px; font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.rq-prayer__note { font-size: 13px; color: var(--green); min-height: 20px; }
+.rq-prayer--past .rq-prayer__time { color: var(--faint); }
+.rq-prayer--next { background: var(--green-tint); }
+.rq-prayer--next::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 2px; background: var(--green); }
+.rq-prayer--next .rq-prayer__name { color: var(--green); font-weight: 600; }
+.rq-prayer--next .rq-prayer__time { color: var(--green); }
+
+/* List rows */
+.rq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); column-gap: var(--space-12); }
+.rq-row { position: relative; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-3); margin: 0 calc(var(--space-3) * -1); border-bottom: 1px solid var(--rule); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
+.rq-row:hover { background: rgba(127,120,105,.10); }
+.rq-badge-num { width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: rgba(127,120,105,.12); color: var(--muted); font-size: 14px; }
+.rq-row--progress .rq-badge-num { background: var(--green-tint); color: var(--green); }
+.rq-row__title { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.4; }
+.rq-row__sub { display: block; font-size: 13px; color: var(--faint); }
+.rq-row__meta { margin-inline-start: auto; font-size: 13px; color: var(--faint); white-space: nowrap; }
+.rq-row--progress .rq-row__meta { color: var(--green); }
+.rq-row__bar { position: absolute; inset-inline: var(--space-3); bottom: -1px; height: 2px; background: var(--rule); }
+.rq-row__bar > span { display: block; height: 100%; background: var(--green); }
+.rq-chev { color: var(--muted); flex: none; }
+
+/* Ayah */
+.rq-ayah { position: relative; padding: var(--space-6) var(--space-6); border-bottom: 1px solid var(--rule); font-family: var(--font-quran); font-size: 32px; line-height: 2.2; color: var(--ink); }
+.rq-ayah__no { color: var(--green); }
+.rq-ayah--playing { background: var(--green-tint); }
+.rq-ayah--playing::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; background: var(--green); }
+.rq-ayah--linked { background: var(--honey-tint); }
+.rq-ayah__more { position: absolute; inset-inline-end: var(--space-2); top: var(--space-4); }
+
+/* Hadith */
+.rq-hadith { padding: var(--space-6); border-block: 1px solid var(--rule); }
+.rq-hadith__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.rq-hadith__text { margin: 0; font-family: var(--font-reading); font-size: 22px; line-height: 1.85; color: var(--ink); }
+.rq-hadith__isnad { color: var(--muted); }
+.rq-hadith__src { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); font-size: 14px; color: var(--muted); }
+.rq-grade { display: inline-flex; align-items: center; height: 26px; padding: 0 var(--space-3); border-radius: var(--radius-pill); border: 1px solid currentColor; font-size: 13px; font-weight: 500; }
+.rq-grade--sahih { color: var(--green); }
+.rq-grade--hasan { color: var(--honey); }
+.rq-grade--daif { color: var(--muted); }
+.rq-kicker { font-size: 13px; font-weight: 500; color: var(--honey); }

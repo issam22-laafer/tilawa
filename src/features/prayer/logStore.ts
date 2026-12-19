@@ -28,7 +28,7 @@ export const usePrayerLog = create<PrayerLogState>()(
         }),
       addQada: (k, delta) => set((s) => ({ qada: { ...s.qada, [k]: Math.max(0, (s.qada[k] ?? 0) + delta) } })),
     }),
-    { name: "rahiqna-prayer-log", version: 1 },
+    { name: "rahiquna-prayer-log", version: 1 },
   ),
 );
 

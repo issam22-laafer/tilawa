@@ -26,7 +26,7 @@ export const useRamadan = create<RamadanState>()(
           return { years: { ...s.years, [year]: { ...y, [kind]: list } } };
         }),
     }),
-    { name: "rahiqna-ramadan", version: 1 },
+    { name: "rahiquna-ramadan", version: 1 },
   ),
 );
 
@@ -41,12 +41,12 @@ export function hijriToday(offset = 0, d = new Date()) {
   }
 }
 
-/** In Ramadan (or previewing it: localStorage "rahiqna-ramadan-preview" = "1", for checking the card out of season). */
+/** In Ramadan (or previewing it: localStorage "rahiquna-ramadan-preview" = "1", for checking the card out of season). */
 export function useRamadanDay() {
   const offset = usePrayerSettings((s) => s.hijriOffset);
   const h = hijriToday(offset);
   if (h?.month === 9) return h;
-  if (typeof localStorage !== "undefined" && localStorage.getItem("rahiqna-ramadan-preview") === "1" && h) return { year: h.year, month: 9, day: Math.min(h.day, 30) };
+  if (typeof localStorage !== "undefined" && localStorage.getItem("rahiquna-ramadan-preview") === "1" && h) return { year: h.year, month: 9, day: Math.min(h.day, 30) };
   return null;
 }
 

@@ -21,7 +21,7 @@ export const useHadithSettings = create<HadithState>()(
       last: null,
       set: (p) => set(p),
     }),
-    { name: "rahiqna-hadith", version: 1 },
+    { name: "rahiquna-hadith", version: 1 },
   ),
 );
 

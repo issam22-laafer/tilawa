@@ -27,7 +27,7 @@ export const usePwa = create<PwaState>()(
   persist(
     (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptUntil: 0, updateReady: false, applyUpdate: null, set: (p) => set(p) }),
     {
-      name: "rahiqna-pwa",
+      name: "rahiquna-pwa",
       version: 2,
       partialize: (s) => ({ iosHintDismissed: s.iosHintDismissed, visits: s.visits, installPromptUntil: s.installPromptUntil }),
       // v1 hid the card for good on "Not now"; those users get it back after the 30-day snooze from now.

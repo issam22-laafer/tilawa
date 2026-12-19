@@ -128,7 +128,7 @@ export const useLibrary = create<LibraryState>()(
         })),
     }),
     {
-      name: "rahiqna-library",
+      name: "rahiquna-library",
       version: 2,
       migrate: (state) => {
         const s = state as Partial<LibraryState>;

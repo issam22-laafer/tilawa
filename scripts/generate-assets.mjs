@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Renders the PNG icons, favicon.ico and the OG image from the brand kit's logo files (public/brand/*.svg,
- * copied verbatim from the Rahiqna design kit) and src/config/brand.ts, so no image ever carries an old name.
+ * copied verbatim from the Rahiquna design kit) and src/config/brand.ts, so no image ever carries an old name.
  *
  *   npm run assets                                        # icons + favicon.ico + OG image
  *   npm run assets -- --screenshots http://localhost:4173 # also the manifest screenshots from a running build
@@ -23,7 +23,7 @@ const svg = (name) => readFileSync(join(OUT, "brand", name), "utf8");
 const { light } = readTokens();
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
-const tmp = join(tmpdir(), `rahiqna-assets-${process.pid}.html`);
+const tmp = join(tmpdir(), `rahiquna-assets-${process.pid}.html`);
 
 async function render(w, h, body, { transparent = false, css = "" } = {}) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
@@ -45,7 +45,7 @@ body{display:flex;align-items:center;justify-content:center}svg{display:block;wi
 
 // The app icon as drawn in the kit (22% radius) for "any"; full-bleed square (the mark stays in the central 80%)
 // for maskable and iOS, which apply their own mask and would show the rounded corners as black.
-const appIcon = svg("rahiqna-app-icon.svg");
+const appIcon = svg("rahiquna-app-icon.svg");
 const fullBleed = appIcon.replace(/rx="\d+"/, 'rx="0"');
 const write = (file, buf) => writeFileSync(join(OUT, file), buf);
 
@@ -59,7 +59,7 @@ write("icons/apple-touch-icon.png", await render(180, 180, fullBleed));
 // favicon.ico: PNG entries (16, 32, 48) of the favicon mark on transparent, in one ICO container.
 const sizes = [16, 32, 48];
 const pngs = [];
-for (const s of sizes) pngs.push(await render(s, s, svg("rahiqna-favicon.svg"), { transparent: true }));
+for (const s of sizes) pngs.push(await render(s, s, svg("rahiquna-favicon.svg"), { transparent: true }));
 const header = Buffer.alloc(6 + 16 * sizes.length);
 header.writeUInt16LE(0, 0);
 header.writeUInt16LE(1, 2);
@@ -85,7 +85,7 @@ write(
     630,
     `<div style="display:flex;flex-direction:column;align-items:center">
        <div style="display:flex;align-items:center;gap:${Math.round(150 * 0.4)}px">
-         <div style="width:165px;height:165px">${svg("rahiqna-mark-ink.svg")}</div>
+         <div style="width:165px;height:165px">${svg("rahiquna-mark-ink.svg")}</div>
          <div style="font-family:Amiri;font-weight:700;font-size:150px;line-height:1.1;color:${light.text}">${BRAND.nameAr}</div>
        </div>
        <div style="font-family:Plex;font-size:36px;color:${light["text-2"]};margin-top:40px">${BRAND.taglineAr}</div>

@@ -14,7 +14,7 @@ import { startInstall } from "./InstallDialog";
  * back that session, easy to miss), never while audio plays or a sheet is open. "Not now" hides it for 24 h. The update stays
  * reachable in Settings ("Update available"). Nothing reloads unless the user asks.
  */
-const LATER_KEY = "rahiqna-update-later-until";
+const LATER_KEY = "rahiquna-update-later-until";
 let updateTimer: ReturnType<typeof setInterval> | undefined;
 export function UpdatePrompt() {
   const { t } = useTranslation();

@@ -4,11 +4,11 @@ import { del as idbDel, get as idbGet, set as idbSet } from "idb-keyval";
 import { idbStore } from "@/lib/storage";
 
 /**
- * Offline downloads (no backend). Audio goes to Cache Storage ("rahiqna-audio-v1", served CacheFirst with
+ * Offline downloads (no backend). Audio goes to Cache Storage ("rahiquna-audio-v1", served CacheFirst with
  * Range support by the service worker); text packs go to IndexedDB. Plain fetch with progress,
  * cancel and retry — Background Fetch is not used (see README).
  */
-export const AUDIO_CACHE = "rahiqna-audio-v1";
+export const AUDIO_CACHE = "rahiquna-audio-v1";
 
 export interface DownloadItem {
   id: string; // "audio:<reciter>:<surah>" | "text:<edition>" | "adhan:<file>"
@@ -37,7 +37,7 @@ interface DownloadsState {
 
 export const useDownloads = create<DownloadsState>()(
   persist((set) => ({ items: {}, active: {}, set: (p) => set(p) }), {
-    name: "rahiqna-downloads",
+    name: "rahiquna-downloads",
     version: 2,
     partialize: (s) => ({ items: s.items }),
     // v1 stored one entry per audio URL.

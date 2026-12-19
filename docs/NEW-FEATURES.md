@@ -2,7 +2,7 @@
 
 This document covers the features added in this round. Each section says what the feature does, where it is in the app and in the code, its limits, and how to check it.
 
-Everything stays on the device, like the rest of Rahiqna: there are no accounts, no server, and nothing new is sent anywhere. All new data lives in `localStorage` under the `rahiqna-` prefix, so the existing backup (Settings › Data) includes it automatically.
+Everything stays on the device, like the rest of Rahiquna: there are no accounts, no server, and nothing new is sent anywhere. All new data lives in `localStorage` under the `rahiquna-` prefix, so the existing backup (Settings › Data) includes it automatically.
 
 | # | Feature | Where in the app | Status |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Everything stays on the device, like the rest of Rahiqna: there are no accounts,
 | 11 | Saved hadiths | Hadith cards › bookmark; Library › العلامات | **New** |
 | 12 | Hadith search | Search | **New** |
 | 13 | Send data to another device | Settings › Data | **New** |
-| 14 | "Share to Rahiqna" (share target) | System share sheet → Search | **New** |
+| 14 | "Share to Rahiquna" (share target) | System share sheet → Search | **New** |
 | 15 | Continuous listening, sleep timer, lock-screen controls | Player | Already existed |
 
 ---
@@ -65,7 +65,7 @@ Everything stays on the device, like the rest of Rahiqna: there are no accounts,
   - a tile on the prayer page next to Monthly table and Qibla;
   - the More page;
   - an app-icon shortcut.
-- **Data:** `rahiqna-prayer-log`, holding `days` (DD-MM-YYYY in the city's time zone → prayers done) and `qada` (counts). It is included in backups.
+- **Data:** `rahiquna-prayer-log`, holding `days` (DD-MM-YYYY in the city's time zone → prayers done) and `qada` (counts). It is included in backups.
 - **Code:** `src/features/prayer/logStore.ts`, `src/routes/PrayerLog.tsx`.
 
 ### 7. App-icon countdown and shortcuts
@@ -93,8 +93,8 @@ Everything stays on the device, like the rest of Rahiqna: there are no accounts,
   - **Taraweeh tonight**, with a tick;
   - thirty dots for the month: filled for Taraweeh, ringed for the juz.
 - **Where:** Home (under prayer times) and the prayer page. The Ramadan timetable in Monthly table already existed.
-- **Data:** `rahiqna-ramadan`, kept per Hijri year.
-- **Testing out of season:** set `localStorage["rahiqna-ramadan-preview"] = "1"` and reload. Remove the key to hide the card again.
+- **Data:** `rahiquna-ramadan`, kept per Hijri year.
+- **Testing out of season:** set `localStorage["rahiquna-ramadan-preview"] = "1"` and reload. Remove the key to hide the card again.
 - **Code:** `src/features/ramadan/RamadanCard.tsx`.
 
 ### 10. Morning and evening adhkar reminders
@@ -114,7 +114,7 @@ Everything stays on the device, like the rest of Rahiqna: there are no accounts,
   - Saved hadiths are listed in Library › العلامات under «الأحاديث المحفوظة».
   - Each entry shows its book, its number and the start of the text, so the list works offline.
   - Each entry can be removed.
-- **Data:** `savedHadith` in `rahiqna-library`.
+- **Data:** `savedHadith` in `rahiquna-library`.
 - **Code:** `SaveHadithButton` in `HadithCard.tsx`, `SavedHadiths` in `src/routes/Library.tsx`, `toggleHadith` in `src/features/library/store.ts`.
 
 ### 12. Hadith search
@@ -135,7 +135,7 @@ Everything stays on the device, like the rest of Rahiqna: there are no accounts,
 - **Why not a QR code:** a full backup (bookmarks, notes, history, logs) is far larger than one QR code can hold.
 - **Code:** `src/routes/Settings.tsx` (`shareFile`).
 
-### 14. "Share to Rahiqna" (share target)
+### 14. "Share to Rahiquna" (share target)
 
 - **What:** once the app is installed, it appears in the system share sheet. Shared text opens in Search:
   - an ayah reference ("2:255"), even inside a sentence such as «آية الكرسي 2:255»;

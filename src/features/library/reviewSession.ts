@@ -38,7 +38,7 @@ export const useReviewSession = create<ReviewSession>()(
         }),
       end: () => set({ queue: [], done: {}, tick: 0 }),
     }),
-    { name: "rahiqna-review-session", storage: createJSONStorage(() => sessionStorage), partialize: (s) => ({ queue: s.queue, done: s.done }) },
+    { name: "rahiquna-review-session", storage: createJSONStorage(() => sessionStorage), partialize: (s) => ({ queue: s.queue, done: s.done }) },
   ),
 );
 

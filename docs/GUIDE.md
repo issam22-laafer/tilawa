@@ -26,7 +26,7 @@ its tile (`PageHeader`), Home is a wall of tiles (next prayer, continue reading,
 title is a tile frame, and section headings carry a small zellige diamond. Shapes are soft: 20px
 cards, 24px tiles and sheets, pill buttons, pill segmented controls (a raised white thumb on a sand
 track) and a floating capsule tab bar with a pill behind the active tab. The Quran text itself stays
-calm: paper, ink and the gold ornaments.
+calm: paper, ink and the gold ornaments.
 **Layout.** Desktop and tablets navigate with a fixed side rail on the start edge
 (`components/layout/Header.tsx`; 88px icon rail, 256px with labels from 1280px, width in `--rail-w`);
 phones keep the floating tab bar. Home is a bento grid: greeting + search, a 2×2 prayer tile with the
@@ -372,9 +372,9 @@ Other storage:
   and saved recitation timings.
 - **Cache Storage:** the service-worker caches listed above.
 
-The storage prefix is `rahiqna` (`src/config/brand.ts`): localStorage `rahiqna-<store>`, IndexedDB
-`rahiqna-db`, caches `rahiqna-*-v1`. The old `tilawa-*` keys are moved once on start (`src/lib/storage.ts`,
-guarded by `rahiqna:migrated-v1`), and old backups (`app: "tilawa"`) still import. Changing the prefix again
+The storage prefix is `rahiquna` (`src/config/brand.ts`): localStorage `rahiquna-<store>`, IndexedDB
+`rahiquna-db`, caches `rahiquna-*-v1`. The older `rahiqna-*` and `tilawa-*` keys (and the `rahiqna-db` database and `rahiqna-*` caches) are moved once on start (`src/lib/storage.ts`,
+guarded by `rahiquna:migrated-v1`), and old backups (`app: "rahiqna"` or `"tilawa"`) still import. Changing the prefix again
 needs the same kind of migration, or users would lose their data.
 
 ---

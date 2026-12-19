@@ -13,16 +13,16 @@ declare const self: ServiceWorkerGlobalScope;
  * Caching rules
  *  precache (versioned)  app shell, JS/CSS, fonts, icons, bundled Quran data + search text, default adhan
  *  navigations           → index.html (deep links like /surah/36/12 open offline)
- *  rahiqna-data-v1    CacheFirst  other /data files fetched on demand (cities list)
- *  rahiqna-api-v1     SWR         tafsir, translations, word meanings, recitation timings, reciter/adhkar catalogues
+ *  rahiquna-data-v1    CacheFirst  other /data files fetched on demand (cities list)
+ *  rahiquna-api-v1     SWR         tafsir, translations, word meanings, recitation timings, reciter/adhkar catalogues
  *  NetworkOnly                    Open-Meteo, BigDataCloud, Aladhan (the UI shows an offline fallback)
- *  rahiqna-audio-v1   CacheFirst  downloaded audio only, with range support so seeking works offline
- *  rahiqna-hadith-v1  CacheFirst  hadith-api files on jsDelivr (pinned @1, never change); LRU of 300 entries
- * The names changed with the rename (تلاوة → رحيقنا): downloaded audio is carried over from the old caches.
+ *  rahiquna-audio-v1   CacheFirst  downloaded audio only, with range support so seeking works offline
+ *  rahiquna-hadith-v1  CacheFirst  hadith-api files on jsDelivr (pinned @1, never change); LRU of 300 entries
+ * The names changed with each rename (tilawa → rahiqna → rahiquna): downloaded audio is carried over from the old caches.
  */
-const CACHES = { data: "rahiqna-data-v1", api: "rahiqna-api-v1", audio: "rahiqna-audio-v1", hadith: "rahiqna-hadith-v1" };
+const CACHES = { data: "rahiquna-data-v1", api: "rahiquna-api-v1", audio: "rahiquna-audio-v1", hadith: "rahiquna-hadith-v1" };
 const KEEP = new Set(Object.values(CACHES));
-const OLD_AUDIO = ["audio-v1", "tilawa-audio"];
+const OLD_AUDIO = ["audio-v1", "tilawa-audio", "rahiqna-audio-v1"];
 
 /**
  * On the old host (tilawa-website.vercel.app) this is the last build: no app, no caches. It takes over at once,
