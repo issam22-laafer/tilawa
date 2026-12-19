@@ -482,6 +482,7 @@ export default function Library() {
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
       <title>{`${t("nav.library")} · ${t("site.name")}`}</title>
+      <meta name="robots" content="noindex" />
       <PageHeader title={t("nav.library")} subtitle={t("library.subtitle")} />
 
       {/* The overview: one tile per part, in its colour, with what is in it. Picks the part shown below

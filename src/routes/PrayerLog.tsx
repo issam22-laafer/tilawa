@@ -47,6 +47,7 @@ export default function PrayerLog() {
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("log.title")} · ${t("site.name")}`}</title>
+      <meta name="description" content={t("log.metaDescription")} />
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
       <PageHeader title={t("log.title")} subtitle={t("log.subtitle")} />
 

@@ -6,6 +6,9 @@ import { fileURLToPath, URL } from "node:url";
 import { BRAND } from "./src/config/brand.ts";
 import { readTokens } from "./scripts/tokens.mjs";
 import ar from "./src/lib/i18n/ar.json";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileFor, headFor, seoPages } from "./scripts/seo-pages.mjs";
 
 const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع إليه، والحديث، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.";
 const FULL_NAME_AR = `${BRAND.nameAr} · القرآن والحديث ومواقيت الصلاة`;
@@ -15,16 +18,16 @@ const tokens = readTokens();
 
 /** Replaces __APP_NAME_AR__ / __APP_FULL_NAME_AR__ / __TAGLINE_AR__ / __SITE_URL__ / __SITE_HOST__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --bg, the paper the app bar sits on) in index.html and emits sitemap + robots. */
 function brand(siteUrl) {
-  const pages = ["/", "/quran", "/prayer-times", "/prayer-times/calendar", "/prayer-times/qibla", "/listen", "/adhkar",
-    "/adhkar/morning", "/adhkar/evening", "/adhkar/after-prayer", "/adhkar/sleep", "/adhkar/waking", "/tasbih", "/about",
-    "/hadith", "/hadith/nawawi", "/hadith/qudsi", "/hadith/bukhari", "/hadith/muslim", "/hadith/abudawud", "/hadith/tirmidhi",
-    "/hadith/nasai", "/hadith/ibnmajah", "/hadith/malik", "/hadith/dehlawi"];
+  // One list of public pages feeds the sitemap and the per-page heads (scripts/seo-pages.mjs).
+  const pages = seoPages(BRAND.nameAr);
+  const today = new Date().toISOString().slice(0, 10);
   return {
     name: "brand",
     transformIndexHtml: (html) =>
       html
         .replaceAll("__APP_FULL_NAME_AR__", FULL_NAME_AR)
         .replaceAll("__APP_NAME_AR__", BRAND.nameAr)
+        .replaceAll("__APP_NAME_LATIN__", BRAND.nameLatin)
         .replaceAll("__TAGLINE_AR__", BRAND.taglineAr)
         .replaceAll("__SITE_HOST__", new URL(siteUrl).host)
         .replaceAll("__SITE_URL__", siteUrl)
@@ -32,15 +35,29 @@ function brand(siteUrl) {
         .replaceAll("__THEME_DARK__", tokens.dark.bg)
         .replaceAll("__THEME_SEPIA__", tokens.sepia.bg),
     generateBundle() {
-      const urls = [
-        ...pages.map((p) => `  <url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq><priority>${p === "/" ? "1.0" : "0.8"}</priority></url>`),
-        ...Array.from({ length: 114 }, (_, i) => `  <url><loc>${siteUrl}/surah/${i + 1}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>`),
-      ];
+      const urls = pages.map(
+        (p) => `  <url><loc>${siteUrl}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`,
+      );
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n` });
-      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n` });
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\nDisallow: /search?\n\nSitemap: ${siteUrl}/sitemap.xml\n` });
+    },
+    // After the build: one HTML file per public page, the built index.html with that page's title, description,
+    // canonical and social tags, so crawlers and link previews that don't run JavaScript see the right page.
+    writeBundle(options) {
+      const dir = options.dir;
+      const html = readFileSync(join(dir, "index.html"), "utf8");
+      for (const page of pages) {
+        // Home is index.html itself (also the app shell for every other route; its crawler text stays hidden there).
+        const file = join(dir, page.path === "/" ? "index.html" : fileFor(page.path));
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, headFor(html, page, siteUrl));
+      }
     },
   };
 }
+
+/** The per-page HTML files are for crawlers; the service worker serves the app itself, so they stay out of the precache. */
+const SEO_PAGE_FILES = ["quran.html", "prayer-times.html", "prayer-times/**", "adhkar.html", "adhkar/**", "tasbih.html", "listen.html", "hadith.html", "hadith/**", "about.html", "surah/**", "juz/**"];
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
@@ -76,7 +93,7 @@ export default defineConfig(({ mode }) => {
             "audio/adhan-1.mp3",
           ],
           // Only the Arabic + Latin font subsets; screenshots and large optional files load on demand.
-          globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*", "screenshots/**", "legacy/**", "moved.html", "brand/**"],
+          globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*", "screenshots/**", "legacy/**", "moved.html", "brand/**", ...SEO_PAGE_FILES],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         },
         manifest: {

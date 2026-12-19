@@ -126,7 +126,8 @@
     "short_dhuhr": "Dhuhr",
     "short_asr": "Asr",
     "short_maghrib": "Magh.",
-    "short_isha": "Isha"
+    "short_isha": "Isha",
+    "monthlyMetaDescription": "A full month of prayer times for your city with Hijri dates, to print or add to your calendar."
   },
   "home": {
     "continueLabel": "Continue where you left off",
@@ -291,7 +292,8 @@
     "font": "Font",
     "privacy1": "No account, no tracking and no ads.",
     "privacy2": "Your location is used only to calculate prayer times and the Qibla.",
-    "privacy3": "Everything you save stays on this device."
+    "privacy3": "Everything you save stays on this device.",
+    "metaDescription": "About Rahiquna: the Quran, hadith, prayer times and adhkar in one place, with no sign-up and no ads, plus its data sources and privacy."
   },
   "adhan": {
     "onlyWhileOpen": "The adhan sound plays while the app is open. For reminders at all times, add the prayer times to your phone's calendar.",
@@ -395,7 +397,9 @@
     "tasbihToday": "Today: {{n}}",
     "undoHint": "Press and hold a counter to remove one.",
     "undone": "One count removed",
-    "virtue": "Virtue"
+    "virtue": "Virtue",
+    "categoryMetaDescription": "{{title}} in full from Hisn al-Muslim, with a counter for each dhikr that keeps your daily progress.",
+    "titleTail": "full text"
   },
   "image": {
     "template": "Template",
@@ -638,7 +642,8 @@
     "n": "N",
     "e": "E",
     "s": "S",
-    "w": "W"
+    "w": "W",
+    "metaDescription": "Find the Qibla direction from your city in degrees and with your phone's compass, and how far you are from Makkah."
   },
   "quran": {
     "title": "The Quran",
@@ -670,8 +675,8 @@
     "subtitle": "{{s}} surahs · {{j}} juz · {{p}} pages"
   },
   "reader": {
-    "metaDescription_one": "Surah {{name}}: {{n}} ayah, with tafsir and recitation",
-    "metaDescription_other": "Surah {{name}}: {{n}} ayahs, with tafsir and recitation",
+    "metaDescription_one": "Read Surah {{name}} in full Arabic text with tashkeel ({{n}} ayah), with tafsir, tajweed colours and word meanings, and listen to well-known reciters.",
+    "metaDescription_other": "Read Surah {{name}} in full Arabic text with tashkeel ({{n}} ayahs), with tafsir, tajweed colours and word meanings, and listen to well-known reciters.",
     "surahNav": "Surah navigation",
     "mode": "View",
     "ayahMode": "Ayah by ayah",
@@ -760,7 +765,8 @@
     "tj_iqlab": "Iqlab",
     "tj_idgham": "Idgham without ghunnah",
     "tj_qalqalah": "Qalqalah",
-    "tj_silent": "Not pronounced"
+    "tj_silent": "Not pronounced",
+    "titleTail": "full Arabic text"
   },
   "settings": {
     "general": "General",
@@ -845,7 +851,8 @@
     "today": "Today",
     "undo": "Undo last",
     "vibration": "Vibration",
-    "week": "Last 7 days"
+    "week": "Last 7 days",
+    "metaDescription": "A digital tasbih for subhanallah, alhamdulillah, Allahu akbar and more, with a target and a daily total."
   },
   "pwa": {
     "updateReady": "A new version is available",
@@ -1044,7 +1051,8 @@
     "save": "Save hadith",
     "unsave": "Remove from saved",
     "saved": "Hadith {{n}} saved to your library",
-    "unsaved": "Removed from saved"
+    "unsaved": "Removed from saved",
+    "bookMetaDescription": "{{name}} ({{author}}): {{n}} hadiths with their chains, numbers and grades, arranged by book and chapter."
   },
   "mobile": {
     "worship": "Worship",
@@ -1063,7 +1071,8 @@
     "next": "Next juz",
     "complete": "Complete",
     "part": "Part",
-    "percentRead": "{{n}}% read"
+    "percentRead": "{{n}}% read",
+    "metaDescription": "{{juz}} of the Holy Quran in Mushaf script: from {{from}} to {{to}}, with recitation and tafsir."
   },
   "search": {
     "title": "Search",
@@ -1162,7 +1171,8 @@
     "madeUp": "Made up a {{name}} prayer",
     "addMissed": "Add a missed {{name}} prayer",
     "qadaTotal": "Total",
-    "private": "Your log is private and never leaves this device; it is included in backups."
+    "private": "Your log is private and never leaves this device; it is included in backups.",
+    "metaDescription": "Tick off your daily prayers and keep count of the ones to make up, saved on your device only."
   },
   "ramadan": {
     "title": "Ramadan · day {{n}}",

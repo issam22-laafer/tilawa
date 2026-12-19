@@ -127,7 +127,8 @@
     "short_dhuhr": "Dhuhr",
     "short_asr": "Asr",
     "short_maghrib": "Magh.",
-    "short_isha": "Isha"
+    "short_isha": "Isha",
+    "monthlyMetaDescription": "Les horaires de prière d’un mois entier pour votre ville, avec les dates de l’hégire, à imprimer ou ajouter à votre agenda."
   },
   "home": {
     "continueLabel": "Reprendre la lecture",
@@ -293,7 +294,8 @@
     "font": "Police",
     "privacy1": "Aucun compte, aucun pistage, aucune publicité.",
     "privacy2": "Votre position sert uniquement à calculer les heures de prière et la Qibla.",
-    "privacy3": "Tout ce que vous enregistrez reste sur cet appareil."
+    "privacy3": "Tout ce que vous enregistrez reste sur cet appareil.",
+    "metaDescription": "À propos de Rahiquna : le Coran, les hadiths, les horaires de prière et les adhkar au même endroit, sans inscription ni publicité, avec ses sources et sa confidentialité."
   },
   "adhan": {
     "onlyWhileOpen": "Le son de l'adhan fonctionne quand l'application est ouverte. Pour des rappels permanents, ajoutez les horaires au calendrier de votre téléphone.",
@@ -397,7 +399,9 @@
     "tasbihToday": "Aujourd’hui : {{n}}",
     "undoHint": "Appuyez longuement sur un compteur pour en retirer un.",
     "undone": "Un compte retiré",
-    "virtue": "Mérite"
+    "virtue": "Mérite",
+    "categoryMetaDescription": "{{title}} au complet, tirés de Hisn al-Muslim, avec un compteur pour chaque dhikr qui garde votre progression du jour.",
+    "titleTail": "texte complet"
   },
   "image": {
     "template": "Modèle",
@@ -645,7 +649,8 @@
     "n": "N",
     "e": "E",
     "s": "S",
-    "w": "O"
+    "w": "O",
+    "metaDescription": "Trouvez la direction de la Qibla depuis votre ville, en degrés et avec la boussole de votre téléphone, et votre distance de La Mecque."
   },
   "quran": {
     "title": "Le Coran",
@@ -678,9 +683,9 @@
     "subtitle": "{{s}} sourates · {{j}} juz · {{p}} pages"
   },
   "reader": {
-    "metaDescription_one": "Sourate {{name}} : {{n}} verset, avec tafsir et récitation",
-    "metaDescription_many": "Sourate {{name}} : {{n}} versets, avec tafsir et récitation",
-    "metaDescription_other": "Sourate {{name}} : {{n}} versets, avec tafsir et récitation",
+    "metaDescription_one": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} verset), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
+    "metaDescription_many": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} versets), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
+    "metaDescription_other": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} versets), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
     "surahNav": "Navigation entre sourates",
     "mode": "Affichage",
     "ayahMode": "Verset par verset",
@@ -769,7 +774,8 @@
     "tj_iqlab": "Iqlab",
     "tj_idgham": "Idgham sans ghunna",
     "tj_qalqalah": "Qalqala",
-    "tj_silent": "Non prononcé"
+    "tj_silent": "Non prononcé",
+    "titleTail": "texte arabe intégral"
   },
   "settings": {
     "general": "Général",
@@ -854,7 +860,8 @@
     "today": "Aujourd’hui",
     "undo": "Annuler le dernier",
     "vibration": "Vibration",
-    "week": "7 derniers jours"
+    "week": "7 derniers jours",
+    "metaDescription": "Un tasbih numérique pour subhanallah, alhamdulillah, Allahu akbar et plus, avec un objectif et un total quotidien."
   },
   "pwa": {
     "updateReady": "Une nouvelle version est disponible",
@@ -1053,7 +1060,8 @@
     "save": "Enregistrer le hadith",
     "unsave": "Retirer des enregistrements",
     "saved": "Hadith {{n}} enregistré dans votre bibliothèque",
-    "unsaved": "Retiré des enregistrements"
+    "unsaved": "Retiré des enregistrements",
+    "bookMetaDescription": "{{name}} ({{author}}) : {{n}} hadiths avec leurs chaînes, numéros et degrés, classés par livre et chapitre."
   },
   "mobile": {
     "worship": "Adoration",
@@ -1072,7 +1080,8 @@
     "next": "Juz suivant",
     "complete": "Complète",
     "part": "Partielle",
-    "percentRead": "{{n}} % lu"
+    "percentRead": "{{n}} % lu",
+    "metaDescription": "{{juz}} du Saint Coran en écriture du Mushaf : de {{from}} à {{to}}, avec récitation et tafsir."
   },
   "search": {
     "title": "Recherche",
@@ -1171,7 +1180,8 @@
     "madeUp": "Prière de {{name}} rattrapée",
     "addMissed": "Ajouter une prière de {{name}} manquée",
     "qadaTotal": "Total",
-    "private": "Votre journal est privé et ne quitte pas cet appareil ; il est inclus dans les sauvegardes."
+    "private": "Votre journal est privé et ne quitte pas cet appareil ; il est inclus dans les sauvegardes.",
+    "metaDescription": "Cochez vos prières du jour et comptez celles à rattraper, enregistrées sur votre appareil uniquement."
   },
   "ramadan": {
     "title": "Ramadan · jour {{n}}",

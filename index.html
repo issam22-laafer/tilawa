@@ -32,7 +32,55 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="__APP_NAME_AR__" />
+    <!-- Structured data: the site (with its search box), who publishes it, and the web app. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "__SITE_URL__/#website",
+            "url": "__SITE_URL__/",
+            "name": "__APP_NAME_AR__",
+            "alternateName": ["__APP_NAME_LATIN__", "__APP_FULL_NAME_AR__"],
+            "description": "__TAGLINE_AR__",
+            "inLanguage": ["ar", "en", "fr"],
+            "publisher": { "@id": "__SITE_URL__/#org" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": { "@type": "EntryPoint", "urlTemplate": "__SITE_URL__/search?q={search_term_string}" },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "__SITE_URL__/#org",
+            "name": "__APP_NAME_AR__",
+            "alternateName": "__APP_NAME_LATIN__",
+            "url": "__SITE_URL__/",
+            "logo": "__SITE_URL__/icons/icon-512.png"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "__APP_NAME_AR__",
+            "url": "__SITE_URL__/",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": ["ar", "en", "fr"],
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          }
+        ]
+      }
+    </script>
     <title>__APP_FULL_NAME_AR__</title>
+    <style>
+      .js .seo-static { display: none; }
+      .seo-static { max-width: 760px; margin: 0 auto; padding: 24px 16px; font-family: serif; line-height: 2; }
+      .seo-static h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+      .seo-static a { text-decoration: underline; }
+    </style>
     <script>
       // Catch Chrome's one-time install offer as early as possible; the app's install button replays it.
       window.addEventListener("beforeinstallprompt", function (e) {
@@ -44,6 +92,8 @@
     <script>
       // Apply saved theme + language before first paint (no flash).
       (function () {
+        // JavaScript runs: hide the static text written into #root for crawlers (the app replaces it).
+        document.documentElement.classList.add("js");
         try {
           // The settings key moved with each rename (now rahiquna-); the app migrates it on start, so read the old ones once.
           var s = JSON.parse(localStorage.getItem("rahiquna-settings") || localStorage.getItem("rahiqna-settings") || localStorage.getItem("tilawa-settings") || "{}").state || {};

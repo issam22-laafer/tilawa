@@ -140,7 +140,9 @@ function useBrandHousekeeping() {
   const { pathname } = useLocation();
   const { t } = useTranslation();
   useEffect(() => {
-    const url = `${SITE_URL}${pathname === "/" ? "/" : pathname}`;
+    // An ayah link (/surah/2/255) is the surah's page scrolled to an ayah: its canonical is the surah, not a duplicate page.
+    const path = pathname.replace(/^(\/surah\/\d+)\/\d+\/?$/, "$1");
+    const url = `${SITE_URL}${path === "/" ? "/" : path}`;
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", url);
   }, [pathname]);

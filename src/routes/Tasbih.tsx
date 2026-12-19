@@ -119,6 +119,7 @@ export default function Tasbih() {
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("tasbih.title")} · ${t("site.name")}`}</title>
+      <meta name="description" content={t("tasbih.metaDescription")} />
       <BackLink to="/adhkar" label={t("nav.adhkar")} />
       <PageHeader title={t("tasbih.title")} />
 

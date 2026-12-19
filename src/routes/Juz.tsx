@@ -47,6 +47,7 @@ export default function Juz() {
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
       <title>{`${title} · ${t("site.name")}`}</title>
+      {first && last && <meta name="description" content={t("juz.metaDescription", { juz: title, from: `${name(first.surah)} ${n(first.from)}`, to: `${name(last.surah)} ${n(last.to)}` })} />}
       <BackLink to="/quran?tab=juzs" label={t("index.juzs")} />
       <PageHeader
         title={title}

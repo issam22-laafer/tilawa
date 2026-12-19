@@ -29,6 +29,7 @@ export default function More() {
   return (
     <section className="page pb-6">
       <title>{`${t("nav.more")} · ${t("site.name")}`}</title>
+      <meta name="robots" content="noindex" />
       <PageHeader title={t("nav.more")} />
 
       <ul className={`mt-4 ${QUICK_GRID}`}>

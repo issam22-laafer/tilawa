@@ -619,7 +619,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   return (
     // ≥1280px the tafsir opens as a split view: the text column (and header) make room instead of being covered.
     <div className="split-shift">
-      {chapter && <title>{`${lang === "ar" ? "سورة " : "Surah "}${name} · ${t("site.name")}`}</title>}
+      {/* "سورة البقرة · مكتوبة كاملة بالتشكيل · رحيقنا": the phone app bar shows only the part before the first "·". */}
+      {chapter && <title>{`${lang === "ar" ? "سورة " : "Surah "}${name} · ${t("reader.titleTail")} · ${t("site.name")}`}</title>}
       {chapter && <meta name="description" content={t("reader.metaDescription", { name, count: chapter.verses_count, n: n(chapter.verses_count) })} />}
       <div
         ref={progressRef}

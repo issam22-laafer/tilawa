@@ -86,6 +86,7 @@ export default function Qibla() {
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
       <title>{`${t("prayer.qibla")} · ${t("site.name")}`}</title>
+      <meta name="description" content={t("qibla.metaDescription")} />
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
       <PageHeader title={t("prayer.qibla")} />
 

@@ -207,6 +207,7 @@ export default function OfflineDownloads() {
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("offline.title")} · ${t("site.name")}`}</title>
+      <meta name="robots" content="noindex" />
       <BackLink to="/settings" label={t("nav.settings")} />
       <PageHeader title={t("offline.title")} subtitle={t("offline.intro")} />
       <AudioMovedNote />

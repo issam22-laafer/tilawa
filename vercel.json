@@ -1,4 +1,5 @@
 {
+  "cleanUrls": true,
   "buildCommand": "vite build",
   "outputDirectory": "dist",
   "redirects": [
@@ -22,7 +23,7 @@
           "value": "tilawa-website.vercel.app"
         }
       ],
-      "destination": "/moved.html"
+      "destination": "/moved"
     },
     {
       "source": "/(.*)",
@@ -58,7 +59,7 @@
       ]
     },
     {
-      "source": "/moved.html",
+      "source": "/moved(.html)?",
       "headers": [
         {
           "key": "Cache-Control",

@@ -36,6 +36,7 @@ export default function About() {
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("footer.about")} · ${t("site.name")}`}</title>
+      <meta name="description" content={t("about.metaDescription")} />
       <PageHeader title={t("site.name")} subtitle={t("site.tagline")} />
       <p className="measure mt-4 leading-[1.8] text-text">{t("about.body")}</p>
 
