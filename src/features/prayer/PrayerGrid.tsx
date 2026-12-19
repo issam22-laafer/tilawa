@@ -73,8 +73,8 @@ export function AdhanStateButton({ k, variant = "icon" }: { k: Prayer5; variant?
 }
 
 /**
- * The preview's hairline grid of the six times (3×2 on phones, one row from 768px).
- * Past: muted. Next: accent text, the accent tint, a 2px accent bar on top and the time remaining. Upcoming: ink.
+ * Home's six times as soft chips with small corners, like the site's action buttons (3×2 on phones, one row from 768px).
+ * Past: muted. Next: accent text on the accent tint, with the time remaining. Upcoming: ink.
  */
 export function PrayerGrid({
   timings,
@@ -99,7 +99,7 @@ export function PrayerGrid({
   const clock = useSettings((s) => s.clock);
   const remaining = useRemaining();
   return (
-    <ol className="ledger grid-cols-3 md:grid-cols-6">
+    <ol className="grid grid-cols-3 gap-2 md:grid-cols-6">
       {SIX.map((k) => {
         const time = timings?.[k];
         const isNext = live && next?.key === k;
@@ -109,7 +109,7 @@ export function PrayerGrid({
           <li
             key={k}
             aria-current={isNext ? "time" : undefined}
-            className={`relative flex flex-col px-3 sm:px-4 ${large ? "min-h-36 py-5" : "min-h-28 py-4"} ${isNext ? "bg-accent-tint before:absolute before:inset-x-0 before:-top-px before:h-0.5 before:bg-accent before:content-['']" : ""}`}
+            className={`relative flex flex-col rounded-[10px] px-3 sm:px-4 ${large ? "min-h-36 py-5" : "min-h-28 py-4"} ${isNext ? "bg-accent-tint" : "bg-surface-2"}`}
           >
             <span className={`flex items-center justify-between gap-1 text-[15px] ${isNext ? "font-semibold" : ""} ${tone}`}>
               {k === "Dhuhr" && friday ? t("prayer.jumuah") : t(`prayer.${k.toLowerCase()}`)}

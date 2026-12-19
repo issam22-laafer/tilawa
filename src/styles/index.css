@@ -1383,6 +1383,39 @@ html:not(.is-mobile) {
 .ledger-cell:active {
   background: var(--surface-2);
 }
+/*
+ * Tiles as soft chips (Library, Adhkar, More), matching Home's prayer times and the soft action buttons:
+ * a filled tile with small corners and a gap; the selected one on its section tint; "now" as a thin accent outline.
+ */
+.chip-grid {
+  display: grid;
+  gap: var(--sp-2);
+}
+.chip-grid > * {
+  min-width: 0;
+}
+.chip-grid .ledger-cell {
+  overflow: hidden; /* the progress line follows the rounded corners */
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.chip-grid .ledger-cell:hover {
+  background: var(--accent-tint);
+}
+.chip-grid .ledger-cell:active {
+  background: color-mix(in oklab, var(--accent) 16%, var(--accent-tint));
+}
+.chip-grid .ledger-cell[data-now="true"]::before {
+  content: none;
+}
+.chip-grid .ledger-cell[data-now="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.chip-grid .ledger-cell[aria-current="true"],
+.chip-grid .ledger-cell[aria-current="page"] {
+  background: var(--accent-tint);
+  box-shadow: none;
+}
 /* The selected cell of a tile switcher (Library): the section tint behind it. */
 .ledger-cell[aria-current="true"],
 .ledger-cell[aria-current="true"]:hover {

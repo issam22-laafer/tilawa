@@ -12,11 +12,11 @@ import { IconBadge } from "./IconBadge";
  * Content blocks use the `.card` panel with a CardLabel (accent dash + label). Lists are ruled rows (ListRow).
  */
 
-/** Ruled grid for destination cells: two columns on phones, three on tablets, four on desktop. */
-export const TILE_GRID = "ledger grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+/** Destination tiles as soft chips with small corners (like Home's prayer times): two columns on phones, three on tablets, four on desktop. */
+export const TILE_GRID = "chip-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
 /** Ruled grid for quick-access cells: three columns on phones, six on desktop. */
 // Two columns on the narrowest phones, so labels like "Téléchargements" are not split mid-word.
-export const QUICK_GRID = "ledger grid-cols-2 min-[400px]:grid-cols-3 lg:grid-cols-6";
+export const QUICK_GRID = "chip-grid grid-cols-2 min-[400px]:grid-cols-3 lg:grid-cols-6";
 
 /** A plain line icon in the section accent (no tinted square). */
 export function IconSquare({ icon: Icon }: { icon: LucideIcon }) {
