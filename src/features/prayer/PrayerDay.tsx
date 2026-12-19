@@ -90,8 +90,8 @@ export function NextPrayerCard({
 }
 
 /**
- * One day's six times as a list: name, time and the adhan bell on each row. Today: past rows muted, the next one on
- * the accent tint with the time left. A day switcher heads the card; the night times close it.
+ * One day's six times as ruled rows (like the site's lists, no boxed card): name, time and the adhan bell on each row.
+ * Today: past rows muted, the next one on the accent tint with the time left. A day switcher heads it; the night times close it.
  */
 export function PrayerDayList({
   timings,
@@ -125,7 +125,7 @@ export function PrayerDayList({
   const Next = lang === "ar" ? ChevronLeft : ChevronRight;
 
   return (
-    <section aria-label={t("prayer.heading")} className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
+    <section aria-label={t("prayer.heading")} className="border-y border-border">
       <div className="flex items-center gap-1 border-b border-border px-1.5 py-1.5">
         <IconButton label={t("prayer.prevDay")} onClick={onPrev}>
           <Prev size={20} strokeWidth={1.5} />
@@ -158,7 +158,7 @@ export function PrayerDayList({
             <li
               key={k}
               aria-current={isNext ? "time" : undefined}
-              className={`relative flex min-h-16 items-center gap-3 border-b border-border ps-5 pe-2 last:border-b-0 ${isNext ? "bg-accent-tint before:absolute before:inset-y-0 before:start-0 before:w-1 before:bg-accent before:content-['']" : ""}`}
+              className={`relative flex min-h-16 items-center gap-3 border-b border-border ps-4 pe-1 last:border-b-0 ${isNext ? "bg-accent-tint before:absolute before:inset-y-0 before:start-0 before:w-1 before:bg-accent before:content-['']" : ""}`}
             >
               <span className="min-w-0 flex-1">
                 <span className={`block text-[16px] ${isNext ? "font-semibold text-accent" : past ? "text-text-2" : "text-text"}`}>{name}</span>
@@ -178,7 +178,7 @@ export function PrayerDayList({
       </ol>
 
       {/* The night's times: quieter, in one row under the day. */}
-      <dl className="grid grid-cols-3 border-t border-border bg-surface-2">
+      <dl className="grid grid-cols-3 border-t border-border">
         {(
           [
             ["imsak", timings?.Imsak],

@@ -6,8 +6,8 @@ import { useHadithOfTheDay } from "@/features/hadith/daily";
 import { bookAuthor, bookName } from "@/features/hadith/meta";
 import { useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
-import { PageHeader, SectionHeader } from "@/components/ui/Page";
-import { TILE_GRID, TileCard, TileSkeleton } from "@/components/ui/Card";
+import { ListRow, PageHeader, SectionHeader } from "@/components/ui/Page";
+import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 export default function HadithHome() {
@@ -65,21 +65,41 @@ export default function HadithHome() {
       {groups.map((g) => (
         <section key={g.id} className="mt-14 md:mt-20" aria-labelledby={`g-${g.id}`}>
           <SectionHeader id={`g-${g.id}`} title={g.title} />
-          <ul className={`mt-2 ${TILE_GRID}`}>
-            {g.items.map((b, i) => (
-              <TileCard
-                key={b.key}
-                to={`/hadith/${b.key}`}
-                index={n(i + 1)}
-                badge={!b.hasSections ? t("hadith.offlineBadge") : null}
-                title={b.ar}
-                titleLang="ar"
-                subtitle={lang === "ar" ? bookAuthor(b, lang) : bookName(b, lang)}
-                meta={t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })}
-              />
-            ))}
-            {books.isPending && Array.from({ length: 4 }, (_, i) => <TileSkeleton key={i} />)}
-          </ul>
+          {/* The same ruled rows as the Quran index: number, the book's name, then author · count · offline. */}
+          {books.isPending ? (
+            <RowsSkeleton count={g.id === "forty" ? 3 : 6} />
+          ) : (
+            <ul className={ROWS_GRID}>
+              {g.items.map((b, i) => (
+                <ListRow
+                  key={b.key}
+                  to={`/hadith/${b.key}`}
+                  num={n(i + 1)}
+                  title={<span lang={lang === "ar" ? "ar" : undefined}>{lang === "ar" ? b.ar : bookName(b, lang)}</span>}
+                  subtitle={
+                    <>
+                      {bookAuthor(b, lang)} · {t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })}
+                      {!b.hasSections && (
+                        <>
+                          {" · "}
+                          <span data-section="green" className="text-accent">
+                            {t("hadith.offlineBadge")}
+                          </span>
+                        </>
+                      )}
+                    </>
+                  }
+                  meta={
+                    lang !== "ar" ? (
+                      <span className="font-surah text-[22px] leading-none text-text" lang="ar" dir="rtl">
+                        {b.ar}
+                      </span>
+                    ) : undefined
+                  }
+                />
+              ))}
+            </ul>
+          )}
         </section>
       ))}
 

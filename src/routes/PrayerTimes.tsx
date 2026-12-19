@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation as useRouterLocation } from "react-router-dom";
+import { useLocation as useRouterLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, ListChecks, ChevronDown, ChevronLeft, ChevronRight, Compass, LocateFixed, MapPin } from "lucide-react";
+import { CalendarDays, ListChecks, ChevronDown, Compass, LocateFixed, MapPin } from "lucide-react";
 import { IconBadge } from "@/components/ui/IconBadge";
 import { Button } from "@/components/ui/Button";
-import { PageHeader, SectionHeader } from "@/components/ui/Page";
+import { ListRow, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useUi } from "@/components/ui/uiStore";
 import { useSettings } from "@/features/settings/store";
 import { usePrayerDay } from "@/features/prayer/usePrayerDay";
@@ -45,17 +45,19 @@ function EmptyLocation() {
 }
 
 /** A large tappable tile for a prayer tool (monthly table, qibla): icon, title, one line under it. */
+/** A tool of the prayer page as a ruled row (the site's list row): its coloured icon, title, one quiet line. */
 function ToolTile({ to, icon, title, sub, section }: { to: string; icon: typeof Compass; title: string; sub: string; section: string }) {
-  const Chevron = document.documentElement.dir === "rtl" ? ChevronLeft : ChevronRight;
   return (
-    <Link to={to} data-section={section} className="clickable group flex min-h-[72px] items-center gap-3 rounded-[var(--r-lg)] border border-border bg-surface p-4">
-      <IconBadge icon={icon} />
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-text">{title}</span>
-        <span className="block truncate text-[13px] text-text-2">{sub}</span>
-      </span>
-      <Chevron size={18} strokeWidth={1.5} className="shrink-0 text-text-3 transition-transform group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5" aria-hidden="true" />
-    </Link>
+    <ListRow
+      to={to}
+      leading={
+        <span data-section={section}>
+          <IconBadge icon={icon} />
+        </span>
+      }
+      title={title}
+      subtitle={sub}
+    />
   );
 }
 
@@ -188,11 +190,11 @@ export default function PrayerTimes() {
                 onToday={offset !== 0 ? () => setOffset(0) : undefined}
               />
             </div>
-            <div className="grid content-start gap-3 sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1">
+            <ul className="tile-list grid content-start sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 [&>li]:min-w-0">
               <ToolTile to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} sub={t("prayer.thisMonth")} />
               <ToolTile to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} sub={place.name} />
               <ToolTile to="/prayer-times/log" icon={ListChecks} section="honey" title={t("log.title")} sub={t("log.tileSub")} />
-            </div>
+            </ul>
           </div>
 
           <RamadanCard className="mt-6" />
