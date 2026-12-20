@@ -6,6 +6,10 @@ import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { openAyahSheet } from "./readerUi";
 import { MemoWord, useMemoReveal, wordHidden } from "./memo";
+import { tajweedWords } from "./tajweed";
+
+/** Per ayah key, each word's tajweed HTML (index = position - 1). */
+type TajweedWords = Map<string, { __html: string }[]>;
 
 interface PageChunk {
   page: number;
@@ -36,6 +40,7 @@ const Page = memo(function Page({
   fontSize,
   flashKey,
   hideText,
+  tajweed,
 }: {
   chunk: PageChunk;
   surah: number;
@@ -43,6 +48,7 @@ const Page = memo(function Page({
   fontSize: number;
   flashKey: string | null;
   hideText: boolean;
+  tajweed: TajweedWords;
 }) {
   const { n } = useNumber();
   const { t } = useTranslation();
@@ -124,7 +130,11 @@ const Page = memo(function Page({
                         onClick={onWord}
                         className={`${isPlaying && pWord > 0 && word.position <= pWord ? "text-recite-text" : ""} ${onWord ? "cursor-pointer" : ""}`}
                       >
-                        <MemoWord text={word.text_uthmani} hidden={hiddenWord(key, ayah, word.position)} style={style} />
+                        {tajweed.get(key)?.[word.position - 1] && !hiddenWord(key, ayah, word.position) ? (
+                          <span dangerouslySetInnerHTML={tajweed.get(key)![word.position - 1]} />
+                        ) : (
+                          <MemoWord text={word.text_uthmani} hidden={hiddenWord(key, ayah, word.position)} style={style} />
+                        )}
                       </span>{" "}
                     </Fragment>
                   ),
@@ -150,6 +160,7 @@ export function MushafView({
   fontSize,
   flashKey,
   hideText,
+  tajweed,
 }: {
   verses: Verse[];
   surah: number;
@@ -157,8 +168,21 @@ export function MushafView({
   fontSize: number;
   flashKey: string | null;
   hideText: boolean;
+  /** Tajweed HTML per ayah key (tajweed.ts), when that option is on and loaded. */
+  tajweed?: Record<string, string>;
 }) {
   const pages = useMemo(() => toPages(verses), [verses]);
+  // Ayahs whose word split differs from the reader's (as in AyahBlock) stay plain rather than misaligned.
+  const tjWords = useMemo<TajweedWords>(() => {
+    const out: TajweedWords = new Map();
+    if (tajweed)
+      for (const v of verses) {
+        const html = tajweed[v.verse_key];
+        const words = html ? tajweedWords(html) : [];
+        if (words.length && words.length === v.words.filter((w) => w.char_type_name === "word").length) out.set(v.verse_key, words.map((w) => ({ __html: w })));
+      }
+    return out;
+  }, [tajweed, verses]);
   return (
     <div className="mx-auto max-w-[760px] pt-6">
       {pages.map((c) => (
@@ -170,6 +194,7 @@ export function MushafView({
           fontSize={fontSize}
           flashKey={flashKey && c.items.some((i) => i.verse.verse_key === flashKey) ? flashKey : null}
           hideText={hideText}
+          tajweed={tjWords}
         />
       ))}
     </div>

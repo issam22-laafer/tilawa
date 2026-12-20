@@ -39,7 +39,7 @@ const Search = lazy(() => import("@/routes/Search"));
 
 /** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
 function ContinueRedirect() {
-  const last = useLibrary((s) => s.lastRead);
+  const last = useLibrary((s) => s.readingMark ?? s.lastRead);
   const { search } = useLocation(); // e.g. ?memo=1 from the memorization tile
   return <Navigate to={`${last ? `/surah/${last.surah}/${last.ayah}` : "/surah/1"}${search}`} replace />;
 }

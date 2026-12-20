@@ -46,7 +46,7 @@ export default function QuranIndex() {
   const juzs = useJuzs();
   const progress = useLibrary((s) => s.progress);
   const bookmarks = useLibrary((s) => s.bookmarks);
-  const lastRead = useLibrary((s) => s.lastRead);
+  const lastRead = useLibrary((s) => s.readingMark ?? s.lastRead);
   const { n, lang } = useNumber();
   const [q, setQ] = useState(params.get("q") ?? "");
   const dq = useDebounced(q, 150);

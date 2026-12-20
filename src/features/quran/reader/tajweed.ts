@@ -63,6 +63,13 @@ export function toSafeHtml(raw: string) {
   return words.map((w, i) => `<span data-w="${i + 1}">${html(w)}</span>`).join(" ");
 }
 
+/** toSafeHtml's output as one inner-HTML string per word (index = position - 1), for views that render word by word. */
+export const tajweedWords = (html: string) =>
+  `${html} `
+    .split(/<\/span> (?=<span data-w="|$)/)
+    .slice(0, -1)
+    .map((w) => w.replace(/^<span data-w="\d+">/, ""));
+
 /** The legend, grouped the way printed tajweed mushafs colour them. */
 export const TAJWEED_LEGEND = [
   { cls: "madda_necessary", key: "maddNecessary" },

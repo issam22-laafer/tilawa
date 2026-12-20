@@ -123,7 +123,7 @@ export function PrayerSection() {
 export function ContinueAdhkarSplit() {
   const { t } = useTranslation();
   const { n, lang, progress: of } = useNumber();
-  const lastRead = useLibrary((s) => s.lastRead);
+  const lastRead = useLibrary((s) => s.readingMark ?? s.lastRead);
   const progress = useLibrary((s) => s.progress);
   const { data: chapters } = useChapters();
   const counts = useTodayCounts();

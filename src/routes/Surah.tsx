@@ -767,7 +767,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           </div>
         )}
         {verses.data && chapter && s.readerMode === "mushaf" && (
-          <MushafView verses={shown!} surah={surah} fontFamily={fontFamily} fontSize={s.quranSize} flashKey={flashKey ?? (tafsirOpen ? ui.tafsirKey : null)} hideText={s.hideText} />
+          <MushafView verses={shown!} surah={surah} fontFamily={fontFamily} fontSize={s.quranSize} flashKey={flashKey ?? (tafsirOpen ? ui.tafsirKey : null)} hideText={s.hideText} tajweed={tajweed.data} />
         )}
       </div>
 

@@ -102,6 +102,7 @@ function mergeLibrary(cur: Record<string, unknown>, inc: Record<string, unknown>
     progress,
     history: byKey(cur.history as H[], inc.history as H[], (h) => String(h.surah)).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)),
     lastRead: newer(cur.lastRead as Stamped | undefined, inc.lastRead as Stamped | undefined) ?? null,
+    readingMark: newer(cur.readingMark as Stamped | undefined, inc.readingMark as Stamped | undefined) ?? null,
     collections: union(cur.collections, inc.collections),
     favoriteReciters: union(cur.favoriteReciters, inc.favoriteReciters),
     review: { ...(inc.review as object), ...(cur.review as object) },

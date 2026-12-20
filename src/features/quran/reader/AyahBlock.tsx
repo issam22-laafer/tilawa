@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenText, Bookmark, Eye, MoreHorizontal, Play, WholeWord } from "lucide-react";
+import { BookOpenText, Bookmark, Eye, Flag, MoreHorizontal, Play, WholeWord } from "lucide-react";
 import { playSurah } from "@/features/player/engine";
 import { toast } from "@/components/ui/Toast";
 import type { Verse } from "@/lib/api/quran";
@@ -50,6 +50,7 @@ export const AyahBlock = memo(function AyahBlock({
   // The ayah open in the tafsir drawer or the action sheet: neutral "selected" surface.
   const selected = useReaderUi((u) => u.tafsirKey === verse.verse_key || u.sheet?.key === verse.verse_key);
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
+  const marked = useLibrary((s) => s.readingMark?.surah === surah && s.readingMark.ayah === verse.verse_number);
   const note = useLibrary((s) => s.notes[verse.verse_key]);
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
   const style = useSettings((s) => s.memoStyle);
@@ -137,6 +138,7 @@ export const AyahBlock = memo(function AyahBlock({
         <span className="text-[13px] tabular-nums text-text-3" dir="ltr">
           {n(surah)}:{n(verse.verse_number)}
         </span>
+        {marked && <Flag size={15} strokeWidth={1.75} fill="currentColor" className="ms-1 text-accent" aria-label={t("reader.readingMark")} />}
         {bookmarked && (
           <button
             type="button"

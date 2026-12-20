@@ -775,7 +775,12 @@
     "tj_idgham": "Idgham sans ghunna",
     "tj_qalqalah": "Qalqala",
     "tj_silent": "Non prononcé",
-    "titleTail": "texte arabe intégral"
+    "titleTail": "texte arabe intégral",
+    "markHere": "Marquer ma page ici",
+    "unmark": "Retirer le marque-page",
+    "marked": "Marque-page enregistré : {{place}}",
+    "unmarked": "Marque-page retiré",
+    "readingMark": "Marque-page"
   },
   "settings": {
     "general": "Général",

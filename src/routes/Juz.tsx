@@ -18,7 +18,7 @@ export default function Juz() {
   const juzs = useJuzs();
   const chapters = useChapters();
   const progress = useLibrary((x) => x.progress);
-  const lastRead = useLibrary((x) => x.lastRead);
+  const lastRead = useLibrary((x) => x.readingMark ?? x.lastRead);
   const num = Number(param);
   const juzData = juzs.data?.find((j) => j.juz_number === num);
   const firstKey = juzData ? `${Object.keys(juzData.verse_mapping)[0]}:${Object.values(juzData.verse_mapping)[0].split("-")[0]}` : null;

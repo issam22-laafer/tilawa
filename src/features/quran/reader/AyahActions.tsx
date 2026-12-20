@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
-import { Bookmark, BookOpen, ChevronDown, Copy, Eye, EyeOff, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
+import { Bookmark, BookOpen, ChevronDown, Copy, Eye, EyeOff, Flag, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
@@ -40,6 +40,8 @@ export function useAyahActions(a: AyahRef): Action[] {
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === a.key));
   const hasNote = useLibrary((s) => !!s.notes[a.key]);
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
+  const marked = useLibrary((s) => s.readingMark?.surah === a.surah && s.readingMark.ayah === a.ayah);
+  const setReadingMark = useLibrary((s) => s.setReadingMark);
   const showTranslation = useSettings((s) => s.showTranslation && s.translations.length > 0);
   const ui = useReaderUi((s) => s.set);
   const url = `${location.origin}/surah/${a.surah}/${a.ayah}`;
@@ -68,6 +70,18 @@ export function useAyahActions(a: AyahRef): Action[] {
         // Saved → offer the list; removed → offer undo.
         if (bookmarked) toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(a.key) } });
         else toast(t("reader.bookmarked"), { action: { label: t("reader.viewSaved"), run: () => (location.href = "/library?tab=saved") } });
+      },
+    },
+    {
+      id: "mark",
+      label: marked ? t("reader.unmark") : t("reader.markHere"),
+      icon: Flag,
+      active: marked,
+      run: () => {
+        const before = useLibrary.getState().readingMark;
+        setReadingMark(marked ? null : { surah: a.surah, ayah: a.ayah });
+        const undo = { label: t("common.undo"), run: () => useLibrary.setState({ readingMark: before }) };
+        toast(marked ? t("reader.unmarked") : t("reader.marked", { place: `${a.surahName} ${n(a.ayah)}` }), { action: undo });
       },
     },
     { id: "tafsir", label: t("hero.tafsir"), icon: BookOpen, run: () => ui({ tafsirRequest: a.key }) },

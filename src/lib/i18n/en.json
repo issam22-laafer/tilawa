@@ -766,7 +766,12 @@
     "tj_idgham": "Idgham without ghunnah",
     "tj_qalqalah": "Qalqalah",
     "tj_silent": "Not pronounced",
-    "titleTail": "full Arabic text"
+    "titleTail": "full Arabic text",
+    "markHere": "Mark my place here",
+    "unmark": "Remove reading mark",
+    "marked": "Reading mark saved: {{place}}",
+    "unmarked": "Reading mark removed",
+    "readingMark": "Reading mark"
   },
   "settings": {
     "general": "General",

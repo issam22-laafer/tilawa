@@ -33,6 +33,9 @@ export interface Note {
 
 interface LibraryState {
   lastRead: LastRead | null;
+  /** The place the reader marked by hand («ضع علامة القراءة هنا»); "continue reading" goes here when set. */
+  readingMark: LastRead | null;
+  setReadingMark: (r: { surah: number; ayah: number } | null) => void;
   /** Furthest ayah reached per surah, for "45 / 110" in the index. */
   progress: Record<number, number>;
   /** Most recent first, one entry per surah. */
@@ -64,6 +67,8 @@ export const useLibrary = create<LibraryState>()(
   persist(
     (set) => ({
       lastRead: null,
+      readingMark: null,
+      setReadingMark: (r) => set({ readingMark: r ? { ...r, at: Date.now() } : null }),
       progress: {},
       history: [],
       bookmarks: [],
