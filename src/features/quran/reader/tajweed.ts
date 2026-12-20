@@ -8,7 +8,7 @@ import { MARK_ONLY } from "@/lib/quran-words";
  * stays coloured offline.
  */
 export function useTajweed(surah: number, enabled: boolean) {
-  return useQuery({
+  const q = useQuery({
     queryKey: ["tajweed", surah],
     enabled,
     staleTime: Infinity,
@@ -17,6 +17,8 @@ export function useTajweed(surah: number, enabled: boolean) {
         (d) => Object.fromEntries(d.verses.map((v) => [v.verse_key, toSafeHtml(v.text_uthmani_tajweed)])) as Record<string, string>,
       ),
   });
+  // A disabled query keeps its cached data: turning the option off must take the colours away too.
+  return enabled ? q.data : undefined;
 }
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

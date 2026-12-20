@@ -52,6 +52,8 @@ interface TasbihState {
   customLabel: string;
   customTarget: number;
   count: number;
+  /** The count each other dhikr was left at, so switching between them never loses one. */
+  saved?: Record<string, number>;
   /** After-prayer set: 33 → 33 → 34 moves to the next phrase automatically. */
   autoAdvance: boolean;
   history: Record<string, number>; // day → total taps
@@ -63,6 +65,8 @@ interface TasbihState {
   /** Remove the last count. */
   undo: () => void;
   reset: () => void;
+  /** Switch dhikr: the current count is kept for it, and the chosen one resumes where it was left (or from 0). */
+  choose: (preset: string, fresh?: boolean) => void;
   set: (p: Partial<TasbihState>) => void;
 }
 
@@ -87,6 +91,12 @@ export const useTasbih = create<TasbihState>()(
           return { count: s.count - 1, history: { ...s.history, [d]: Math.max(0, (s.history[d] ?? 0) - 1) } };
         }),
       reset: () => set({ count: 0 }),
+      choose: (preset, fresh = false) =>
+        set((s) =>
+          s.preset === preset && !fresh
+            ? {}
+            : { preset, count: fresh ? 0 : (s.saved?.[preset] ?? 0), saved: { ...s.saved, [s.preset]: s.count, ...(fresh ? { [preset]: 0 } : {}) } },
+        ),
       set: (p) => set(p),
     }),
     { name: "rahiquna-tasbih", version: 1 },

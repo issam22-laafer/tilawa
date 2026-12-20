@@ -61,11 +61,17 @@ useSettings.subscribe((s, p) => {
   if (s.hideText !== p.hideText || s.memoStyle !== p.memoStyle) useMemoReveal.getState().reset();
 });
 
-// Tasmee': an ayah hidden while it is recited is revealed once the reciter moves past it, so it can be checked.
+/**
+ * Memorization with a recitation playing: what the reciter has said is shown. Word by word as each word is recited
+ * (recitations with word timing), and the whole ayah once the reciter moves on. Tasmee' ("hide while reciting")
+ * keeps the recited ayah hidden until then, so it can be recited from memory first and checked after.
+ */
 usePlayer.subscribe((p, prev) => {
+  const s = useSettings.getState();
+  if (!s.hideText) return;
   const was = prev.status !== "idle" && prev.surah && prev.ayah ? `${prev.surah}:${prev.ayah}` : null;
   const now = p.status !== "idle" && p.surah && p.ayah ? `${p.surah}:${p.ayah}` : null;
-  if (!was || was === now) return;
-  const s = useSettings.getState();
-  if (s.hideText && s.memoHideWhileReciting) useMemoReveal.getState().reveal(was, ALL);
+  const { reveal } = useMemoReveal.getState();
+  if (was && was !== now) reveal(was, ALL);
+  if (now && p.word && !s.memoHideWhileReciting) reveal(now, p.word);
 });

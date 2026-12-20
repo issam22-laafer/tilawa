@@ -11,6 +11,7 @@ import { useNumber, ayahNumber } from "@/lib/format";
 import { openAyahSheet, useReaderUi } from "./readerUi";
 import { ALL, MemoWord, useMemoReveal, wordHidden } from "./memo";
 import { GradeRow } from "./MemoGrade";
+import { tajweedWords } from "./tajweed";
 import { currentKey, useReviewSession } from "@/features/library/reviewSession";
 
 interface Props {
@@ -103,6 +104,11 @@ export const AyahBlock = memo(function AyahBlock({
   const tajweed = useMemo(() => {
     if (!tajweedHtml) return null;
     return { __html: (tajweedHtml.match(/data-w=/g)?.length ?? 0) === words.length ? tajweedHtml : tajweedHtml.replace(/ data-w="\d+"/g, "") };
+  }, [tajweedHtml, words.length]);
+  // Word by word: the same colours, one word at a time (only when the split matches, as above).
+  const tajweedPerWord = useMemo(() => {
+    const w = tajweedHtml ? tajweedWords(tajweedHtml) : [];
+    return w.length === words.length ? w.map((h) => ({ __html: h })) : null;
   }, [tajweedHtml, words.length]);
   const tajweedRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -232,7 +238,7 @@ export const AyahBlock = memo(function AyahBlock({
             {words.map((w, i) => (
               <span key={w.position} data-w={w.position} className="inline-flex flex-col items-center">
                 <span className={wordTone(w.position)}>
-                  <MemoWord text={w.text_uthmani} hidden={isHidden(i)} style={style} />
+                  {tajweedPerWord && !isHidden(i) ? <span dangerouslySetInnerHTML={tajweedPerWord[i]} /> : <MemoWord text={w.text_uthmani} hidden={isHidden(i)} style={style} />}
                 </span>
                 <span className={`font-ui text-[13px] leading-snug text-text-2 ${isHidden(i) ? "invisible" : ""}`} dir="ltr">
                   {w.translation?.text}

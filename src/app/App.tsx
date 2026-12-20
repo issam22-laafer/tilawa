@@ -4,7 +4,7 @@ import { DirectionProvider } from "@radix-ui/react-direction";
 import { Layout } from "./Layout";
 import Home from "@/routes/Home";
 import NotFound from "@/routes/NotFound";
-import { applyTheme, useSettings } from "@/features/settings/store";
+import { applyTheme, QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
 import { applyLang } from "@/lib/i18n";
 import { useTranslation } from "react-i18next";
 import { SITE_URL } from "@/config/app";
@@ -63,6 +63,11 @@ function useThemeAndLang() {
   useEffect(() => {
     document.documentElement.classList.toggle("reduce-motion", reduceMotion === true);
   }, [reduceMotion]);
+  // The chosen Quran font everywhere Quran text shows (ayah of the day, player, tafsir, search), not only the reader.
+  const quranFont = useSettings((s) => s.quranFont);
+  useEffect(() => {
+    document.documentElement.style.setProperty("--font-quran", QURAN_FONT_FAMILY[quranFont] ?? "");
+  }, [quranFont]);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-color-scheme: dark)");

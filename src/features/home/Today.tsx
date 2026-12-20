@@ -138,7 +138,8 @@ export function ContinueAdhkarSplit() {
   // Side by side on phones too (smaller type and buttons), so both fit in one glance.
   const side = "flex min-w-0 flex-col items-start rounded-[var(--r-lg)] bg-accent-tint p-4 md:p-7";
   const title = "mt-1 w-full truncate font-display text-[22px] font-bold leading-snug text-text md:text-[30px]";
-  const btn = "mt-4 max-md:h-9 max-md:px-4 max-md:text-[14px] md:mt-5";
+  // Two cards side by side on phones: a long label (French) wraps inside the card instead of spilling out.
+  const btn = "mt-4 max-w-full max-md:whitespace-normal max-md:text-center max-md:leading-tight max-md:h-auto max-md:min-h-9 max-md:py-1.5 max-md:px-4 max-md:text-[14px] md:mt-5";
   return (
     <div className="grid grid-cols-2 gap-3 md:gap-4">
       <section className={side} data-section="quran" aria-labelledby="home-continue-h">

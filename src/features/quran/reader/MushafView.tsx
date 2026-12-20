@@ -1,12 +1,14 @@
 import { Fragment, memo, useMemo } from "react";
+import { Bookmark, Flag, NotebookPen } from "lucide-react";
 import type { Verse, Word } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { useTranslation } from "react-i18next";
-import { useSettings } from "@/features/settings/store";
+import { LINE_HEIGHT, useSettings } from "@/features/settings/store";
 import { openAyahSheet } from "./readerUi";
 import { MemoWord, useMemoReveal, wordHidden } from "./memo";
 import { tajweedWords } from "./tajweed";
+import { useLibrary } from "@/features/library/store";
 
 /** Per ayah key, each word's tajweed HTML (index = position - 1). */
 type TajweedWords = Map<string, { __html: string }[]>;
@@ -64,6 +66,7 @@ const Page = memo(function Page({
   // shows it all and grades it. Tasmee' keeps the recited ayah hidden (memo.tsx reveals it afterwards).
   const style = useSettings((s) => s.memoStyle);
   const hideWhileReciting = useSettings((s) => s.memoHideWhileReciting);
+  const lineSpacing = useSettings((s) => s.lineSpacing) ?? "normal";
   const reveal = useMemoReveal((s) => s.reveal);
   // Consecutive words of the same ayah on this page, so each ayah renders as one run.
   const runs = useMemo(() => {
@@ -78,6 +81,16 @@ const Page = memo(function Page({
   // Words revealed per ayah on this page, as one string so only this page re-renders when they change.
   const revealedSig = useMemoReveal((s) => (hideText ? runs.map((r) => s.shown[r.verse.verse_key] ?? 0).join(",") : ""));
   const revealedOf = useMemo(() => new Map(revealedSig ? revealedSig.split(",").map((v, i) => [runs[i].verse.verse_key, Number(v)]) : []), [revealedSig, runs]);
+  // Reading mark ("m"), bookmark ("b") and note ("n") per ayah on this page, as one string so only this page re-renders.
+  const savedSig = useLibrary((s) =>
+    runs
+      .map(
+        (r) =>
+          `${s.readingMark?.surah === surah && s.readingMark.ayah === r.verse.verse_number ? "m" : ""}${s.bookmarks.some((b) => b.key === r.verse.verse_key) ? "b" : ""}${s.notes[r.verse.verse_key] ? "n" : ""}`,
+      )
+      .join(","),
+  );
+  const savedOf = useMemo(() => new Map(savedSig.split(",").map((f, i) => [runs[i]?.verse.verse_key, f])), [savedSig, runs]);
   const recitedHidden = (ayah: number) => hideText && hideWhileReciting && ayah === pAyah;
   const hiddenWord = (key: string, ayah: number, pos: number) => hideText && (recitedHidden(ayah) || wordHidden(style, pos - 1, revealedOf.get(key) ?? 0));
 
@@ -85,7 +98,7 @@ const Page = memo(function Page({
     <section data-page={chunk.page} aria-label={`${n(chunk.page)}`}>
       <p
         className={`quran-text text-justify text-ink [text-align-last:center] ${hideText ? "select-none" : ""}`}
-        style={{ fontFamily, fontSize, lineHeight: 2.2 }}
+        style={{ fontFamily, fontSize, lineHeight: LINE_HEIGHT[lineSpacing] }}
         lang="ar"
         dir="rtl"
       >
@@ -117,10 +130,21 @@ const Page = memo(function Page({
                       type="button"
                       data-key={verse.verse_key}
                       onClick={(e) => openAyahSheet(verse.verse_key, e.currentTarget)}
-                      aria-label={t("reader.ayahActionsN", { n: n(ayah) })}
+                      aria-label={[
+                        t("reader.ayahActionsN", { n: n(ayah) }),
+                        savedOf.get(key)?.includes("m") && t("reader.readingMark"),
+                        savedOf.get(key)?.includes("b") && t("reader.bookmarked"),
+                        savedOf.get(key)?.includes("n") && t("reader.note"),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                       className="rounded-[6px] text-ornament hover:bg-surface-2"
                     >
                       ﴿{ayahNumber(ayah)}﴾
+                      {/* As in the ayah view: the reading mark and a saved ayah show beside the number. */}
+                      {savedOf.get(key)?.includes("m") && <Flag size="0.45em" strokeWidth={2} fill="currentColor" className="ms-0.5 inline align-super text-accent" aria-hidden="true" />}
+                      {savedOf.get(key)?.includes("b") && <Bookmark size="0.45em" strokeWidth={2} fill="currentColor" className="ms-0.5 inline align-super text-accent" aria-hidden="true" />}
+                      {savedOf.get(key)?.includes("n") && <NotebookPen size="0.45em" strokeWidth={2} className="ms-0.5 inline align-super text-accent" aria-hidden="true" />}
                     </button>
                   ) : (
                     <Fragment key={word.position}>

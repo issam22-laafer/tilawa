@@ -66,7 +66,7 @@ export default function Tasbih() {
     if (target && now === target && st.autoAdvance && inSet && setIdx < 2) {
       window.clearTimeout(advanceTimer.current);
       advanceTimer.current = window.setTimeout(() => {
-        useTasbih.getState().set({ preset: PRESETS[setIdx + 1].id, count: 0 });
+        useTasbih.getState().choose(PRESETS[setIdx + 1].id, true);
         setAnnounce(t("tasbih.nowSaying", { label: PRESETS[setIdx + 1].ar }));
       }, 900);
     }
@@ -125,7 +125,7 @@ export default function Tasbih() {
 
       <ChipRow label={t("tasbih.presets")} className="mt-4 -mx-4 px-4">
         {PRESETS.map((p) => (
-          <Chip key={p.id} role="radio" selected={s.preset === p.id} onClick={() => s.set({ preset: p.id, count: 0 })}>
+          <Chip key={p.id} role="radio" selected={s.preset === p.id} onClick={() => s.choose(p.id)}>
             <span lang="ar">{p.ar}</span> · {n(p.target)}
           </Chip>
         ))}
@@ -136,7 +136,10 @@ export default function Tasbih() {
       </ChipRow>
 
       <div className="mt-2 divide-y divide-border">
-        <Switch checked={s.autoAdvance} onChange={(v) => s.set({ autoAdvance: v, ...(v && !inSet ? { preset: PRESETS[0].id, count: 0 } : {}) })} label={t("tasbih.afterPrayer")} />
+        <Switch checked={s.autoAdvance} onChange={(v) => {
+            s.set({ autoAdvance: v });
+            if (v && !inSet) s.choose(PRESETS[0].id, true);
+          }} label={t("tasbih.afterPrayer")} />
         <Switch checked={!!s.noTarget} onChange={(v) => s.set({ noTarget: v })} label={t("tasbih.noTarget")} />
       </div>
 
@@ -224,7 +227,7 @@ export default function Tasbih() {
             <Button
               variant="primary"
               onClick={() => {
-                s.set({ preset: "custom", count: 0 });
+                s.choose("custom", true);
                 setCustomOpen(false);
               }}
             >

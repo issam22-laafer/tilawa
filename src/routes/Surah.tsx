@@ -12,7 +12,6 @@ import { SegmentedControl } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
 import { PrevNext } from "@/components/ui/Page";
 import { MENU, MENU_ITEM, POPOVER } from "@/components/ui/menuStyle";
-import { useUi } from "@/components/ui/uiStore";
 import { useChrome } from "@/components/layout/nav";
 import { QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
 import { useLibrary } from "@/features/library/store";
@@ -98,7 +97,6 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const setLastRead = useLibrary((x) => x.setLastRead);
   const toggleBookmark = useLibrary((x) => x.toggleBookmark);
   const ui = useReaderUi();
-  const openPalette = useUi((x) => x.openPalette);
   const setChromeSub = useChrome((x) => x.setSub);
   const playerSurah = usePlayer((x) => x.surah);
   const playerAyah = usePlayer((x) => x.ayah);
@@ -190,6 +188,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   }, [params]);
 
   const tafsirParam = params.get("tafsir");
+  /** The ayah the tafsir was last asked for, until it closes (the URL only catches up after a render). */
+  const tafsirNav = useRef<string | null>(null);
+  useEffect(() => {
+    if (!tafsirParam) tafsirNav.current = null;
+  }, [tafsirParam]);
   useEffect(() => {
     ui.set({ tafsirKey: tafsirParam && target ? `${surah}:${target}` : null });
     // A specific tafsir id in the link (?tafsir=91) becomes the selected source.
@@ -199,9 +202,16 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   }, [tafsirParam, target, surah]);
   useEffect(() => {
     if (!ui.tafsirRequest) return;
-    const [rs, ra] = ui.tafsirRequest.split(":");
+    const key = ui.tafsirRequest;
+    const [rs, ra] = key.split(":");
     ui.set({ tafsirRequest: null });
-    navigate(`/surah/${rs}/${ra}?tafsir=1`, { state: { tafsirPushed: true, keepScroll: true } });
+    // Open, or still opening (its chunk loading): switch its ayah in place, so presses never stack history entries
+    // and one Back closes it.
+    const open = tafsirNav.current ?? useReaderUi.getState().tafsirKey;
+    if (open === key) return;
+    tafsirNav.current = key;
+    if (open) navigate(`/surah/${rs}/${ra}?tafsir=1`, { replace: true, state: { ...(location.state as object | null), keepScroll: true } });
+    else navigate(`/surah/${rs}/${ra}?tafsir=1`, { state: { tafsirPushed: true, keepScroll: true } });
   }, [ui.tafsirRequest, navigate, ui]);
 
   // Reset per-surah UI.
@@ -229,6 +239,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     return () => ro.disconnect();
   }, [slot]);
 
+  const pinnedKey = useRef<string | null>(null);
   // Deep link: bring the ayah fully into view under the toolbar and highlight it for 2 s.
   useEffect(() => {
     if (!verses.data || !target || target > verses.data.length) return;
@@ -241,6 +252,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     const release = () => {
       ro?.disconnect();
       ro = undefined;
+      pinnedKey.current = null;
     };
     const events = ["wheel", "touchstart", "keydown", "mousedown"] as const;
     requestAnimationFrame(() =>
@@ -256,6 +268,9 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         // Already fully visible (e.g. tafsir next/prev) → don't move the page.
         if (!(r.top < top + 8 || r.bottom > innerHeight - 80)) return;
         el.scrollIntoView({ block: "start" });
+        // Until the reader takes over, this ayah is the one "at the top" (in the continuous view it can start
+        // mid-line, after the end of the previous ayah).
+        pinnedKey.current = key;
         // Keep it pinned while the page settles: the Quran font and the rest of the ayahs arrive after this
         // jump and grow the text above, which pushed the ayah thousands of pixels down (wrong ayah on open).
         ro = new ResizeObserver(() => find()?.scrollIntoView({ block: "start" }));
@@ -285,15 +300,18 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         const h = document.documentElement;
         const p = h.scrollHeight > h.clientHeight ? h.scrollTop / (h.scrollHeight - h.clientHeight) : 0;
         if (progressRef.current) progressRef.current.style.transform = `scaleX(${p})`;
-        const probe = (Number.parseFloat(getComputedStyle(h).getPropertyValue("--toolbar-h")) || 56) + 24;
-        let key: string | undefined;
-        for (const x of [0.5, 0.3, 0.7]) {
-          const el = document.elementFromPoint(innerWidth * x, probe)?.closest<HTMLElement>("[data-key]");
-          if (el?.dataset.key) {
-            key = el.dataset.key;
-            break;
+        // Just below the sticky bars (site header on desktop + reading toolbar), where J/K and links put an ayah.
+        const css = getComputedStyle(h);
+        const probe = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0) + 24;
+        let key: string | undefined = pinnedKey.current ?? undefined;
+        if (!key)
+          for (const x of [0.5, 0.3, 0.7]) {
+            const el = document.elementFromPoint(innerWidth * x, probe)?.closest<HTMLElement>("[data-key]");
+            if (el?.dataset.key) {
+              key = el.dataset.key;
+              break;
+            }
           }
-        }
         if (!key)
           for (const el of document.querySelectorAll<HTMLElement>("article[data-key], [data-page] [data-key]")) {
             if (el.getBoundingClientRect().bottom > probe) {
@@ -365,6 +383,51 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     setOffscreen(false);
     if (out || r.top > innerHeight * 0.65) scrollToPlaying();
   }, [playerAyah, playerSurah, playerStatus, surah, s.autoFollow, scrollToPlaying]);
+
+  // Following through layout changes: an option switched on or off, the other view, the tafsir panel, the page
+  // coming back… all move the recited ayah without the reciter moving on, so re-align it whenever the page resizes
+  // (never while the reader scrolls by hand or a linked ayah is pinned).
+  const followPausedRef = useRef(followPaused);
+  followPausedRef.current = followPaused;
+  useEffect(() => {
+    if (!s.autoFollow || !isThisPlaying) return;
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const pl = usePlayer.getState();
+        if (pl.status !== "playing" || followPausedRef.current || pinnedKey.current || Date.now() - lastManualScroll.current < 5000) return;
+        const r = document.querySelector<HTMLElement>(`[data-key="${surah}:${pl.ayah}"]`)?.getBoundingClientRect();
+        if (r && (r.bottom < 80 || r.top > innerHeight - 120)) scrollToPlaying();
+      });
+    });
+    ro.observe(document.body);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [s.autoFollow, isThisPlaying, surah, scrollToPlaying]);
+
+  // Scrolled by hand while following is paused: offer "Back to current ayah" as soon as the recited ayah leaves the
+  // screen, not only once the reciter reaches the next ayah (a long ayah can take minutes).
+  useEffect(() => {
+    if (!followPaused || !isThisPlaying) return;
+    let raf = 0;
+    const check = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>(`[data-key="${surah}:${usePlayer.getState().ayah}"]`);
+        const r = el?.getBoundingClientRect();
+        setOffscreen(!r || r.bottom < 80 || r.top > innerHeight - 120);
+      });
+    };
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", check);
+    };
+  }, [followPaused, isThisPlaying, surah]);
 
   // Auto-scroll for reading without audio: a steady pace until the end of the surah.
   const allShown = !total || limit >= total;
@@ -461,27 +524,30 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       const va = Number(vk.split(":")[1]);
       const nextKey = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
       const prevKey = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
+      // A held key repeats: only moving between ayahs should; bookmark, tafsir, copy… act once per press.
+      if (e.repeat && ![nextKey, prevKey, "j", "k"].includes(e.key)) return;
+      // While this surah is recited, B / T / C act on the ayah being recited; otherwise on the one at the top.
+      const pl = usePlayer.getState();
+      const cur = pl.surah === surah && pl.status !== "idle" && pl.ayah ? `${surah}:${pl.ayah}` : vk;
       if (e.key === nextKey || e.key === "j") scrollToAyah(va + 1);
       else if (e.key === prevKey || e.key === "k") scrollToAyah(va - 1);
       else if (e.key === " " && !(e.target as HTMLElement)?.closest("button,a")) {
         e.preventDefault();
         startPlay();
       } else if (e.key === "b") {
-        const was = useLibrary.getState().bookmarks.some((b) => b.key === vk);
-        toggleBookmark(vk);
+        const was = useLibrary.getState().bookmarks.some((b) => b.key === cur);
+        toggleBookmark(cur);
         toast(was ? t("reader.unbookmarked") : t("reader.bookmarked"));
-      } else if (e.key === "t") ui.set({ tafsirRequest: vk });
-      else if (e.key === "c") void copyAyah(vk);
+      } else if (e.key === "t") ui.set({ tafsirRequest: cur });
+      else if (e.key === "c") void copyAyah(cur);
       else if (e.key === "g") setJumpOpen(true);
-      else if (e.key === "/") {
-        e.preventDefault();
-        openPalette();
-      } else if (e.key === "?") setKeysOpen(true);
+      // "/" (the search palette) is handled once for every page, in Layout.
+      else if (e.key === "?") setKeysOpen(true);
       else return;
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [surah, scrollToAyah, toggleBookmark, dir, t, ui, startPlay, copyAyah, openPalette]);
+  }, [surah, scrollToAyah, toggleBookmark, dir, t, ui, startPlay, copyAyah]);
 
   /* ---------- Taps on the text (word meanings are opt-in) ---------- */
   const onTextClick = (e: React.MouseEvent) => {
@@ -759,7 +825,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                 fontSize={s.quranSize}
                 wordByWord={s.wordByWord}
                 hideText={s.hideText}
-                tajweedHtml={tajweed.data?.[v.verse_key]}
+                tajweedHtml={tajweed?.[v.verse_key]}
                 flash={flashKey === v.verse_key || (tafsirOpen && ui.tafsirKey === v.verse_key)}
                 translations={translations.map((tr) => ({ name: tr.name, rtl: tr.rtl, text: tr.texts?.[i] }))}
               />
@@ -767,7 +833,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           </div>
         )}
         {verses.data && chapter && s.readerMode === "mushaf" && (
-          <MushafView verses={shown!} surah={surah} fontFamily={fontFamily} fontSize={s.quranSize} flashKey={flashKey ?? (tafsirOpen ? ui.tafsirKey : null)} hideText={s.hideText} tajweed={tajweed.data} />
+          <MushafView verses={shown!} surah={surah} fontFamily={fontFamily} fontSize={s.quranSize} flashKey={flashKey ?? (tafsirOpen ? ui.tafsirKey : null)} hideText={s.hideText} tajweed={tajweed} />
         )}
       </div>
 

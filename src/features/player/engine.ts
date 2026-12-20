@@ -167,13 +167,26 @@ if (audio) {
   audio.addEventListener("ended", () => void onEnded());
   audio.addEventListener("error", () => {
     if (!audio.src) return;
+    failedOffline = !navigator.onLine;
     set({ status: "error" });
     toast(i18n.t("player.loadError"));
+  });
+  // The connection came back while a recording was stuck loading, or had failed because the connection was down:
+  // load it again from the same ayah instead of waiting forever or staying silent.
+  addEventListener("online", () => {
+    const s = get();
+    const stuck = audio.readyState < 3 && (s.status === "loading" || (s.status === "playing" && !audio.paused));
+    const retry = stuck || (s.status === "error" && failedOffline);
+    failedOffline = false;
+    if (retry && s.surah) void playSurah(s.surah, s.ayah ?? 1, { reciterId: playingReciterId(s), continuous: s.continuous });
   });
   setupMediaSession();
 }
 
 /* ---------------- Ayah/word tracking + repeat for the segments engine ---------------- */
+
+/** The last load failed while offline (so coming back online should retry it). */
+let failedOffline = false;
 
 function startLoop() {
   cancelAnimationFrame(rafId);
@@ -386,7 +399,9 @@ async function onSurahEnd() {
 
 export function toggle() {
   clearTimeout(gapTimer); // the user's own play/pause wins over a pending repeat
-  if (!audio.src) {
+  // Nothing loaded, or the last load failed (offline, host down): Play loads it again from the same ayah rather
+  // than retrying a broken source.
+  if (!audio.src || audio.error || get().status === "error") {
     const s = get();
     if (s.surah) void playSurah(s.surah, s.ayah ?? 1, { reciterId: playingReciterId(s), continuous: s.continuous });
     return;

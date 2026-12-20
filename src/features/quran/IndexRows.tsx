@@ -20,7 +20,7 @@ function SurahMenu({ id, open, onOpenChange }: { id: number; open: boolean; onOp
       <Menu.Trigger asChild>
         <button
           type="button"
-          aria-label={t("reader.actions")}
+          aria-label={t("reader.surahActions")}
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-2 opacity-0 hover:bg-surface-2 hover:text-text focus-visible:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 pointer-coarse:hidden"
         >
           <MoreHorizontal size={20} strokeWidth={1.5} aria-hidden="true" />

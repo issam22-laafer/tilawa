@@ -160,7 +160,7 @@ export default function PrayerTimes() {
           )}
 
           {/* Today at a glance. Phones: hero, the day, tools. Desktop: hero over tools on one side, the day on the other. */}
-          <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-6">
+          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-6">
             <NextPrayerCard
               timings={today}
               tz={place.timezone}

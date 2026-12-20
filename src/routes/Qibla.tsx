@@ -102,17 +102,31 @@ export default function Qibla() {
               {Array.from({ length: 72 }, (_, i) => (
                 <line key={i} x1="100" y1="18" x2="100" y2={i % 18 === 0 ? 28 : i % 2 === 0 ? 23 : 21} stroke="var(--border-strong)" strokeWidth={i % 18 === 0 ? 1.5 : 0.75} transform={`rotate(${i * 5} 100 100)`} />
               ))}
-              {DIRS.map((d) => (
-                <text key={d.k} x="100" y="42" textAnchor="middle" fontSize="11" fontWeight={d.a === 0 ? 600 : 400} fill={d.a === 0 ? "var(--text)" : "var(--text-2)"} transform={`rotate(${d.a} 100 100)`}>
-                  {t(d.k)}
-                </text>
-              ))}
               {/* Kaaba marker on the ring at the Qibla bearing, with the direction line. */}
               <g transform={`rotate(${bearing} 100 100)`}>
                 <line x1="100" y1="100" x2="100" y2="34" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
                 <rect x="93" y="9" width="14" height="14" rx="2" fill="var(--text)" />
                 <rect x="93" y="12" width="14" height="2.5" fill="var(--gold)" />
               </g>
+              {DIRS.map((d) => (
+                // Kept upright on screen (counter-rotated) so ج and غ never read upside down; drawn over the Qibla line with a halo.
+                <text
+                  key={d.k}
+                  x={100 + 60 * Math.sin((d.a * Math.PI) / 180)}
+                  y={100 - 60 * Math.cos((d.a * Math.PI) / 180)}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize="11"
+                  fontWeight={d.a === 0 ? 600 : 400}
+                  fill={d.a === 0 ? "var(--text)" : "var(--text-2)"}
+                  stroke="var(--surface)"
+                  strokeWidth={3}
+                  paintOrder="stroke"
+                  transform={`rotate(${-ring} ${100 + 60 * Math.sin((d.a * Math.PI) / 180)} ${100 - 60 * Math.cos((d.a * Math.PI) / 180)})`}
+                >
+                  {t(d.k)}
+                </text>
+              ))}
             </g>
             <circle cx="100" cy="100" r="4" fill="var(--text)" />
           </svg>

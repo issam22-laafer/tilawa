@@ -8,7 +8,7 @@ import { useUi } from "@/components/ui/uiStore";
 import { useDebounced } from "@/lib/useDebounced";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useSearchItems, textQueryOf, type SearchItem } from "@/features/search/useSearchItems";
-import { useSettings, type Lang, type Theme } from "@/features/settings/store";
+import { resolveTheme, useSettings, type Lang, type Theme } from "@/features/settings/store";
 import { usePlayer } from "@/features/player/store";
 import { toggle } from "@/features/player/engine";
 import { useBackCloses } from "@/components/ui/Sheet";
@@ -67,7 +67,8 @@ export function CommandPalette() {
         group: "actions",
         icon: Palette,
         title: t("palette.actTheme"),
-        run: () => settings.setTheme(THEMES[(THEMES.indexOf(settings.theme as Theme) + 1) % THEMES.length]),
+        // From the theme on screen ("system" is light or dark), so the first use always changes something.
+        run: () => settings.setTheme(THEMES[(THEMES.indexOf(resolveTheme(settings.theme)) + 1) % THEMES.length]),
       },
       {
         id: "a-lang",

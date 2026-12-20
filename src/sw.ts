@@ -108,7 +108,7 @@ function serveApp() {
     },
   );
 
-  // Tapping a prayer notification brings the app forward (or opens it on the prayer page), where the adhan plays.
+  // Tapping a notification brings the app forward on the notification's page (or opens it there).
   self.addEventListener("notificationclick", (event) => {
     event.notification.close();
     const path = (event.notification.data as { url?: string } | null)?.url ?? "/prayer-times";
@@ -116,7 +116,11 @@ function serveApp() {
       (async () => {
         const wins = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })) as WindowClient[];
         const win = wins.find((w) => new URL(w.url).origin === self.location.origin);
-        if (win) return void (await win.focus());
+        if (win) {
+          // The app routes it in place (no reload, so an adhan that is playing keeps playing).
+          win.postMessage({ type: "OPEN_PATH", url: path });
+          return void (await win.focus());
+        }
         await self.clients.openWindow(path);
       })(),
     );

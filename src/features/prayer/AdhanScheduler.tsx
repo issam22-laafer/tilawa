@@ -209,6 +209,17 @@ export function AdhanScheduler() {
   const adhan = usePrayerSettings((s) => s.adhan);
   const wantsSound = FIVE.some((k) => adhan.enabled[k] && !adhan.silent?.[k] && soundFor(adhan, k) !== NO_ADHAN);
 
+  // A notification tapped while the app is open (sw.ts): go to its page.
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === "OPEN_PATH" && typeof e.data.url === "string" && e.data.url.startsWith("/")) openPath(e.data.url);
+    };
+    sw.addEventListener("message", onMsg);
+    return () => sw.removeEventListener("message", onMsg);
+  }, []);
+
   // Unlock sound on the first tap of the session, so the adhan can start later without one.
   useEffect(() => {
     if (!wantsSound) return;
@@ -230,7 +241,15 @@ export function AdhanScheduler() {
     const timings = q.data?.timings;
     if (!place || !timings || !date) return;
     const { fired, set } = usePrayerSettings.getState();
-    const today = fired.filter((k) => k.startsWith(date));
+    // Another open tab (or the installed app beside a browser tab) may have fired it already: read what it saved,
+    // so the adhan doesn't play twice.
+    let saved: string[] = [];
+    try {
+      saved = JSON.parse(localStorage.getItem(usePrayerSettings.persist.getOptions().name!) ?? "null")?.state?.fired ?? [];
+    } catch {
+      /* unreadable storage: this tab's own list still prevents repeats here */
+    }
+    const today = [...new Set([...fired, ...saved])].filter((k) => k.startsWith(date));
     const fire = (key: string, fn: () => void) => {
       if (today.includes(key)) return;
       fn();
