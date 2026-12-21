@@ -1,0 +1,119 @@
+{
+  "lang": {
+    "message": "fr"
+  },
+  "name": {
+    "message": "Rahiquna : verset et doua"
+  },
+  "shortName": {
+    "message": "Rahiquna"
+  },
+  "description": {
+    "message": "Un verset ou une doua au hasard en notification, à la fréquence de votre choix. Fonctionne hors ligne, sans collecte de données."
+  },
+  "ayah": {
+    "message": "Verset"
+  },
+  "dua": {
+    "message": "Doua"
+  },
+  "surah": {
+    "message": "Sourate $1"
+  },
+  "adhkarMorning": {
+    "message": "Adhkar du matin"
+  },
+  "adhkarEvening": {
+    "message": "Adhkar du soir"
+  },
+  "adhkarBoth": {
+    "message": "Adhkar du matin et du soir"
+  },
+  "enable": {
+    "message": "Activer les rappels"
+  },
+  "statusOff": {
+    "message": "Rappels désactivés"
+  },
+  "statusNext": {
+    "message": "Prochain rappel à $1"
+  },
+  "statusQuiet": {
+    "message": "Heures calmes : reprise après $1"
+  },
+  "blocked": {
+    "message": "Les notifications de Chrome sont bloquées sur cet appareil. Autorisez-les dans les réglages du système."
+  },
+  "another": {
+    "message": "Autre"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "open": {
+    "message": "Ouvrir sur le site"
+  },
+  "kind": {
+    "message": "Que recevoir ?"
+  },
+  "kindBoth": {
+    "message": "Les deux"
+  },
+  "kindAyah": {
+    "message": "Versets"
+  },
+  "kindDua": {
+    "message": "Douas"
+  },
+  "every": {
+    "message": "Me rappeler"
+  },
+  "every15": {
+    "message": "Toutes les 15 minutes"
+  },
+  "every30": {
+    "message": "Toutes les 30 minutes"
+  },
+  "every60": {
+    "message": "Toutes les heures"
+  },
+  "every120": {
+    "message": "Toutes les 2 heures"
+  },
+  "every180": {
+    "message": "Toutes les 3 heures"
+  },
+  "every360": {
+    "message": "Toutes les 6 heures"
+  },
+  "every720": {
+    "message": "Toutes les 12 heures"
+  },
+  "every1440": {
+    "message": "Chaque jour"
+  },
+  "everyCustom": {
+    "message": "Personnalisé…"
+  },
+  "customLabel": {
+    "message": "Minutes (1 à 1440)"
+  },
+  "quiet": {
+    "message": "Heures calmes (sans rappel)"
+  },
+  "from": {
+    "message": "De"
+  },
+  "to": {
+    "message": "à"
+  },
+  "sticky": {
+    "message": "Garder la notification jusqu’à sa fermeture"
+  },
+  "sendNow": {
+    "message": "Envoyer maintenant"
+  }
+}

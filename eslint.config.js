@@ -6,6 +6,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   globalIgnores(['dist']),
+  { files: ['extension/**/*.js'], languageOptions: { globals: globals.webextensions } },
   {
     files: ['**/*.{js,jsx}'],
     extends: [

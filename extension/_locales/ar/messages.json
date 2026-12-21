@@ -1,0 +1,119 @@
+{
+  "lang": {
+    "message": "ar"
+  },
+  "name": {
+    "message": "رحيقنا: آية ودعاء"
+  },
+  "shortName": {
+    "message": "رحيقنا"
+  },
+  "description": {
+    "message": "آية أو دعاء عشوائي في إشعار، كل مدة تختارها. يعمل دون إنترنت، ولا يجمع أي بيانات."
+  },
+  "ayah": {
+    "message": "آية"
+  },
+  "dua": {
+    "message": "دعاء"
+  },
+  "surah": {
+    "message": "سورة $1"
+  },
+  "adhkarMorning": {
+    "message": "من أذكار الصباح"
+  },
+  "adhkarEvening": {
+    "message": "من أذكار المساء"
+  },
+  "adhkarBoth": {
+    "message": "من أذكار الصباح والمساء"
+  },
+  "enable": {
+    "message": "تفعيل التذكير"
+  },
+  "statusOff": {
+    "message": "التذكير متوقف"
+  },
+  "statusNext": {
+    "message": "التذكير القادم عند $1"
+  },
+  "statusQuiet": {
+    "message": "وقت الهدوء: يعود التذكير بعد $1"
+  },
+  "blocked": {
+    "message": "إشعارات Chrome محظورة على هذا الجهاز. اسمح بها من إعدادات النظام."
+  },
+  "another": {
+    "message": "غيرها"
+  },
+  "copy": {
+    "message": "نسخ"
+  },
+  "copied": {
+    "message": "نُسخ"
+  },
+  "open": {
+    "message": "افتح في الموقع"
+  },
+  "kind": {
+    "message": "ماذا يصلك؟"
+  },
+  "kindBoth": {
+    "message": "آية ودعاء"
+  },
+  "kindAyah": {
+    "message": "آيات"
+  },
+  "kindDua": {
+    "message": "أدعية"
+  },
+  "every": {
+    "message": "التذكير"
+  },
+  "every15": {
+    "message": "كل ١٥ دقيقة"
+  },
+  "every30": {
+    "message": "كل نصف ساعة"
+  },
+  "every60": {
+    "message": "كل ساعة"
+  },
+  "every120": {
+    "message": "كل ساعتين"
+  },
+  "every180": {
+    "message": "كل ٣ ساعات"
+  },
+  "every360": {
+    "message": "كل ٦ ساعات"
+  },
+  "every720": {
+    "message": "كل ١٢ ساعة"
+  },
+  "every1440": {
+    "message": "كل يوم"
+  },
+  "everyCustom": {
+    "message": "مدة أخرى…"
+  },
+  "customLabel": {
+    "message": "عدد الدقائق (١ إلى ١٤٤٠)"
+  },
+  "quiet": {
+    "message": "وقت الهدوء (بلا تذكير)"
+  },
+  "from": {
+    "message": "من"
+  },
+  "to": {
+    "message": "إلى"
+  },
+  "sticky": {
+    "message": "يبقى الإشعار حتى أغلقه"
+  },
+  "sendNow": {
+    "message": "أرسل الآن"
+  }
+}

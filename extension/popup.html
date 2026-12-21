@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon-48.png" width="32" height="32" alt="" />
+      <h1 data-t="shortName"></h1>
+      <label class="switch"><input type="checkbox" id="on" /><span></span></label>
+    </header>
+    <p id="status" role="status"></p>
+    <p id="blocked" class="warning" hidden data-t="blocked"></p>
+
+    <section class="card" aria-live="polite">
+      <p id="text" lang="ar" dir="rtl"></p>
+      <p id="ref"></p>
+      <p id="source" lang="ar" dir="rtl"></p>
+      <div class="actions">
+        <button id="another" type="button" data-t="another"></button>
+        <button id="copy" type="button" data-t="copy"></button>
+        <a id="open" target="_blank" rel="noopener" data-t="open"></a>
+      </div>
+    </section>
+
+    <fieldset id="kind" class="segmented">
+      <legend data-t="kind"></legend>
+      <label><input type="radio" name="kind" value="both" /><span data-t="kindBoth"></span></label>
+      <label><input type="radio" name="kind" value="ayah" /><span data-t="kindAyah"></span></label>
+      <label><input type="radio" name="kind" value="dua" /><span data-t="kindDua"></span></label>
+    </fieldset>
+
+    <div class="row">
+      <label for="every" data-t="every"></label>
+      <select id="every"></select>
+    </div>
+    <div class="row" id="custom-row" hidden>
+      <label for="custom" data-t="customLabel"></label>
+      <input id="custom" type="number" min="1" max="1440" step="1" inputmode="numeric" />
+    </div>
+
+    <div class="row">
+      <label for="quiet" data-t="quiet"></label>
+      <label class="switch"><input type="checkbox" id="quiet" /><span></span></label>
+    </div>
+    <div class="row sub" id="quiet-times">
+      <label><span data-t="from"></span> <input id="quietFrom" type="time" required /></label>
+      <label><span data-t="to"></span> <input id="quietTo" type="time" required /></label>
+    </div>
+
+    <div class="row">
+      <label for="sticky" data-t="sticky"></label>
+      <label class="switch"><input type="checkbox" id="sticky" /><span></span></label>
+    </div>
+
+    <button id="send" class="primary" type="button" data-t="sendNow"></button>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

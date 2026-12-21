@@ -1,0 +1,119 @@
+{
+  "lang": {
+    "message": "en"
+  },
+  "name": {
+    "message": "Rahiquna: Ayah and Dua"
+  },
+  "shortName": {
+    "message": "Rahiquna"
+  },
+  "description": {
+    "message": "A random ayah or dua in a notification, as often as you choose. Works offline and collects no data."
+  },
+  "ayah": {
+    "message": "Ayah"
+  },
+  "dua": {
+    "message": "Dua"
+  },
+  "surah": {
+    "message": "Surah $1"
+  },
+  "adhkarMorning": {
+    "message": "Morning adhkar"
+  },
+  "adhkarEvening": {
+    "message": "Evening adhkar"
+  },
+  "adhkarBoth": {
+    "message": "Morning and evening adhkar"
+  },
+  "enable": {
+    "message": "Turn reminders on"
+  },
+  "statusOff": {
+    "message": "Reminders are off"
+  },
+  "statusNext": {
+    "message": "Next reminder at $1"
+  },
+  "statusQuiet": {
+    "message": "Quiet hours: reminders return after $1"
+  },
+  "blocked": {
+    "message": "Chrome's notifications are blocked on this device. Allow them in your system settings."
+  },
+  "another": {
+    "message": "Another"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "open": {
+    "message": "Open on the site"
+  },
+  "kind": {
+    "message": "What to receive"
+  },
+  "kindBoth": {
+    "message": "Both"
+  },
+  "kindAyah": {
+    "message": "Ayahs"
+  },
+  "kindDua": {
+    "message": "Duas"
+  },
+  "every": {
+    "message": "Remind me"
+  },
+  "every15": {
+    "message": "Every 15 minutes"
+  },
+  "every30": {
+    "message": "Every 30 minutes"
+  },
+  "every60": {
+    "message": "Every hour"
+  },
+  "every120": {
+    "message": "Every 2 hours"
+  },
+  "every180": {
+    "message": "Every 3 hours"
+  },
+  "every360": {
+    "message": "Every 6 hours"
+  },
+  "every720": {
+    "message": "Every 12 hours"
+  },
+  "every1440": {
+    "message": "Every day"
+  },
+  "everyCustom": {
+    "message": "Custom…"
+  },
+  "customLabel": {
+    "message": "Minutes (1 to 1440)"
+  },
+  "quiet": {
+    "message": "Quiet hours (no reminders)"
+  },
+  "from": {
+    "message": "From"
+  },
+  "to": {
+    "message": "To"
+  },
+  "sticky": {
+    "message": "Keep the notification until I close it"
+  },
+  "sendNow": {
+    "message": "Send one now"
+  }
+}

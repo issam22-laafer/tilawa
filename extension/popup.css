@@ -1,0 +1,54 @@
+@font-face { font-family: "Plex"; font-weight: 400; src: url(fonts/plex-arabic-400.woff2); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Plex"; font-weight: 600; src: url(fonts/plex-arabic-600.woff2); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Plex"; font-weight: 400; src: url(fonts/plex-latin-400.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Plex"; font-weight: 600; src: url(fonts/plex-latin-600.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Amiri Quran"; src: url(fonts/amiri-quran.woff2); }
+/* The site's colours (src/styles/index.css). */
+:root { color-scheme: light dark; --bg: #ece6da; --surface: #f4efe6; --raised: #e3dccf; --text: #1e1c18; --muted: #5c554b; --border: #d9d0bf; --accent: #2b5d4a; --tint: #d8e0da; --on-accent: #f6f2ea; --warning: #8a4b12; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141412; --surface: #1c1b18; --raised: #22211e; --text: #ece6d9; --muted: #a49d8f; --border: #2b2925; --accent: #86bfa2; --tint: #1b2a23; --on-accent: #141412; --warning: #e0a458; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { width: 360px; margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.5 "Plex", system-ui, sans-serif; }
+p, h1, fieldset { margin: 0; padding: 0; border: 0; }
+header { display: flex; align-items: center; gap: 10px; }
+header img { border-radius: 8px; }
+h1 { flex: 1; font-size: 18px; font-weight: 600; }
+#status { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.warning { margin-top: 8px; color: var(--warning); font-size: 13px; }
+
+.card { margin-top: 12px; padding: 14px 16px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+#text { max-height: 200px; padding-block: 6px 10px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; font: 21px/2.1 "Amiri Quran", serif; }
+#text.dhikr { font: 17px/1.9 "Plex", sans-serif; }
+#ref { margin-top: 6px; color: var(--accent); font-size: 13px; font-weight: 600; }
+#source { color: var(--muted); font-size: 12px; }
+.actions { display: flex; gap: 4px; margin: 6px -8px 0; }
+.actions button, .actions a { padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--accent); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+.actions button:hover, .actions a:hover { background: var(--tint); }
+
+.segmented { display: flex; gap: 4px; margin-top: 16px; }
+.segmented legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.segmented label { flex: 1; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; }
+.segmented span { display: block; padding: 7px 4px; border: 1px solid var(--border); border-radius: 10px; text-align: center; }
+.segmented input:checked + span { border-color: var(--accent); background: var(--tint); color: var(--accent); font-weight: 600; }
+.segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; border-bottom: 1px solid var(--border); }
+.row.sub { justify-content: flex-start; gap: 20px; color: var(--muted); }
+.segmented + .row { margin-top: 8px; }
+select, input[type="number"], input[type="time"] { min-height: 34px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+select { appearance: none; padding-inline-end: 30px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888070' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center; }
+[dir="rtl"] select { background-position: left 10px center; }
+input[type="number"] { width: 90px; }
+input:invalid { border-color: var(--warning); }
+
+.switch { position: relative; flex: none; width: 42px; height: 24px; cursor: pointer; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch span { position: absolute; inset: 0; border-radius: 12px; background: var(--muted); pointer-events: none; transition: background 0.15s; }
+.switch span::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); transition: inset-inline-start 0.15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { inset-inline-start: 21px; }
+
+.primary { width: 100%; min-height: 42px; margin-top: 16px; border: 0; border-radius: 21px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }

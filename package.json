@@ -16,6 +16,7 @@
     "build:hadith": "node --experimental-strip-types scripts/build-hadith-data.ts",
     "check:seo": "node --experimental-strip-types scripts/check-seo.mjs",
     "indexnow": "node scripts/indexnow.mjs",
+    "build:extension": "node scripts/build-extension.mjs",
     "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
     "check:hadith": "node --experimental-strip-types scripts/check-hadith.ts"
   },
