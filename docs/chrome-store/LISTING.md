@@ -2,45 +2,108 @@
 
 ## Store listing
 
-Category: **Lifestyle** (any close one works if the list differs). Homepage URL: `https://www.rahiquna.com`. Support URL: `https://www.rahiquna.com/about`.
+Category: **Well-being** (under Lifestyle; in French, Bien-être). Second choice: Education. Homepage URL: `https://www.rahiquna.com`. Support URL: `https://www.rahiquna.com/about`.
 
 Store icon: `extension/icons/icon-128.png`. Small promo tile: `promo-440x280.jpg`. Screenshots: `screenshot-<language>-1.jpg` and `-2.jpg`, under the matching language.
 
 ### Arabic
 
-رحيقنا يذكّرك بآية أو دعاء عشوائي في إشعار، كل مدة تختارها.
+```text
+رحيقنا يذكّرك بآية من القرآن الكريم أو دعاء في إشعار على جهازك، كل مدة تختارها أنت.
 
-- اختر ما يصلك: آيات، أو أدعية، أو كلاهما.
-- اختر المدة: من كل ١٥ دقيقة إلى مرة في اليوم، أو أي عدد من الدقائق.
-- وقت هدوء بلا تذكير، من ١١ ليلًا إلى ٧ صباحًا، ويمكنك تغييره أو إيقافه.
-- أذكار الصباح تصلك صباحًا، وأذكار المساء مساءً، مع مصادرها.
-- افتح الآية في موقع رحيقنا بنقرة على الإشعار، أو انسخها.
+تنشغل بالعمل أو الدراسة أمام الشاشة، فتصلك آية أو دعاء تقف معه لحظة ثم تكمل يومك.
 
-يعمل دون إنترنت ما دام Chrome مفتوحًا. بلا حساب ولا إعلانات، ولا يجمع أي بيانات.
+ماذا يصلك؟
+• أكثر من ٢٤٠٠ آية مختارة بالرسم العثماني، مع اسم السورة ورقم الآية.
+• أدعية من القرآن الكريم، وأذكار الصباح والمساء مع مصادرها.
+• أذكار الصباح تصلك صباحًا، وأذكار المساء مساءً.
+
+أنت من يختار
+• المحتوى: آيات، أو أدعية، أو كلاهما.
+• المدة: من كل ١٥ دقيقة إلى مرة في اليوم، أو أي عدد من الدقائق.
+• وقت الهدوء: لا تذكير من ١١ ليلًا إلى ٧ صباحًا، ويمكنك تغييره أو إيقافه.
+• بقاء الإشعار على الشاشة حتى تغلقه.
+• إيقاف التذكير وتشغيله بضغطة واحدة.
+
+من نافذة الإضافة
+• اقرأ آخر آية أو دعاء كاملًا، واطلب غيره متى شئت.
+• انسخ النص مع مرجعه.
+• افتح الآية في موقع رحيقنا، أو اضغط على الإشعار نفسه.
+• اعرف موعد التذكير القادم.
+
+الخصوصية
+بلا حساب ولا إعلانات ولا تتبّع. لا تجمع الإضافة أي بيانات، ولا تطلب الاطلاع على المواقع التي تزورها، وتبقى إعداداتك على جهازك.
+
+تعمل دون إنترنت ما دام Chrome مفتوحًا. الواجهة بالعربية والإنجليزية والفرنسية، بمظهر فاتح وداكن.
+
+الموقع: https://www.rahiquna.com
+```
 
 ### English
 
-Rahiquna reminds you with a random ayah or dua in a notification, as often as you choose.
+```text
+Rahiquna sends you an ayah from the Quran or a dua in a notification, as often as you choose.
 
-- Choose what you receive: ayahs, duas or both.
-- Choose how often: from every 15 minutes to once a day, or any number of minutes.
-- Quiet hours with no reminders, 11 pm to 7 am, which you can change or turn off.
-- Morning adhkar come in the morning and evening adhkar in the evening, with their sources.
-- Click a notification to open the ayah on the Rahiquna site, or copy it from the extension.
+While you work or study at your screen, an ayah or dua arrives. Pause with it for a moment, then carry on with your day.
 
-The ayahs and duas are in Arabic. Works offline while Chrome is running. No account, no ads, no data collected.
+What you receive
+• More than 2,400 selected ayahs in Uthmani script, with the surah name and ayah number.
+• Duas from the Quran, and morning and evening adhkar with their sources.
+• Morning adhkar come in the morning, evening adhkar in the evening.
+
+You decide
+• Content: ayahs, duas or both.
+• How often: from every 15 minutes to once a day, or any number of minutes.
+• Quiet hours: no reminders from 11 pm to 7 am, which you can change or turn off.
+• Whether the notification stays on screen until you close it.
+• Reminders on or off with one click.
+
+In the extension window
+• Read the last ayah or dua in full, and ask for another at any time.
+• Copy the text with its reference.
+• Open the ayah on the Rahiquna website, or simply click the notification.
+• See when the next reminder is due.
+
+Privacy
+No account, no ads, no tracking. The extension collects no data, does not ask to see the sites you visit, and keeps your settings on your device.
+
+Works offline while Chrome is running. The ayahs and duas are in Arabic, without translation. The menus are in Arabic, English and French, in light and dark.
+
+Website: https://www.rahiquna.com
+```
 
 ### French
 
-Rahiquna vous rappelle un verset ou une doua au hasard, en notification, à la fréquence de votre choix.
+```text
+Rahiquna vous envoie un verset du Coran ou une doua en notification, à la fréquence de votre choix.
 
-- Choisissez ce que vous recevez : versets, douas ou les deux.
-- Choisissez la fréquence : de toutes les 15 minutes à une fois par jour, ou le nombre de minutes que vous voulez.
-- Des heures calmes sans rappel, de 23 h à 7 h, que vous pouvez modifier ou désactiver.
-- Les adhkar du matin arrivent le matin et ceux du soir le soir, avec leurs sources.
-- Cliquez sur la notification pour ouvrir le verset sur le site Rahiquna, ou copiez-le depuis l’extension.
+Pendant que vous travaillez ou étudiez devant votre écran, un verset ou une doua arrive. Prenez un instant pour le lire, puis reprenez votre journée.
 
-Les versets et les douas sont en arabe. Fonctionne hors ligne tant que Chrome est ouvert. Sans compte, sans publicité, sans collecte de données.
+Ce que vous recevez
+• Plus de 2 400 versets choisis, en graphie othmanienne, avec le nom de la sourate et le numéro du verset.
+• Des douas du Coran, et les adhkar du matin et du soir avec leurs sources.
+• Les adhkar du matin arrivent le matin, ceux du soir arrivent le soir.
+
+C’est vous qui choisissez
+• Le contenu : versets, douas ou les deux.
+• La fréquence : de toutes les 15 minutes à une fois par jour, ou le nombre de minutes que vous voulez.
+• Les heures calmes : aucun rappel de 23 h à 7 h, une plage que vous pouvez modifier ou désactiver.
+• Garder ou non la notification à l’écran jusqu’à sa fermeture.
+• Activer ou arrêter les rappels en un clic.
+
+Dans la fenêtre de l’extension
+• Lisez en entier le dernier verset ou la dernière doua, et demandez-en un autre à tout moment.
+• Copiez le texte avec sa référence.
+• Ouvrez le verset sur le site Rahiquna, ou cliquez simplement sur la notification.
+• Voyez l’heure du prochain rappel.
+
+Confidentialité
+Sans compte, sans publicité, sans pistage. L’extension ne collecte aucune donnée, ne demande pas à voir les sites que vous visitez et garde vos réglages sur votre appareil.
+
+Fonctionne hors ligne tant que Chrome est ouvert. Les versets et les douas sont en arabe, sans traduction. Les menus sont en arabe, en anglais et en français, en thème clair ou sombre.
+
+Site : https://www.rahiquna.com
+```
 
 ## Privacy
 
