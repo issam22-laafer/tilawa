@@ -148,8 +148,14 @@ function useBrandHousekeeping() {
     // An ayah link (/surah/2/255) is the surah's page scrolled to an ayah: its canonical is the surah, not a duplicate page.
     const path = pathname.replace(/^(\/surah\/\d+)\/\d+\/?$/, "$1");
     const url = `${SITE_URL}${path === "/" ? "/" : path}`;
-    document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
-    document.querySelector('meta[property="og:url"]')?.setAttribute("content", url);
+    // The shell for routes without a page of their own (app.html) has neither tag yet.
+    const tag = (selector: string, make: () => HTMLElement) => document.querySelector(selector) ?? document.head.appendChild(make());
+    tag('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" })).setAttribute("href", url);
+    tag('meta[property="og:url"]', () => {
+      const m = document.createElement("meta");
+      m.setAttribute("property", "og:url");
+      return m;
+    }).setAttribute("content", url);
   }, [pathname]);
   useEffect(() => {
     const result = sessionStorage.getItem(TRANSFER_RESULT);

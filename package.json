@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "tsc -p . && node --experimental-strip-types scripts/check-contrast.ts && node --experimental-strip-types scripts/check-hadith.ts && node --experimental-strip-types scripts/check-review.ts && node --experimental-strip-types scripts/check-follow.ts && node --experimental-strip-types scripts/check-backup.ts && node --experimental-strip-types scripts/check-reciters.ts",
+    "lint": "tsc -p . && node --experimental-strip-types scripts/check-contrast.ts && node --experimental-strip-types scripts/check-hadith.ts && node --experimental-strip-types scripts/check-review.ts && node --experimental-strip-types scripts/check-follow.ts && node --experimental-strip-types scripts/check-backup.ts && node --experimental-strip-types scripts/check-reciters.ts && node --experimental-strip-types scripts/check-seo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "assets": "node --experimental-strip-types scripts/generate-assets.mjs",
@@ -14,6 +14,8 @@
     "check:morocco": "node --experimental-strip-types scripts/check-morocco-method.ts",
     "build:cities": "node --experimental-strip-types scripts/build-cities.ts",
     "build:hadith": "node --experimental-strip-types scripts/build-hadith-data.ts",
+    "check:seo": "node --experimental-strip-types scripts/check-seo.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "check:contrast": "node --experimental-strip-types scripts/check-contrast.ts",
     "check:hadith": "node --experimental-strip-types scripts/check-hadith.ts"
   },

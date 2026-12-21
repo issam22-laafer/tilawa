@@ -1,6 +1,6 @@
 {
   "site": {
-    "description": "Lire et écouter le Coran, horaires de prière et adhkar. Sans inscription, sans publicité.",
+    "description": "Lire et écouter le Coran, lire les hadiths, horaires de prière, qibla et adhkar. Sans inscription, sans publicité.",
     "titleTail": "Coran, hadiths et horaires de prière"
   },
   "nav": {
@@ -128,7 +128,8 @@
     "short_asr": "Asr",
     "short_maghrib": "Magh.",
     "short_isha": "Isha",
-    "monthlyMetaDescription": "Les horaires de prière d’un mois entier pour votre ville, avec les dates de l’hégire, à imprimer ou ajouter à votre agenda."
+    "monthlyMetaDescription": "Les horaires de prière d’un mois entier pour votre ville, avec les dates de l’hégire, à imprimer ou ajouter à votre agenda.",
+    "titleTail": "Les heures de l’adhan aujourd’hui dans votre ville"
   },
   "home": {
     "continueLabel": "Reprendre la lecture",
@@ -295,7 +296,20 @@
     "privacy1": "Aucun compte, aucun pistage, aucune publicité.",
     "privacy2": "Votre position sert uniquement à calculer les heures de prière et la Qibla.",
     "privacy3": "Tout ce que vous enregistrez reste sur cet appareil.",
-    "metaDescription": "À propos de Rahiquna : le Coran, les hadiths, les horaires de prière et les adhkar au même endroit, sans inscription ni publicité, avec ses sources et sa confidentialité."
+    "metaDescription": "À propos de Rahiquna : le Coran, les hadiths, les horaires de prière et les adhkar au même endroit, sans inscription ni publicité, avec ses sources et sa confidentialité.",
+    "faq": "Questions fréquentes",
+    "q1": "Qu’est-ce que {{brand}} ?",
+    "a1": "{{brand}} est un site et une application web gratuits pour lire et écouter le Coran avec le tafsir, lire les recueils de hadiths, connaître les horaires de prière et la qibla, et lire les adhkar de Hisn al-Muslim. L’interface existe en arabe, en anglais et en français.",
+    "q2": "{{brand}} est-il gratuit ?",
+    "a2": "Oui, entièrement gratuit, sans publicité, sans abonnement et sans compte.",
+    "q3": "Fonctionne-t-il hors ligne ?",
+    "a3": "Oui. Après votre première visite, le texte du Coran, les horaires de prière, les adhkar du matin et du soir et les quarante hadiths d’an-Nawawi restent disponibles hors ligne. Les récitations, traductions et tafsirs se téléchargent à l’avance depuis la page Téléchargements.",
+    "q4": "Comment installer l’application sur mon téléphone ?",
+    "a4": "Aucune boutique d’applications n’est nécessaire. Sur Android, ouvrez le site dans Chrome et choisissez « Installer l’application » dans le menu. Sur iPhone, ouvrez-le dans Safari, puis Partager, puis « Sur l’écran d’accueil ».",
+    "q5": "Comment les horaires de prière sont-ils calculés ?",
+    "a5": "Ils sont calculés sur votre appareil à partir des coordonnées de votre ville, selon la méthode suivie dans votre pays. Vous pouvez changer la méthode et ajuster chaque prière en minutes sur la page des horaires.",
+    "q6": "D’où viennent les textes du Coran et des hadiths ?",
+    "a6": "Le texte du Coran est en graphie uthmani, selon la lecture de Hafs, et vient de Quran.com. Les hadiths viennent d’une base de données ouverte ; chaque hadith affiche son livre et son numéro, et son degré lorsque la source l’indique. La liste complète se trouve sous « Sources des données » sur cette page."
   },
   "adhan": {
     "onlyWhileOpen": "Le son de l'adhan fonctionne quand l'application est ouverte. Pour des rappels permanents, ajoutez les horaires au calendrier de votre téléphone.",
@@ -564,7 +578,9 @@
     "useForReading": "Choisir pour lire",
     "inUse": "Votre récitateur",
     "chosenForReading": "{{name}} récite désormais pendant votre lecture",
-    "openReader": "Reprendre la lecture"
+    "openReader": "Reprendre la lecture",
+    "titleTail": "Le Coran par des centaines de récitateurs",
+    "reciterMetaDescription": "Écoutez le Coran récité par {{name}} ({{rewaya}}) et téléchargez les sourates pour une écoute hors ligne."
   },
   "player": {
     "label": "Lecteur de récitation",
@@ -680,7 +696,8 @@
     "openTafsir": "Ouvrir le tafsir",
     "reset": "Réinitialiser",
     "searchTextInstead": "Rechercher plutôt dans le texte du Coran",
-    "subtitle": "{{s}} sourates · {{j}} juz · {{p}} pages"
+    "subtitle": "{{s}} sourates · {{j}} juz · {{p}} pages",
+    "titleTail": "Texte arabe intégral vocalisé"
   },
   "reader": {
     "metaDescription_one": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} verset), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
@@ -781,7 +798,14 @@
     "unmark": "Retirer le marque-page",
     "marked": "Marque-page enregistré : {{place}}",
     "unmarked": "Marque-page retiré",
-    "readingMark": "Marque-page"
+    "readingMark": "Marque-page",
+    "facts": "À propos de {{name}}",
+    "factType": "Lieu de révélation",
+    "factAyahs": "Versets",
+    "factOrder": "Ordre dans le mushaf",
+    "factRevealed": "Ordre de révélation",
+    "factPages": "Pages du mushaf de Médine",
+    "factJuz": "Juz"
   },
   "settings": {
     "general": "Général",
@@ -1067,7 +1091,10 @@
     "unsave": "Retirer des enregistrements",
     "saved": "Hadith {{n}} enregistré dans votre bibliothèque",
     "unsaved": "Retiré des enregistrements",
-    "bookMetaDescription": "{{name}} ({{author}}) : {{n}} hadiths avec leurs chaînes, numéros et degrés, classés par livre et chapitre."
+    "bookMetaDescription": "{{name}} ({{author}}) : {{n}} hadiths avec leurs chaînes, numéros et degrés, classés par livre et chapitre.",
+    "titleTail": "Boukhari, Mouslim, les Sounan et les quarante d’an-Nawawi",
+    "sectionMetaDescription": "{{section}}, {{book}} : {{count}} hadiths, du numéro {{first}} au numéro {{last}}, avec le texte arabe intégral.",
+    "fortyMetaDescription": "{{name}} en texte arabe intégral : {{n}} hadiths, chacun sur sa page, avec traduction, copie et partage."
   },
   "mobile": {
     "worship": "Adoration",

@@ -110,7 +110,8 @@ export default function ReciterPage() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${name} · ${t("site.name")}`}</title>
+      <title>{`${name} · ${t("listen.titleTail")} · ${t("site.name")}`}</title>
+      <meta name="description" content={t("listen.reciterMetaDescription", { name, rewaya: lang === "ar" ? m.rewaya_ar : m.rewaya_en })} />
       <BackLink to="/listen" label={t("nav.listen")} />
       <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <Avatar name={name} size={72} />

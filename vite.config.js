@@ -8,19 +8,18 @@ import { readTokens } from "./scripts/tokens.mjs";
 import ar from "./src/lib/i18n/ar.json";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileFor, headFor, seoPages } from "./scripts/seo-pages.mjs";
+import { fileFor, headFor, llmsTxt, seoPages, shellFor } from "./scripts/seo-pages.mjs";
 
-const DESCRIPTION_AR = "قراءة القرآن الكريم والاستماع إليه، والحديث، ومواقيت الصلاة، والأذكار، بلا تسجيل ولا إعلانات.";
+const DESCRIPTION_AR = ar.site.description;
 const FULL_NAME_AR = `${BRAND.nameAr} · القرآن والحديث ومواقيت الصلاة`;
 
 // Status bar / manifest colours come from the tokens file, so the CSS stays the only source.
 const tokens = readTokens();
 
 /** Replaces __APP_NAME_AR__ / __APP_FULL_NAME_AR__ / __TAGLINE_AR__ / __SITE_URL__ / __SITE_HOST__ / __THEME_LIGHT__ / __THEME_DARK__ / __THEME_SEPIA__ (each theme's --bg, the paper the app bar sits on) in index.html and emits sitemap + robots. */
-function brand(siteUrl) {
+function brand(siteUrl, googleVerification) {
   // One list of public pages feeds the sitemap and the per-page heads (scripts/seo-pages.mjs).
   const pages = seoPages(BRAND.nameAr);
-  const today = new Date().toISOString().slice(0, 10);
   return {
     name: "brand",
     transformIndexHtml: (html) =>
@@ -33,21 +32,25 @@ function brand(siteUrl) {
         .replaceAll("__SITE_URL__", siteUrl)
         .replaceAll("__THEME_LIGHT__", tokens.light.bg)
         .replaceAll("__THEME_DARK__", tokens.dark.bg)
-        .replaceAll("__THEME_SEPIA__", tokens.sepia.bg),
+        .replaceAll("__THEME_SEPIA__", tokens.sepia.bg)
+        // Search Console's "HTML tag" ownership check (VITE_GOOGLE_VERIFICATION, docs/SEO.md).
+        .replace("</head>", googleVerification ? `<meta name="google-site-verification" content="${googleVerification}" /></head>` : "</head>"),
     generateBundle() {
-      const urls = pages.map(
-        (p) => `  <url><loc>${siteUrl}${p.path}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`,
-      );
+      // Addresses only: Google ignores changefreq and priority, and distrusts a lastmod that says "today" on every build.
+      const urls = pages.map((p) => `  <url><loc>${siteUrl}${p.path}</loc></url>`);
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n` });
       this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\nDisallow: /search?\n\nSitemap: ${siteUrl}/sitemap.xml\n` });
+      this.emitFile({ type: "asset", fileName: "llms.txt", source: llmsTxt(pages, siteUrl, BRAND) });
     },
     // After the build: one HTML file per public page, the built index.html with that page's title, description,
     // canonical and social tags, so crawlers and link previews that don't run JavaScript see the right page.
     writeBundle(options) {
       const dir = options.dir;
       const html = readFileSync(join(dir, "index.html"), "utf8");
+      writeFileSync(join(dir, "app.html"), shellFor(html));
+      writeFileSync(join(dir, "404.html"), shellFor(html, { notFound: true }));
       for (const page of pages) {
-        // Home is index.html itself (also the app shell for every other route; its crawler text stays hidden there).
+        // Home is index.html itself (also what the service worker opens every route with; its crawler text stays hidden there).
         const file = join(dir, page.path === "/" ? "index.html" : fileFor(page.path));
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, headFor(html, page, siteUrl));
@@ -57,7 +60,7 @@ function brand(siteUrl) {
 }
 
 /** The per-page HTML files are for crawlers; the service worker serves the app itself, so they stay out of the precache. */
-const SEO_PAGE_FILES = ["quran.html", "prayer-times.html", "prayer-times/**", "adhkar.html", "adhkar/**", "tasbih.html", "listen.html", "hadith.html", "hadith/**", "about.html", "surah/**", "juz/**"];
+const SEO_PAGE_FILES = ["app.html", "404.html", "quran.html", "prayer-times.html", "prayer-times/**", "adhkar.html", "adhkar/**", "tasbih.html", "listen.html", "hadith.html", "hadith/**", "about.html", "surah/**", "juz/**"];
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
@@ -68,7 +71,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      brand(siteUrl),
+      brand(siteUrl, env.VITE_GOOGLE_VERIFICATION),
       VitePWA({
         strategies: "injectManifest",
         srcDir: "src",

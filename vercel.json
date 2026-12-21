@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "trailingSlash": false,
   "buildCommand": "vite build",
   "outputDirectory": "dist",
   "redirects": [
@@ -26,8 +27,48 @@
       "destination": "/moved"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/surah/:id(\\d+)/:ayah(\\d+)",
+      "destination": "/app"
+    },
+    {
+      "source": "/hadith/:book/section/:n(\\d+)",
+      "destination": "/app"
+    },
+    {
+      "source": "/hadith/:book/:number",
+      "destination": "/app"
+    },
+    {
+      "source": "/adhkar/hisn-:id(\\d+)",
+      "destination": "/app"
+    },
+    {
+      "source": "/listen/:id",
+      "destination": "/app"
+    },
+    {
+      "source": "/search",
+      "destination": "/app"
+    },
+    {
+      "source": "/library",
+      "destination": "/app"
+    },
+    {
+      "source": "/more",
+      "destination": "/app"
+    },
+    {
+      "source": "/continue",
+      "destination": "/app"
+    },
+    {
+      "source": "/settings",
+      "destination": "/app"
+    },
+    {
+      "source": "/settings/offline",
+      "destination": "/app"
     }
   ],
   "headers": [

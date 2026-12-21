@@ -1,6 +1,6 @@
 {
   "site": {
-    "description": "Read and listen to the Quran, prayer times and adhkar. No sign-up, no ads.",
+    "description": "Read and listen to the Quran, read hadith, and get prayer times, qibla and adhkar. No sign-up, no ads.",
     "titleTail": "Quran, hadith and prayer times"
   },
   "nav": {
@@ -127,7 +127,8 @@
     "short_asr": "Asr",
     "short_maghrib": "Magh.",
     "short_isha": "Isha",
-    "monthlyMetaDescription": "A full month of prayer times for your city with Hijri dates, to print or add to your calendar."
+    "monthlyMetaDescription": "A full month of prayer times for your city with Hijri dates, to print or add to your calendar.",
+    "titleTail": "Today's adhan times in your city"
   },
   "home": {
     "continueLabel": "Continue where you left off",
@@ -293,7 +294,20 @@
     "privacy1": "No account, no tracking and no ads.",
     "privacy2": "Your location is used only to calculate prayer times and the Qibla.",
     "privacy3": "Everything you save stays on this device.",
-    "metaDescription": "About Rahiquna: the Quran, hadith, prayer times and adhkar in one place, with no sign-up and no ads, plus its data sources and privacy."
+    "metaDescription": "About Rahiquna: the Quran, hadith, prayer times and adhkar in one place, with no sign-up and no ads, plus its data sources and privacy.",
+    "faq": "Frequently asked questions",
+    "q1": "What is {{brand}}?",
+    "a1": "{{brand}} is a free website and web app for reading and listening to the Quran with tafsir, reading the hadith collections, finding prayer times and the qibla, and reading the adhkar of Hisn al-Muslim. The interface is in Arabic, English and French.",
+    "q2": "Is {{brand}} free?",
+    "a2": "Yes, completely free, with no ads, no subscription and no account.",
+    "q3": "Does it work offline?",
+    "a3": "Yes. After your first visit, the Quran text, prayer times, the morning and evening adhkar and an-Nawawi's Forty Hadith stay available offline. Recitations, translations and tafsirs can be downloaded in advance from the Downloads page.",
+    "q4": "How do I install the app on my phone?",
+    "a4": "You don't need an app store. On Android, open the site in Chrome and choose “Install app” from the menu. On iPhone, open it in Safari, then Share, then “Add to Home Screen”.",
+    "q5": "How are the prayer times calculated?",
+    "a5": "They are calculated on your device from your city's coordinates, using the method your country follows. You can change the method and adjust each prayer by minutes on the prayer times page.",
+    "q6": "Where do the Quran and hadith texts come from?",
+    "a6": "The Quran text is the Uthmani script, Hafs narration, from Quran.com. The hadith texts come from an open database; each hadith shows its book and number, and its grade where the source gives one. The full list is under “Data sources” on this page."
   },
   "adhan": {
     "onlyWhileOpen": "The adhan sound plays while the app is open. For reminders at all times, add the prayer times to your phone's calendar.",
@@ -557,7 +571,9 @@
     "useForReading": "Use for reading",
     "inUse": "Your reciter",
     "chosenForReading": "{{name}} now recites as you read",
-    "openReader": "Continue reading"
+    "openReader": "Continue reading",
+    "titleTail": "The Quran by hundreds of reciters",
+    "reciterMetaDescription": "Listen to the Quran recited by {{name}} ({{rewaya}}), and download surahs for offline listening."
   },
   "player": {
     "label": "Recitation player",
@@ -672,7 +688,8 @@
     "openTafsir": "Open tafsir",
     "reset": "Reset",
     "searchTextInstead": "Search the Quran text instead",
-    "subtitle": "{{s}} surahs · {{j}} juz · {{p}} pages"
+    "subtitle": "{{s}} surahs · {{j}} juz · {{p}} pages",
+    "titleTail": "Full Arabic text with tashkeel"
   },
   "reader": {
     "metaDescription_one": "Read Surah {{name}} in full Arabic text with tashkeel ({{n}} ayah), with tafsir, tajweed colours and word meanings, and listen to well-known reciters.",
@@ -772,7 +789,14 @@
     "unmark": "Remove reading mark",
     "marked": "Reading mark saved: {{place}}",
     "unmarked": "Reading mark removed",
-    "readingMark": "Reading mark"
+    "readingMark": "Reading mark",
+    "facts": "About {{name}}",
+    "factType": "Revealed in",
+    "factAyahs": "Ayahs",
+    "factOrder": "Order in the mushaf",
+    "factRevealed": "Order of revelation",
+    "factPages": "Pages in the Madinah mushaf",
+    "factJuz": "Juz"
   },
   "settings": {
     "general": "General",
@@ -1058,7 +1082,10 @@
     "unsave": "Remove from saved",
     "saved": "Hadith {{n}} saved to your library",
     "unsaved": "Removed from saved",
-    "bookMetaDescription": "{{name}} ({{author}}): {{n}} hadiths with their chains, numbers and grades, arranged by book and chapter."
+    "bookMetaDescription": "{{name}} ({{author}}): {{n}} hadiths with their chains, numbers and grades, arranged by book and chapter.",
+    "titleTail": "Bukhari, Muslim, the Sunan and an-Nawawi's Forty",
+    "sectionMetaDescription": "{{section}}, {{book}}: {{count}} hadith, numbers {{first}} to {{last}}, with the full Arabic text.",
+    "fortyMetaDescription": "{{name}} in full Arabic text: {{n}} hadith, each on its own page, with translation, copy and share."
   },
   "mobile": {
     "worship": "Worship",

@@ -26,7 +26,7 @@ export default function HadithHome() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${t("nav.hadithFull")} · ${t("site.name")}`}</title>
+      <title>{`${t("nav.hadithFull")} · ${t("hadith.titleTail")} · ${t("site.name")}`}</title>
       <meta name="description" content={t("hadith.metaDescription")} />
       <PageHeader title={t("nav.hadithFull")} subtitle={all.length ? t("hadith.subtitleN", { n: n(all.length) }) : t("hadith.intro")} />
 

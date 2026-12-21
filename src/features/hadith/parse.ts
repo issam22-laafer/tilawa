@@ -34,6 +34,13 @@ export function splitIsnad(text: string): { isnad: string; matn: string } {
   return { isnad: text.slice(0, m.index), matn: text.slice(m.index) };
 }
 
+/** A hadith's search-result description: its first quoted words when the text marks them, else its opening; cut at a word. */
+export function hadithSnippet(text: string, max = 155): string {
+  const quote = splitQuotes(text).find((p) => p.quote)?.text.replace(/^[«“"]\s*|\s*[»”"][.،؛:]?$/g, "");
+  const s = (quote ?? text).replace(/\s+/g, " ").trim();
+  return s.length <= max ? s : `${s.slice(0, s.lastIndexOf(" ", max))}…`;
+}
+
 /**
  * The Prophet's words: split the matn into plain runs and quoted runs («…», “…” or paired "…").
  * Nothing is removed (joining the parts gives the matn back). Unpaired quotes → no quote at all.

@@ -95,7 +95,7 @@ export default function Listen() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
-      <title>{`${t("nav.listen")} · ${t("site.name")}`}</title>
+      <title>{`${t("nav.listen")} · ${t("listen.titleTail")} · ${t("site.name")}`}</title>
       <meta name="description" content={t("listen.metaDescription")} />
       <PageHeader title={t("nav.listen")} subtitle={reciters.data ? t("listen.reciterCount", { count: reciters.data.length, n: n(reciters.data.length) }) : t("listen.intro")} />
 

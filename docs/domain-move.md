@@ -1,6 +1,6 @@
 # Moving to rahiquna.com
 
-Manual steps to move the site from `tilawa-website.vercel.app` to `rahiquna.com` without users losing
+Manual steps to move the site from `tilawa-website.vercel.app` to `www.rahiquna.com` without users losing
 their data. The code for this is already in place: you only do the Vercel, DNS and Search Console
 steps below.
 
@@ -13,13 +13,14 @@ The old address therefore serves a small hand-off page, `moved.html`. The page:
 
 1. reads the visitor's data (localStorage);
 2. compresses it;
-3. opens `https://rahiquna.com{same path}#transfer=…`. The part after `#` is never sent to any server.
+3. opens `https://www.rahiquna.com{same path}#transfer=…`. The part after `#` is never sent to any server.
 
 The new site then merges that data into its own storage and shows "نُقلت محفوظاتك وإعداداتك إلى رحيقنا".
 
 ## 1. Domains (Vercel → Project → Settings → Domains)
 
-1. Add `rahiquna.com` and `www.rahiquna.com`. Set `www` to redirect to the apex (`rahiquna.com`).
+1. Add `rahiquna.com` and `www.rahiquna.com`. `www` is the main address: set the apex
+   (`rahiquna.com`) to redirect to it.
 2. Copy the DNS records Vercel shows into your registrar. Usually that's an `A` record for the apex and a
    `CNAME` for `www`.
 3. Wait until Vercel shows both domains as valid, with SSL issued.
@@ -28,7 +29,7 @@ The new site then merges that data into its own storage and shows "نُقلت م
 
 ## 2. Environment
 
-Set `VITE_SITE_URL=https://rahiquna.com` for Production (Settings → Environment Variables). It feeds:
+Set `VITE_SITE_URL=https://www.rahiquna.com` for Production (Settings → Environment Variables). It feeds:
 - the canonical URL and OG tags;
 - the sitemap and robots.txt;
 - share links;
@@ -44,7 +45,8 @@ Deploy once. The same build serves both hosts:
 
 | Host | What it serves |
 |---|---|
-| `rahiquna.com` | the app |
+| `www.rahiquna.com` | the app |
+| `rahiquna.com` | a permanent redirect to `www` |
 | `tilawa-website.vercel.app` | `moved.html` for every path |
 
 The service worker also checks the host. On the old host it deletes every cache and stops serving the
@@ -58,7 +60,7 @@ Do three runs before announcing the move:
    - Open it. It should show "انتقلنا إلى رحيقنا" with the install steps and the button "انقل محفوظاتي وافتح رحيقنا".
    - Tap the button. Rahiquna should open with the same bookmarks and notes and the confirmation toast.
 2. **Old Safari tab with data:** visit any old URL, e.g. `tilawa-website.vercel.app/surah/2/255`. It should land on
-   `rahiquna.com/surah/2/255` with the data and the toast, and with no `#transfer=` left in the address bar.
+   `www.rahiquna.com/surah/2/255` with the data and the toast, and with no `#transfer=` left in the address bar.
 3. **Fresh visitor:** an old URL with no saved data should go straight to the same path on `rahiquna.com`.
 
 If someone has a very large data set (over about 1.5 MB, which is rare), the hand-off page offers
@@ -66,7 +68,7 @@ If someone has a very large data set (over about 1.5 MB, which is rare), the han
 
 ## 5. Search Console
 
-1. Add the `rahiquna.com` property and submit `https://rahiquna.com/sitemap.xml`.
+1. Follow [SEO.md](SEO.md): add the property and submit `https://www.rahiquna.com/sitemap.xml`.
 2. Leave the old host as is. `moved.html` carries `canonical` → the new URL and `noindex`.
 
 ## What users have to redo

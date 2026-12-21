@@ -137,6 +137,7 @@ export default function HadithSection() {
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
       {book && sec && <title>{`${label} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
+      {book && sec && <meta name="description" content={t("hadith.sectionMetaDescription", { section: label, book: bookName(book, lang), count: n(sec.count), first: n(sec.first), last: n(sec.last) })} />}
       <PageHeader
         crumbs={[{ to: "/hadith", label: t("nav.hadith") }, { to: `/hadith/${key}`, label: book ? bookName(book, lang) : "" }, { label: sec ? label : "" }]}
         title={sec ? label : <span className="skeleton inline-block h-8 w-56" />}

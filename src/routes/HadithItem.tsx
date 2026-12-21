@@ -20,6 +20,7 @@ import {
   type Hadith,
 } from "@/features/hadith/api";
 import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/meta";
+import { hadithSnippet } from "@/features/hadith/parse";
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import NotFound from "./NotFound";
@@ -72,7 +73,7 @@ export default function HadithItem() {
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
       {book && <title>{`${t("hadith.hadithN", { n: n(num) })} · ${bookName(book, lang)} · ${t("site.name")}`}</title>}
-      {h && <meta name="description" content={h.text.slice(0, 160)} />}
+      {h && <meta name="description" content={hadithSnippet(h.text)} />}
       <PageHeader
         crumbs={[
           { to: "/hadith", label: t("nav.hadith") },

@@ -27,6 +27,7 @@ import { AyahBlock } from "@/features/quran/reader/AyahBlock";
 import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
 import { ReviewBar } from "@/features/quran/reader/ReviewBar";
+import { SurahFacts } from "@/features/quran/reader/SurahFacts";
 import { useReviewSession } from "@/features/library/reviewSession";
 import { NoteDialog } from "@/features/quran/reader/NoteDialog";
 import { ReaderSettings } from "@/features/quran/reader/ReaderSettings";
@@ -852,6 +853,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           )}
         </div>
       )}
+      {verses.data && chapter && <SurahFacts chapter={chapter} title={lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`} />}
       {verses.data && (
         <PrevNext
           label={t("reader.surahNav")}

@@ -52,6 +52,19 @@ export default function About() {
         </ul>
       </section>
 
+      {/* The same questions and answers are in the page crawlers read (scripts/seo-pages.mjs). */}
+      <section id="faq" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="faq-h">
+        <SectionHeader id="faq-h" title={t("about.faq")} />
+        <div className="mt-2 divide-y divide-border border-y border-border">
+          {([1, 2, 3, 4, 5, 6] as const).map((i) => (
+            <div key={i} className="py-4">
+              <h3 className="text-[17px] font-semibold text-text">{t(`about.q${i}`)}</h3>
+              <p className="measure mt-1 leading-[1.8] text-text-2">{t(`about.a${i}`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section id="sources" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="sources-h">
         <SectionHeader id="sources-h" title={t("about.sources")} />
         <ul className="mt-2 border-y border-border">

@@ -120,7 +120,7 @@ export default function PrayerTimes() {
 
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
-      <title>{`${t("nav.prayer")}${place ? ` · ${place.name}` : ""} · ${t("site.name")}`}</title>
+      <title>{`${t("nav.prayer")} · ${place ? place.name : t("prayer.titleTail")} · ${t("site.name")}`}</title>
       <meta name="description" content={t("prayer.metaDescription")} />
       <PageHeader title={t("nav.prayer")} />
 
