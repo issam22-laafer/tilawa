@@ -26,7 +26,9 @@ export function AdhanStateButton({ k, variant = "icon" }: { k: Prayer5; variant?
   const choose = async (m: AdhanMode) => {
     setPrayer({ adhan: { ...adhan, enabled: { ...adhan.enabled, [k]: m !== "off" }, silent: { ...adhan.silent, [k]: m === "silent" } } });
     if (m !== "off" && typeof Notification !== "undefined" && Notification.permission === "default") await Notification.requestPermission();
-    toast(t(`adhan.mode_${m}_toast`, { name }));
+    // "On" would be a lie while the browser blocks notifications.
+    const blocked = m !== "off" && typeof Notification !== "undefined" && Notification.permission === "denied";
+    toast(blocked ? t("adhan.notificationsBlocked") : t(`adhan.mode_${m}_toast`, { name }), blocked ? { duration: 8000 } : undefined);
   };
   return (
     <Menu.Root>

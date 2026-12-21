@@ -10,7 +10,7 @@ import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { usePlayer } from "@/features/player/store";
 import { useUi } from "@/components/ui/uiStore";
-import { IosInstallHint, UpdatePrompt } from "@/features/pwa/PwaLines";
+import { InstallPopup, UpdatePrompt } from "@/features/pwa/PwaLines";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
 import { useIsMobile } from "@/lib/useIsMobile";
 import MobileShell from "@/components/mobile/MobileShell";
@@ -166,7 +166,6 @@ function DesktopLayout() {
         {t("nav.skip")}
       </a>
       <OfflineBanner />
-      <IosInstallHint />
       <Header />
       {/* At least a screen tall, so the footer starts below the fold while a page loads its data instead of
           showing at the top and jumping down (the main source of layout shift on desktop). */}
@@ -180,6 +179,7 @@ function DesktopLayout() {
       <Overlays />
       <UpdatePrompt />
       <InstallDialog />
+      <InstallPopup />
       <Toaster />
       <AdhanScheduler />
     </div>

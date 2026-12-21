@@ -25,6 +25,9 @@ function detectPlatform(): Platform {
   return "desktop";
 }
 
+/** Not in Firefox on a computer, nor inside another app's browser (Facebook, Instagram…): neither can install a site. */
+export const canInstallHere = () => detectPlatform() !== "desktop-firefox" && !/FBAN|FBAV|Instagram|; wv\)/.test(navigator.userAgent);
+
 const useInstallDialog = create<{ open: boolean; set: (o: boolean) => void }>()((set) => ({ open: false, set: (open) => set({ open }) }));
 
 /** Every install button opens the site's own dialog first; the browser's confirmation comes after "Install". */

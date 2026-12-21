@@ -11,7 +11,7 @@ import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { usePrayerSettings, FIVE } from "@/features/prayer/prayerStore";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
-import { UpdatePrompt } from "@/features/pwa/PwaLines";
+import { InstallPopup, UpdatePrompt } from "@/features/pwa/PwaLines";
 import { haptic } from "@/lib/haptics";
 import { LanguageMenu } from "@/components/layout/LanguageMenu";
 
@@ -427,6 +427,7 @@ export default function MobileShell() {
       <Overlays />
       <UpdatePrompt />
       <InstallDialog />
+      <InstallPopup />
       <Toaster />
       <AdhanScheduler />
     </div>

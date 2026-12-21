@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { BellRing, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +8,7 @@ import { usePrayerDay } from "./usePrayerDay";
 import { FIVE, usePrayerSettings } from "./prayerStore";
 import { appName } from "@/config/app";
 import { useSettings } from "@/features/settings/store";
+import { formatClock, useNumber } from "@/lib/format";
 import { usePlayer } from "@/features/player/store";
 import { DEFAULT_ADHAN, NO_ADHAN, getAdhan, resolveAdhanSrc, soundFor, type AdhanId } from "./adhans";
 import { toast } from "@/components/ui/Toast";
@@ -151,7 +152,7 @@ function openPath(url: string) {
   dispatchEvent(new PopStateEvent("popstate"));
 }
 
-function notify(title: string, body: string, url = "/prayer-times") {
+export function notify(title: string, body: string, url = "/prayer-times") {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   // "Maghrib · رحيقنا": the site name in the title, since a web notification may show only the browser's name.
   const full = `${title} · ${appName(useSettings.getState().lang)}`;
@@ -174,6 +175,9 @@ function notify(title: string, body: string, url = "/prayer-times") {
     );
   }
 }
+
+/** How long after a missed prayer time it is still worth mentioning. */
+const LATE_MINUTES = 30;
 
 /** Re-render on a Web Worker tick and whenever the tab becomes visible again. */
 function useReliableTick() {
@@ -204,6 +208,10 @@ function useReliableTick() {
  */
 export function AdhanScheduler() {
   const { t } = useTranslation();
+  const { digits, lang } = useNumber();
+  const clock = useSettings((s) => s.clock);
+  /** The minute of the last check ("date" + minutes): tells a prayer slept through from an alert switched on after it. */
+  const lastCheck = useRef<{ date: string; min: number } | null>(null);
   useReliableTick();
   const { place, q, nowMin, date, next } = usePrayerDay(20_000);
   const adhan = usePrayerSettings((s) => s.adhan);
@@ -256,15 +264,24 @@ export function AdhanScheduler() {
       set({ fired: [...today, key] });
       today.push(key);
     };
+    const since = lastCheck.current?.date === date ? lastCheck.current.min : -1;
+    lastCheck.current = { date, min: nowMin };
     for (const k of FIVE) {
       if (!adhan.enabled[k]) continue;
       const at = toMinutes(timings[k]);
       const name = t(`prayer.${k.toLowerCase()}`);
-      // Within the 2 minutes after the time — never fire hours late after the tab wakes up.
+      // The adhan itself only within the 2 minutes after the time, never late after the tab wakes up.
       if (nowMin >= at && nowMin < at + 2)
         fire(`${date}|${k}|adhan`, () => {
           if (!adhan.silent?.[k]) playAdhan(soundFor(adhan, k), undefined, name);
           notify(t("adhan.timeFor", { name }), place.name);
+        });
+      // The phone froze or closed the app over the prayer time: say so on waking (no adhan, it would be late), not nothing.
+      else if (nowMin >= at + 2 && nowMin < at + LATE_MINUTES && since < at)
+        fire(`${date}|${k}|adhan`, () => {
+          const late = t("adhan.late", { name, time: formatClock(timings[k], clock, digits, lang) });
+          if (document.visibilityState === "visible") toast(late, { duration: 8000 });
+          else notify(late, place.name);
         });
       const r = adhan.remindBefore;
       if (r > 0 && nowMin >= at - r && nowMin < at - r + 2)
@@ -286,7 +303,7 @@ export function AdhanScheduler() {
             else notify(title, t(`adhkar.${slug}`), url);
           });
       }
-  }, [q.data, nowMin, date, place, adhan, t]);
+  }, [q.data, nowMin, date, place, adhan, t, clock, digits, lang]);
 
   // The app icon counts down the last hour before the next prayer (installed app; Chromium and Safari).
   useEffect(() => {

@@ -9,9 +9,9 @@ interface BeforeInstallPromptEvent extends Event {
 interface PwaState {
   installEvent: BeforeInstallPromptEvent | null;
   installed: boolean;
-  iosHintDismissed: boolean;
-  visits: number;
-  /** The Home install card is hidden until this time ("Not now" snoozes it for 30 days). */
+  /** Installed from this browser at some point: a normal tab can't see the installed app, so it is remembered. */
+  installedHere: boolean;
+  /** The install popup is hidden until this time ("Not now"). */
   installPromptUntil: number;
   /** A new version is waiting; applyUpdate activates it and reloads (session only). */
   updateReady: boolean;
@@ -25,11 +25,11 @@ const standalone = () =>
 
 export const usePwa = create<PwaState>()(
   persist(
-    (set) => ({ installEvent: null, installed: standalone(), iosHintDismissed: false, visits: 0, installPromptUntil: 0, updateReady: false, applyUpdate: null, set: (p) => set(p) }),
+    (set) => ({ installEvent: null, installed: standalone(), installedHere: false, installPromptUntil: 0, updateReady: false, applyUpdate: null, set: (p) => set(p) }),
     {
       name: "rahiquna-pwa",
       version: 2,
-      partialize: (s) => ({ iosHintDismissed: s.iosHintDismissed, visits: s.visits, installPromptUntil: s.installPromptUntil }),
+      partialize: (s) => ({ installedHere: s.installedHere, installPromptUntil: s.installPromptUntil }),
       // v1 hid the card for good on "Not now"; those users get it back after the 30-day snooze from now.
       migrate: (state, version) => {
         const s = state as { installPromptDismissed?: boolean; installPromptUntil?: number };
@@ -42,21 +42,19 @@ export const usePwa = create<PwaState>()(
 
 /** Called once from main.tsx, before React, so the early beforeinstallprompt event is never missed. */
 export function listenForInstall() {
-  // Count app starts (once per browser session) for the smart install prompt.
-  if (!sessionStorage.getItem("visit-counted")) {
-    sessionStorage.setItem("visit-counted", "1");
-    queueMicrotask(() => usePwa.getState().set({ visits: usePwa.getState().visits + 1 }));
-  }
+  if (standalone()) usePwa.getState().set({ installedHere: true });
   // index.html captures the event before any module loads (it can fire very early on repeat visits).
   const w = window as Window & { __installEvent?: BeforeInstallPromptEvent };
-  const take = () => w.__installEvent && usePwa.getState().set({ installEvent: w.__installEvent });
+  // The browser only offers what isn't installed: an offer also means the app was removed since.
+  const offer = (installEvent: BeforeInstallPromptEvent) => usePwa.getState().set({ installEvent, installedHere: false });
+  const take = () => w.__installEvent && offer(w.__installEvent);
   take();
   window.addEventListener("installprompt-ready", take);
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
-    usePwa.getState().set({ installEvent: e as BeforeInstallPromptEvent });
+    offer(e as BeforeInstallPromptEvent);
   });
-  window.addEventListener("appinstalled", () => usePwa.getState().set({ installed: true, installEvent: null }));
+  window.addEventListener("appinstalled", () => usePwa.getState().set({ installed: true, installedHere: true, installEvent: null }));
   matchMedia("(display-mode: standalone)").addEventListener("change", (e) => usePwa.getState().set({ installed: e.matches }));
 }
 
@@ -67,14 +65,6 @@ export async function promptInstall() {
   const { outcome } = await ev.userChoice;
   // An offer can be used once; Chrome sends a fresh one later if the user declined.
   (window as Window & { __installEvent?: unknown }).__installEvent = undefined;
-  usePwa.getState().set({ installEvent: null, installed: outcome === "accepted" });
+  usePwa.getState().set({ installEvent: null, ...(outcome === "accepted" && { installed: true, installedHere: true }) });
   if (outcome === "accepted") void navigator.storage?.persist?.();
 }
-
-/** iPhone/iPad Safari (no beforeinstallprompt; install is manual via the Share sheet). */
-export const isIosSafari = () => {
-  if (typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  const ios = /iPad|iPhone|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
-  return ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-};

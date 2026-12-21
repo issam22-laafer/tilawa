@@ -341,7 +341,7 @@
     "preview": "Écouter le son",
     "stop": "Arrêter",
     "remind": "Rappel avant la prière",
-    "noNotifications": "Votre navigateur ne gère pas les notifications ; seul le son sera joué.",
+    "noNotifications": "Les notifications ne sont pas disponibles dans ce navigateur. Sur iPhone, ajoutez l’application à l’écran d’accueil et ouvrez-la depuis celui-ci.",
     "notificationsOn": "Notifications activées.",
     "notificationsBlocked": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur.",
     "allowNotifications": "Autoriser les notifications",
@@ -362,7 +362,7 @@
     "bellHint": "Activez l’alerte de chaque prière avec la cloche à côté.",
     "allow": "Autoriser les notifications",
     "blockedNote": "Les notifications sont bloquées. Autorisez-les dans les réglages du site de votre navigateur.",
-    "honestNote": "L’adhan est joué tant que l’application est ouverte ou en arrière-plan. Les navigateurs ne peuvent pas réveiller une application fermée.",
+    "honestNote": "Les alertes d’adhan arrivent quand l’application est ouverte. Si elle est fermée, ou arrêtée en arrière-plan par le téléphone, elles n’arrivent pas : ajoutez donc les horaires au calendrier du téléphone.",
     "permissionCard": "Recevez un rappel à chaque heure de prière",
     "stateFor": "Adhan de {{name}}",
     "mode_sound": "Son de l’adhan",
@@ -393,7 +393,13 @@
     "adhkarReminders": "Rappels des adhkar du matin et du soir",
     "adhkarRemindersHint": "Un quart d’heure après le Fajr et le Asr",
     "badge": "Compte à rebours sur l’icône",
-    "badgeHint": "Les minutes de la dernière heure avant la prière (app installée)"
+    "badgeHint": "Les minutes de la dernière heure avant la prière (app installée)",
+    "enableAll": "Activer l’adhan pour toutes les prières",
+    "late": "L’heure de {{name}} est arrivée à {{time}}",
+    "test": "Tester la notification",
+    "testTitle": "Notification de test",
+    "testBody": "Les notifications fonctionnent sur cet appareil.",
+    "testSent": "Notification de test envoyée. Si elle n’apparaît pas, autorisez les notifications du navigateur dans les réglages de l’appareil."
   },
   "adhkar": {
     "morning": "Adhkar du matin",
@@ -919,12 +925,12 @@
     "update": "Mettre à jour",
     "install": "Installer l'application",
     "installed": "L'application est installée sur cet appareil.",
-    "iosHint": "Pour installer : bouton Partager → Sur l'écran d'accueil",
     "iosHowTo": "Sur iPhone et iPad : ouvrez le site dans Safari, puis Partager → « Sur l'écran d'accueil ».",
     "otherHowTo": "Ouvrez le menu du navigateur et choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
     "section": "Application",
-    "smartPrompt": "Installez l’application pour un accès rapide et la lecture hors ligne",
-    "installShort": "Installer"
+    "installShort": "Installer",
+    "popupTitle": "Installer l’application {{brand}}",
+    "popupBody": "Le Coran, les adhkar et les horaires de prière sur votre écran d’accueil, même hors ligne."
   },
   "offline": {
     "title": "Hors ligne",

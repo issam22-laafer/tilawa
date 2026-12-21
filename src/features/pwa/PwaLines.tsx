@@ -1,13 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast, useToast } from "@/components/ui/Toast";
-import { useLibrary } from "@/features/library/store";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { Smartphone, X } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { usePlayer } from "@/features/player/store";
-import { isIosSafari, usePwa } from "./pwa";
-import { startInstall } from "./InstallDialog";
+import { promptInstall, usePwa } from "./pwa";
+import { canInstallHere, startInstall } from "./InstallDialog";
 
 /**
  * New version waiting → a toast that stays until the user answers (it used to vanish after 8 s and not come
@@ -59,28 +57,69 @@ export function UpdatePrompt() {
   return null;
 }
 
+/** Time to see the page before the offer, and for Chrome's one-tap install event to arrive. */
+const INSTALL_DELAY = 5000;
+const DAY = 86_400_000;
+
 /**
- * Inline install offer (Home), after real engagement: the 2nd visit or the first bookmark. Never in the
- * installed app, never floating over content; "Not now" snoozes it for 30 days (persisted).
+ * The install offer, from the first visit, on any page, until the app is installed. A small card above the dock, not a dialog:
+ * it never blocks the page, and Google ranks mobile pages lower when a popup covers what the visitor came for.
+ * "Not now" hides it for a week.
  */
-export function InstallCard() {
+export function InstallPopup() {
   const { t } = useTranslation();
-  const engaged = usePwa((s) => s.visits >= 2);
-  const bookmarked = useLibrary((s) => s.bookmarks.length > 0);
-  const dismissed = usePwa((s) => s.installed || s.installPromptUntil > Date.now());
-  if (dismissed || !(engaged || bookmarked)) return null;
-  const dismiss = () => usePwa.getState().set({ installPromptUntil: Date.now() + 30 * 86_400_000 });
+  const hidden = usePwa((s) => s.installed || s.installedHere || s.installPromptUntil > Date.now());
+  const oneTap = usePwa((s) => !!s.installEvent);
+  const playing = usePlayer((s) => s.status === "playing");
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (hidden || ready || !canInstallHere()) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const show = () => {
+      // Never over an open sheet or dialog: try again once it may have closed.
+      if (document.querySelector('[role="dialog"]')) timer = setTimeout(show, 4000);
+      else setReady(true);
+    };
+    timer = setTimeout(show, INSTALL_DELAY);
+    return () => clearTimeout(timer);
+  }, [hidden, ready]);
+  if (hidden || !ready || playing) return null;
+
+  const snooze = (days: number) => usePwa.getState().set({ installPromptUntil: Date.now() + days * DAY });
+  const install = async () => {
+    if (!oneTap) {
+      // The browser has no install button for sites (iPhone, Firefox…): show the steps. Whether they were followed can't be known.
+      snooze(30);
+      return startInstall();
+    }
+    await promptInstall();
+    if (usePwa.getState().installed) toast(t("install.done"));
+    else snooze(7);
+  };
   return (
-    <aside className="card mt-10 flex flex-wrap items-center gap-3 p-4 md:p-5">
-      <Smartphone size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
-      <p className="min-w-[200px] flex-1 text-[15px] leading-snug text-text">{t("pwa.smartPrompt")}</p>
-      <div className="flex shrink-0 gap-2">
-        <button type="button" className={buttonClass("ghost", "sm")} onClick={dismiss}>
-          {t("install.later")}
-        </button>
-        <button type="button" className={buttonClass("primary", "sm")} onClick={startInstall}>
-          {t("pwa.installShort")}
-        </button>
+    <aside
+      aria-labelledby="install-popup-h"
+      className="toast-in pointer-events-none fixed inset-x-0 z-[35] flex justify-center px-3 md:justify-end md:px-6 print:hidden"
+      style={{ bottom: "calc(var(--dock-h, 0px) + 12px)" }}
+    >
+      <div className="pointer-events-auto w-full max-w-[420px] rounded-[var(--r-lg)] border border-border bg-surface p-4 shadow-2">
+        <div className="flex items-center gap-3">
+          <img src="/icons/icon-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-[12px]" />
+          <div className="min-w-0 flex-1">
+            <p id="install-popup-h" className="font-semibold text-text">
+              {t("pwa.popupTitle")}
+            </p>
+            <p className="mt-0.5 text-[14px] leading-snug text-text-2">{t("pwa.popupBody")}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex justify-end gap-2">
+          <button type="button" className={buttonClass("ghost", "sm")} onClick={() => snooze(7)}>
+            {t("install.later")}
+          </button>
+          <button type="button" className={buttonClass("primary", "sm")} onClick={() => void install()}>
+            {t("pwa.installShort")}
+          </button>
+        </div>
       </div>
     </aside>
   );
@@ -95,22 +134,5 @@ export function InstallLink({ className = buttonClass("secondary", "sm") }: { cl
     <button type="button" className={className} onClick={startInstall}>
       {t("pwa.install")}
     </button>
-  );
-}
-
-/** One-time, dismissible hint for iOS Safari, where installing is manual. */
-export function IosInstallHint() {
-  const { t } = useTranslation();
-  const installed = usePwa((s) => s.installed);
-  const dismissed = usePwa((s) => s.iosHintDismissed);
-  const set = usePwa((s) => s.set);
-  if (installed || dismissed || !isIosSafari()) return null;
-  return (
-    <p className="container-page flex items-center justify-center gap-2 border-b border-border py-1 text-[13px] text-text-2">
-      {t("pwa.iosHint")}
-      <button type="button" aria-label={t("nav.close")} className="inline-flex h-9 w-9 items-center justify-center" onClick={() => set({ iosHintDismissed: true })}>
-        <X size={16} strokeWidth={1.6} />
-      </button>
-    </p>
   );
 }

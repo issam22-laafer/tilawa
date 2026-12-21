@@ -11,7 +11,8 @@ import { APP_SLUG } from "@/config/app";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { IconBadge } from "@/components/ui/IconBadge";
-import { playAdhan } from "./AdhanScheduler";
+import { notify, playAdhan } from "./AdhanScheduler";
+import { toast } from "@/components/ui/Toast";
 import { AdhanPicker, useAdhanLabel } from "./AdhanPicker";
 import { AdhanStateButton } from "./PrayerGrid";
 import { NO_ADHAN, adhanFrom, getAdhan, isAdhanReady } from "./adhans";
@@ -228,8 +229,8 @@ function CalendarReminders() {
 
 /**
  * The adhan panel of the prayer page: where things stand (how many prayers call, whether notifications can show),
- * the five prayers' states in one row, then the voice and the reminder. The calendar export follows as its own card,
- * and the honest limit closes the section.
+ * the five prayers' states in one row, then the voice and the reminder. Then the limit (a closed app can't call) and the
+ * calendar export, which works around it.
  */
 export function AdhanSettings() {
   const { t } = useTranslation();
@@ -238,6 +239,12 @@ export function AdhanSettings() {
   const set = usePrayerSettings((s) => s.set);
   const perm = useNotificationPermission();
   const on = FIVE.filter((k) => adhanMode(adhan, k) !== "off").length;
+  // One tap does all of it: allowing notifications alone used to leave every prayer off, so nothing ever came.
+  const enable = async () => {
+    if (!on) set({ adhan: { ...adhan, enabled: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true } } });
+    await requestNotifications();
+    if (typeof Notification !== "undefined" && Notification.permission === "denied") toast(t("adhan.notificationsBlocked"), { duration: 8000 });
+  };
 
   const status =
     perm === "unsupported"
@@ -263,10 +270,24 @@ export function AdhanSettings() {
               {status.text}
             </p>
           </div>
-          {perm === "default" && (
-            <Button variant="primary" size="sm" icon={<BellRing />} className="max-sm:ms-[52px]" onClick={() => void requestNotifications()}>
-              {t("adhan.allow")}
+          {!on || perm === "default" ? (
+            <Button variant="primary" size="sm" icon={<BellRing />} className="max-sm:ms-[52px]" onClick={() => void enable()}>
+              {t(on ? "adhan.allow" : "adhan.enableAll")}
             </Button>
+          ) : (
+            perm === "granted" && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="max-sm:ms-[52px]"
+                onClick={() => {
+                  notify(t("adhan.testTitle"), t("adhan.testBody"));
+                  toast(t("adhan.testSent"), { duration: 8000 });
+                }}
+              >
+                {t("adhan.test")}
+              </Button>
+            )
           )}
         </div>
 
@@ -297,12 +318,12 @@ export function AdhanSettings() {
         )}
       </div>
 
-      <CalendarReminders />
-
-      <p className="mt-4 flex gap-2 text-[13px] leading-[1.6] text-text-2">
-        <Info size={16} strokeWidth={1.6} className="mt-0.5 shrink-0" aria-hidden="true" />
+      {/* Before the calendar card, which is the way around it. */}
+      <p className="mt-4 flex gap-2 text-[14px] leading-[1.6] text-text">
+        <Info size={18} strokeWidth={1.6} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
         {t("adhan.honestNote")}
       </p>
+      <CalendarReminders />
     </div>
   );
 }

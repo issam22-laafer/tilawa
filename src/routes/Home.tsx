@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ContinueAdhkarSplit, PrayerSection } from "@/features/home/Today";
 import { HeroAyah, SurahTabs } from "@/features/home/Daily";
-import { InstallCard } from "@/features/pwa/PwaLines";
 import { RamadanCard } from "@/features/ramadan/RamadanCard";
 
 /**
@@ -22,7 +21,6 @@ export default function Home() {
       <ContinueAdhkarSplit />
       <div>
         <SurahTabs />
-        <InstallCard />
       </div>
     </div>
   );

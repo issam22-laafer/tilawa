@@ -339,7 +339,7 @@
     "preview": "Preview sound",
     "stop": "Stop",
     "remind": "Reminder before prayer",
-    "noNotifications": "Your browser doesn't support notifications; only the sound will play.",
+    "noNotifications": "Notifications aren't available in this browser. On iPhone, add the app to the Home Screen and open it from there.",
     "notificationsOn": "Notifications are on.",
     "notificationsBlocked": "Notifications are blocked for this site. Allow them in your browser settings.",
     "allowNotifications": "Allow notifications",
@@ -360,7 +360,7 @@
     "bellHint": "Turn each prayer's alert on with the bell next to it.",
     "allow": "Allow notifications",
     "blockedNote": "Notifications are blocked. Allow them in your browser's site settings.",
-    "honestNote": "The adhan plays while the app is open or running in the background. Browsers can't wake a closed app.",
+    "honestNote": "Adhan alerts arrive while the app is open. If it's closed, or the phone stops it in the background, they won't, so add the times to your phone's calendar.",
     "permissionCard": "Get a reminder at each prayer time",
     "stateFor": "Adhan for {{name}}",
     "mode_sound": "Adhan sound",
@@ -391,7 +391,13 @@
     "adhkarReminders": "Morning and evening adhkar reminders",
     "adhkarRemindersHint": "A quarter of an hour after Fajr and Asr",
     "badge": "Countdown on the app icon",
-    "badgeHint": "Minutes in the last hour before a prayer (installed app)"
+    "badgeHint": "Minutes in the last hour before a prayer (installed app)",
+    "enableAll": "Turn on the adhan for every prayer",
+    "late": "{{name}} began at {{time}}",
+    "test": "Test notification",
+    "testTitle": "Test notification",
+    "testBody": "Notifications work on this device.",
+    "testSent": "Test notification sent. If it doesn't appear, allow your browser's notifications in the device settings."
   },
   "adhkar": {
     "morning": "Morning adhkar",
@@ -910,12 +916,12 @@
     "update": "Update",
     "install": "Install the app",
     "installed": "The app is installed on this device.",
-    "iosHint": "To install: Share button → Add to Home Screen",
     "iosHowTo": "On iPhone and iPad: open the site in Safari, then Share → “Add to Home Screen”.",
     "otherHowTo": "Open your browser menu and choose “Install app” or “Add to Home screen”.",
     "section": "App",
-    "smartPrompt": "Install the app for quick access and offline reading",
-    "installShort": "Install"
+    "installShort": "Install",
+    "popupTitle": "Install the {{brand}} app",
+    "popupBody": "The Quran, adhkar and prayer times on your home screen, even offline."
   },
   "offline": {
     "title": "Offline",
