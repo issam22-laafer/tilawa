@@ -55,8 +55,10 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 const page = await browser.newPage();
 const src = `data:image/png;base64,${readFileSync(root("public/icons/icon-512.png")).toString("base64")}`;
 for (const size of [16, 32, 48, 128]) {
+  // The store asks for 96px of artwork in the 128px icon, the rest left transparent.
+  const art = size === 128 ? 96 : size;
   await page.setViewportSize({ width: size, height: size });
-  await page.setContent(`<style>*{margin:0}img{display:block;width:${size}px;height:${size}px;border-radius:22%}</style><img src="${src}">`);
+  await page.setContent(`<style>*{margin:0}img{display:block;width:${art}px;height:${art}px;margin:${(size - art) / 2}px;border-radius:22%}</style><img src="${src}">`);
   await page.screenshot({ path: root(`extension/icons/icon-${size}.png`), omitBackground: true });
 }
 await browser.close();
