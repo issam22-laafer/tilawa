@@ -104,6 +104,7 @@ export function PrayerDayList({
   onPrev,
   onNext,
   onToday,
+  bells = true,
 }: {
   timings: TimingsMap | undefined;
   nowMin: number;
@@ -115,6 +116,8 @@ export function PrayerDayList({
   onPrev: () => void;
   onNext: () => void;
   onToday?: () => void;
+  /** The adhan bells, which belong to the saved city: off on another city's page. */
+  bells?: boolean;
 }) {
   const { t } = useTranslation();
   const { digits, lang } = useNumber();
@@ -171,7 +174,7 @@ export function PrayerDayList({
               ) : (
                 <span className="skeleton block h-7 w-20" aria-hidden="true" />
               )}
-              {k === "Sunrise" ? <span className="w-11 shrink-0" aria-hidden="true" /> : <AdhanStateButton k={k as Prayer5} />}
+              {!bells ? <span className="w-2 shrink-0" aria-hidden="true" /> : k === "Sunrise" ? <span className="w-11 shrink-0" aria-hidden="true" /> : <AdhanStateButton k={k as Prayer5} />}
             </li>
           );
         })}

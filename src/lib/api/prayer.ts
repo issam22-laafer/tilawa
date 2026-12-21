@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { methodForCountry, schoolForCountry } from "@/lib/prayer/methods";
-import { computeTimings } from "@/lib/prayer/calc";
+import { computeTimings, liveZone } from "@/lib/prayer/calc";
 import type { Place } from "@/features/prayer/locationStore";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
 
@@ -20,7 +20,7 @@ export interface Timings {
 
 /** Today's date (DD-MM-YYYY) in the place's own timezone, not the browser's. */
 export function dateInZone(tz: string, d = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, day: "2-digit", month: "2-digit", year: "numeric" })
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: liveZone(tz), day: "2-digit", month: "2-digit", year: "numeric" })
     .formatToParts(d)
     .reduce<Record<string, string>>((acc, p) => ((acc[p.type] = p.value), acc), {});
   return `${parts.day}-${parts.month}-${parts.year}`;
@@ -29,7 +29,7 @@ export function dateInZone(tz: string, d = new Date()): string {
 /** Minutes since midnight (with seconds fraction) in a timezone. */
 export function minutesInZone(tz: string, d = new Date()): number {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: tz,
+    timeZone: liveZone(tz),
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
@@ -149,13 +149,4 @@ export function hijriDate(ddmmyyyy: string, offset: number, lang: string, digits
   }
 }
 
-/** Initial great-circle bearing from a point to the Kaaba, degrees clockwise from true north. */
-export function qiblaBearing(lat: number, lng: number): number {
-  const K = { lat: 21.4225, lng: 39.8262 };
-  const φ1 = (lat * Math.PI) / 180;
-  const φ2 = (K.lat * Math.PI) / 180;
-  const Δλ = ((K.lng - lng) * Math.PI) / 180;
-  const y = Math.sin(Δλ);
-  const x = Math.cos(φ1) * Math.tan(φ2) - Math.sin(φ1) * Math.cos(Δλ);
-  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-}
+export { qiblaBearing } from "@/lib/geo";

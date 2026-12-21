@@ -3,6 +3,9 @@
 // link previews (which don't run JavaScript) get the right title, description and canonical URL for each page.
 import { readFileSync } from "node:fs";
 import { hadithSnippet } from "../src/features/hadith/parse.ts";
+import { distanceKm, MAKKAH, qiblaBearing } from "../src/lib/geo.ts";
+import { computeTimings, dayInZone } from "../src/lib/prayer/calc.ts";
+import { METHOD_NAMES_AR, methodForCountry, schoolForCountry } from "../src/lib/prayer/methods.ts";
 
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 
@@ -88,6 +91,45 @@ export function seoPages(brandName) {
     };
     return [book, ...kids];
   };
+  /** A city's prayer times (PrayerCity.tsx). Today's times come from JavaScript; this HTML has what stays true: the year's table. */
+  const cities = json("src/data/prayer/cities.json");
+  const PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  const monthYear = new Intl.DateTimeFormat("ar-MA-u-nu-arab", { month: "long", year: "numeric", timeZone: "UTC" });
+  const clock = (hhmm) => hhmm.replace(/^0/, "").replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const cityLink = (c) => [c.ar, `/prayer-times/${c.slug}`];
+  const cityPages = cities.map((c) => {
+    const deg = num(Math.round(qiblaBearing(c.lat, c.lng)));
+    const { y, m } = dayInZone(c.tz);
+    const km = (o) => distanceKm(c.lat, c.lng, o.lat, o.lng);
+    return {
+      path: `/prayer-times/${c.slug}`,
+      title: title(`${t("prayerCity.heading", { city: c.ar })} · ${t("prayerCity.titleTail")}`),
+      heading: t("prayerCity.heading", { city: c.ar }),
+      crumbName: c.ar,
+      crumbs: [home, sec.prayer],
+      description: t("prayerCity.metaDescription", { city: c.ar, deg }),
+      facts: [
+        t("prayerCity.facts", { city: c.ar }),
+        [
+          [t("prayerCity.factMethod"), METHOD_NAMES_AR[methodForCountry(c.cc)]],
+          [t("prayerCity.factQibla"), t("prayerCity.deg", { n: deg })],
+          [t("prayerCity.factDistance"), t("prayerCity.km", { n: num(Math.round(km(MAKKAH) / 10) * 10) })],
+        ],
+      ],
+      table: {
+        heading: t("prayerCity.year"),
+        intro: t("prayerCity.yearIntro", { city: c.ar }),
+        head: [t("prayerCity.monthCol"), ...PRAYERS.map((k) => t(`prayer.${k.toLowerCase()}`))],
+        rows: Array.from({ length: 12 }, (_, i) => {
+          const day = { y: y + Math.floor((m - 1 + i) / 12), m: ((m - 1 + i) % 12) + 1, d: 1 };
+          const times = computeTimings(c.lat, c.lng, c.tz, day, { method: methodForCountry(c.cc), school: schoolForCountry(c.cc), latitudeRule: null, tune: {} });
+          return [monthYear.format(Date.UTC(day.y, day.m - 1, 1)), ...PRAYERS.map((k) => clock(times[k]))];
+        }),
+      },
+      note: t("prayerCity.note"),
+      links: cities.filter((o) => o !== c).sort((a, b) => km(a) - km(b)).slice(0, 6).map(cityLink),
+    };
+  });
   const tailed = (name, tail) => title(`${t(name)} · ${t(tail)}`);
   const faq = [1, 2, 3, 4, 5, 6].map((i) => [t(`about.q${i}`), t(`about.a${i}`)]);
 
@@ -101,8 +143,10 @@ export function seoPages(brandName) {
       links: [
         [t("prayer.monthly"), "/prayer-times/calendar"],
         [t("prayer.qibla"), "/prayer-times/qibla"],
+        ...cities.map(cityLink),
       ],
     },
+    ...cityPages,
     { path: "/prayer-times/calendar", crumbs: [home, sec.prayer], title: title(t("prayer.monthly")), description: t("prayer.monthlyMetaDescription") },
     { path: "/prayer-times/qibla", crumbs: [home, sec.prayer], title: title(t("prayer.qibla")), description: t("qibla.metaDescription") },
     { path: "/prayer-times/log", crumbs: [home, sec.prayer], title: title(t("log.title")), description: t("log.metaDescription") },
@@ -198,6 +242,12 @@ function bodyFor(page) {
     `<p>${esc(page.description)}</p>`,
     ...(page.text ?? []).map((line) => `<p>${esc(line)}</p>`),
     page.facts ? `<h2>${esc(page.facts[0])}</h2><dl>${page.facts[1].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : "",
+    page.table
+      ? `<h2>${esc(page.table.heading)}</h2><p>${esc(page.table.intro)}</p><table><thead><tr>${page.table.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${page.table.rows
+          .map(([first, ...cells]) => `<tr><th>${esc(first)}</th>${cells.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`)
+          .join("")}</tbody></table>`
+      : "",
+    page.note ? `<p>${esc(page.note)}</p>` : "",
     ...(page.faq ?? []).map(([q, a2]) => `<h2>${esc(q)}</h2><p>${esc(a2)}</p>`),
     page.links.length ? `<p>${page.links.map(a).join(" · ")}</p>` : "",
     `<nav>${page.main.map(a).join(" · ")}</nav>`,
@@ -270,6 +320,7 @@ ${pages.filter((p) => /^\/hadith\/[a-z]+$/.test(p.path)).map((p) => at(p.path)).
 - سورة كاملة: ${siteUrl}/surah/{1-114}، مثل ${siteUrl}/surah/2
 - آية داخل سورتها: ${siteUrl}/surah/{سورة}/{آية}، مثل ${siteUrl}/surah/2/255
 - جزء: ${siteUrl}/juz/{1-30}
+- مواقيت الصلاة في مدينة: ${siteUrl}/prayer-times/{المدينة}، مثل ${siteUrl}/prayer-times/casablanca
 - كل الصفحات: ${siteUrl}/sitemap.xml
 `;
 }

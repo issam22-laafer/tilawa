@@ -13,7 +13,8 @@ After the deploy, open these in a private window:
 | `https://www.rahiquna.com/hadith/nawawi/1` | the hadith |
 | `https://www.rahiquna.com/settings` | the settings page |
 | `https://www.rahiquna.com/nope` | "page not found", with status 404 |
-| `https://www.rahiquna.com/sitemap.xml` | 446 addresses |
+| `https://www.rahiquna.com/prayer-times/casablanca` | today's times in Casablanca |
+| `https://www.rahiquna.com/sitemap.xml` | 504 addresses |
 
 ## 2. Google Search Console
 
@@ -49,7 +50,7 @@ forums where people ask for an ad-free Quran site. Don't buy links: Google treat
 - **One HTML file per public page** (`scripts/seo-pages.mjs`, written by `vite.config.js`): title, description, canonical,
   share tags, structured data and the page's real text. Crawlers that don't run JavaScript, which includes many AI ones,
   can read it.
-- **446 pages:** the main pages, 114 surahs with their text, 30 juz, the adhkar, the hadith books, every hadith of the
+- **504 pages:** the main pages, 58 cities' prayer times, 114 surahs with their text, 30 juz, the adhkar, the hadith books, every hadith of the
   three forty-hadith books, and the chapters of Bukhari and Muslim.
 - **Real 404s.** `vercel.json` lists the addresses the app answers without a prerendered file; they get `app.html`.
   Anything else gets `404.html` with status 404.
@@ -57,6 +58,10 @@ forums where people ask for an ad-free Quran site. Don't buy links: Google treat
   the questions are there because people and AI assistants read the answers.
 - **Facts at the end of each surah** (`SurahFacts.tsx`): place of revelation, ayahs, order, pages and juz, the things
   people ask in search.
+- **Prayer times by city** (`/prayer-times/{city}`, `PrayerCity.tsx`): today's times, the month, the year, the qibla and
+  nearby cities. The list is `src/data/prayer/cities.json`; add a line there and the page, links and sitemap entry follow.
+  Google runs JavaScript and sees today's times. Crawlers that don't get the year's table, which starts at the month of
+  the last deploy, so deploy at least a few times a year.
 - **`robots.txt`, `sitemap.xml` and `llms.txt`.** `llms.txt` is a short guide for AI assistants. It is cheap to have,
   but there is no solid evidence that it helps.
 
@@ -71,6 +76,7 @@ forums where people ask for an ad-free Quran site. Don't buy links: Google treat
 
 - **Only Arabic can rank.** The language is a setting, not part of the address, so Google never sees English or French.
   Fixing that needs separate addresses (`/en/…`, `/fr/…`).
-- **Prayer times have one page.** People search "مواقيت الصلاة في الدار البيضاء", so a page per city would match far more
-  searches. This isn't built.
+- **City pages cover Morocco only.** Another country needs its cities in `src/data/prayer/cities.json`, with names in the
+  three languages, and its method checked first (as `scripts/check-morocco-method.ts` does). Wait until the Moroccan
+  pages get visits: many thin pages at once can count against a young site.
 - **Ayah links point to their surah** as the canonical page, so single ayahs aren't listed separately.

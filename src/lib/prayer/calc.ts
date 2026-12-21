@@ -108,9 +108,22 @@ export interface CalcOptions {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+const MOROCCO = new Set(["Africa/Casablanca", "Africa/El_Aaiun"]);
+let moroccoStale: boolean | undefined;
+/**
+ * The timezone to read a place's clock in. Morocco left GMT+1 for GMT all year on 2026-09-20; a phone (or a build server)
+ * whose timezone data predates that (before tzdata 2026c) would show every prayer an hour late, so there it reads as UTC. The probe
+ * is a past date, so up-to-date data is always used as is, later changes included.
+ */
+export function liveZone(tz: string): string {
+  if (!MOROCCO.has(tz)) return tz;
+  moroccoStale ??= new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" }).format(Date.UTC(2026, 9, 15, 12)) !== "12";
+  return moroccoStale ? "UTC" : tz;
+}
+
 /** HH:mm of an instant, in the place's own timezone. */
 export function clockIn(tz: string, d: Date): string {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d);
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: liveZone(tz), hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
   return `${get("hour")}:${get("minute")}`;
 }
@@ -157,7 +170,7 @@ export function computeTimings(lat: number, lng: number, tz: string, day: { y: n
 
 /** Today's Y/M/D at a place (not the browser's timezone). */
 export function dayInZone(tz: string, at = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(at);
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: liveZone(tz), year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(at);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return { y: get("year"), m: get("month"), d: get("day") };
 }

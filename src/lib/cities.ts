@@ -1,5 +1,8 @@
 import { getJson } from "./api/http";
 import { normalizeArabic } from "./arabic-normalize";
+import { distanceKm } from "./geo";
+
+export { distanceKm };
 
 /** Bundled GeoNames city list (public/data/cities.json), lazy-loaded and cached by the service worker. */
 export interface City {
@@ -46,13 +49,6 @@ export function searchCities(cities: City[], q: string, limit = 8): City[] {
     if (prefix.length >= limit) break;
   }
   return [...prefix, ...inner].slice(0, limit);
-}
-
-/** Great-circle distance in km. */
-export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {
-  const r = Math.PI / 180;
-  const h = Math.sin(((bLat - aLat) * r) / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(((bLng - aLng) * r) / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
 }
 
 export async function nearestCity(lat: number, lng: number): Promise<{ city: City; km: number } | null> {

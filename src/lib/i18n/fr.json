@@ -131,6 +131,27 @@
     "monthlyMetaDescription": "Les horaires de prière d’un mois entier pour votre ville, avec les dates de l’hégire, à imprimer ou ajouter à votre agenda.",
     "titleTail": "Les heures de l’adhan aujourd’hui dans votre ville"
   },
+  "prayerCity": {
+    "heading": "Horaires de prière à {{city}}",
+    "titleTail": "Heures de l’adhan aujourd’hui",
+    "metaDescription": "Horaires de prière à {{city}} aujourd’hui : Fajr, lever du soleil, Dhuhr, Asr, Maghrib et Isha, avec le mois complet et la direction de la qibla depuis {{city}} ({{deg}}° par rapport au nord).",
+    "use": "En faire ma ville",
+    "isMine": "C’est votre ville actuelle",
+    "month": "Ce mois-ci à {{city}}",
+    "year": "Les horaires au fil de l’année",
+    "yearIntro": "Horaires du premier jour de chaque mois à {{city}}.",
+    "monthCol": "Mois",
+    "facts": "À propos des horaires à {{city}}",
+    "factMethod": "Méthode de calcul",
+    "factQibla": "Direction de la qibla",
+    "factDistance": "Distance jusqu’à La Mecque",
+    "deg": "{{n}}° par rapport au nord",
+    "km": "{{n}} km",
+    "note": "Les horaires sont calculés astronomiquement à partir des coordonnées de la ville et peuvent différer d’une ou deux minutes de ceux de votre mosquée. Ils sont à l’heure locale de la ville.",
+    "near": "Villes proches",
+    "cities": "Horaires de prière par ville",
+    "all": "Toutes les villes ({{n}})"
+  },
   "home": {
     "continueLabel": "Reprendre la lecture",
     "continue": "Continuer la lecture",

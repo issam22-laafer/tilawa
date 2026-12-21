@@ -50,3 +50,21 @@ export function usePrayerDay(tickMs = 20_000) {
 
   return { place, q, nowMin, next, dates, date };
 }
+
+/** A DD-MM-YYYY day in words ("Today · Monday 21 December"), its Hijri date, and whether it is a Friday. */
+export function useDayLabel(date: string | null, isToday: boolean, countryCode?: string) {
+  const { t } = useTranslation();
+  const { digits, lang } = useNumber();
+  const hijriOffset = usePrayerSettings((s) => s.hijriOffset);
+  if (!date) return { dayLabel: "", dayHijri: "", friday: false };
+  const [d, m, y] = date.split("-").map(Number);
+  const utc = Date.UTC(y, m - 1, d);
+  let greg = date;
+  try {
+    // Month names follow the country, as in the monthly table (دجنبر in Morocco, ديسمبر in Egypt).
+    greg = new Intl.DateTimeFormat(lang === "ar" && countryCode ? `ar-${countryCode}` : lang, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC", numberingSystem: digits }).format(utc);
+  } catch {
+    /* keep the raw date */
+  }
+  return { dayLabel: isToday ? `${t("prayer.today")} · ${greg}` : greg, dayHijri: hijriDate(date, hijriOffset, lang, digits), friday: new Date(utc).getUTCDay() === 5 };
+}

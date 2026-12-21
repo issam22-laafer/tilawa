@@ -1,6 +1,7 @@
 /** Default Aladhan calculation method per ISO country code (spec 6.7). */
 const METHOD_BY_COUNTRY: Record<string, number> = {
   MA: 21,
+  EH: 21,
   DZ: 19,
   TN: 18,
   SA: 4,

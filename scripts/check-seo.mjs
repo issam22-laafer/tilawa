@@ -6,12 +6,14 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { BRAND } from "../src/config/brand.ts";
+import { computeTimings } from "../src/lib/prayer/calc.ts";
 import { fileFor, seoPages } from "./seo-pages.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const vercel = JSON.parse(read("vercel.json"));
 const pages = seoPages(BRAND.nameAr);
 const paths = new Set(pages.map((p) => p.path));
+assert.equal(paths.size, pages.length, "two pages share an address");
 
 /** The subset of Vercel's source patterns used here: ":name" and ":name(regex)". */
 const toRegex = (source) => new RegExp(`^${source.replace(/:\w+(\([^)]*\))?/g, (_, re) => re ?? "([^/]+)")}$`);
@@ -25,7 +27,7 @@ export function answer(path) {
 // With cleanUrls, a destination ending in .html doesn't exist on Vercel: every such rewrite is a 404.
 for (const r of vercel.rewrites) assert.ok(!r.destination.endsWith(".html"), `rewrite to ${r.destination} is a 404 with cleanUrls`);
 
-const SAMPLE = { "surah/:id": "/surah/2", "surah/:id/:ayah": "/surah/2/255", "juz/:n": "/juz/30", "adhkar/:slug": "/adhkar/hisn-27", "listen/:id": "/listen/123", "hadith/:book": "/hadith/bukhari", "hadith/:book/section/:n": "/hadith/nasai/section/2", "hadith/:book/:number": "/hadith/bukhari/1", "sorah/:id": "/sorah/2" };
+const SAMPLE = { "prayer-times/:city": "/prayer-times/casablanca", "surah/:id": "/surah/2", "surah/:id/:ayah": "/surah/2/255", "juz/:n": "/juz/30", "adhkar/:slug": "/adhkar/hisn-27", "listen/:id": "/listen/123", "hadith/:book": "/hadith/bukhari", "hadith/:book/section/:n": "/hadith/nasai/section/2", "hadith/:book/:number": "/hadith/bukhari/1", "sorah/:id": "/sorah/2" };
 const routes = [...read("src/app/App.tsx").matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1]).filter((r) => r !== "*" && !r.startsWith("dev/"));
 assert.ok(routes.length > 20, "routes not found in App.tsx");
 for (const r of routes) {
@@ -33,7 +35,10 @@ for (const r of routes) {
   assert.ok(path, `add a sample address for the new route ${r}`);
   assert.notEqual(answer(path), 404, `${path} is a 404 on the host: add it to scripts/seo-pages.mjs or to vercel.json`);
 }
-for (const p of ["/nope", "/surah/999", "/surah/2/x", "/juz/31", "/hadith/nope", "/adhkar/nope"]) assert.equal(answer(p), 404, `${p} should be a 404`);
+for (const p of ["/nope", "/surah/999", "/surah/2/x", "/juz/31", "/hadith/nope", "/adhkar/nope", "/prayer-times/nope"]) assert.equal(answer(p), 404, `${p} should be a 404`);
+
+// City pages carry times built on this machine: right even if its timezone data still has Morocco on GMT+1 (liveZone).
+assert.equal(computeTimings(33.588, -7.611, "Africa/Casablanca", { y: 2026, m: 12, d: 21 }, { method: 21, school: 0, latitudeRule: null, tune: {} }).Dhuhr, "12:34", "Casablanca's clock is off");
 
 for (const key of ["title", "description"]) {
   const seen = new Map();

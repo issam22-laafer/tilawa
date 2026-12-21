@@ -130,6 +130,27 @@
     "monthlyMetaDescription": "A full month of prayer times for your city with Hijri dates, to print or add to your calendar.",
     "titleTail": "Today's adhan times in your city"
   },
+  "prayerCity": {
+    "heading": "Prayer times in {{city}}",
+    "titleTail": "Today's adhan times",
+    "metaDescription": "Prayer times in {{city}} today: Fajr, sunrise, Dhuhr, Asr, Maghrib and Isha, with the full month and the qibla direction from {{city}} ({{deg}}° from north).",
+    "use": "Make this my city",
+    "isMine": "This is your current city",
+    "month": "This month in {{city}}",
+    "year": "Times through the year",
+    "yearIntro": "Times on the first day of each month in {{city}}.",
+    "monthCol": "Month",
+    "facts": "About prayer times in {{city}}",
+    "factMethod": "Calculation method",
+    "factQibla": "Qibla direction",
+    "factDistance": "Distance to Makkah",
+    "deg": "{{n}}° from north",
+    "km": "{{n}} km",
+    "note": "Times are calculated astronomically from the city's coordinates and can differ by a minute or two from your mosque. They are in the city's local time.",
+    "near": "Nearby cities",
+    "cities": "Prayer times by city",
+    "all": "All cities ({{n}})"
+  },
   "home": {
     "continueLabel": "Continue where you left off",
     "continue": "Continue reading",

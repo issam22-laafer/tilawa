@@ -7,15 +7,15 @@ import { Button } from "@/components/ui/Button";
 import { ListRow, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useUi } from "@/components/ui/uiStore";
 import { useSettings } from "@/features/settings/store";
-import { usePrayerDay } from "@/features/prayer/usePrayerDay";
+import { useDayLabel, usePrayerDay } from "@/features/prayer/usePrayerDay";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
 import { CalcSettings } from "@/features/prayer/CalcSettings";
 import { AdhanSettings } from "@/features/prayer/AdhanSettings";
 import { RamadanCard } from "@/features/ramadan/RamadanCard";
-import { usePrayerSettings } from "@/features/prayer/prayerStore";
+import { CityLinks } from "@/features/prayer/CityLinks";
 import { NextPrayerCard, PrayerDayList } from "@/features/prayer/PrayerDay";
 import { isRamadan } from "@/features/home/Today";
-import { dateInZone, hijriDate, toMinutes, useCalcParams, useTimings } from "@/lib/api/prayer";
+import { dateInZone, toMinutes, useCalcParams, useTimings } from "@/lib/api/prayer";
 import { methodName } from "@/lib/prayer/methods";
 import { formatClock, useNumber } from "@/lib/format";
 
@@ -77,7 +77,6 @@ export default function PrayerTimes() {
   const { digits, lang, n } = useNumber();
   const clock = useSettings((s) => s.clock);
   const setCityOpen = useUi((s) => s.setCityOpen);
-  const hijriOffset = usePrayerSettings((s) => s.hijriOffset);
   const { place, q: todayQ, nowMin, next } = usePrayerDay(15_000);
   const calc = useCalcParams(place);
   const geo = useGeoLocate(lang);
@@ -98,24 +97,7 @@ export default function PrayerTimes() {
   const today = todayQ.data?.timings;
 
   const fmt = (v?: string) => (v ? formatClock(v, clock, digits, lang) : "—");
-  const [dayLabel, dayHijri] = (() => {
-    if (!dayDate) return ["", ""];
-    const [dd, mm, yyyy] = dayDate.split("-").map(Number);
-    let greg = dayDate;
-    try {
-      greg = new Intl.DateTimeFormat(lang, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        timeZone: "UTC",
-        numberingSystem: digits,
-      }).format(Date.UTC(yyyy, mm - 1, dd));
-    } catch {
-      /* keep the raw date */
-    }
-    return [offset === 0 ? `${t("prayer.today")} · ${greg}` : greg, hijriDate(dayDate, hijriOffset, lang, digits)];
-  })();
-  const friday = dayDate ? new Date(Date.UTC(+dayDate.slice(6), +dayDate.slice(3, 5) - 1, +dayDate.slice(0, 2))).getUTCDay() === 5 : false;
+  const { dayLabel, dayHijri, friday } = useDayLabel(dayDate, offset === 0, place?.countryCode);
   const ramadan = isRamadan();
 
   return (
@@ -236,6 +218,8 @@ export default function PrayerTimes() {
           </div>
         </>
       )}
+
+      <CityLinks className="mt-12 md:mt-16" />
     </section>
   );
 }

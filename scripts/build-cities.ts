@@ -70,6 +70,17 @@ for (const x of rows) {
   if (l && !PERSIAN.test(l)) x.r[1] = l;
 }
 
+// Moroccan names the sources lack or misspell ("تنجه" for Tangier made a search for "طنجة" find nothing).
+const FIXES: Record<string, string> = {
+  "Tangier": "طنجة",
+  "Berrechid": "برشيد",
+  "Al Fqih Ben Çalah": "الفقيه بن صالح",
+  "El Kelaa des Srarhna": "قلعة السراغنة",
+  "Ben Guerir": "بن جرير",
+  "Figuig": "فجيج",
+};
+for (const x of rows) if (x.r[2] === "MA" && FIXES[x.r[0]]) x.r[1] = FIXES[x.r[0]];
+
 // Larger cities first, so a plain substring search ranks them ahead of small namesakes.
 rows.sort((a, b) => b.pop - a.pop);
 const out = JSON.stringify({ source: "GeoNames (CC BY 4.0)", tz: tzs, cities: rows.map((x) => x.r) });
