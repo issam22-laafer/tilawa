@@ -56,6 +56,12 @@ for (const s of [192, 512]) {
 }
 write("icons/apple-touch-icon.png", await render(180, 180, fullBleed));
 
+// For search results: Google doesn't read SVG and wants more than 48px. The app icon with a larger, bolder mark, so it
+// stays readable at 18px on light and dark.
+const searchIcon = appIcon.replace("translate(96 96) scale(5)", "translate(32 32) scale(7)").replace('stroke-width="2.6"', 'stroke-width="3.8"');
+if (!searchIcon.includes("scale(7)") || !searchIcon.includes("3.8")) throw new Error("rahiquna-app-icon.svg changed: update searchIcon");
+write("icons/favicon-192.png", await render(192, 192, searchIcon, { transparent: true }));
+
 // favicon.ico: PNG entries (16, 32, 48) of the favicon mark on transparent, in one ICO container.
 const sizes = [16, 32, 48];
 const pngs = [];

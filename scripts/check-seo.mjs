@@ -50,6 +50,13 @@ for (const key of ["title", "description"]) {
   }
 }
 
+// The favicon Google shows: a square PNG over 48px, declared on the home page and really there.
+const favicon = /<link rel="icon" type="image\/png"[^>]*href="([^"]+)"/.exec(read("index.html"))?.[1];
+assert.ok(favicon, "index.html has no PNG favicon for search results");
+const png = readFileSync(new URL(`../public${favicon}`, import.meta.url));
+assert.equal(png.toString("latin1", 1, 4), "PNG", `${favicon} is not a PNG`);
+assert.ok(png.readUInt32BE(16) === png.readUInt32BE(20) && png.readUInt32BE(16) > 48, `${favicon} must be square and over 48px`);
+
 const dist = new URL("../dist/", import.meta.url);
 if (existsSync(new URL("app.html", dist))) {
   const origin = /<loc>(https:\/\/[^/]+)\//.exec(read("dist/sitemap.xml"))[1];
@@ -57,6 +64,7 @@ if (existsSync(new URL("app.html", dist))) {
     const html = readFileSync(new URL(p.path === "/" ? "index.html" : fileFor(p.path), dist), "utf8");
     assert.equal(html.match(/<h1>/g)?.length, 1, `${p.path}: one h1`);
     assert.equal(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], `${origin}${p.path}`, `${p.path}: canonical`);
+    assert.ok(html.includes(`href="${favicon}"`), `${p.path}: favicon`);
     assert.ok(!html.includes('name="robots"'), `${p.path}: must be indexable`);
     for (const [, ld] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(ld);
     for (const [, href] of html.matchAll(/<a href="([^"]+)"/g)) assert.notEqual(answer(href), 404, `${p.path} links to ${href}, a 404`);
