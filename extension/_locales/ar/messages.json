@@ -9,7 +9,7 @@
     "message": "رحيقنا"
   },
   "description": {
-    "message": "آية أو دعاء عشوائي في إشعار، كل مدة تختارها. يعمل دون إنترنت، ولا يجمع أي بيانات."
+    "message": "آية أو دعاء عشوائي في إشعار، كل مدة تختارها، مع حفظ ما يعجبك. يعمل دون إنترنت، ولا يجمع أي بيانات."
   },
   "ayah": {
     "message": "آية"
@@ -36,10 +36,7 @@
     "message": "التذكير متوقف"
   },
   "statusNext": {
-    "message": "التذكير القادم عند $1"
-  },
-  "statusQuiet": {
-    "message": "وقت الهدوء: يعود التذكير بعد $1"
+    "message": "التذكير القادم: $1"
   },
   "blocked": {
     "message": "إشعارات Chrome محظورة على هذا الجهاز. اسمح بها من إعدادات النظام."
@@ -54,22 +51,13 @@
     "message": "نُسخ"
   },
   "open": {
-    "message": "افتح في الموقع"
+    "message": "في الموقع"
   },
   "kind": {
     "message": "ماذا يصلك؟"
   },
-  "kindBoth": {
-    "message": "آية ودعاء"
-  },
-  "kindAyah": {
-    "message": "آيات"
-  },
-  "kindDua": {
-    "message": "أدعية"
-  },
   "every": {
-    "message": "التذكير"
+    "message": "المدة"
   },
   "every15": {
     "message": "كل ١٥ دقيقة"
@@ -115,5 +103,137 @@
   },
   "sendNow": {
     "message": "أرسل الآن"
+  },
+  "quranDua": {
+    "message": "دعاء من القرآن"
+  },
+  "dhikr": {
+    "message": "ذكر"
+  },
+  "times": {
+    "message": "$1 مرة"
+  },
+  "tabHome": {
+    "message": "الآن"
+  },
+  "tabSaved": {
+    "message": "المحفوظة"
+  },
+  "tabRecent": {
+    "message": "السابقة"
+  },
+  "tabSettings": {
+    "message": "الإعدادات"
+  },
+  "ayahs": {
+    "message": "آيات"
+  },
+  "quranDuas": {
+    "message": "أدعية القرآن"
+  },
+  "adhkar": {
+    "message": "أذكار"
+  },
+  "save": {
+    "message": "حفظ"
+  },
+  "unsave": {
+    "message": "إلغاء الحفظ"
+  },
+  "remove": {
+    "message": "إزالة"
+  },
+  "savedEmpty": {
+    "message": "لم تحفظ شيئًا بعد. اضغط «حفظ» عند أي آية أو دعاء لتجده هنا."
+  },
+  "recentEmpty": {
+    "message": "ستجد هنا ما وصلك من آيات وأدعية."
+  },
+  "statusPaused": {
+    "message": "متوقف مؤقتًا، يعود: $1"
+  },
+  "sectionReminder": {
+    "message": "التذكير"
+  },
+  "sectionNotification": {
+    "message": "الإشعار"
+  },
+  "sectionAppearance": {
+    "message": "المظهر"
+  },
+  "pause": {
+    "message": "إيقاف مؤقت"
+  },
+  "pauseHour": {
+    "message": "ساعة"
+  },
+  "pauseDay": {
+    "message": "حتى الغد"
+  },
+  "resume": {
+    "message": "استئناف"
+  },
+  "silent": {
+    "message": "إشعار بلا صوت"
+  },
+  "shortcut": {
+    "message": "اختصار الإرسال"
+  },
+  "shortcutNone": {
+    "message": "غير محدد"
+  },
+  "change": {
+    "message": "تغيير"
+  },
+  "theme": {
+    "message": "السمة"
+  },
+  "auto": {
+    "message": "تلقائي"
+  },
+  "themeLight": {
+    "message": "فاتحة"
+  },
+  "themeDark": {
+    "message": "داكنة"
+  },
+  "language": {
+    "message": "اللغة"
+  },
+  "size": {
+    "message": "حجم النص"
+  },
+  "sizeSmall": {
+    "message": "صغير"
+  },
+  "sizeMedium": {
+    "message": "متوسط"
+  },
+  "sizeLarge": {
+    "message": "كبير"
+  },
+  "timesFew": {
+    "message": "$1 مرات"
+  },
+  "savedState": {
+    "message": "محفوظة"
+  },
+  "sunnahDua": {
+    "message": "دعاء من السنة"
+  },
+  "sunnahDuas": {
+    "message": "أدعية السنة"
+  },
+  "bukhari": {
+    "message": "صحيح البخاري"
+  },
+  "muslim": {
+    "message": "صحيح مسلم"
+  },
+  "abudawud": {
+    "message": "سنن أبي داود (صحيح)"
+  },
+  "tirmidhi": {
+    "message": "جامع الترمذي (صحيح)"
   }
 }

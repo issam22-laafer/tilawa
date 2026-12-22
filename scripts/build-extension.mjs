@@ -18,8 +18,11 @@ const MAX = 220;
 /** Ayahs that hold a dua, each shown whole and as it is in the mushaf. */
 const DUA_AYAHS =
   "2:127 2:201 2:250 3:8 3:16 3:53 3:147 3:191 3:193 3:194 7:23 7:126 7:151 11:47 14:35 14:40 14:41 17:24 17:80 18:10 20:114 21:83 21:87 21:89 23:29 23:97 23:109 23:118 25:65 25:74 26:83 27:19 28:16 28:21 28:24 37:100 59:10 60:5 66:11 71:28".split(" ");
-/** Adhkar that are Quran recitation or an opening formula, not duas. */
-const NOT_DUA = new Set([1, 2, 3, 4, 5, 6]);
+/**
+ * The adhkar shown: only those whose source is Bukhari, Muslim or a sahih verdict. Left out: 1-6 (an opening formula and
+ * Quran recitation), 12-16, 21, 23, 24 and 27 (graded hasan), 17 (a companion's words) and 29 (weak for some).
+ */
+const SAHIH_ADHKAR = new Set([8, 9, 10, 11, 18, 19, 20, 22, 25, 26, 28, 30, 31, 32, 33, 34]);
 
 const chapters = json("public/data/chapters.json");
 const quran = {};
@@ -34,16 +37,23 @@ function ayah(key) {
   return { text: v.u.replace(/^۞\s*/, ""), surah: chapter.name_arabic, latin: chapter.name_simple, s, a };
 }
 
-const ayahs = json("src/data/hero-ayah-keys.json").map(ayah).filter((x) => x.text.length <= MAX);
-const duas = [
-  ...DUA_AYAHS.map(ayah),
-  ...json("src/data/adhkar/morning-evening.json")
-    .filter((x) => !NOT_DUA.has(x.order) && x.content.length <= 400)
-    // when: 0 any time, 1 morning only, 2 evening only.
-    .map((x) => ({ text: x.content, source: x.source_ar.replace(/^[،\s]+/, "").replace(/\s+/g, " ").trim(), when: x.type })),
+// One list of ayahs, those that hold a dua marked as such; an id stays the same between versions (saved items keep it).
+const duaAyahs = new Set(DUA_AYAHS);
+const ayahs = [
+  ...DUA_AYAHS.map((k) => ({ id: k, ...ayah(k), dua: true })),
+  ...json("src/data/hero-ayah-keys.json").filter((k) => !duaAyahs.has(k)).map((k) => ({ id: k, ...ayah(k) })).filter((x) => x.text.length <= MAX),
 ];
-for (const d of duas) if (!d.text || !(d.surah || d.source)) throw new Error(`dua without text or source: ${JSON.stringify(d)}`);
-writeFileSync(root("extension/data/items.json"), JSON.stringify({ ayahs, duas }));
+const clean = (s) => s.replace(/^[،\s]+/, "").replace(/\s+/g, " ").trim();
+const adhkar = json("src/data/adhkar/morning-evening.json")
+  .filter((x) => SAHIH_ADHKAR.has(x.order))
+  // when: 0 any time, 1 morning only, 2 evening only.
+  .map((x) => ({ id: `d${x.order}`, text: x.content, source: clean(x.source_ar), sourceEn: clean(x.source_en), en: clean(x.translation_en), count: x.count, when: x.type }));
+for (const x of adhkar) if (!x.text || !x.source || !x.en || !x.sourceEn) throw new Error(`dhikr ${x.id} is incomplete`);
+// The duas of the Prophet ﷺ (scripts/build-sunnah-duas.mjs, sahih only).
+const sunnah = json("src/data/adhkar/sunnah-duas.json").map(({ id, book, number, cite, text }) => ({ id, book, number, cite, text }));
+const ids = [...ayahs, ...sunnah, ...adhkar].map((x) => x.id);
+if (new Set(ids).size !== ids.length) throw new Error("two items share an id");
+writeFileSync(root("extension/data/items.json"), JSON.stringify({ ayahs, sunnah, adhkar }));
 
 const FS = "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-";
 // The MIT licence travels with the adhkar.
@@ -71,4 +81,4 @@ for d,_,fs in os.walk("."):
     for f in sorted(fs):
         if f!="README.md": z.write(os.path.join(d,f))
 z.close()`, zip], { cwd: root("extension") });
-console.log(`✓ ${ayahs.length} ayahs, ${duas.length} duas → extension/ and rahiquna-extension.zip`);
+console.log(`✓ ${ayahs.length} ayahs (${DUA_AYAHS.length} of them duas), ${sunnah.length} sunnah duas, ${adhkar.length} adhkar → extension/ and rahiquna-extension.zip`);

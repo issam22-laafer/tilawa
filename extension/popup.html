@@ -2,59 +2,125 @@
 <html>
   <head>
     <meta charset="utf-8" />
+    <title>Rahiquna</title>
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <header>
       <img src="icons/icon-48.png" width="32" height="32" alt="" />
-      <h1 data-t="shortName"></h1>
-      <label class="switch"><input type="checkbox" id="on" /><span></span></label>
-    </header>
-    <p id="status" role="status"></p>
-    <p id="blocked" class="warning" hidden data-t="blocked"></p>
-
-    <section class="card" aria-live="polite">
-      <p id="text" lang="ar" dir="rtl"></p>
-      <p id="ref"></p>
-      <p id="source" lang="ar" dir="rtl"></p>
-      <div class="actions">
-        <button id="another" type="button" data-t="another"></button>
-        <button id="copy" type="button" data-t="copy"></button>
-        <a id="open" target="_blank" rel="noopener" data-t="open"></a>
+      <div>
+        <h1 data-t="shortName"></h1>
+        <p id="status" role="status"></p>
       </div>
-    </section>
+      <label class="switch"><input type="checkbox" id="on" role="switch" /><span></span></label>
+    </header>
+    <nav>
+      <button type="button" data-tab="home" data-t="tabHome"></button>
+      <button type="button" data-tab="saved" data-t="tabSaved"></button>
+      <button type="button" data-tab="recent" data-t="tabRecent"></button>
+      <button type="button" data-tab="settings" data-t="tabSettings"></button>
+    </nav>
 
-    <fieldset id="kind" class="segmented">
-      <legend data-t="kind"></legend>
-      <label><input type="radio" name="kind" value="both" /><span data-t="kindBoth"></span></label>
-      <label><input type="radio" name="kind" value="ayah" /><span data-t="kindAyah"></span></label>
-      <label><input type="radio" name="kind" value="dua" /><span data-t="kindDua"></span></label>
-    </fieldset>
+    <main id="home">
+      <p id="blocked" class="warning" hidden data-t="blocked"></p>
+      <section class="card" aria-live="polite">
+        <p id="label"></p>
+        <div id="scroll" tabindex="0">
+          <p id="text" lang="ar" dir="rtl"></p>
+          <p id="meaning" lang="en" dir="ltr"></p>
+          <p id="source"></p>
+        </div>
+        <p id="ref"></p>
+        <div class="actions">
+          <button id="another" type="button" data-t="another"></button>
+          <button id="save" type="button"></button>
+          <button id="copy" type="button" data-t="copy"></button>
+          <a id="open" target="_blank" rel="noopener" data-t="open"></a>
+        </div>
+      </section>
+      <fieldset id="sources">
+        <legend data-t="kind"></legend>
+        <label><input type="checkbox" value="ayah" /><span data-t="ayahs"></span></label>
+        <label><input type="checkbox" value="quranDua" /><span data-t="quranDuas"></span></label>
+        <label><input type="checkbox" value="sunnahDua" /><span data-t="sunnahDuas"></span></label>
+        <label><input type="checkbox" value="adhkar" /><span data-t="adhkar"></span></label>
+        <label><input type="checkbox" value="saved" /><span data-t="tabSaved"></span></label>
+      </fieldset>
+      <button id="send" class="primary" type="button" data-t="sendNow"></button>
+    </main>
 
-    <div class="row">
-      <label for="every" data-t="every"></label>
-      <select id="every"></select>
-    </div>
-    <div class="row" id="custom-row" hidden>
-      <label for="custom" data-t="customLabel"></label>
-      <input id="custom" type="number" min="1" max="1440" step="1" inputmode="numeric" />
-    </div>
+    <main id="saved" hidden></main>
+    <main id="recent" hidden></main>
 
-    <div class="row">
-      <label for="quiet" data-t="quiet"></label>
-      <label class="switch"><input type="checkbox" id="quiet" /><span></span></label>
-    </div>
-    <div class="row sub" id="quiet-times">
-      <label><span data-t="from"></span> <input id="quietFrom" type="time" required /></label>
-      <label><span data-t="to"></span> <input id="quietTo" type="time" required /></label>
-    </div>
+    <main id="settings" hidden>
+      <h2 data-t="sectionReminder"></h2>
+      <div class="row">
+        <label for="every" data-t="every"></label>
+        <select id="every"></select>
+      </div>
+      <div class="row" id="custom-row" hidden>
+        <label for="custom" data-t="customLabel"></label>
+        <input id="custom" type="number" min="1" max="1440" step="1" inputmode="numeric" />
+      </div>
+      <div class="row">
+        <label for="quiet" data-t="quiet"></label>
+        <label class="switch"><input type="checkbox" id="quiet" role="switch" /><span></span></label>
+      </div>
+      <div class="row sub" id="quiet-times">
+        <label><span data-t="from"></span><select id="quietFrom"></select></label>
+        <label><span data-t="to"></span><select id="quietTo"></select></label>
+      </div>
+      <div class="row">
+        <span data-t="pause"></span>
+        <span class="buttons">
+          <button id="pauseHour" type="button" data-t="pauseHour"></button>
+          <button id="pauseDay" type="button" data-t="pauseDay"></button>
+          <button id="resume" type="button" data-t="resume" hidden></button>
+        </span>
+      </div>
 
-    <div class="row">
-      <label for="sticky" data-t="sticky"></label>
-      <label class="switch"><input type="checkbox" id="sticky" /><span></span></label>
-    </div>
+      <h2 data-t="sectionNotification"></h2>
+      <div class="row">
+        <label for="sticky" data-t="sticky"></label>
+        <label class="switch"><input type="checkbox" id="sticky" role="switch" /><span></span></label>
+      </div>
+      <div class="row">
+        <label for="silent" data-t="silent"></label>
+        <label class="switch"><input type="checkbox" id="silent" role="switch" /><span></span></label>
+      </div>
+      <div class="row">
+        <span><span data-t="shortcut"></span> <kbd id="key" dir="ltr"></kbd></span>
+        <span class="buttons"><button id="shortcut" type="button" data-t="change"></button></span>
+      </div>
 
-    <button id="send" class="primary" type="button" data-t="sendNow"></button>
+      <h2 data-t="sectionAppearance"></h2>
+      <div class="row">
+        <label for="theme" data-t="theme"></label>
+        <select id="theme">
+          <option value="auto" data-t="auto"></option>
+          <option value="light" data-t="themeLight"></option>
+          <option value="dark" data-t="themeDark"></option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="language" data-t="language"></label>
+        <select id="language">
+          <option value="auto" data-t="auto"></option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="size" data-t="size"></label>
+        <select id="size">
+          <option value="s" data-t="sizeSmall"></option>
+          <option value="m" data-t="sizeMedium"></option>
+          <option value="l" data-t="sizeLarge"></option>
+        </select>
+      </div>
+    </main>
     <script type="module" src="popup.js"></script>
   </body>
 </html>

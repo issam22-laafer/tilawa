@@ -9,7 +9,7 @@
     "message": "Rahiquna"
   },
   "description": {
-    "message": "A random ayah or dua in a notification, as often as you choose. Works offline and collects no data."
+    "message": "A random ayah or dua in a notification, as often as you choose. Save the ones you love. Works offline and collects no data."
   },
   "ayah": {
     "message": "Ayah"
@@ -36,10 +36,7 @@
     "message": "Reminders are off"
   },
   "statusNext": {
-    "message": "Next reminder at $1"
-  },
-  "statusQuiet": {
-    "message": "Quiet hours: reminders return after $1"
+    "message": "Next reminder: $1"
   },
   "blocked": {
     "message": "Chrome's notifications are blocked on this device. Allow them in your system settings."
@@ -54,22 +51,13 @@
     "message": "Copied"
   },
   "open": {
-    "message": "Open on the site"
+    "message": "On the site"
   },
   "kind": {
     "message": "What to receive"
   },
-  "kindBoth": {
-    "message": "Both"
-  },
-  "kindAyah": {
-    "message": "Ayahs"
-  },
-  "kindDua": {
-    "message": "Duas"
-  },
   "every": {
-    "message": "Remind me"
+    "message": "How often"
   },
   "every15": {
     "message": "Every 15 minutes"
@@ -115,5 +103,137 @@
   },
   "sendNow": {
     "message": "Send one now"
+  },
+  "quranDua": {
+    "message": "Dua from the Quran"
+  },
+  "dhikr": {
+    "message": "Dhikr"
+  },
+  "times": {
+    "message": "$1 times"
+  },
+  "tabHome": {
+    "message": "Now"
+  },
+  "tabSaved": {
+    "message": "Saved"
+  },
+  "tabRecent": {
+    "message": "Recent"
+  },
+  "tabSettings": {
+    "message": "Settings"
+  },
+  "ayahs": {
+    "message": "Ayahs"
+  },
+  "quranDuas": {
+    "message": "Quran duas"
+  },
+  "adhkar": {
+    "message": "Adhkar"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "unsave": {
+    "message": "Unsave"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "savedEmpty": {
+    "message": "Nothing saved yet. Press Save on any ayah or dua to find it here."
+  },
+  "recentEmpty": {
+    "message": "The ayahs and duas you receive will appear here."
+  },
+  "statusPaused": {
+    "message": "Paused, back: $1"
+  },
+  "sectionReminder": {
+    "message": "Reminder"
+  },
+  "sectionNotification": {
+    "message": "Notification"
+  },
+  "sectionAppearance": {
+    "message": "Appearance"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "pauseHour": {
+    "message": "1 hour"
+  },
+  "pauseDay": {
+    "message": "Until tomorrow"
+  },
+  "resume": {
+    "message": "Resume"
+  },
+  "silent": {
+    "message": "No sound"
+  },
+  "shortcut": {
+    "message": "Shortcut to send one"
+  },
+  "shortcutNone": {
+    "message": "Not set"
+  },
+  "change": {
+    "message": "Change"
+  },
+  "theme": {
+    "message": "Theme"
+  },
+  "auto": {
+    "message": "Automatic"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "language": {
+    "message": "Language"
+  },
+  "size": {
+    "message": "Text size"
+  },
+  "sizeSmall": {
+    "message": "Small"
+  },
+  "sizeMedium": {
+    "message": "Medium"
+  },
+  "sizeLarge": {
+    "message": "Large"
+  },
+  "timesFew": {
+    "message": "$1 times"
+  },
+  "savedState": {
+    "message": "Saved"
+  },
+  "sunnahDua": {
+    "message": "Dua from the Sunnah"
+  },
+  "sunnahDuas": {
+    "message": "Sunnah duas"
+  },
+  "bukhari": {
+    "message": "Sahih al-Bukhari"
+  },
+  "muslim": {
+    "message": "Sahih Muslim"
+  },
+  "abudawud": {
+    "message": "Sunan Abi Dawud (sahih)"
+  },
+  "tirmidhi": {
+    "message": "Jami‘ at-Tirmidhi (sahih)"
   }
 }

@@ -9,7 +9,7 @@
     "message": "Rahiquna"
   },
   "description": {
-    "message": "Un verset ou une doua au hasard en notification, à la fréquence de votre choix. Fonctionne hors ligne, sans collecte de données."
+    "message": "Un verset ou une doua au hasard en notification, à votre rythme. Gardez vos préférés. Hors ligne, sans collecte de données."
   },
   "ayah": {
     "message": "Verset"
@@ -36,10 +36,7 @@
     "message": "Rappels désactivés"
   },
   "statusNext": {
-    "message": "Prochain rappel à $1"
-  },
-  "statusQuiet": {
-    "message": "Heures calmes : reprise après $1"
+    "message": "Prochain rappel : $1"
   },
   "blocked": {
     "message": "Les notifications de Chrome sont bloquées sur cet appareil. Autorisez-les dans les réglages du système."
@@ -54,22 +51,13 @@
     "message": "Copié"
   },
   "open": {
-    "message": "Ouvrir sur le site"
+    "message": "Sur le site"
   },
   "kind": {
     "message": "Que recevoir ?"
   },
-  "kindBoth": {
-    "message": "Les deux"
-  },
-  "kindAyah": {
-    "message": "Versets"
-  },
-  "kindDua": {
-    "message": "Douas"
-  },
   "every": {
-    "message": "Me rappeler"
+    "message": "Fréquence"
   },
   "every15": {
     "message": "Toutes les 15 minutes"
@@ -115,5 +103,137 @@
   },
   "sendNow": {
     "message": "Envoyer maintenant"
+  },
+  "quranDua": {
+    "message": "Doua du Coran"
+  },
+  "dhikr": {
+    "message": "Dhikr"
+  },
+  "times": {
+    "message": "$1 fois"
+  },
+  "tabHome": {
+    "message": "Accueil"
+  },
+  "tabSaved": {
+    "message": "Favoris"
+  },
+  "tabRecent": {
+    "message": "Récents"
+  },
+  "tabSettings": {
+    "message": "Réglages"
+  },
+  "ayahs": {
+    "message": "Versets"
+  },
+  "quranDuas": {
+    "message": "Douas Coran"
+  },
+  "adhkar": {
+    "message": "Adhkar"
+  },
+  "save": {
+    "message": "Garder"
+  },
+  "unsave": {
+    "message": "Retirer"
+  },
+  "remove": {
+    "message": "Retirer"
+  },
+  "savedEmpty": {
+    "message": "Aucun favori pour l’instant. Appuyez sur « Garder » sur un verset ou une doua pour le retrouver ici."
+  },
+  "recentEmpty": {
+    "message": "Les versets et les douas reçus apparaîtront ici."
+  },
+  "statusPaused": {
+    "message": "En pause, reprise : $1"
+  },
+  "sectionReminder": {
+    "message": "Rappel"
+  },
+  "sectionNotification": {
+    "message": "Notification"
+  },
+  "sectionAppearance": {
+    "message": "Apparence"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "pauseHour": {
+    "message": "1 heure"
+  },
+  "pauseDay": {
+    "message": "Jusqu’à demain"
+  },
+  "resume": {
+    "message": "Reprendre"
+  },
+  "silent": {
+    "message": "Sans son"
+  },
+  "shortcut": {
+    "message": "Raccourci d’envoi"
+  },
+  "shortcutNone": {
+    "message": "Aucun"
+  },
+  "change": {
+    "message": "Modifier"
+  },
+  "theme": {
+    "message": "Thème"
+  },
+  "auto": {
+    "message": "Automatique"
+  },
+  "themeLight": {
+    "message": "Clair"
+  },
+  "themeDark": {
+    "message": "Sombre"
+  },
+  "language": {
+    "message": "Langue"
+  },
+  "size": {
+    "message": "Taille du texte"
+  },
+  "sizeSmall": {
+    "message": "Petite"
+  },
+  "sizeMedium": {
+    "message": "Moyenne"
+  },
+  "sizeLarge": {
+    "message": "Grande"
+  },
+  "timesFew": {
+    "message": "$1 fois"
+  },
+  "savedState": {
+    "message": "Gardé"
+  },
+  "sunnahDua": {
+    "message": "Doua de la Sunna"
+  },
+  "sunnahDuas": {
+    "message": "Douas Sunna"
+  },
+  "bukhari": {
+    "message": "Sahih al-Bukhari"
+  },
+  "muslim": {
+    "message": "Sahih Muslim"
+  },
+  "abudawud": {
+    "message": "Sunan Abi Dawud (sahih)"
+  },
+  "tirmidhi": {
+    "message": "Jami‘ at-Tirmidhi (sahih)"
   }
 }
