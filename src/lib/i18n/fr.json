@@ -317,6 +317,7 @@
     "privacy1": "Aucun compte, aucun pistage, aucune publicité.",
     "privacy2": "Votre position sert uniquement à calculer les heures de prière et la Qibla.",
     "privacy3": "Tout ce que vous enregistrez reste sur cet appareil.",
+    "privacy4": "Dans l’extension Chrome, les coordonnées de la ville choisie sont envoyées à Open-Meteo pour afficher la météo. Elles peuvent rester jusqu’à 90 jours dans ses journaux. Vous pouvez désactiver la météo dans les réglages.",
     "metaDescription": "À propos de Rahiquna : le Coran, les hadiths, les horaires de prière et les adhkar au même endroit, sans inscription ni publicité, avec ses sources et sa confidentialité.",
     "faq": "Questions fréquentes",
     "q1": "Qu’est-ce que {{brand}} ?",

@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Rahiquna</title>
+    <script src="newtab-off.js"></script>
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="newtab.css" />
+  </head>
+  <body>
+    <header id="sky">
+      <a class="brand" id="site">
+        <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><polygon points="57.46,32 50,39.46 50,50 39.46,50 32,57.46 24.54,50 14,50 14,39.46 6.54,32 14,24.54 14,14 24.54,14 32,6.54 39.46,14 50,14 50,24.54" /><path d="M32 20.5C36.6 26.4 39.5 30.3 39.5 34.5a7.5 7.5 0 0 1-15 0C24.5 30.3 27.4 26.4 32 20.5Z" /></svg>
+        <span data-t="shortName"></span>
+      </a>
+      <p id="offline" role="status" hidden></p>
+      <div class="tools">
+        <button class="icon save" id="to-saved" type="button"></button>
+        <button class="icon" id="theme" type="button"></button>
+        <button class="icon sliders" id="settings" type="button"></button>
+      </div>
+      <!-- The sun's path today: the prayers on it, and the sun where it is now. -->
+      <svg id="arc" aria-hidden="true">
+        <line id="horizon" />
+        <path id="path" />
+        <path id="gone" />
+        <g id="dots"></g>
+        <g id="sun"><circle r="18" /><circle r="8" /></g>
+      </svg>
+      <ol id="prayers"></ol>
+      <time id="clock"></time>
+      <div id="now">
+        <p id="next-line"><span id="next"></span> <button id="month-open" type="button" data-t="monthOpen"></button></p>
+        <p><span id="date"></span> <button class="text" id="city" type="button"></button></p>
+        <a id="today" hidden></a>
+        <form id="search" role="search" hidden>
+          <input id="query" type="text" dir="auto" autocomplete="off" enterkeyhint="search" />
+          <button class="icon find" id="find" type="submit"></button>
+        </form>
+        <p id="search-note" role="status" hidden></p>
+      </div>
+    </header>
+    <!-- On both sides of the clock, under the horizon, where there is room; else a row of its own (.under). -->
+    <section id="weather" hidden>
+      <div id="weather-now"></div>
+      <div id="weather-days"></div>
+    </section>
+
+    <main id="ayah"></main>
+
+    <div id="columns">
+      <section id="dua" hidden></section>
+      <section id="hadith" hidden></section>
+      <section id="listen" hidden>
+        <h2 data-t="listenTitle"></h2>
+        <select id="surah"></select>
+        <button class="text" id="reciter" type="button"></button>
+        <div class="player">
+          <button class="round" id="play" type="button"></button>
+          <input id="seek" type="range" min="0" max="1000" value="0" />
+          <time id="elapsed"></time>
+          <button class="icon next" id="next-surah" type="button"></button>
+        </div>
+        <p id="listen-note" role="status" hidden></p>
+      </section>
+      <section id="day">
+        <div id="adhkar" hidden>
+          <h2 id="adhkar-title"></h2>
+          <progress id="adhkar-bar" value="0" max="1"></progress>
+          <p><span id="adhkar-count"></span> <button class="text" id="adhkar-open" type="button" data-t="readAdhkar"></button></p>
+        </div>
+        <div id="tasbih" hidden>
+          <div>
+            <select id="phrase" lang="ar"></select>
+            <button class="text" id="tasbih-reset" type="button" data-t="startAgain"></button>
+          </div>
+          <button id="tap" type="button"><b id="count"></b><small id="target"></small></button>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="reader"><button class="icon close" type="button"></button><div id="full"></div></dialog>
+    <dialog id="month" class="sheet" aria-labelledby="month-title">
+      <button class="icon close" type="button"></button>
+      <header>
+        <button class="icon chevron back" id="month-before" type="button"></button>
+        <div><h2 id="month-title"></h2><p id="month-hijri"></p></div>
+        <button class="icon chevron" id="month-after" type="button"></button>
+      </header>
+      <div class="scroll" tabindex="0"><table id="month-table"></table></div>
+    </dialog>
+    <dialog id="week" class="sheet" aria-labelledby="week-title">
+      <button class="icon close" type="button"></button>
+      <h2 id="week-title"></h2>
+      <table id="week-table"></table>
+      <p class="credit"></p>
+    </dialog>
+    <dialog id="panel"><button class="icon close" type="button"></button><iframe id="frame"></iframe></dialog>
+    <script type="module" src="newtab.js"></script>
+  </body>
+</html>

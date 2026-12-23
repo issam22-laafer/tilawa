@@ -1,21 +1,36 @@
-import { ALARM, allowedFrom, ensureScheduled, getSettings, itemOf, notify, pageOf, pickNext, schedule, toggleSaved } from "./core.js";
+import { ALARM, SITE, TIMES, adhkarStillFit, allowedFrom, dueAlert, ensureScheduled, getSettings, itemOf, notify, notifyAdhkar, notifyPrayer, pageOf, pickNext, schedule, scheduleTimes, toggleSaved } from "./core.js";
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason === "install") {
     await ensureScheduled();
     // The first one right away: it shows that the extension works, and whether the system lets it notify.
     await remind();
-  } else if (reason === "update") await schedule(await getSettings(), { keep: true });
+  } else if (reason === "update") {
+    const s = await getSettings();
+    await schedule(s, { keep: true });
+    await scheduleTimes(s);
+  }
 });
 chrome.runtime.onStartup.addListener(() => void ensureScheduled());
 
-chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name !== ALARM) return;
+chrome.alarms.onAlarm.addListener(async ({ name, scheduledTime }) => {
   const s = await getSettings();
-  await schedule(s);
-  // An alarm missed while Chrome was closed comes at the next start, which may be a quiet hour.
   const now = Date.now();
-  if (s.on && allowedFrom(s, now).getTime() <= now) await remind();
+  if (name === ALARM) {
+    await schedule(s);
+    // An alarm missed while Chrome was closed comes at the next start, which may be a quiet hour.
+    if (s.on && allowedFrom(s, now).getTime() <= now) await remind();
+  } else if (name in TIMES) {
+    await TIMES[name](s);
+    if (!s.on) return;
+    if (name === "prayer") {
+      const prayer = s.place && dueAlert(s, now);
+      if (prayer) await notifyPrayer(prayer, s, now);
+    } else {
+      const which = name.split("-")[1];
+      if (adhkarStillFit(s, which, scheduledTime, now)) await notifyAdhkar(which, s);
+    }
+  }
 });
 
 async function remind() {
@@ -26,10 +41,13 @@ async function remind() {
 // The keyboard shortcut.
 chrome.commands.onCommand.addListener((command) => void (command === "show-now" && remind()));
 
-// A tap opens the ayah (or the adhkar) on the site.
+// A tap opens the ayah or the prayer times on the site, or the adhkar to read, in a small window that works offline.
 chrome.notifications.onClicked.addListener(async (id) => {
-  const item = await itemOf(id);
+  const [kind, which] = id.split("|");
   await chrome.notifications.clear(id);
+  if (kind === "adhkar") return void (await chrome.windows.create({ url: `popup.html?tab=adhkar&which=${which}`, type: "popup", width: 420, height: 700 }));
+  if (kind === "prayer") return void (await chrome.tabs.create({ url: `${SITE}/prayer-times` }));
+  const item = await itemOf(id);
   if (item) await chrome.tabs.create({ url: pageOf(item) });
 });
 chrome.notifications.onButtonClicked.addListener(async (id, button) => {

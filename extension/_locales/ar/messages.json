@@ -3,13 +3,13 @@
     "message": "ar"
   },
   "name": {
-    "message": "رحيقنا: آية ودعاء"
+    "message": "رحيقنا: آية ودعاء ومواقيت الصلاة"
   },
   "shortName": {
     "message": "رحيقنا"
   },
   "description": {
-    "message": "آية أو دعاء عشوائي في إشعار، كل مدة تختارها، مع حفظ ما يعجبك. يعمل دون إنترنت، ولا يجمع أي بيانات."
+    "message": "صفحة تبويب جديد فيها آية ودعاء وحديث ومواقيت الصلاة وتلاوة، مع تذكير بالأدعية وأذكار الصباح والمساء. لا يجمع أي بيانات."
   },
   "ayah": {
     "message": "آية"
@@ -235,5 +235,287 @@
   },
   "tirmidhi": {
     "message": "جامع الترمذي (صحيح)"
+  },
+  "tabPrayer": {
+    "message": "الصلاة"
+  },
+  "Fajr": {
+    "message": "الفجر"
+  },
+  "Sunrise": {
+    "message": "الشروق"
+  },
+  "Dhuhr": {
+    "message": "الظهر"
+  },
+  "Asr": {
+    "message": "العصر"
+  },
+  "Maghrib": {
+    "message": "المغرب"
+  },
+  "Isha": {
+    "message": "العشاء"
+  },
+  "cityLabel": {
+    "message": "المدينة"
+  },
+  "chooseCity": {
+    "message": "اختر مدينتك"
+  },
+  "cityHint": {
+    "message": "ابحث عن مدينة"
+  },
+  "changeCity": {
+    "message": "تغيير المدينة"
+  },
+  "noCity": {
+    "message": "لا توجد مدينة بهذا الاسم. جرّب أقرب مدينة كبيرة."
+  },
+  "cityNote": {
+    "message": "تُحسب المواقيت على جهازك. ولعرض الطقس في صفحة التبويب الجديد، تُرسل إحداثيات المدينة إلى Open-Meteo.com، ويمكنك إيقاف الطقس من الإعدادات."
+  },
+  "alertsNote": {
+    "message": "تصل تنبيهات الصلاة في وقتها، حتى في وقت الهدوء. قد يختلف الوقت دقيقة أو دقيقتين عن مسجدك."
+  },
+  "before": {
+    "message": "تنبيه قبل الصلاة"
+  },
+  "minutes": {
+    "message": "$1 د"
+  },
+  "off": {
+    "message": "بدون"
+  },
+  "method": {
+    "message": "طريقة الحساب"
+  },
+  "school": {
+    "message": "العصر"
+  },
+  "schoolMajority": {
+    "message": "الجمهور"
+  },
+  "schoolHanafi": {
+    "message": "الحنفي"
+  },
+  "inMinutes": {
+    "message": "بعد $1 د"
+  },
+  "inHours": {
+    "message": "بعد $1 س و$2 د"
+  },
+  "alertFor": {
+    "message": "تنبيه $1"
+  },
+  "prayerNow": {
+    "message": "حان وقت صلاة $1"
+  },
+  "prayerSoon": {
+    "message": "صلاة $1 بعد $2 د"
+  },
+  "adhkarTime": {
+    "message": "حان وقتها. اضغط هنا لقراءتها."
+  },
+  "morning": {
+    "message": "الصباح"
+  },
+  "evening": {
+    "message": "المساء"
+  },
+  "progress": {
+    "message": "أتممت $1 من $2"
+  },
+  "allDone": {
+    "message": "تم"
+  },
+  "remaining": {
+    "message": "المتبقي: $1"
+  },
+  "afterFajr": {
+    "message": "بعد الفجر"
+  },
+  "afterAsr": {
+    "message": "بعد العصر"
+  },
+  "morningTitle": {
+    "message": "أذكار الصباح"
+  },
+  "eveningTitle": {
+    "message": "أذكار المساء"
+  },
+  "numbers": {
+    "message": "شكل الأرقام"
+  },
+  "newtabTitle": {
+    "message": "صفحة التبويب الجديد"
+  },
+  "newtabOn": {
+    "message": "اعرض رحيقنا في كل تبويب جديد"
+  },
+  "newtabParts": {
+    "message": "ما يظهر فيها"
+  },
+  "hadith": {
+    "message": "حديث"
+  },
+  "nawawi": {
+    "message": "الأربعون النووية"
+  },
+  "qudsi": {
+    "message": "الأربعون القدسية"
+  },
+  "listen": {
+    "message": "استمع"
+  },
+  "pauseAudio": {
+    "message": "أوقف الاستماع"
+  },
+  "listenTitle": {
+    "message": "القرآن الكريم"
+  },
+  "chooseSurah": {
+    "message": "السورة"
+  },
+  "chooseReciter": {
+    "message": "القارئ"
+  },
+  "nextSurah": {
+    "message": "السورة التالية"
+  },
+  "position": {
+    "message": "موضع التلاوة"
+  },
+  "audioError": {
+    "message": "تعذّر تشغيل التلاوة. تحقّق من اتصالك بالإنترنت."
+  },
+  "readAdhkar": {
+    "message": "اقرأها"
+  },
+  "tasbih": {
+    "message": "التسبيح"
+  },
+  "startAgain": {
+    "message": "ابدأ من جديد"
+  },
+  "hijriAdjust": {
+    "message": "تعديل التاريخ الهجري (أيام)"
+  },
+  "toDark": {
+    "message": "المظهر الداكن"
+  },
+  "toLight": {
+    "message": "المظهر الفاتح"
+  },
+  "close": {
+    "message": "إغلاق"
+  },
+  "noteKahf": {
+    "message": "اليوم الجمعة: اقرأ سورة الكهف"
+  },
+  "noteMonday": {
+    "message": "غدًا الاثنين، وصيامه سنة"
+  },
+  "noteThursday": {
+    "message": "غدًا الخميس، وصيامه سنة"
+  },
+  "noteWhite": {
+    "message": "غدًا من الأيام البيض، وصيامها سنة"
+  },
+  "readFull": {
+    "message": "اقرأ كاملًا"
+  },
+  "newtabNote": {
+    "message": "عند إيقافها تعود صفحة Chrome المعتادة."
+  },
+  "offline": {
+    "message": "أنت غير متصل بالإنترنت: البحث والطقس والاستماع وصفحات الموقع لا تعمل الآن، والباقي يعمل كالمعتاد."
+  },
+  "needsInternet": {
+    "message": "الاستماع يحتاج إلى الإنترنت"
+  },
+  "tap": {
+    "message": "سبّح"
+  },
+  "offlineShort": {
+    "message": "أنت غير متصل بالإنترنت"
+  },
+  "changeReciter": {
+    "message": "غيّر القارئ"
+  },
+  "searchWeb": {
+    "message": "ابحث في الويب"
+  },
+  "searchOffline": {
+    "message": "البحث يحتاج إلى الإنترنت"
+  },
+  "search": {
+    "message": "بحث"
+  },
+  "searchBox": {
+    "message": "مربع البحث"
+  },
+  "searchError": {
+    "message": "لم يبدأ البحث. افتح chrome://extensions واضغط «إعادة تحميل» عند رحيقنا، ثم افتح تبويبًا جديدًا."
+  },
+  "weather": {
+    "message": "الطقس"
+  },
+  "wClear": {
+    "message": "صحو"
+  },
+  "wPartly": {
+    "message": "غائم جزئيًا"
+  },
+  "wCloudy": {
+    "message": "غائم"
+  },
+  "wFog": {
+    "message": "ضباب"
+  },
+  "wDrizzle": {
+    "message": "رذاذ"
+  },
+  "wRain": {
+    "message": "مطر"
+  },
+  "wSnow": {
+    "message": "ثلج"
+  },
+  "wStorm": {
+    "message": "عاصفة رعدية"
+  },
+  "feelsLike": {
+    "message": "المحسوسة $1"
+  },
+  "chanceOfRain": {
+    "message": "احتمال المطر $1٪"
+  },
+  "today": {
+    "message": "اليوم"
+  },
+  "weekOpen": {
+    "message": "طقس الأسبوع"
+  },
+  "weatherOffline": {
+    "message": "الطقس يحتاج إلى الإنترنت"
+  },
+  "weatherCredit": {
+    "message": "بيانات الطقس من Open-Meteo.com"
+  },
+  "monthOpen": {
+    "message": "الشهر كاملًا"
+  },
+  "monthBefore": {
+    "message": "الشهر السابق"
+  },
+  "monthAfter": {
+    "message": "الشهر التالي"
+  },
+  "day": {
+    "message": "اليوم"
+  },
+  "hijriDay": {
+    "message": "الهجري"
   }
 }

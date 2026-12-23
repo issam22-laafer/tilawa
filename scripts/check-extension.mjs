@@ -2,7 +2,9 @@
 /** Self-check of the Chrome extension: when a reminder may come, what is chosen, 1.0 settings, strings and data. */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { DEFAULTS, allowedFrom, choose, fitsHour, isQuiet, withDefaults } from "../extension/core.js";
+import { DEFAULTS, adhkarStillFit, allowedFrom, choose, dueAlert, fitsHour, isQuiet, nextAdhkar, nextAlert, nextPrayer, todayNote, withDefaults } from "../extension/core.js";
+import { kindOf } from "../extension/weather.js";
+import { PRAYERS, parseCities, searchCities, timesOn } from "../extension/prayer.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const json = (p) => JSON.parse(read(p));
@@ -31,10 +33,58 @@ for (const r of [0, 0.5, 0.99]) assert.ok(["c", "d"].includes(choose(pool, ["a",
 assert.equal(choose(pool.slice(0, 1), ["a"]).id, "a", "a single item can come again");
 assert.ok(fitsHour({ when: 1 }, 8) && !fitsHour({ when: 1 }, 18) && fitsHour({ when: 2 }, 18) && !fitsHour({ when: 2 }, 8) && fitsHour({ when: 0 }, 3));
 
+// Prayer times: the site's own, as instants, whatever this machine's timezone.
+const place = (cc, tz, lat, lng) => ({ ...s, place: { cc, tz, lat, lng } });
+const casa = place("MA", "Africa/Casablanca", 33.588, -7.611);
+const utc = (...a) => Date.UTC(...a);
+const clocks = Object.fromEntries(timesOn(casa, utc(2026, 11, 21, 10)).map((p) => [p.name, p]));
+assert.equal(clocks.Dhuhr.clock, "12:34");
+assert.equal(clocks.Dhuhr.at, utc(2026, 11, 21, 12, 34), "Morocco is on GMT");
+const paris = timesOn(place("FR", "Europe/Paris", 48.857, 2.352), utc(2026, 6, 1, 10));
+for (const p of paris) assert.equal(new Date(p.at + 2 * 3600_000).toISOString().slice(11, 16), p.clock, "Paris in summer is GMT+2");
+for (let i = 1; i < paris.length; i++) assert.ok(paris[i].at > paris[i - 1].at, "the day's times follow each other");
+const D = clocks.Dhuhr.at;
+const m = 60_000;
+assert.equal(nextPrayer(casa, D).name, "Asr");
+assert.equal(nextPrayer(casa, utc(2026, 11, 21, 23)).name, "Fajr", "after Isha: tomorrow's Fajr");
+assert.equal(nextAlert(casa, D - 60 * m), D);
+assert.equal(nextAlert({ ...casa, before: 10 }, D - 60 * m), D - 10 * m);
+assert.equal(nextAlert({ ...casa, before: 10 }, D - 10 * m), D, "after the early one, the prayer itself");
+assert.equal(nextAlert({ ...casa, alerts: ["Isha"] }, D), clocks.Isha.at);
+assert.equal(nextAlert({ ...casa, alerts: [] }, D), undefined);
+assert.equal(dueAlert(casa, D + 5 * m).name, "Dhuhr");
+assert.equal(dueAlert(casa, D + 40 * m), undefined, "too late to say");
+assert.equal(dueAlert({ ...casa, before: 10 }, D - 10 * m).name, "Dhuhr");
+assert.equal(dueAlert(casa, D - 10 * m), undefined);
+
+// The morning and evening adhkar.
+assert.equal(nextAdhkar(s, "morning", at(1, 3).getTime()), at(1, 7).getTime(), "07:00 without a city");
+assert.equal(nextAdhkar(s, "evening", at(1, 18).getTime()), at(2, 17).getTime(), "tomorrow's");
+assert.equal(nextAdhkar({ ...s, morning: "08:30" }, "morning", at(1, 3).getTime()), at(1, 8, 30).getTime());
+assert.equal(nextAdhkar({ ...s, morning: "off" }, "morning", at(1, 3).getTime()), undefined);
+assert.equal(nextAdhkar({ ...casa, quiet: false }, "evening", D), clocks.Asr.at + 20 * m);
+assert.ok(adhkarStillFit(s, "morning", at(1, 7), at(1, 10)), "Chrome opened later in the morning");
+assert.ok(!adhkarStillFit(s, "morning", at(1, 7), at(1, 15)) && !adhkarStillFit(s, "evening", at(1, 17), at(2, 9)) && adhkarStillFit(s, "evening", at(1, 17), at(1, 21)));
+assert.equal(searchCities(parseCities(json("extension/data/cities.json")), "الدار البيضاء")[0].latin, "Casablanca");
+assert.equal(read("extension/data/cities.json"), read("public/data/cities.json"), "run npm run build:extension");
+
+// The sunnah of the day.
+const note = (y, mo, d, h) => todayNote(new Date(y, mo, d, h), 0);
+assert.equal(note(2026, 11, 25, 9), "noteKahf", "a Friday");
+assert.equal(note(2026, 11, 27, 16), "noteMonday", "a Sunday afternoon");
+assert.equal(note(2026, 11, 27, 9), undefined, "not yet");
+assert.equal(note(2026, 1, 22, 16), undefined, "Ramadan 1447: no Monday note");
+assert.equal(note(2026, 4, 29, 19), undefined, "13 Dhu al-Hijjah 1447: no fasting");
+
 // The same strings in the three languages, and every one the page and the manifest ask for.
 const [ar, ...others] = ["ar", "en", "fr"].map((l) => json(`extension/_locales/${l}/messages.json`));
 for (const o of others) assert.deepEqual(Object.keys(o).sort(), Object.keys(ar).sort(), "a string is missing in one language");
-const asked = [...read("extension/popup.html").matchAll(/data-t="(\w+)"/g), ...read("extension/manifest.json").matchAll(/__MSG_(\w+)__/g), ...(read("extension/core.js") + read("extension/popup.js")).matchAll(/\bt\((?:[^()"]*\? "\w+" : )?"(\w+)"/g)];
+const asked = [...(read("extension/popup.html") + read("extension/newtab.html")).matchAll(/data-t="(\w+)"/g), ...read("extension/manifest.json").matchAll(/__MSG_(\w+)__/g), ...(read("extension/core.js") + read("extension/popup.js") + read("extension/newtab.js")).matchAll(/\bt\((?:[^()"]*\? "\w+" : )?"(\w+)"/g)];
+for (const p of [...PRAYERS, "Sunrise", "offline", "audioError", "noteKahf", "noteWhite", "noteMonday", "noteThursday"]) assert.ok(ar[p]);
+for (const [code, kind] of [[0, "Clear"], [2, "Partly"], [3, "Cloudy"], [48, "Fog"], [56, "Drizzle"], [66, "Rain"], [81, "Rain"], [77, "Snow"], [86, "Snow"], [95, "Storm"], [99, "Storm"]]) {
+  assert.equal(kindOf(code), kind);
+  assert.ok(ar[`w${kind}`] && read("extension/newtab.css").includes(`.${kind === "Clear" ? "sun" : kind.toLowerCase()} {`), `weather ${kind}`);
+}
 for (const [, key] of asked) assert.ok(ar[key], `no string "${key}"`);
 for (const m of [ar, ...others]) assert.ok(m.description.message.length <= 132, "the store takes 132 characters at most");
 

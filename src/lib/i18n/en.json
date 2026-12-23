@@ -315,6 +315,7 @@
     "privacy1": "No account, no tracking and no ads.",
     "privacy2": "Your location is used only to calculate prayer times and the Qibla.",
     "privacy3": "Everything you save stays on this device.",
+    "privacy4": "In the Chrome extension, the coordinates of the city you choose are sent to Open-Meteo to show the weather. It may keep them in its logs for up to 90 days. You can turn the weather off in the settings.",
     "metaDescription": "About Rahiquna: the Quran, hadith, prayer times and adhkar in one place, with no sign-up and no ads, plus its data sources and privacy.",
     "faq": "Frequently asked questions",
     "q1": "What is {{brand}}?",

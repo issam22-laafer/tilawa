@@ -15,21 +15,26 @@ export interface City {
   key: string; // normalised "latin arabic" for matching
 }
 
+export interface CityFile {
+  tz: string[];
+  cities: [string, string, string, number, number, number][];
+}
+export const parseCities = (d: CityFile): City[] =>
+  d.cities.map(([latin, arabic, cc, lat, lng, t]) => ({
+    latin,
+    arabic,
+    cc,
+    lat,
+    lng,
+    tz: d.tz[t],
+    key: ` ${normalizeArabic(latin)} ${normalizeArabic(arabic)} `,
+  }));
+
 let loading: Promise<City[]> | null = null;
 
 export function loadCities(): Promise<City[]> {
-  loading ??= getJson<{ tz: string[]; cities: [string, string, string, number, number, number][] }>("/data/cities.json")
-    .then((d) =>
-      d.cities.map(([latin, arabic, cc, lat, lng, t]) => ({
-        latin,
-        arabic,
-        cc,
-        lat,
-        lng,
-        tz: d.tz[t],
-        key: ` ${normalizeArabic(latin)} ${normalizeArabic(arabic)} `,
-      })),
-    )
+  loading ??= getJson<CityFile>("/data/cities.json")
+    .then(parseCities)
     .catch((e) => {
       loading = null;
       throw e;

@@ -3,13 +3,13 @@
     "message": "en"
   },
   "name": {
-    "message": "Rahiquna: Ayah and Dua"
+    "message": "Rahiquna: Ayah, Dua and Prayer Times"
   },
   "shortName": {
     "message": "Rahiquna"
   },
   "description": {
-    "message": "A random ayah or dua in a notification, as often as you choose. Save the ones you love. Works offline and collects no data."
+    "message": "A new tab page with an ayah, a dua, a hadith, prayer times and Quran audio, plus dua and adhkar reminders. Collects no data."
   },
   "ayah": {
     "message": "Ayah"
@@ -235,5 +235,287 @@
   },
   "tirmidhi": {
     "message": "Jami‘ at-Tirmidhi (sahih)"
+  },
+  "tabPrayer": {
+    "message": "Prayer"
+  },
+  "Fajr": {
+    "message": "Fajr"
+  },
+  "Sunrise": {
+    "message": "Sunrise"
+  },
+  "Dhuhr": {
+    "message": "Dhuhr"
+  },
+  "Asr": {
+    "message": "Asr"
+  },
+  "Maghrib": {
+    "message": "Maghrib"
+  },
+  "Isha": {
+    "message": "Isha"
+  },
+  "cityLabel": {
+    "message": "City"
+  },
+  "chooseCity": {
+    "message": "Choose your city"
+  },
+  "cityHint": {
+    "message": "Search for a city"
+  },
+  "changeCity": {
+    "message": "Change city"
+  },
+  "noCity": {
+    "message": "No city with that name. Try the nearest large city."
+  },
+  "cityNote": {
+    "message": "Prayer times are calculated on your device. To show the weather on the new tab page, the city's coordinates are sent to Open-Meteo.com. You can turn the weather off in the settings."
+  },
+  "alertsNote": {
+    "message": "Prayer alerts come on time, even in quiet hours. Times can differ from your mosque by a minute or two."
+  },
+  "before": {
+    "message": "Alert before prayer"
+  },
+  "minutes": {
+    "message": "$1 min"
+  },
+  "off": {
+    "message": "Off"
+  },
+  "method": {
+    "message": "Method"
+  },
+  "school": {
+    "message": "Asr"
+  },
+  "schoolMajority": {
+    "message": "Majority"
+  },
+  "schoolHanafi": {
+    "message": "Hanafi"
+  },
+  "inMinutes": {
+    "message": "in $1 min"
+  },
+  "inHours": {
+    "message": "in $1 h $2 min"
+  },
+  "alertFor": {
+    "message": "Alert for $1"
+  },
+  "prayerNow": {
+    "message": "It is time for $1"
+  },
+  "prayerSoon": {
+    "message": "$1 in $2 min"
+  },
+  "adhkarTime": {
+    "message": "It is time for them. Click here to read them."
+  },
+  "morning": {
+    "message": "Morning"
+  },
+  "evening": {
+    "message": "Evening"
+  },
+  "progress": {
+    "message": "$1 of $2 done"
+  },
+  "allDone": {
+    "message": "Done"
+  },
+  "remaining": {
+    "message": "$1 left"
+  },
+  "afterFajr": {
+    "message": "After Fajr"
+  },
+  "afterAsr": {
+    "message": "After Asr"
+  },
+  "morningTitle": {
+    "message": "Morning adhkar"
+  },
+  "eveningTitle": {
+    "message": "Evening adhkar"
+  },
+  "numbers": {
+    "message": "Numbers"
+  },
+  "newtabTitle": {
+    "message": "New tab page"
+  },
+  "newtabOn": {
+    "message": "Show Rahiquna in every new tab"
+  },
+  "newtabParts": {
+    "message": "What it shows"
+  },
+  "hadith": {
+    "message": "Hadith"
+  },
+  "nawawi": {
+    "message": "Forty Hadith of an-Nawawi"
+  },
+  "qudsi": {
+    "message": "Forty Hadith Qudsi"
+  },
+  "listen": {
+    "message": "Listen"
+  },
+  "pauseAudio": {
+    "message": "Pause"
+  },
+  "listenTitle": {
+    "message": "Quran audio"
+  },
+  "chooseSurah": {
+    "message": "Surah"
+  },
+  "chooseReciter": {
+    "message": "Reciter"
+  },
+  "nextSurah": {
+    "message": "Next surah"
+  },
+  "position": {
+    "message": "Position"
+  },
+  "audioError": {
+    "message": "The recitation could not play. Check your internet connection."
+  },
+  "readAdhkar": {
+    "message": "Read them"
+  },
+  "tasbih": {
+    "message": "Tasbih"
+  },
+  "startAgain": {
+    "message": "Start again"
+  },
+  "hijriAdjust": {
+    "message": "Hijri date adjustment (days)"
+  },
+  "toDark": {
+    "message": "Dark theme"
+  },
+  "toLight": {
+    "message": "Light theme"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "noteKahf": {
+    "message": "It is Friday: read Surah al-Kahf"
+  },
+  "noteMonday": {
+    "message": "Tomorrow is Monday, a sunnah day to fast"
+  },
+  "noteThursday": {
+    "message": "Tomorrow is Thursday, a sunnah day to fast"
+  },
+  "noteWhite": {
+    "message": "Tomorrow is one of the white days, a sunnah to fast"
+  },
+  "readFull": {
+    "message": "Read in full"
+  },
+  "newtabNote": {
+    "message": "When it is off, Chrome's own page comes back."
+  },
+  "offline": {
+    "message": "You are offline: searching, the weather, listening and the website's pages are not available. Everything else works."
+  },
+  "needsInternet": {
+    "message": "Listening needs the internet"
+  },
+  "tap": {
+    "message": "Count"
+  },
+  "offlineShort": {
+    "message": "You are offline"
+  },
+  "changeReciter": {
+    "message": "Change the reciter"
+  },
+  "searchWeb": {
+    "message": "Search the web"
+  },
+  "searchOffline": {
+    "message": "Searching needs the internet"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "searchBox": {
+    "message": "Search box"
+  },
+  "searchError": {
+    "message": "The search did not start. On chrome://extensions, press Reload on Rahiquna, then open a new tab."
+  },
+  "weather": {
+    "message": "Weather"
+  },
+  "wClear": {
+    "message": "Clear"
+  },
+  "wPartly": {
+    "message": "Partly cloudy"
+  },
+  "wCloudy": {
+    "message": "Cloudy"
+  },
+  "wFog": {
+    "message": "Fog"
+  },
+  "wDrizzle": {
+    "message": "Drizzle"
+  },
+  "wRain": {
+    "message": "Rain"
+  },
+  "wSnow": {
+    "message": "Snow"
+  },
+  "wStorm": {
+    "message": "Thunderstorm"
+  },
+  "feelsLike": {
+    "message": "Feels like $1"
+  },
+  "chanceOfRain": {
+    "message": "Rain $1%"
+  },
+  "today": {
+    "message": "Today"
+  },
+  "weekOpen": {
+    "message": "Weather this week"
+  },
+  "weatherOffline": {
+    "message": "Weather needs the internet"
+  },
+  "weatherCredit": {
+    "message": "Weather data by Open-Meteo.com"
+  },
+  "monthOpen": {
+    "message": "Full month"
+  },
+  "monthBefore": {
+    "message": "Previous month"
+  },
+  "monthAfter": {
+    "message": "Next month"
+  },
+  "day": {
+    "message": "Day"
+  },
+  "hijriDay": {
+    "message": "Hijri"
   }
 }

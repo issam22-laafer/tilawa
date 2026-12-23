@@ -3,13 +3,13 @@
     "message": "fr"
   },
   "name": {
-    "message": "Rahiquna : verset et doua"
+    "message": "Rahiquna : verset, doua et heures de prière"
   },
   "shortName": {
     "message": "Rahiquna"
   },
   "description": {
-    "message": "Un verset ou une doua au hasard en notification, à votre rythme. Gardez vos préférés. Hors ligne, sans collecte de données."
+    "message": "Nouvel onglet avec verset, doua, hadith, heures de prière et écoute du Coran, et rappels de douas et d’adhkar. Sans collecte."
   },
   "ayah": {
     "message": "Verset"
@@ -235,5 +235,287 @@
   },
   "tirmidhi": {
     "message": "Jami‘ at-Tirmidhi (sahih)"
+  },
+  "tabPrayer": {
+    "message": "Prière"
+  },
+  "Fajr": {
+    "message": "Fajr"
+  },
+  "Sunrise": {
+    "message": "Lever du soleil"
+  },
+  "Dhuhr": {
+    "message": "Dhuhr"
+  },
+  "Asr": {
+    "message": "Asr"
+  },
+  "Maghrib": {
+    "message": "Maghrib"
+  },
+  "Isha": {
+    "message": "Isha"
+  },
+  "cityLabel": {
+    "message": "Ville"
+  },
+  "chooseCity": {
+    "message": "Choisissez votre ville"
+  },
+  "cityHint": {
+    "message": "Rechercher une ville"
+  },
+  "changeCity": {
+    "message": "Changer de ville"
+  },
+  "noCity": {
+    "message": "Aucune ville de ce nom. Essayez la grande ville la plus proche."
+  },
+  "cityNote": {
+    "message": "Les heures de prière sont calculées sur votre appareil. Pour la météo de la page de nouvel onglet, les coordonnées de la ville sont envoyées à Open-Meteo.com. Vous pouvez désactiver la météo dans les réglages."
+  },
+  "alertsNote": {
+    "message": "Les alertes de prière arrivent à l’heure, même pendant les heures calmes. Une ou deux minutes d’écart avec votre mosquée sont possibles."
+  },
+  "before": {
+    "message": "Alerte avant la prière"
+  },
+  "minutes": {
+    "message": "$1 min"
+  },
+  "off": {
+    "message": "Sans"
+  },
+  "method": {
+    "message": "Méthode"
+  },
+  "school": {
+    "message": "Asr"
+  },
+  "schoolMajority": {
+    "message": "Majorité"
+  },
+  "schoolHanafi": {
+    "message": "Hanafite"
+  },
+  "inMinutes": {
+    "message": "dans $1 min"
+  },
+  "inHours": {
+    "message": "dans $1 h $2 min"
+  },
+  "alertFor": {
+    "message": "Alerte pour $1"
+  },
+  "prayerNow": {
+    "message": "C’est l’heure de la prière : $1"
+  },
+  "prayerSoon": {
+    "message": "$1 dans $2 min"
+  },
+  "adhkarTime": {
+    "message": "C’est le moment. Cliquez ici pour les lire."
+  },
+  "morning": {
+    "message": "Matin"
+  },
+  "evening": {
+    "message": "Soir"
+  },
+  "progress": {
+    "message": "$1 sur $2 terminés"
+  },
+  "allDone": {
+    "message": "Terminé"
+  },
+  "remaining": {
+    "message": "Reste : $1"
+  },
+  "afterFajr": {
+    "message": "Après Fajr"
+  },
+  "afterAsr": {
+    "message": "Après Asr"
+  },
+  "morningTitle": {
+    "message": "Adhkar du matin"
+  },
+  "eveningTitle": {
+    "message": "Adhkar du soir"
+  },
+  "numbers": {
+    "message": "Chiffres"
+  },
+  "newtabTitle": {
+    "message": "Page de nouvel onglet"
+  },
+  "newtabOn": {
+    "message": "Afficher Rahiquna dans chaque nouvel onglet"
+  },
+  "newtabParts": {
+    "message": "Ce qu’elle affiche"
+  },
+  "hadith": {
+    "message": "Hadith"
+  },
+  "nawawi": {
+    "message": "Quarante hadiths d’an-Nawawi"
+  },
+  "qudsi": {
+    "message": "Quarante hadiths qudsi"
+  },
+  "listen": {
+    "message": "Écouter"
+  },
+  "pauseAudio": {
+    "message": "Mettre en pause"
+  },
+  "listenTitle": {
+    "message": "Écoute du Coran"
+  },
+  "chooseSurah": {
+    "message": "Sourate"
+  },
+  "chooseReciter": {
+    "message": "Récitateur"
+  },
+  "nextSurah": {
+    "message": "Sourate suivante"
+  },
+  "position": {
+    "message": "Position"
+  },
+  "audioError": {
+    "message": "Impossible de lire la récitation. Vérifiez votre connexion Internet."
+  },
+  "readAdhkar": {
+    "message": "Les lire"
+  },
+  "tasbih": {
+    "message": "Tasbih"
+  },
+  "startAgain": {
+    "message": "Recommencer"
+  },
+  "hijriAdjust": {
+    "message": "Ajustement de la date hégirienne (jours)"
+  },
+  "toDark": {
+    "message": "Thème sombre"
+  },
+  "toLight": {
+    "message": "Thème clair"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "noteKahf": {
+    "message": "C’est vendredi : lisez la sourate al-Kahf"
+  },
+  "noteMonday": {
+    "message": "Demain, c’est lundi, jour de jeûne de la Sunna"
+  },
+  "noteThursday": {
+    "message": "Demain, c’est jeudi, jour de jeûne de la Sunna"
+  },
+  "noteWhite": {
+    "message": "Demain est un des jours blancs, dont le jeûne est une sunna"
+  },
+  "readFull": {
+    "message": "Lire en entier"
+  },
+  "newtabNote": {
+    "message": "Une fois désactivée, la page habituelle de Chrome revient."
+  },
+  "offline": {
+    "message": "Vous êtes hors ligne : la recherche, la météo, l’écoute et les pages du site sont indisponibles. Le reste fonctionne."
+  },
+  "needsInternet": {
+    "message": "L’écoute nécessite Internet"
+  },
+  "tap": {
+    "message": "Compter"
+  },
+  "offlineShort": {
+    "message": "Vous êtes hors ligne"
+  },
+  "changeReciter": {
+    "message": "Changer de récitateur"
+  },
+  "searchWeb": {
+    "message": "Rechercher sur le Web"
+  },
+  "searchOffline": {
+    "message": "La recherche nécessite Internet"
+  },
+  "search": {
+    "message": "Rechercher"
+  },
+  "searchBox": {
+    "message": "Barre de recherche"
+  },
+  "searchError": {
+    "message": "La recherche n’a pas démarré. Sur chrome://extensions, actualisez Rahiquna, puis ouvrez un nouvel onglet."
+  },
+  "weather": {
+    "message": "Météo"
+  },
+  "wClear": {
+    "message": "Dégagé"
+  },
+  "wPartly": {
+    "message": "Peu nuageux"
+  },
+  "wCloudy": {
+    "message": "Nuageux"
+  },
+  "wFog": {
+    "message": "Brouillard"
+  },
+  "wDrizzle": {
+    "message": "Bruine"
+  },
+  "wRain": {
+    "message": "Pluie"
+  },
+  "wSnow": {
+    "message": "Neige"
+  },
+  "wStorm": {
+    "message": "Orage"
+  },
+  "feelsLike": {
+    "message": "Ressenti $1"
+  },
+  "chanceOfRain": {
+    "message": "Pluie $1 %"
+  },
+  "today": {
+    "message": "Aujourd’hui"
+  },
+  "weekOpen": {
+    "message": "Météo de la semaine"
+  },
+  "weatherOffline": {
+    "message": "La météo nécessite Internet"
+  },
+  "weatherCredit": {
+    "message": "Données météo : Open-Meteo.com"
+  },
+  "monthOpen": {
+    "message": "Mois entier"
+  },
+  "monthBefore": {
+    "message": "Mois précédent"
+  },
+  "monthAfter": {
+    "message": "Mois suivant"
+  },
+  "day": {
+    "message": "Jour"
+  },
+  "hijriDay": {
+    "message": "Hégire"
   }
 }
