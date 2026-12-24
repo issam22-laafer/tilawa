@@ -1,0 +1,387 @@
+1
+00:00:00,529 --> 00:00:02,263
+Combien d'onglets ouvrez-vous par jour ?
+
+2
+00:00:02,343 --> 00:00:02,822
+Dix ?
+
+3
+00:00:02,902 --> 00:00:03,917
+Cinquante ?
+
+4
+00:00:03,997 --> 00:00:05,050
+Imaginez que chacun d'eux
+
+5
+00:00:05,130 --> 00:00:06,850
+s'ouvre sur un verset du Coran.
+
+6
+00:00:06,930 --> 00:00:09,649
+Voici Rahiquna, une extension Chrome gratuite
+
+7
+00:00:09,729 --> 00:00:12,556
+pour le Coran, la prière et les adhkar du quotidien.
+
+8
+00:00:12,636 --> 00:00:14,870
+Je vous montre tout ce qu'elle sait faire !
+
+9
+00:00:15,200 --> 00:00:17,200
+Commençons par la page de nouvel onglet.
+
+10
+00:00:17,280 --> 00:00:18,640
+À chaque onglet que vous ouvrez,
+
+11
+00:00:18,720 --> 00:00:21,920
+vous recevez un nouveau verset, une doua et un hadith.
+
+12
+00:00:22,000 --> 00:00:24,520
+Vous pouvez écouter le verset, en demander un autre,
+
+13
+00:00:24,600 --> 00:00:25,960
+le garder ou le copier.
+
+14
+00:00:26,040 --> 00:00:27,200
+Et quand un hadith est long,
+
+15
+00:00:27,280 --> 00:00:29,670
+vous pouvez l'ouvrir pour le lire en entier.
+
+16
+00:00:29,750 --> 00:00:32,230
+En haut de la page, le soleil suit votre journée,
+
+17
+00:00:32,310 --> 00:00:33,430
+d'une prière à l'autre.
+
+18
+00:00:33,510 --> 00:00:35,390
+Vous voyez toujours combien de temps il reste
+
+19
+00:00:35,470 --> 00:00:36,790
+avant la prochaine prière,
+
+20
+00:00:36,870 --> 00:00:38,310
+ainsi que la date hégirienne.
+
+21
+00:00:38,390 --> 00:00:39,750
+Chaque vendredi, elle vous rappelle
+
+22
+00:00:39,830 --> 00:00:41,350
+de lire la sourate al-Kahf,
+
+23
+00:00:41,430 --> 00:00:44,120
+et elle vous prévient la veille d'un jeûne de la Sunna.
+
+24
+00:00:44,200 --> 00:00:46,120
+Vous pouvez ouvrir les horaires de tout le mois,
+
+25
+00:00:46,200 --> 00:00:48,519
+passer au mois suivant et imprimer le tableau.
+
+26
+00:00:48,599 --> 00:00:49,880
+Vous avez aussi la météo,
+
+27
+00:00:49,960 --> 00:00:52,040
+pour aujourd'hui et pour la semaine à venir.
+
+28
+00:00:52,120 --> 00:00:54,320
+Vous pouvez faire une recherche depuis la même page,
+
+29
+00:00:54,400 --> 00:00:55,760
+et ajouter vos sites préférés,
+
+30
+00:00:55,840 --> 00:00:58,300
+pour les avoir toujours à portée de clic.
+
+31
+00:00:58,550 --> 00:00:59,590
+Passons au Coran.
+
+32
+00:00:59,670 --> 00:01:01,670
+Choisissez la sourate que vous voulez écouter,
+
+33
+00:01:01,750 --> 00:01:03,430
+et choisissez votre récitateur,
+
+34
+00:01:03,510 --> 00:01:05,619
+parmi 26 voix différentes.
+
+35
+00:01:05,699 --> 00:01:07,660
+Vous pouvez aller à n'importe quel passage,
+
+36
+00:01:07,740 --> 00:01:09,860
+ou passer directement à la sourate suivante.
+
+37
+00:01:09,940 --> 00:01:11,407
+Et quand vous ouvrez un nouvel onglet,
+
+38
+00:01:11,487 --> 00:01:13,919
+l'écoute reprend là où elle s'était arrêtée.
+
+39
+00:01:13,999 --> 00:01:15,719
+Il y a aussi un compteur de tasbih,
+
+40
+00:01:15,799 --> 00:01:17,439
+à toucher après chaque dhikr.
+
+41
+00:01:17,519 --> 00:01:20,259
+Et c'est vous qui choisissez la formule à répéter.
+
+42
+00:01:20,669 --> 00:01:22,749
+Maintenant, les horaires de prière.
+
+43
+00:01:22,829 --> 00:01:24,229
+Écrivez le nom de votre ville,
+
+44
+00:01:24,309 --> 00:01:26,029
+et vos horaires s'affichent aussitôt,
+
+45
+00:01:26,109 --> 00:01:27,990
+calculés sur votre propre appareil.
+
+46
+00:01:28,070 --> 00:01:30,070
+Activez l'alerte pour les prières de votre choix,
+
+47
+00:01:30,149 --> 00:01:32,990
+et vous recevez une notification à l'heure de la prière.
+
+48
+00:01:33,070 --> 00:01:34,883
+Vous pouvez aussi en recevoir une à l'avance,
+
+49
+00:01:34,963 --> 00:01:36,390
+jusqu'à 30 minutes avant.
+
+50
+00:01:36,470 --> 00:01:38,910
+La méthode de calcul est réglée selon votre pays,
+
+51
+00:01:38,990 --> 00:01:40,509
+mais vous pouvez en choisir une autre,
+
+52
+00:01:40,589 --> 00:01:43,329
+ainsi que l'école que vous suivez pour Asr.
+
+53
+00:01:43,579 --> 00:01:46,139
+Ensuite, les adhkar du matin et du soir.
+
+54
+00:01:46,219 --> 00:01:47,899
+Vous recevez un rappel après Fajr,
+
+55
+00:01:47,979 --> 00:01:49,379
+et un autre après Asr,
+
+56
+00:01:49,459 --> 00:01:50,740
+ou à l'heure de votre choix.
+
+57
+00:01:50,820 --> 00:01:53,179
+Tous les adhkar sont là, prêts à être lus.
+
+58
+00:01:53,259 --> 00:01:54,899
+Vous appuyez sur le bouton pour compter,
+
+59
+00:01:54,979 --> 00:01:57,999
+et votre progression est gardée toute la journée.
+
+60
+00:01:58,306 --> 00:01:59,449
+Et pendant que vous travaillez,
+
+61
+00:01:59,529 --> 00:02:00,969
+les rappels viennent à vous.
+
+62
+00:02:01,049 --> 00:02:03,289
+Au fil de la journée, un verset ou une doua
+
+63
+00:02:03,369 --> 00:02:04,649
+s'affiche sur votre écran.
+
+64
+00:02:04,729 --> 00:02:06,929
+Vous choisissez ce que vous recevez : des versets,
+
+65
+00:02:07,009 --> 00:02:09,369
+des douas du Coran, des douas de la Sunna,
+
+66
+00:02:09,449 --> 00:02:11,729
+des adhkar, ou seulement vos favoris.
+
+67
+00:02:11,809 --> 00:02:13,409
+Vous choisissez aussi la fréquence,
+
+68
+00:02:13,489 --> 00:02:15,649
+de toutes les 15 minutes à une fois par jour,
+
+69
+00:02:15,730 --> 00:02:17,409
+ou le nombre de minutes que vous voulez.
+
+70
+00:02:17,489 --> 00:02:19,609
+Vous pouvez fixer des heures calmes pour la nuit,
+
+71
+00:02:19,689 --> 00:02:21,409
+et tout mettre en pause pour une heure,
+
+72
+00:02:21,489 --> 00:02:22,449
+ou jusqu'à demain.
+
+73
+00:02:22,529 --> 00:02:23,609
+Vous pouvez couper le son,
+
+74
+00:02:23,689 --> 00:02:25,169
+ou garder chaque rappel à l'écran
+
+75
+00:02:25,249 --> 00:02:26,829
+jusqu'à ce que vous le fermiez.
+
+76
+00:02:26,910 --> 00:02:28,509
+Et si vous voulez un rappel tout de suite,
+
+77
+00:02:28,589 --> 00:02:31,189
+appuyez sur Ctrl + Shift + Y.
+
+78
+00:02:31,269 --> 00:02:32,589
+Dans la fenêtre de l'extension,
+
+79
+00:02:32,670 --> 00:02:34,790
+vous pouvez garder un rappel, le copier,
+
+80
+00:02:34,870 --> 00:02:36,189
+ou l'ouvrir sur le site.
+
+81
+00:02:36,269 --> 00:02:37,829
+Vous y retrouvez tous vos favoris,
+
+82
+00:02:37,910 --> 00:02:39,890
+et les derniers rappels reçus.
+
+83
+00:02:40,140 --> 00:02:42,340
+Enfin, réglez tout à votre goût.
+
+84
+00:02:42,420 --> 00:02:44,579
+Choisissez le thème clair ou le thème sombre,
+
+85
+00:02:44,660 --> 00:02:46,459
+ou laissez-la suivre votre ordinateur.
+
+86
+00:02:46,540 --> 00:02:48,619
+Choisissez parmi trois tailles de texte.
+
+87
+00:02:48,700 --> 00:02:51,380
+Utilisez-la en arabe, en anglais, ou en français,
+
+88
+00:02:51,460 --> 00:02:52,940
+avec les chiffres que vous préférez.
+
+89
+00:02:53,020 --> 00:02:54,700
+Choisissez ce que la page affiche,
+
+90
+00:02:54,780 --> 00:02:56,859
+et ajustez la date hégirienne si besoin.
+
+91
+00:02:56,940 --> 00:02:58,579
+Vous pouvez même désactiver la page,
+
+92
+00:02:58,660 --> 00:03:00,498
+et ne garder que les rappels.
+
+93
+00:03:00,578 --> 00:03:02,269
+Et elle fonctionne même hors ligne,
+
+94
+00:03:02,350 --> 00:03:04,482
+sauf la recherche, la météo et l'audio.
+
+95
+00:03:04,563 --> 00:03:06,790
+Aucun compte à créer, aucune publicité,
+
+96
+00:03:06,870 --> 00:03:09,390
+aucun suivi, et elle est entièrement gratuite.
+
+97
+00:03:09,470 --> 00:03:13,250
+Rahiquna. Ajoutez-la à Chrome dès aujourd'hui !

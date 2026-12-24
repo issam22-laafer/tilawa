@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- The film as a page: render(t) draws the moment t, always the same way. make.mjs photographs it frame by frame. -->
+<html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="film.css" />
+<body>
+  <div id="world">
+    <div id="ground2"></div><div id="ground"></div>
+    <div id="win"></div>
+    <div id="bar"><div id="address"><i></i></div><div id="plus"></div></div>
+    <div id="page">
+      <div id="blank"><i style="left:430px;top:290px;width:580px;height:56px;border-radius:28px"></i><i style="left:480px;top:400px;width:60px;height:60px;border-radius:30px"></i><i style="left:585px;top:400px;width:60px;height:60px;border-radius:30px"></i><i style="left:690px;top:400px;width:60px;height:60px;border-radius:30px"></i><i style="left:795px;top:400px;width:60px;height:60px;border-radius:30px"></i><i style="left:900px;top:400px;width:60px;height:60px;border-radius:30px"></i></div>
+      <img id="main" class="full" /><img id="fresh0" class="full" /><img id="fresh1" class="full" />
+      <img id="sun" /><img id="dock" /><img id="tap" />
+      <div id="cover"></div>
+      <div id="spot"></div>
+      <div id="veil"></div>
+      <img id="monthBox" />
+      <img id="voices" class="full" /><img id="list" />
+      <img id="light" class="full" /><img id="dark" class="full" />
+    </div>
+    <div id="under"></div>
+  </div>
+  <div id="count"><b></b><span></span></div>
+  <div id="work">
+    <div id="doc"><div class="top"></div><div class="side"></div></div>
+    <div id="note"><header><img src="../extension/icons/icon-128.png" /><span></span></header><p></p><footer><span></span><span></span></footer></div>
+    <div id="when"></div>
+  </div>
+  <div id="fan"></div>
+  <div id="big"><p></p><p></p><p></p></div>
+  <div id="end">
+    <svg id="mark" viewBox="0 0 64 64"><polygon fill="none" stroke="#1e1c18" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" points="57.46,32 50,39.46 50,50 39.46,50 32,57.46 24.54,50 14,50 14,39.46 6.54,32 14,24.54 14,14 24.54,14 32,6.54 39.46,14 50,14 50,24.54" /><path fill="#2b5d4a" d="M32 20.5C36.6 26.4 39.5 30.3 39.5 34.5a7.5 7.5 0 0 1-15 0C24.5 30.3 27.4 26.4 32 20.5Z" /></svg>
+    <div id="name"></div><div id="add"></div><div id="where"></div>
+  </div>
+  <div id="fade"></div>
+  <div id="caption"></div>
+  <div id="ring"></div>
+  <svg id="cursor" viewBox="0 0 46 46"><path d="M8 5v30l7.6-7.2 4.9 11.4 5.6-2.4-4.9-11.2H32Z" fill="#fff" stroke="#1e1c18" stroke-width="2.4" stroke-linejoin="round" /></svg>
+</body>
+<script src="film.js"></script>
+</html>

@@ -23,3 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 rahiquna-extension.zip
+
+# Keys
+.env
+.env.*
+
+# Promo film: made from promo/*.mjs
+promo/build/
+promo/*.mp4

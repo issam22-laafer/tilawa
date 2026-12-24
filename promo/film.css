@@ -1,0 +1,75 @@
+@font-face { font-family: Plex; font-weight: 400; src: url(../extension/fonts/plex-arabic-400.woff2); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: Plex; font-weight: 600; src: url(../extension/fonts/plex-arabic-600.woff2); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: Plex; font-weight: 400; src: url(../extension/fonts/plex-latin-400.woff2); unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: Plex; font-weight: 600; src: url(../extension/fonts/plex-latin-600.woff2); unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: Amiri; src: url(../extension/fonts/amiri-400.woff2); }
+@font-face { font-family: AmiriQuran; src: url(../extension/fonts/amiri-quran.woff2); }
+:root { --paper: #ece6da; --desk: #d9d1c1; --ink: #1e1c18; --faint: #6f675b; --green: #2b5d4a; --gold: #c98f2b; --card: #f4efe6; --line: #d5ccbb; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; background: var(--desk); color: var(--ink); font-family: Plex; position: relative; }
+body > *, #world > *, #page > *, #bar > *, #work > *, #fan > *, #big > *, #end > * { position: absolute; }
+img { display: block; }
+#world { left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+#ground { left: -1500px; top: 700px; width: 4500px; height: 1200px; background: var(--paper); }
+#ground2 { left: -1500px; top: 0; width: 4500px; height: 800px; background: var(--paper); }
+#win { left: 0; top: -88px; width: 1440px; height: 898px; border-radius: 14px; box-shadow: 0 30px 80px rgba(60, 48, 25, 0.28), 0 0 0 1px rgba(60, 48, 25, 0.12); }
+#bar { left: 0; top: -88px; width: 1440px; height: 88px; border-radius: 14px 14px 0 0; background: #cfc7b7; overflow: hidden; }
+#address { left: 0; right: 0; top: 44px; height: 44px; background: #f0ebe1; border-bottom: 1px solid var(--line); }
+#address i { position: absolute; left: 120px; right: 120px; top: 7px; height: 30px; border-radius: 15px; background: #e2dbcd; }
+.dot { top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #aaa08d; }
+.tab { top: 8px; height: 36px; border-radius: 10px 10px 0 0; overflow: hidden; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; color: var(--faint); white-space: nowrap; background: #dcd5c6; }
+.tab.on { background: #f0ebe1; color: var(--ink); }
+.tab b { flex: none; width: 16px; height: 16px; border-radius: 8px; background: #b9b0a0; }
+.tab img { flex: none; width: 18px; height: 18px; border-radius: 4px; }
+#plus { top: 12px; width: 28px; height: 28px; }
+#plus::before, #plus::after { content: ""; position: absolute; left: 7px; top: 13px; width: 14px; height: 2px; background: #5d564a; }
+#plus::after { transform: rotate(90deg); }
+#page { left: 0; top: 0; width: 1440px; height: 810px; overflow: hidden; border-radius: 0 0 14px 14px; background: #eceef0; }
+#page img { left: 0; top: 0; }
+.full { width: 1440px; height: 810px; }
+#blank { inset: 0; background: #eceef0; }
+#blank i { position: absolute; background: #dadde1; }
+#under { left: -1500px; top: 809px; width: 4500px; height: 1200px; background: #14130f; }
+#veil { inset: 0; background: #14130f; }
+#monthBox { border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35); }
+#cover { left: 0; right: 0; top: 312px; bottom: 0; background: var(--paper); }
+#spot { border-radius: 24px; box-shadow: 0 0 36px 3000px rgba(236, 230, 218, 0.82); }
+#cursor { width: 46px; height: 46px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35)); transform-origin: 8px 5px; }
+#ring { width: 120px; height: 120px; border-radius: 60px; border: 5px solid var(--green); }
+#fade { left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(rgba(236, 230, 218, 0), #ece6da 52%); }
+#caption { left: 0; right: 0; top: 960px; height: 80px; line-height: 80px; text-align: center; font-size: 46px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+:lang(ar) #caption { letter-spacing: 0; font-size: 48px; }
+#caption span { display: inline-block; white-space: pre; }
+#count { left: 0; width: 1000px; text-align: center; color: #f7f2e8; }
+#count b { display: block; font-size: 380px; line-height: 380px; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+#count span { font-size: 60px; font-weight: 600; }
+#work { inset: 0; background: var(--desk); }
+#doc { left: 220px; top: 60px; width: 1480px; height: 800px; border-radius: 16px; background: #f7f5f0; box-shadow: 0 30px 80px rgba(60, 48, 25, 0.25); overflow: hidden; }
+#doc > * { position: absolute; }
+#doc .top { left: 0; right: 0; top: 0; height: 64px; background: #e4dfd4; }
+#doc .side { top: 64px; bottom: 0; width: 230px; background: #eeeae1; }
+#doc .l { height: 18px; border-radius: 9px; background: #d3cdc0; }
+#note { width: 860px; border-radius: 24px; background: #fffdf8; box-shadow: 0 26px 70px rgba(40, 32, 15, 0.32), 0 0 0 1px rgba(60, 48, 25, 0.08); padding: 28px 30px 24px; }
+#note header { display: flex; align-items: center; gap: 18px; font-size: 25px; font-weight: 600; white-space: nowrap; }
+#note header img { width: 56px; height: 56px; border-radius: 13px; }
+#note p { direction: rtl; font-family: Amiri; font-size: 48px; line-height: 88px; padding: 14px 4px 12px; text-align: center; white-space: nowrap; }
+#note p.quran { font-family: AmiriQuran; font-size: 40px; }
+#note footer { display: flex; gap: 12px; }
+#note footer span { flex: 1; text-align: center; font-size: 23px; line-height: 50px; border-radius: 12px; background: #efe9dd; color: var(--green); font-weight: 600; }
+#when { display: flex; gap: 14px; }
+#when span { padding: 0 24px; line-height: 60px; border-radius: 30px; font-size: 23px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 30px rgba(40, 32, 15, 0.16); }
+#fan { inset: 0; }
+#fan figure { width: 1000px; height: 596px; border-radius: 18px; overflow: hidden; background: #cfc7b7; box-shadow: 0 30px 90px rgba(60, 48, 25, 0.35), 0 0 0 1px rgba(60, 48, 25, 0.12); }
+#fan figure img { position: absolute; left: 0; top: 34px; width: 1000px; height: 562.5px; }
+#fan figure i { position: absolute; top: 12px; width: 10px; height: 10px; border-radius: 5px; background: #aaa08d; }
+#fan span { width: 400px; text-align: center; font-size: 46px; font-weight: 600; }
+#big { inset: 0; background: var(--paper); }
+#big p { left: 0; right: 0; text-align: center; font-size: 170px; line-height: 220px; font-weight: 600; letter-spacing: -0.035em; }
+:lang(ar) #big p { letter-spacing: 0; font-size: 160px; }
+#end { inset: 0; background: var(--paper); }
+#mark { left: 810px; top: 130px; width: 300px; height: 300px; }
+#name { left: 0; right: 0; top: 452px; text-align: center; font-size: 150px; line-height: 170px; font-weight: 600; letter-spacing: -0.03em; }
+:lang(ar) #name { letter-spacing: 0; font-family: Amiri; font-weight: 400; font-size: 190px; }
+#add { left: 50%; top: 680px; height: 116px; border-radius: 58px; padding: 0 72px; background: var(--green); color: #f7f2e8; font-size: 50px; line-height: 112px; font-weight: 600; white-space: nowrap; }
+#where { left: 0; right: 0; top: 850px; text-align: center; font-size: 36px; color: var(--faint); }
+#where b { color: var(--ink); font-weight: 600; }

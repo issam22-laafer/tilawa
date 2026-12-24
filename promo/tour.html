@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- The tour as a page: render(t) draws the moment t (see film.html, which it shares its look with). -->
+<html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="film.css" />
+<style>
+  body > section { inset: 0; overflow: hidden; }
+  body > section > * { position: absolute; }
+  #side, #title, #logo { background: var(--paper); }
+  #veil2 { left: -1500px; top: 809px; width: 4500px; height: 1200px; background: #14130f; }
+  #title i { left: 860px; top: 300px; width: 200px; height: 200px; }
+  #title h1 { left: 0; right: 0; top: 440px; text-align: center; font-size: 140px; line-height: 180px; font-weight: 600; letter-spacing: -0.035em; }
+  :lang(ar) #title h1 { letter-spacing: 0; }
+  #steps { left: 0; right: 0; top: 700px; display: flex; justify-content: center; gap: 14px; }
+  #steps b { width: 84px; height: 8px; border-radius: 4px; background: #cfc7b7; overflow: hidden; }
+  #steps b::after { content: ""; display: block; height: 100%; width: var(--p); background: var(--green); }
+  #list { top: 0; width: 860px; height: 940px; overflow: hidden; }
+  #list h2 { position: absolute; top: 118px; left: 0; right: 0; font-size: 66px; line-height: 84px; font-weight: 600; letter-spacing: -0.025em; }
+  :lang(ar) #list h2 { letter-spacing: 0; }
+  #rows { position: absolute; left: 0; right: 0; top: 250px; height: 660px; overflow: hidden; }
+  #rows p { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 24px; height: 80px; font-size: 40px; white-space: nowrap; }
+  #rows svg { flex: none; width: 44px; height: 44px; }
+  #popup { left: 0; top: 0; width: 380px; height: 600px; border-radius: 16px; overflow: hidden; transform-origin: 0 0; background: var(--paper); }
+  #popup img { position: absolute; left: 0; top: 0; width: 380px; height: 600px; }
+  #popup div { position: absolute; border-radius: 14px; box-shadow: 0 0 14px 1000px rgba(236, 230, 218, 0.78); }
+  #frame { border-radius: 30px; box-shadow: 0 30px 80px rgba(60, 48, 25, 0.26), 0 0 0 1px rgba(60, 48, 25, 0.14); }
+  .note { width: 860px; border-radius: 24px; background: #fffdf8; box-shadow: 0 26px 70px rgba(40, 32, 15, 0.32), 0 0 0 1px rgba(60, 48, 25, 0.08); padding: 28px 30px 24px; }
+  .note header { display: flex; align-items: center; gap: 18px; font-size: 25px; font-weight: 600; white-space: nowrap; }
+  .note header img { width: 56px; height: 56px; border-radius: 13px; }
+  .note p { font-family: Amiri; font-size: 48px; line-height: 88px; padding: 14px 4px 12px; text-align: center; white-space: nowrap; }
+  .note p.quran { font-family: AmiriQuran; font-size: 40px; }
+  .note.plain header { font-size: 38px; }
+  .note.plain header img { width: 84px; height: 84px; border-radius: 19px; }
+  .note.plain p { font-family: Plex; font-size: 30px; line-height: 44px; padding: 0 102px 12px; margin-top: -22px; text-align: start; color: var(--faint); }
+  .note footer { display: flex; gap: 12px; }
+  .note footer span { flex: 1; text-align: center; font-size: 23px; line-height: 50px; border-radius: 12px; background: #efe9dd; color: var(--green); font-weight: 600; }
+  .key { height: 150px; border-radius: 26px; border: 3px solid #bfb6a4; border-bottom-width: 12px; background: #fffdf8; font-size: 54px; line-height: 132px; font-weight: 600; text-align: center; }
+  #logo svg { left: 835px; top: 110px; width: 250px; height: 250px; }
+  #logo p { left: 0; right: 0; top: 385px; text-align: center; font-size: 180px; line-height: 210px; font-weight: 600; letter-spacing: -0.03em; }
+  :lang(ar) #logo p { letter-spacing: 0; font-family: Amiri; font-weight: 400; font-size: 220px; }
+  #logo p + p, :lang(ar) #logo p + p { top: 625px; font-family: Plex; font-size: 50px; line-height: 70px; font-weight: 400; letter-spacing: 0; color: var(--faint); }
+  #for { left: 0; right: 0; top: 765px; display: flex; justify-content: center; gap: 90px; font-size: 76px; line-height: 100px; font-weight: 600; color: var(--green); }
+  #big p { font-size: 150px; line-height: 190px; }
+  :lang(ar) #big p { font-size: 140px; }
+</style>
+<body>
+  <section id="stagePage" style="background: var(--desk)">
+    <div id="world">
+      <div id="ground2"></div><div id="ground"></div><div id="win"></div>
+      <div id="bar"><div id="address"><i></i></div><div id="plus"></div></div>
+      <div id="page">
+        <img id="before" class="full" /><img id="shot" class="full" /><img id="sun" /><img id="tap" />
+        <div id="cover"></div><div id="spot"></div><div id="veil"></div>
+        <img id="voices" class="full" /><img id="reciters" />
+      </div>
+      <div id="veil2"></div>
+    </div>
+    <div id="count"><b></b><span></span></div>
+    <div id="fade"></div>
+  </section>
+  <section id="side"><div id="list"><h2></h2><div id="rows"></div></div><div id="frame"></div><div id="popup"><img /><img /><div></div></div></section>
+  <section id="work"><div id="doc"><div class="top"></div><div class="side"></div></div></section>
+  <section id="fan"></section>
+  <section id="logo"><svg viewBox="0 0 64 64"><polygon /><path /></svg><p></p><p></p><div id="for"></div></section>
+  <section id="title"><h1></h1><div id="steps"></div></section>
+  <section id="big"><p></p><p></p><p></p><p></p></section>
+  <section id="end"><svg id="mark" viewBox="0 0 64 64"><polygon /><path /></svg><div id="name"></div><div id="add"></div><div id="where"></div></section>
+  <div id="fadeSide" style="left: 0; right: 0; bottom: 0; height: 210px; background: linear-gradient(rgba(236, 230, 218, 0), #ece6da 45%)"></div>
+  <div id="noteA" class="note"></div><div id="noteB" class="note"></div>
+  <div id="caption"></div>
+  <div id="ring"></div>
+  <svg id="cursor" viewBox="0 0 46 46"><path d="M8 5v30l7.6-7.2 4.9 11.4 5.6-2.4-4.9-11.2H32Z" fill="#fff" stroke="#1e1c18" stroke-width="2.4" stroke-linejoin="round" /></svg>
+</body>
+<script src="tour.js"></script>
+</html>

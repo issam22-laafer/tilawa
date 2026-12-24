@@ -1,0 +1,375 @@
+1
+00:00:00,529 --> 00:00:02,689
+How many new tabs do you open in a day?
+
+2
+00:00:02,769 --> 00:00:03,330
+Ten?
+
+3
+00:00:03,410 --> 00:00:04,290
+Fifty?
+
+4
+00:00:04,370 --> 00:00:06,130
+Now imagine every one of them
+
+5
+00:00:06,210 --> 00:00:08,209
+opening with a verse of the Quran.
+
+6
+00:00:08,290 --> 00:00:10,850
+This is Rahiquna, a free Chrome extension
+
+7
+00:00:10,930 --> 00:00:14,049
+for the Quran, your prayers and your daily adhkar.
+
+8
+00:00:14,129 --> 00:00:16,390
+Let me show you everything it can do!
+
+9
+00:00:16,639 --> 00:00:18,720
+Let's start with the new tab page.
+
+10
+00:00:18,799 --> 00:00:20,160
+Every time you open a tab,
+
+11
+00:00:20,240 --> 00:00:23,320
+you get a new ayah, a dua and a hadith.
+
+12
+00:00:23,400 --> 00:00:25,920
+You can listen to the ayah, ask for another one,
+
+13
+00:00:26,000 --> 00:00:27,640
+save it, or copy it.
+
+14
+00:00:27,720 --> 00:00:29,080
+And when a hadith is long,
+
+15
+00:00:29,159 --> 00:00:31,869
+you can open it and read all of it.
+
+16
+00:00:31,949 --> 00:00:34,629
+At the top of the page, the sun follows your day,
+
+17
+00:00:34,709 --> 00:00:36,430
+from one prayer to the next.
+
+18
+00:00:36,510 --> 00:00:38,230
+You always see how much time is left
+
+19
+00:00:38,309 --> 00:00:39,390
+until the next prayer,
+
+20
+00:00:39,470 --> 00:00:41,069
+along with the Hijri date.
+
+21
+00:00:41,149 --> 00:00:43,989
+Every Friday, it reminds you to read Surah Al-Kahf,
+
+22
+00:00:44,069 --> 00:00:46,879
+and it tells you the day before a sunnah fast.
+
+23
+00:00:46,959 --> 00:00:49,239
+You can open the prayer times for the whole month,
+
+24
+00:00:49,319 --> 00:00:51,959
+move on to the next month, and print the table.
+
+25
+00:00:52,039 --> 00:00:53,239
+You can check the weather too,
+
+26
+00:00:53,319 --> 00:00:55,399
+for today and for the week ahead.
+
+27
+00:00:55,479 --> 00:00:57,480
+You can search the web from the same page,
+
+28
+00:00:57,560 --> 00:00:59,239
+and add your favourite websites,
+
+29
+00:00:59,319 --> 00:01:01,739
+so they are always one click away.
+
+30
+00:01:02,069 --> 00:01:03,750
+Next, the Quran.
+
+31
+00:01:03,830 --> 00:01:05,470
+Choose the surah you want to hear,
+
+32
+00:01:05,550 --> 00:01:06,910
+and choose who recites it,
+
+33
+00:01:06,990 --> 00:01:09,230
+from 26 different reciters.
+
+34
+00:01:09,310 --> 00:01:11,390
+You can jump to any part of the recitation,
+
+35
+00:01:11,470 --> 00:01:13,310
+or go straight to the next surah.
+
+36
+00:01:13,390 --> 00:01:14,670
+And when you open a new tab,
+
+37
+00:01:14,750 --> 00:01:16,790
+you can carry on from where you stopped.
+
+38
+00:01:16,870 --> 00:01:18,390
+There is also a tasbih counter
+
+39
+00:01:18,470 --> 00:01:20,750
+that you can tap after every dhikr.
+
+40
+00:01:20,830 --> 00:01:23,530
+And you choose the phrase you want to repeat.
+
+41
+00:01:23,859 --> 00:01:25,899
+Now, your prayer times.
+
+42
+00:01:25,979 --> 00:01:27,020
+Type the name of your city,
+
+43
+00:01:27,100 --> 00:01:29,179
+and your prayer times appear right away,
+
+44
+00:01:29,259 --> 00:01:31,179
+calculated on your own device.
+
+45
+00:01:31,259 --> 00:01:33,139
+Turn on the alerts for the prayers you want,
+
+46
+00:01:33,219 --> 00:01:35,820
+and you get a notification when it is time to pray.
+
+47
+00:01:35,899 --> 00:01:37,419
+You can also get one in advance,
+
+48
+00:01:37,499 --> 00:01:39,619
+up to 30 minutes before the prayer.
+
+49
+00:01:39,699 --> 00:01:41,979
+The calculation method is set for your country,
+
+50
+00:01:42,059 --> 00:01:43,539
+but you can always pick another one,
+
+51
+00:01:43,619 --> 00:01:46,279
+and choose the school you follow for Asr.
+
+52
+00:01:46,609 --> 00:01:48,929
+Then, the morning and evening adhkar.
+
+53
+00:01:49,009 --> 00:01:50,529
+You get a reminder after Fajr,
+
+54
+00:01:50,609 --> 00:01:52,210
+and another one after Asr,
+
+55
+00:01:52,289 --> 00:01:53,889
+or at any time you choose.
+
+56
+00:01:53,969 --> 00:01:56,396
+All the adhkar are there, ready to read.
+
+57
+00:01:56,476 --> 00:01:58,023
+You tap the button to count each one,
+
+58
+00:01:58,103 --> 00:02:00,949
+and your progress is saved for the whole day.
+
+59
+00:02:01,256 --> 00:02:02,240
+And while you work,
+
+60
+00:02:02,320 --> 00:02:03,999
+your reminders come to you.
+
+61
+00:02:04,079 --> 00:02:06,119
+During the day, an ayah or a dua
+
+62
+00:02:06,199 --> 00:02:07,520
+appears on your screen.
+
+63
+00:02:07,600 --> 00:02:09,679
+You choose what you receive: ayahs,
+
+64
+00:02:09,759 --> 00:02:12,480
+duas from the Quran, duas from the Sunnah,
+
+65
+00:02:12,560 --> 00:02:14,959
+adhkar, or only the ones you saved.
+
+66
+00:02:15,040 --> 00:02:17,119
+You also choose how often you get them,
+
+67
+00:02:17,200 --> 00:02:19,359
+from every 15 minutes to once a day,
+
+68
+00:02:19,440 --> 00:02:21,359
+or any number of minutes you like.
+
+69
+00:02:21,440 --> 00:02:23,066
+You can set quiet hours for the night,
+
+70
+00:02:23,147 --> 00:02:26,132
+and pause everything for an hour, or until tomorrow.
+
+71
+00:02:26,213 --> 00:02:27,439
+You can turn the sound off,
+
+72
+00:02:27,519 --> 00:02:30,379
+or keep each reminder on the screen until you close it.
+
+73
+00:02:30,459 --> 00:02:32,379
+And if you want a reminder right now,
+
+74
+00:02:32,459 --> 00:02:35,200
+just press Ctrl + Shift + Y.
+
+75
+00:02:35,480 --> 00:02:36,640
+In the extension's window,
+
+76
+00:02:36,720 --> 00:02:38,679
+you can save a reminder, copy it,
+
+77
+00:02:38,760 --> 00:02:40,280
+or open it on the website.
+
+78
+00:02:40,360 --> 00:02:42,093
+Everything you saved is kept there,
+
+79
+00:02:42,173 --> 00:02:44,380
+and so are the last ones you received.
+
+80
+00:02:44,710 --> 00:02:46,950
+Finally, you can make it yours.
+
+81
+00:02:47,030 --> 00:02:49,030
+Choose the light theme or the dark one,
+
+82
+00:02:49,110 --> 00:02:50,910
+or let it follow your computer.
+
+83
+00:02:50,990 --> 00:02:53,149
+Pick one of three text sizes.
+
+84
+00:02:53,230 --> 00:02:55,910
+Use it in Arabic, in English, or in French,
+
+85
+00:02:55,990 --> 00:02:58,030
+with Arabic or Western numerals.
+
+86
+00:02:58,110 --> 00:03:00,230
+Choose what you want to see on the new tab page,
+
+87
+00:03:00,310 --> 00:03:02,390
+and adjust the Hijri date if you need to.
+
+88
+00:03:02,470 --> 00:03:04,190
+You can even turn the page off,
+
+89
+00:03:04,270 --> 00:03:06,228
+and keep only the reminders.
+
+90
+00:03:06,308 --> 00:03:08,639
+And it still works when you are offline,
+
+91
+00:03:08,719 --> 00:03:11,199
+except for the search, the weather and the audio.
+
+92
+00:03:11,279 --> 00:03:13,919
+There is no account to create, there are no ads,
+
+93
+00:03:13,999 --> 00:03:17,809
+there is no tracking, and it is completely free.
+
+94
+00:03:17,890 --> 00:03:20,630
+Rahiquna. Add it to Chrome today!

@@ -1,0 +1,143 @@
+1
+00:00:00,529 --> 00:00:02,610
+How many new tabs do you open in a day?
+
+2
+00:00:02,690 --> 00:00:03,250
+Ten?
+
+3
+00:00:03,330 --> 00:00:04,459
+Fifty?
+
+4
+00:00:04,539 --> 00:00:06,219
+Now imagine every one of them
+
+5
+00:00:06,299 --> 00:00:08,299
+opening with a verse of the Quran.
+
+6
+00:00:08,379 --> 00:00:10,899
+This is Rahiquna, a free Chrome extension
+
+7
+00:00:10,979 --> 00:00:14,209
+for the Quran, your prayers and your daily adhkar.
+
+8
+00:00:14,290 --> 00:00:17,970
+Every new tab brings you an ayah, a dua and a hadith.
+
+9
+00:00:18,049 --> 00:00:20,930
+You can listen to the ayah, save it, or copy it.
+
+10
+00:00:21,009 --> 00:00:23,210
+At the top, the sun follows your day,
+
+11
+00:00:23,290 --> 00:00:24,970
+from one prayer to the next.
+
+12
+00:00:25,049 --> 00:00:27,330
+You can open the prayer times for the whole month,
+
+13
+00:00:27,409 --> 00:00:29,090
+check the weather, search the web,
+
+14
+00:00:29,170 --> 00:00:31,720
+and keep your favourite websites one click away.
+
+15
+00:00:31,800 --> 00:00:33,640
+Listen to any surah you like,
+
+16
+00:00:33,720 --> 00:00:36,520
+and choose from 26 different reciters.
+
+17
+00:00:36,600 --> 00:00:39,347
+Open a new tab, and carry on from where you stopped.
+
+18
+00:00:39,427 --> 00:00:42,350
+There is a tasbih counter too, just tap to count.
+
+19
+00:00:42,430 --> 00:00:45,017
+Your prayer times are calculated for your city,
+
+20
+00:00:45,097 --> 00:00:46,910
+with an alert when it is time to pray,
+
+21
+00:00:46,990 --> 00:00:49,177
+or up to 30 minutes before.
+
+22
+00:00:49,257 --> 00:00:51,363
+The morning and evening adhkar are there too,
+
+23
+00:00:51,443 --> 00:00:53,197
+with a counter for each one.
+
+24
+00:00:53,277 --> 00:00:55,660
+And while you work, an ayah or a dua
+
+25
+00:00:55,740 --> 00:00:56,980
+appears on your screen.
+
+26
+00:00:57,060 --> 00:00:59,140
+You choose what you receive, how often,
+
+27
+00:00:59,220 --> 00:01:00,553
+and when to keep quiet.
+
+28
+00:01:00,633 --> 00:01:01,887
+And if you want one right now,
+
+29
+00:01:01,967 --> 00:01:04,010
+just press Ctrl + Shift + Y.
+
+30
+00:01:04,090 --> 00:01:05,850
+Use it in light or dark mode,
+
+31
+00:01:05,930 --> 00:01:08,610
+in Arabic, in English, or in French.
+
+32
+00:01:08,690 --> 00:01:10,610
+Choose what you want to see on the page.
+
+33
+00:01:10,690 --> 00:01:12,320
+Most of it even works offline.
+
+34
+00:01:12,399 --> 00:01:15,360
+There is no account to create, there are no ads,
+
+35
+00:01:15,440 --> 00:01:18,880
+there is no tracking, and it is completely free.
+
+36
+00:01:18,960 --> 00:01:21,780
+Rahiquna. Add it to Chrome today!
