@@ -18,6 +18,10 @@ const CAPTIONS = {
   fr: [["Un verset ou une doua, à votre rythme", "En notification, même hors ligne"], ["Les heures de prière de votre ville", "Avec une alerte à l’heure, ou un peu avant"], ["Adhkar du matin et du soir", "Un rappel à leur moment, un compteur pour chacun"], ["Tout se règle", "Langue, thème, récitateur et contenu de la page"]],
 };
 const CASABLANCA = { latin: "Casablanca", arabic: "الدار البيضاء", cc: "MA", lat: 33.58831, lng: -7.61138, tz: "Africa/Casablanca" };
+/** The new tab page in mid-afternoon, on a clear day, whenever this runs. */
+const AFTERNOON = new Date().setHours(16, 0, 0, 0);
+const WEATHER = { id: `${CASABLANCA.lat},${CASABLANCA.lng}`, at: AFTERNOON, now: { t: 21, feels: 21, code: 0, day: true }, days: [{ date: new Date(AFTERNOON).toISOString().slice(0, 10), code: 0, max: 21, min: 12, rain: 0 }] };
+const SITES = { ar: ["البريد", "الأخبار", "العمل"], en: ["Mail", "News", "Work"], fr: ["E-mail", "Actualités", "Travail"] };
 const SCENES = [
   { theme: "light", tab: "home" },
   { theme: "dark", tab: "prayer" },
@@ -48,13 +52,15 @@ try {
     await tab.setViewportSize({ width: 1280, height: 800 });
     // The page draws at random: these numbers make it draw the three above.
     await tab.addInitScript((numbers) => (Math.random = () => numbers.shift() ?? 0), DRAWN);
-    await popup.evaluate(({ lang, place }) => {
+    await tab.clock.setFixedTime(AFTERNOON);
+    const sites = SITES[lang].map((name, i) => ({ name, url: `https://example.com/${i}` }));
+    await popup.evaluate(({ lang, place, weather, sites }) => {
       localStorage.setItem("theme", "light");
-      return chrome.storage.local.set({ settings: { language: lang, theme: "light", place }, seen: [], listening: { s: 18, at: 0 }, saved: [] });
-    }, { lang, place: CASABLANCA });
+      return chrome.storage.local.set({ settings: { language: lang, theme: "light", place }, seen: [], listening: { s: 18, at: 0 }, saved: [], weather, sites });
+    }, { lang, place: CASABLANCA, weather: WEATHER, sites });
     await tab.goto(url.replace("popup", "newtab"));
     await tab.waitForSelector("[data-ready]");
-    await tab.waitForSelector("#weather-now button");
+    await tab.waitForSelector("#weather b");
     await tab.evaluate(() => document.fonts.ready);
     await tab.screenshot({ path: root(`docs/chrome-store/screenshot-${lang}-1.jpg`), type: "jpeg", quality: 95, scale: "css" });
     await tab.close();

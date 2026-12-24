@@ -12,14 +12,19 @@
   </head>
   <body>
     <header id="sky">
-      <a class="brand" id="site">
-        <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><polygon points="57.46,32 50,39.46 50,50 39.46,50 32,57.46 24.54,50 14,50 14,39.46 6.54,32 14,24.54 14,14 24.54,14 32,6.54 39.46,14 50,14 50,24.54" /><path d="M32 20.5C36.6 26.4 39.5 30.3 39.5 34.5a7.5 7.5 0 0 1-15 0C24.5 30.3 27.4 26.4 32 20.5Z" /></svg>
-        <span data-t="shortName"></span>
-      </a>
+      <div class="start">
+        <a class="brand" id="site">
+          <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><polygon points="57.46,32 50,39.46 50,50 39.46,50 32,57.46 24.54,50 14,50 14,39.46 6.54,32 14,24.54 14,14 24.54,14 32,6.54 39.46,14 50,14 50,24.54" /><path d="M32 20.5C36.6 26.4 39.5 30.3 39.5 34.5a7.5 7.5 0 0 1-15 0C24.5 30.3 27.4 26.4 32 20.5Z" /></svg>
+          <span data-t="shortName"></span>
+        </a>
+        <nav id="shortcuts" hidden></nav>
+      </div>
       <p id="offline" role="status" hidden></p>
       <div class="tools">
-        <button class="icon save" id="to-saved" type="button"></button>
+        <button id="weather" type="button" hidden></button>
+        <button class="icon month" id="month-open" type="button" hidden></button>
         <button class="icon" id="theme" type="button"></button>
+        <button class="icon save" id="to-saved" type="button"></button>
         <button class="icon sliders" id="settings" type="button"></button>
       </div>
       <!-- The sun's path today: the prayers on it, and the sun where it is now. -->
@@ -33,7 +38,7 @@
       <ol id="prayers"></ol>
       <time id="clock"></time>
       <div id="now">
-        <p id="next-line"><span id="next"></span> <button id="month-open" type="button" data-t="monthOpen"></button></p>
+        <p id="next"></p>
         <p><span id="date"></span> <button class="text" id="city" type="button"></button></p>
         <a id="today" hidden></a>
         <form id="search" role="search" hidden>
@@ -43,11 +48,6 @@
         <p id="search-note" role="status" hidden></p>
       </div>
     </header>
-    <!-- On both sides of the clock, under the horizon, where there is room; else a row of its own (.under). -->
-    <section id="weather" hidden>
-      <div id="weather-now"></div>
-      <div id="weather-days"></div>
-    </section>
 
     <main id="ayah"></main>
 
@@ -82,19 +82,36 @@
       </section>
     </div>
 
+    <!-- Open-Meteo asks for its link beside the data. -->
+    <a class="credit" id="source" href="https://open-meteo.com/" hidden>Open-Meteo.com</a>
+
     <dialog id="reader"><button class="icon close" type="button"></button><div id="full"></div></dialog>
     <dialog id="month" class="sheet" aria-labelledby="month-title">
       <button class="icon close" type="button"></button>
+      <button id="print" type="button" data-t="print"></button>
       <header>
         <button class="icon chevron back" id="month-before" type="button"></button>
         <div><h2 id="month-title"></h2><p id="month-hijri"></p></div>
         <button class="icon chevron" id="month-after" type="button"></button>
       </header>
       <div class="scroll" tabindex="0"><table id="month-table"></table></div>
+      <p class="printed">www.rahiquna.com</p>
+    </dialog>
+    <dialog id="sites" class="sheet" aria-labelledby="sites-title">
+      <button class="icon close" type="button"></button>
+      <h2 id="sites-title" data-t="shortcuts"></h2>
+      <ul id="site-list"></ul>
+      <form id="site-form">
+        <input id="site-address" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="youtube.com" />
+        <input id="site-name" type="text" maxlength="40" autocomplete="off" />
+        <button type="submit" data-t="shortcutAdd"></button>
+      </form>
+      <p id="sites-note" role="alert"></p>
     </dialog>
     <dialog id="week" class="sheet" aria-labelledby="week-title">
       <button class="icon close" type="button"></button>
       <h2 id="week-title"></h2>
+      <div id="week-now"></div>
       <table id="week-table"></table>
       <p class="credit"></p>
     </dialog>

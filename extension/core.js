@@ -29,9 +29,10 @@ export const DEFAULTS = {
   // The new tab page
   newtab: true,
   search: true, // its search box
+  shortcuts: true, // the user's own sites, kept apart as `sites`
   weather: "c", // or "f", or "off": nothing is asked of Open-Meteo then
   parts: ["ayah", "dua", "hadith", "prayer", "listen", "adhkar", "tasbih"],
-  reciter: "alafasy",
+  reciter: "minshawi",
   hijri: 0, // days added to the Umm al-Qura date: some countries start the month later
 };
 
@@ -211,6 +212,19 @@ export function todayNote(now, hijriOffset) {
   if (month === 9 || (month === 10 && day === 1) || (month === 12 && day >= 10 && day <= 13)) return undefined;
   if (day >= 13 && day <= 15) return "noteWhite";
   return { 1: "noteMonday", 4: "noteThursday" }[tomorrow.getDay()];
+}
+
+/** What was typed as { name, url }: "youtube.com" is enough. Undefined for anything that is no web address. */
+export function siteOf(address, called = "") {
+  const typed = address.trim();
+  // "example.com:8080" has a port, not a scheme.
+  const text = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(typed) ? typed : `https://${typed}`;
+  if (!URL.canParse(text)) return undefined;
+  const url = new URL(text);
+  const host = url.hostname.replace(/^www\./, "");
+  if (!/^https?:$/.test(url.protocol) || !(host.includes(".") || host === "localhost") || /\s/.test(typed)) return undefined;
+  const first = host.split(".")[0];
+  return { name: called.trim() || first.charAt(0).toUpperCase() + first.slice(1), url: url.href };
 }
 
 /** A random item of the pool, leaving out those of its half that came most recently. */

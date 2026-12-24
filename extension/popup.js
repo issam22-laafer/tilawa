@@ -72,13 +72,13 @@ function showSettings({ custom = !PRESETS.includes(settings.minutes) } = {}) {
   // For theme.js and newtab-off.js, which can't wait for chrome.storage.
   localStorage.setItem("theme", settings.theme);
   localStorage.setItem("newtab", settings.newtab ? "on" : "off");
-  for (const k of ["on", "quiet", "sticky", "silent", "newtab", "search"]) $(k).checked = settings[k];
+  for (const k of ["on", "quiet", "sticky", "silent", "newtab", "search", "shortcuts"]) $(k).checked = settings[k];
   // Every half hour, and the stored time when it is another one (1.0 took any minute).
   for (const k of ["quietFrom", "quietTo"]) $(k).replaceChildren(...[...new Set([...HALF_HOURS, settings[k]])].sort().map((v) => new Option(digits(v), v)));
   for (const k of ["quietFrom", "quietTo", "theme", "language", "numbers", "size", "before", "school", "morning", "evening", "weather"]) $(k).value = settings[k];
   for (const box of $("sources").querySelectorAll("input")) box.checked = settings.sources.includes(box.value);
   for (const box of $("parts").querySelectorAll("input")) box.checked = settings.parts.includes(box.value);
-  $("parts").hidden = $("search-row").hidden = $("weather-row").hidden = $("hijri-row").hidden = $("reciter-row").hidden = !settings.newtab;
+  $("parts").hidden = $("search-row").hidden = $("shortcuts-row").hidden = $("weather-row").hidden = $("hijri-row").hidden = $("reciter-row").hidden = !settings.newtab;
   $("reciter").value = reciterOf(settings)[0];
   $("hijri").value = settings.hijri;
   $("every").value = custom ? "custom" : settings.minutes;
@@ -228,7 +228,7 @@ async function save(patch, view) {
 }
 
 document.querySelector("nav").addEventListener("click", (e) => e.target.dataset.tab && showTab(e.target.dataset.tab));
-for (const k of ["on", "quiet", "sticky", "silent", "newtab", "search"]) $(k).addEventListener("change", (e) => save({ [k]: e.target.checked }));
+for (const k of ["on", "quiet", "sticky", "silent", "newtab", "search", "shortcuts"]) $(k).addEventListener("change", (e) => save({ [k]: e.target.checked }));
 for (const k of ["quietFrom", "quietTo", "theme", "size", "weather"]) $(k).addEventListener("change", (e) => save({ [k]: e.target.value }));
 for (const k of ["language", "numbers"])
   $(k).addEventListener("change", async (e) => {

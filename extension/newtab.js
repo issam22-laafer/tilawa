@@ -1,6 +1,7 @@
 import { cityName, dayInZone, timesOn } from "./prayer.js";
 import { reciterName, reciterOf } from "./reciters.js";
 import "./select.js";
+import { placeShortcuts, showShortcuts } from "./shortcuts.js";
 import { kindOf, weatherOf } from "./weather.js";
 import { SITE, adhkarOf, choose, digits, getSettings, labelOf, nextPrayer, pageOf, pools, reference, saveSettings, setLanguage, surahs, t, todayCounts, todayNote, toggleSaved } from "./core.js";
 
@@ -102,8 +103,12 @@ function fit(box) {
   box.querySelector("[data-does=more]").hidden = !cut && box.id !== "hadith";
 }
 const fitAll = () => PASSAGES.forEach((kind) => fit($(kind)));
-document.fonts.addEventListener("loadingdone", fitAll);
+document.fonts.addEventListener("loadingdone", () => {
+  placeShortcuts();
+  fitAll();
+});
 addEventListener("resize", () => {
+  placeShortcuts();
   showPrayer(Date.now());
   makeRoom();
   fitAll();
@@ -123,8 +128,6 @@ function openReader(x) {
 
 const has = (part) => settings.parts.includes(part);
 const tag = () => ({ ar: "ar-MA", en: "en-GB", fr: "fr" })[lang];
-/** Where the sky leaves room for the weather; set by drawSky(). */
-let sides;
 function tick() {
   const now = new Date();
   const clock = digits(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(now));
@@ -149,7 +152,6 @@ function makeRoom() {
   const now = $("now");
   const more = Math.max(0, now.offsetTop + now.offsetHeight + 10 - $("sky").clientHeight);
   if (more) $("sky").style.setProperty("--more", `${more}px`);
-  placeWeather();
 }
 
 function showPrayer(now) {
@@ -160,12 +162,9 @@ function showPrayer(now) {
   $("city").hidden = !has("prayer");
   $("city").textContent = settings.place ? cityName(settings.place, lang) : t("chooseCity");
   $("city").title = settings.place ? t("changeCity") : "";
-  $("next-line").hidden = !on;
+  $("next").hidden = $("month-open").hidden = !on;
   $("prayers").replaceChildren();
-  if (!on) {
-    sides = undefined;
-    return $("clock").removeAttribute("style");
-  }
+  if (!on) return $("clock").removeAttribute("style");
   const next = nextPrayer(settings, now);
   const left = Math.max(1, Math.ceil((next.at - now) / 60_000));
   $("next").textContent = `${t(next.name)} ${left < 60 ? t("inMinutes", digits(left)) : t("inHours", digits(Math.floor(left / 60)), digits(left % 60))}`;
@@ -219,8 +218,6 @@ function drawSky(day, next, now) {
   $("clock").style.top = `${(top + horizon) / 2 + 6}px`;
   $("clock").style.fontSize = `${Math.max(30, Math.min(56, (horizon - top) * 0.52))}px`;
   $("now").style.top = `${horizon + 12}px`;
-  // For the weather: how far from the middle the path is still above the horizon.
-  sides = { top: horizon + 16, out: Math.min(...["Sunrise", "Maghrib"].map((k) => Math.abs(x(when(k) ?? noon - 6 * HOUR) - width / 2))) };
 }
 
 // ——— The whole month ———
@@ -275,6 +272,14 @@ for (const [id, step] of [["month-before", -1], ["month-after", 1]])
     showMonth();
   };
 
+/** The month alone, on one sheet (see @media print); its name is also the PDF's. */
+$("print").onclick = () => {
+  const title = document.title;
+  document.title = `${$("month-title").textContent} · ${cityName(settings.place, lang)}`;
+  print();
+  document.title = title;
+};
+
 // ——— Weather ———
 
 const degrees = (c) => `${digits(Math.round(settings.weather === "f" ? c * 1.8 + 32 : c)).replace("-", "\u2212")}°`;
@@ -282,15 +287,15 @@ const skyIcon = (parent, code, day = true) => {
   const kind = kindOf(code);
   return add(parent, "i", { className: `sky ${kind === "Clear" ? (day ? "sun" : "moon") : kind.toLowerCase()}` });
 };
-/** Open-Meteo asks for its link beside the data. */
-const credit = (parent, textContent) => add(parent, "a", { className: "credit", href: "https://open-meteo.com/", textContent });
 /** 18° and 11°, the day's highest and lowest. */
 function highLow(parent, day) {
   const box = add(parent, "span", { className: "high-low", dir: "ltr" });
   add(box, "b", { textContent: degrees(day.max) });
   add(box, "span", { textContent: degrees(day.min) });
 }
+/** What weatherOf() found, its days from today on. */
 let forecast;
+/** The weather is one small button above; the rest is in its window. */
 async function showWeather() {
   const { place, weather } = settings;
   const wanted = !!place && weather !== "off";
@@ -300,74 +305,50 @@ async function showWeather() {
   const { y, m, d } = place ? dayInZone(place.tz) : {};
   const today = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const days = found?.days.filter((x) => x.date >= today) ?? [];
-  forecast = days.length ? days : undefined;
-  const [now, next] = [$("weather-now"), $("weather-days")];
-  now.replaceChildren();
-  next.replaceChildren();
-  $("weather").hidden = !wanted || (!forecast && navigator.onLine);
-  if (forecast) {
-    const button = name(add(now, "button", { type: "button", onclick: openWeek }), t("weekOpen"));
-    button.ariaLabel = `${t("weather")}: ${degrees(found.now.t)}, ${t(`w${kindOf(found.now.code)}`)}. ${t("weekOpen")}`;
-    const line = add(button, "span", { className: "temperature" });
-    skyIcon(line, found.now.code, found.now.day);
-    add(line, "b", { dir: "ltr", textContent: degrees(found.now.t) });
-    add(button, "span", { textContent: t(`w${kindOf(found.now.code)}`) });
-    add(button, "small", { textContent: t("feelsLike", degrees(found.now.feels)) });
-    const list = name(add(next, "button", { type: "button", onclick: openWeek }), t("weekOpen"));
-    for (const day of forecast.slice(1, 4)) {
-      const box = add(list, "span");
-      add(box, "span", { textContent: weekday(day.date, "short") });
-      skyIcon(box, day.code);
-      highLow(box, day);
-    }
-    credit(next, "Open-Meteo.com");
-  } else add(now, "p", { textContent: t("weatherOffline") });
-  placeWeather();
-  fitAll();
-}
-const weekday = (date, style) => new Intl.DateTimeFormat(tag(), { weekday: style, timeZone: "UTC" }).format(Date.parse(date));
-
-/** Beside the clock when both sides fit between the path and what is in the middle. */
-function placeWeather() {
-  const box = $("weather");
-  if (box.hidden) return;
-  const inner = $("now").offsetWidth / 2 + 16;
-  const outer = sides ? sides.out - 16 : $("sky").clientWidth / 2 - 44;
-  box.classList.remove("under");
-  const days = [...document.querySelectorAll("#weather-days button > span")];
-  for (const x of days) x.hidden = false;
-  const fits = (x) => x.offsetWidth <= outer - inner;
-  // As many days as there is room for, one at least.
-  while (days.length > 1 && !fits($("weather-days"))) days.pop().hidden = true;
-  const under = innerWidth <= 760 || ![...box.children].every(fits);
-  if (under) for (const x of document.querySelectorAll("#weather-days button > span")) x.hidden = false;
-  box.classList.toggle("under", under);
-  box.style.setProperty("--top", `${sides?.top ?? 56}px`);
-  // Not adrift in a wide window without the path.
-  box.style.setProperty("--aside", `${Math.min((inner + outer) / 2, inner + 160)}px`);
-}
-
-function openWeek() {
-  $("week-title").textContent = `${t("weather")} · ${cityName(settings.place, lang)}`;
-  const table = $("week-table");
-  table.replaceChildren();
-  for (const [i, day] of forecast.entries()) {
-    const row = add(table, "tr");
-    add(row, "th", { scope: "row", textContent: i ? weekday(day.date, "long") : t("today") });
-    const words = add(row, "td");
-    skyIcon(words, day.code);
-    add(words, "span", { textContent: t(`w${kindOf(day.code)}`) });
-    add(row, "td", { className: "chance", textContent: day.rain == null ? "" : t("chanceOfRain", digits(day.rain)) });
-    highLow(add(row, "td"), day);
+  forecast = days.length ? { now: found.now, days } : undefined;
+  const button = $("weather");
+  button.replaceChildren();
+  // Offline with nothing kept, the window says why it is empty.
+  button.hidden = !wanted || (!forecast && navigator.onLine);
+  $("source").hidden = !forecast;
+  if (!forecast) {
+    skyIcon(button, 2);
+    name(button, t("weather"));
+    return;
   }
-  const foot = document.querySelector("#week .credit");
-  foot.replaceChildren();
-  credit(foot, t("weatherCredit"));
-  foot.append(" (");
-  add(foot, "a", { href: "https://creativecommons.org/licenses/by/4.0/", textContent: "CC BY 4.0" });
-  foot.append(")");
-  $("week").showModal();
+  skyIcon(button, forecast.now.code, forecast.now.day);
+  add(button, "b", { dir: "ltr", textContent: degrees(forecast.now.t) });
+  name(button, `${t("weather")}: ${degrees(forecast.now.t)}, ${t(`w${kindOf(forecast.now.code)}`)}`);
 }
+const weekday = (date) => new Intl.DateTimeFormat(tag(), { weekday: "long", timeZone: "UTC" }).format(Date.parse(date));
+
+$("weather").onclick = () => {
+  $("week-title").textContent = `${t("weather")} · ${cityName(settings.place, lang)}`;
+  const [now, table, foot] = [$("week-now"), $("week-table"), document.querySelector("#week .credit")];
+  for (const box of [now, table, foot]) box.replaceChildren();
+  if (!forecast) add(now, "p", { textContent: t("weatherOffline") });
+  else {
+    skyIcon(now, forecast.now.code, forecast.now.day);
+    add(now, "b", { dir: "ltr", textContent: degrees(forecast.now.t) });
+    const words = add(now, "p");
+    add(words, "span", { textContent: t(`w${kindOf(forecast.now.code)}`) });
+    add(words, "small", { textContent: t("feelsLike", degrees(forecast.now.feels)) });
+    for (const [i, day] of forecast.days.entries()) {
+      const row = add(table, "tr");
+      add(row, "th", { scope: "row", textContent: i ? weekday(day.date) : t("today") });
+      const sky = add(row, "td");
+      skyIcon(sky, day.code);
+      add(sky, "span", { textContent: t(`w${kindOf(day.code)}`) });
+      add(row, "td", { className: "chance", textContent: day.rain == null ? "" : t("chanceOfRain", digits(day.rain)) });
+      highLow(add(row, "td"), day);
+    }
+    add(foot, "a", { href: "https://open-meteo.com/", textContent: t("weatherCredit") });
+    foot.append(" (");
+    add(foot, "a", { href: "https://creativecommons.org/licenses/by/4.0/", textContent: "CC BY 4.0" });
+    foot.append(")");
+  }
+  $("week").showModal();
+};
 
 // ——— Search ———
 
@@ -551,6 +532,9 @@ async function showAll() {
   name($("next-surah"), t("nextSurah"));
   $("query").ariaLabel = t("searchWeb");
   name($("find"), t("search"));
+  for (const [id, key] of [["site-address", "shortcutAddress"], ["site-name", "shortcutName"]]) $(id).ariaLabel = t(key);
+  $("site-name").placeholder = t("shortcutName");
+  name($("month-open"), t("monthOpen"));
   name($("month-before"), t("monthBefore"));
   name($("month-after"), t("monthAfter"));
   $("seek").ariaLabel = t("position");
@@ -564,6 +548,7 @@ async function showAll() {
     await showPassage(kind);
   }
   $("day").hidden = !has("adhkar") && !has("tasbih");
+  await showShortcuts(settings);
   tick();
   showListen();
   showNotice();
@@ -587,7 +572,11 @@ $("city").onclick = () => openPanel("tab=prayer");
 $("adhkar-open").onclick = () => openPanel(`tab=adhkar&which=${which()}`);
 for (const dialog of document.querySelectorAll("dialog"))
   // The close button, or a click outside.
-  dialog.onclick = (e) => (e.target === dialog || e.target.classList.contains("close")) && dialog.close();
+  dialog.onclick = (e) => {
+    const box = dialog.getBoundingClientRect();
+    const outside = e.target === dialog && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+    if (outside || e.target.classList.contains("close")) dialog.close();
+  };
 $("panel").onclose = () => $("frame").removeAttribute("src");
 
 // Whatever changes it (this page, the popup, another tab), the page follows.
@@ -600,6 +589,7 @@ chrome.storage.onChanged.addListener(async (changes) => {
     if (settings.reciter !== before) await changeVoice();
     await showAll();
   } else if (changes.saved) for (const kind of PASSAGES) if (has(kind) && shown[kind]) await showPassage(kind);
+  if (changes.sites) await showShortcuts(settings);
   if (changes.tasbih) await showTasbih();
   if (changes.counts) await showAdhkar();
 });

@@ -494,9 +494,6 @@
   "today": {
     "message": "Today"
   },
-  "weekOpen": {
-    "message": "Weather this week"
-  },
   "weatherOffline": {
     "message": "Weather needs the internet"
   },
@@ -517,5 +514,32 @@
   },
   "hijriDay": {
     "message": "Hijri"
+  },
+  "shortcuts": {
+    "message": "My favourite sites"
+  },
+  "shortcutsAdd": {
+    "message": "Add a site"
+  },
+  "shortcutsEdit": {
+    "message": "Add or edit sites"
+  },
+  "shortcutsWrong": {
+    "message": "That is not a web address. Write it like this: youtube.com"
+  },
+  "shortcutName": {
+    "message": "Name (optional)"
+  },
+  "shortcutAddress": {
+    "message": "Web address"
+  },
+  "shortcutUp": {
+    "message": "Move up"
+  },
+  "shortcutAdd": {
+    "message": "Add"
+  },
+  "print": {
+    "message": "Print"
   }
 }

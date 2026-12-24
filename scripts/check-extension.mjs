@@ -2,7 +2,8 @@
 /** Self-check of the Chrome extension: when a reminder may come, what is chosen, 1.0 settings, strings and data. */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { DEFAULTS, adhkarStillFit, allowedFrom, choose, dueAlert, fitsHour, isQuiet, nextAdhkar, nextAlert, nextPrayer, todayNote, withDefaults } from "../extension/core.js";
+import { DEFAULTS, adhkarStillFit, allowedFrom, choose, dueAlert, fitsHour, isQuiet, nextAdhkar, nextAlert, nextPrayer, siteOf, todayNote, withDefaults } from "../extension/core.js";
+import { RECITERS } from "../extension/reciters.js";
 import { kindOf } from "../extension/weather.js";
 import { PRAYERS, parseCities, searchCities, timesOn } from "../extension/prayer.js";
 
@@ -10,6 +11,9 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const json = (p) => JSON.parse(read(p));
 const at = (d, h, m = 0) => new Date(2026, 0, d, h, m);
 const s = DEFAULTS; // quiet 23:00 → 07:00
+
+for (const i of [0, 1, 2, 3, 4]) assert.equal(new Set(RECITERS.map((r) => r[i])).size, RECITERS.length, "every reciter once");
+assert.ok(RECITERS.some(([id]) => id === DEFAULTS.reciter), "the default reciter exists");
 
 assert.deepEqual([22, 23, 3, 7].map((h) => isQuiet(s, at(1, h))), [false, true, true, false]);
 const nap = { ...s, quietFrom: "13:00", quietTo: "15:00" };
@@ -81,6 +85,11 @@ const [ar, ...others] = ["ar", "en", "fr"].map((l) => json(`extension/_locales/$
 for (const o of others) assert.deepEqual(Object.keys(o).sort(), Object.keys(ar).sort(), "a string is missing in one language");
 const asked = [...(read("extension/popup.html") + read("extension/newtab.html")).matchAll(/data-t="(\w+)"/g), ...read("extension/manifest.json").matchAll(/__MSG_(\w+)__/g), ...(read("extension/core.js") + read("extension/popup.js") + read("extension/newtab.js")).matchAll(/\bt\((?:[^()"]*\? "\w+" : )?"(\w+)"/g)];
 for (const p of [...PRAYERS, "Sunrise", "offline", "audioError", "noteKahf", "noteWhite", "noteMonday", "noteThursday"]) assert.ok(ar[p]);
+// A shortcut: a web address, however it was typed, and nothing else.
+for (const [typed, url, called] of [["youtube.com", "https://youtube.com/", "Youtube"], [" http://www.a-b.org/x?y=1#z ", "http://www.a-b.org/x?y=1#z", "A-b"], ["localhost:5173", undefined], ["localhost:5173/x", undefined], ["example.com:8080", "https://example.com:8080/", "Example"], ["javascript:alert(1)", undefined], ["data:text/html,x", undefined], ["chrome://settings", undefined], ["hello", undefined], ["two words.com", undefined], ["", undefined]]) {
+  if (typed.startsWith("localhost")) assert.ok(siteOf(typed).url.startsWith("https://localhost:5173/"));
+  else assert.deepEqual(siteOf(typed), url && { name: called, url }, typed);
+}
 for (const [code, kind] of [[0, "Clear"], [2, "Partly"], [3, "Cloudy"], [48, "Fog"], [56, "Drizzle"], [66, "Rain"], [81, "Rain"], [77, "Snow"], [86, "Snow"], [95, "Storm"], [99, "Storm"]]) {
   assert.equal(kindOf(code), kind);
   assert.ok(ar[`w${kind}`] && read("extension/newtab.css").includes(`.${kind === "Clear" ? "sun" : kind.toLowerCase()} {`), `weather ${kind}`);

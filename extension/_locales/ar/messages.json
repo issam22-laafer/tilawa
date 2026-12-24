@@ -494,9 +494,6 @@
   "today": {
     "message": "اليوم"
   },
-  "weekOpen": {
-    "message": "طقس الأسبوع"
-  },
   "weatherOffline": {
     "message": "الطقس يحتاج إلى الإنترنت"
   },
@@ -517,5 +514,32 @@
   },
   "hijriDay": {
     "message": "الهجري"
+  },
+  "shortcuts": {
+    "message": "مواقعي المفضلة"
+  },
+  "shortcutsAdd": {
+    "message": "أضف موقعًا"
+  },
+  "shortcutsEdit": {
+    "message": "إضافة المواقع وتعديلها"
+  },
+  "shortcutsWrong": {
+    "message": "هذا ليس عنوان موقع. اكتبه مثل: youtube.com"
+  },
+  "shortcutName": {
+    "message": "الاسم (اختياري)"
+  },
+  "shortcutAddress": {
+    "message": "عنوان الموقع"
+  },
+  "shortcutUp": {
+    "message": "تقديم"
+  },
+  "shortcutAdd": {
+    "message": "إضافة"
+  },
+  "print": {
+    "message": "طباعة"
   }
 }

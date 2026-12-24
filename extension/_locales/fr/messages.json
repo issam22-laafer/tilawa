@@ -494,9 +494,6 @@
   "today": {
     "message": "Aujourd’hui"
   },
-  "weekOpen": {
-    "message": "Météo de la semaine"
-  },
   "weatherOffline": {
     "message": "La météo nécessite Internet"
   },
@@ -517,5 +514,32 @@
   },
   "hijriDay": {
     "message": "Hégire"
+  },
+  "shortcuts": {
+    "message": "Mes sites favoris"
+  },
+  "shortcutsAdd": {
+    "message": "Ajouter un site"
+  },
+  "shortcutsEdit": {
+    "message": "Ajouter ou modifier des sites"
+  },
+  "shortcutsWrong": {
+    "message": "Ce n’est pas une adresse web. Écrivez-la ainsi : youtube.com"
+  },
+  "shortcutName": {
+    "message": "Nom (facultatif)"
+  },
+  "shortcutAddress": {
+    "message": "Adresse du site"
+  },
+  "shortcutUp": {
+    "message": "Monter"
+  },
+  "shortcutAdd": {
+    "message": "Ajouter"
+  },
+  "print": {
+    "message": "Imprimer"
   }
 }

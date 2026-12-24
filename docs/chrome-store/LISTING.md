@@ -15,9 +15,10 @@ Store icon: `extension/icons/icon-128.png`. Small promo tile: `promo-440x280.jpg
 
 صفحة التبويب الجديد
 • آية ودعاء وحديث، تتجدد مع كل تبويب، ويمكنك حفظها ونسخها.
-• استمع إلى الآية، أو إلى أي سورة كاملة بصوت تسعة قرّاء، وأكمل من حيث توقفت.
+• استمع إلى الآية، أو إلى أي سورة كاملة بصوت 26 قارئًا، وأكمل من حيث توقفت.
 • الطقس الآن وفي الأيام القادمة في مدينتك، ويمكنك إيقافه.
-• جدول مواقيت الشهر كاملًا، بالتاريخين الميلادي والهجري.
+• جدول مواقيت الشهر كاملًا، بالتاريخين الميلادي والهجري، مع إمكان طباعته.
+• اختصارات إلى مواقعك المفضلة التي تضيفها بنفسك.
 • مربع بحث في الويب بمحرك البحث الذي اخترته في Chrome، ويمكنك إخفاؤه من الإعدادات.
 • الساعة والتاريخ الهجري ومواقيت الصلاة والوقت المتبقي للصلاة القادمة.
 • تقدمك في الأذكار، وعدّاد للتسبيح.
@@ -72,9 +73,10 @@ While you work or study at your screen, an ayah or dua arrives. Pause with it fo
 
 The new tab page
 • An ayah, a dua and a hadith, new in every tab, to save or copy.
-• Listen to the ayah, or to any whole surah by one of nine reciters, and go on where you stopped.
+• Listen to the ayah, or to any whole surah by one of 26 reciters, and go on where you stopped.
 • The weather in your city, now and for the coming days. You can turn it off.
-• The prayer times of the whole month, with both the Gregorian and Hijri dates.
+• The prayer times of the whole month, with both the Gregorian and Hijri dates, ready to print.
+• Shortcuts to the favourite sites you add yourself.
 • A search box that uses the search engine you chose in Chrome. You can hide it in the settings.
 • The time, the Hijri date, the prayer times and how long is left until the next prayer.
 • Your progress in the adhkar, and a tasbih counter.
@@ -129,9 +131,10 @@ Pendant que vous travaillez ou étudiez devant votre écran, un verset ou une do
 
 La page de nouvel onglet
 • Un verset, une doua et un hadith, renouvelés à chaque onglet, à garder ou à copier.
-• Écoutez le verset, ou n’importe quelle sourate entière par l’un des neuf récitateurs, et reprenez où vous étiez.
+• Écoutez le verset, ou n’importe quelle sourate entière par l’un des 26 récitateurs, et reprenez où vous étiez.
 • La météo de votre ville, maintenant et pour les jours à venir. Vous pouvez la désactiver.
-• Les heures de prière du mois entier, avec les dates grégoriennes et hégiriennes.
+• Les heures de prière du mois entier, avec les dates grégoriennes et hégiriennes, à imprimer si vous voulez.
+• Des raccourcis vers les sites favoris que vous ajoutez vous-même.
 • Une barre de recherche qui utilise le moteur choisi dans Chrome, à masquer dans les réglages si vous préférez.
 • L’heure, la date hégirienne, les heures de prière et le temps restant avant la prochaine.
 • Votre progression dans les adhkar, et un compteur de tasbih.
@@ -188,7 +191,7 @@ Single purpose:
 | alarms | Used to trigger each reminder at its time: the verse or supplication at the interval the user sets, the prayer alerts, and the morning and evening adhkar. |
 | notifications | Used to display these reminders, which are the extension's purpose. |
 | search | Used by the search box of the new tab page, to run what the user types with the search engine they chose in Chrome (chrome.search.query). The extension does not change the engine, and does not read or keep the searches. The user can turn the box off. |
-| storage | Used to save the user's settings (interval, content, quiet hours, the city they picked for prayer times, theme, language), the items they saved, the last ones shown and the day's adhkar counters, on the user's device. The last weather forecast is kept there too, for up to six hours. |
+| storage | Used to save the user's settings (interval, content, quiet hours, the city they picked for prayer times, theme, language), the shortcuts they added, the items they saved, the last ones shown and the day's adhkar counters, on the user's device. The last weather forecast is kept there too, for up to six hours. |
 
 Remote code: **No, I am not using remote code.** (Recitations are audio files, not code.)
 
