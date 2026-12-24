@@ -51,33 +51,32 @@
 
     <main id="ayah"></main>
 
-    <div id="columns">
+    <div id="passages">
       <section id="dua" hidden></section>
       <section id="hadith" hidden></section>
+    </div>
+
+    <div id="dock">
       <section id="listen" hidden>
-        <h2 data-t="listenTitle"></h2>
-        <select id="surah"></select>
-        <button class="text" id="reciter" type="button"></button>
-        <div class="player">
-          <button class="round" id="play" type="button"></button>
-          <input id="seek" type="range" min="0" max="1000" value="0" />
-          <time id="elapsed"></time>
-          <button class="icon next" id="next-surah" type="button"></button>
+        <button class="round" id="play" type="button"></button>
+        <div class="names">
+          <select id="surah"></select>
+          <button id="reciter" type="button"></button>
         </div>
+        <input id="seek" type="range" min="0" max="1000" value="0" />
+        <time id="elapsed"></time>
         <p id="listen-note" role="status" hidden></p>
+        <button class="icon next" id="next-surah" type="button"></button>
       </section>
-      <section id="day">
-        <div id="adhkar" hidden>
-          <h2 id="adhkar-title"></h2>
-          <progress id="adhkar-bar" value="0" max="1"></progress>
-          <p><span id="adhkar-count"></span> <button class="text" id="adhkar-open" type="button" data-t="readAdhkar"></button></p>
-        </div>
-        <div id="tasbih" hidden>
-          <div>
-            <select id="phrase" lang="ar"></select>
-            <button class="text" id="tasbih-reset" type="button" data-t="startAgain"></button>
-          </div>
-          <button id="tap" type="button"><b id="count"></b><small id="target"></small></button>
+      <button id="adhkar" type="button" hidden>
+        <i class="ring"></i>
+        <span class="names"><b id="adhkar-title"></b><span id="adhkar-count"></span></span>
+      </button>
+      <section id="tasbih" hidden>
+        <button class="ring" id="tap" type="button"><b id="count"></b><small id="target"></small></button>
+        <div class="names">
+          <select id="phrase" lang="ar"></select>
+          <button id="tasbih-reset" type="button" data-t="startAgain"></button>
         </div>
       </section>
     </div>

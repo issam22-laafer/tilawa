@@ -52,10 +52,12 @@ function put() {
   picker.style.maxHeight = "";
   const over = picker.offsetHeight > below && above > below;
   picker.style.maxHeight = `${Math.min(over ? above : below, 360)}px`;
-  const { offsetWidth: width, offsetHeight: height } = picker;
+  const { offsetWidth: width } = picker;
   const left = box.left + box.width / 2 < innerWidth / 2 ? box.left : box.right - width;
   picker.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, left))}px`;
-  picker.style.top = `${over ? box.top - height - 4 : box.bottom + 4}px`;
+  // Held by the edge next to the field: the filter makes the list shorter.
+  picker.style.top = over ? "auto" : `${box.bottom + 4}px`;
+  picker.style.bottom = over ? `${document.documentElement.clientHeight - box.top + 4}px` : "auto";
 }
 function open(select) {
   close();

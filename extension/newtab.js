@@ -51,9 +51,8 @@ async function showPassage(kind) {
   const used = box.contains(document.activeElement) && document.activeElement.dataset.does;
   box.replaceChildren();
   const main = kind === "ayah";
-  if (!main) add(box, "h2", { textContent: labelOf(x) });
   const words = add(box, "div", { className: "words" });
-  // A column has room for one language, and for the hadith without its chain: the reader shows it whole.
+  // There is room for one language, and for the hadith without its chain: the reader shows it whole.
   if (x.hadith) add(words, "p", lang === "ar" ? { className: "dhikr", textContent: digits(x.matn) } : { className: "meaning", textContent: x[lang] });
   else showText(words, x);
   const foot = add(box, "div", { className: "foot" });
@@ -64,6 +63,7 @@ async function showPassage(kind) {
   };
   const listen = () => x.surah && (button("play", main ? "round play" : "icon play", t("listen"), () => (playing(x.id) ? audio.pause() : play({ id: x.id, x }))).dataset.plays = x.id);
   if (main) listen();
+  else add(foot, "h2", { textContent: labelOf(x) });
   add(foot, "a", { className: "ref", href: pageOf(x), textContent: reference(x), title: t("open") });
   add(foot, "button", { type: "button", className: "text", textContent: t("readFull"), onclick: () => openReader(x) }).dataset.does = "more";
   if (!main) listen();
@@ -92,7 +92,7 @@ function fit(box) {
   const p = words.firstElementChild;
   const fits = () => p.offsetHeight <= words.clientHeight;
   p.classList.remove("cut");
-  const [largest, smallest] = box.id === "ayah" ? [46, 24] : [22, 16];
+  const [largest, smallest] = box.id === "ayah" ? [46, 24] : [25, 16];
   for (let size = largest; size >= smallest; size--) {
     p.style.setProperty("--fit", `${size}px`);
     if (fits()) break;
@@ -377,7 +377,9 @@ async function showAdhkar() {
   const [items, counts] = [await adhkarOf(which()), await todayCounts()];
   const done = items.filter((x) => counts[which()][x.id] >= x.count).length;
   $("adhkar-title").textContent = t(`${which()}Title`);
-  Object.assign($("adhkar-bar"), { value: done, max: items.length });
+  $("adhkar").className = which();
+  $("adhkar").title = t("readAdhkar");
+  $("adhkar").style.setProperty("--done", `${(done / items.length) * 100}%`);
   $("adhkar-count").textContent = t("progress", digits(done), digits(items.length));
 }
 
@@ -389,6 +391,7 @@ async function showTasbih() {
   $("count").textContent = digits(n);
   $("target").textContent = `/ ${digits(PHRASES[phrase][1])}`;
   $("tap").ariaLabel = `${t("tap")}: ${PHRASES[phrase][0]} ${digits(n)} / ${digits(PHRASES[phrase][1])}`;
+  $("tap").style.setProperty("--done", `${Math.min(100, (n / PHRASES[phrase][1]) * 100)}%`);
   $("tap").classList.toggle("full", n >= PHRASES[phrase][1]);
 }
 let counting = Promise.resolve();
@@ -478,6 +481,7 @@ function showPosition() {
   $("elapsed").textContent = length > 0 ? `${time(at)} / ${time(length)}` : time(at);
   $("seek").disabled = !(length > 0);
   if (!$("seek").matches(":active")) $("seek").value = length > 0 ? (at / length) * 1000 : 0;
+  $("seek").style.setProperty("--at", `${$("seek").value / 10}%`);
 }
 function showListen() {
   $("listen").hidden = !has("listen");
@@ -547,7 +551,6 @@ async function showAll() {
     if (!shown[kind]) await draw(kind);
     await showPassage(kind);
   }
-  $("day").hidden = !has("adhkar") && !has("tasbih");
   await showShortcuts(settings);
   tick();
   showListen();
@@ -569,7 +572,7 @@ $("settings").onclick = () => openPanel("tab=settings");
 $("to-saved").onclick = () => openPanel("tab=saved");
 $("reciter").onclick = () => openPanel("tab=settings#reciter-row");
 $("city").onclick = () => openPanel("tab=prayer");
-$("adhkar-open").onclick = () => openPanel(`tab=adhkar&which=${which()}`);
+$("adhkar").onclick = () => openPanel(`tab=adhkar&which=${which()}`);
 for (const dialog of document.querySelectorAll("dialog"))
   // The close button, or a click outside.
   dialog.onclick = (e) => {
