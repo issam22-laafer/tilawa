@@ -4,7 +4,7 @@
   --faint: light-dark(#6f675b, #a49d8f);
 }
 html { background: var(--bg); }
-body { position: relative; display: flex; flex-direction: column; height: 100vh; min-height: 600px; max-width: 1640px; margin: 0 auto; color: var(--text); font: 15px/1.6 "Plex", system-ui, sans-serif; }
+body { position: relative; display: flex; flex-direction: column; min-height: 100vh; max-width: 1640px; margin: 0 auto; color: var(--text); font: 15px/1.6 "Plex", system-ui, sans-serif; }
 p, h2, ol { margin: 0; padding: 0; }
 button, a { color: inherit; font: inherit; }
 button { padding: 0; border: 0; background: none; cursor: pointer; }
@@ -126,7 +126,8 @@ time, b, small { font-variant-numeric: tabular-nums; }
 .bare #now { top: 134px !important; }
 
 /* ——— The ayah ——— */
-#ayah { display: flex; flex: 1; flex-direction: column; align-items: center; min-height: 0; padding: 4px 44px 10px; }
+/* Never less than a line in the largest size: rather than cut it, the page scrolls. */
+#ayah { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; min-height: 130px; padding: 8px 44px 10px; }
 .words { flex: 1; display: grid; align-content: center; width: 100%; min-height: 0; contain: size; }
 #ayah .words { max-width: 1120px; text-align: center; }
 /* newtab.js finds the largest size that fits (--fit). */
@@ -134,10 +135,12 @@ time, b, small { font-variant-numeric: tabular-nums; }
 .dhikr { font-size: calc(var(--fit) * 0.86 * var(--scale)); line-height: 1.85; }
 .meaning { font-size: calc(var(--fit) * 0.8 * var(--scale)); line-height: 1.6; }
 .cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; }
+/* Cut after its last line, never through the marks above and below the letters. */
+.quran.cut { margin-block: -0.35em; line-height: 2.7; }
 .number { color: var(--accent); white-space: nowrap; }
 .foot { display: flex; align-items: center; gap: 4px; }
 .ref { overflow: hidden; color: var(--faint); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-#ayah .foot { flex: none; min-height: 44px; margin-top: 10px; }
+#ayah .foot { flex: none; max-width: 100%; min-height: 44px; margin-top: 10px; }
 #ayah .ref { margin-inline: 14px 10px; font-size: 16px; }
 
 /* ——— The dua and the hadith, set as the ayah is ——— */
@@ -256,8 +259,16 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 #full .dhikr { --fit: 25px; }
 #full .meaning { --fit: 20px; color: var(--faint); }
 
+/* A low window, as a laptop's: the foot gives its room to the ayah. */
+@media (min-width: 1001px) and (max-height: 799px) {
+  #ayah .foot { margin-top: 6px; }
+  #passages { height: clamp(116px, 18.5vh, 141px); padding-top: 8px; }
+  #passages .foot { margin-top: 0; }
+  #dock { height: 64px; margin-block: 8px 20px; }
+  #tap { width: 50px; height: 50px; }
+  #source { bottom: 2px; }
+}
 @media (max-width: 1000px) {
-  body { height: auto; min-height: 100vh; }
   #ayah { min-height: 260px; }
   #passages { height: 190px; }
   #dock { flex-wrap: wrap; justify-content: space-between; gap: 14px 0; height: auto; padding-block: 14px; border-radius: 32px; }
@@ -266,7 +277,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   #dock > #listen:not([hidden]) + #adhkar::before { display: none; }
 }
 /* Too narrow for names on the path: a plain list. */
-@media (max-width: 860px) {
+@media (max-width: 959px) {
   #sky, #sky.bare { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; height: auto; padding: 84px 20px 12px; }
   .start { display: contents; }
   .brand { position: absolute; top: 20px; inset-inline-start: 20px; height: 38px; }
@@ -278,7 +289,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   #clock { order: 1; }
   #now { order: 2; width: 100%; max-width: none; }
   #search { width: 100%; max-width: 540px; }
-  #prayers { order: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+  #prayers { order: 3; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; width: 100%; max-width: 760px; }
   #ayah { padding-inline: 20px; }
   .sheet { padding-inline: 14px; }
   .sheet th, .sheet td { padding-inline: 4px; font-size: 13px; }
@@ -293,12 +304,20 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   #passages > :not([hidden]) ~ section { border: 0; }
   #dock { margin-inline: 20px; }
 }
+@media (max-width: 400px) {
+  .brand { gap: 0; font-size: 0 !important; }
+  .tools { gap: 0; }
+  #ayah { padding-inline: 12px; }
+  #ayah .foot { gap: 0; }
+  #ayah .ref { margin-inline: 10px 4px; }
+}
 /* One under the other, the position under the names. */
 @media (max-width: 560px) {
   #dock { flex-direction: column; align-items: stretch; padding-inline: 16px; border-radius: 28px; }
   #dock > :not([hidden]) ~ * { margin: 0; padding: 0; }
   #dock > :not([hidden]) ~ *::before { display: none; }
   #listen { flex-wrap: wrap; }
+  #prayers { grid-template-columns: repeat(3, 1fr); }
   #listen .names { flex: 1 0 calc(100% - 120px); }
   #seek, #elapsed, #listen-note { order: 1; margin: 0; }
   #listen-note { flex-basis: 100%; }

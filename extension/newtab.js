@@ -92,14 +92,14 @@ function fit(box) {
   const p = words.firstElementChild;
   const fits = () => p.offsetHeight <= words.clientHeight;
   p.classList.remove("cut");
-  const [largest, smallest] = box.id === "ayah" ? [46, 24] : [25, 16];
+  const [largest, smallest] = box.id === "ayah" ? [46, 22] : [25, 16];
   for (let size = largest; size >= smallest; size--) {
     p.style.setProperty("--fit", `${size}px`);
     if (fits()) break;
   }
   const cut = !fits();
-  if (cut) p.style.webkitLineClamp = Math.max(1, Math.floor(words.clientHeight / Number.parseFloat(getComputedStyle(p).lineHeight)));
   p.classList.toggle("cut", cut);
+  if (cut) p.style.webkitLineClamp = Math.max(1, Math.floor(words.clientHeight / Number.parseFloat(getComputedStyle(p).lineHeight)));
   box.querySelector("[data-does=more]").hidden = !cut && box.id !== "hadith";
 }
 const fitAll = () => PASSAGES.forEach((kind) => fit($(kind)));
@@ -107,12 +107,17 @@ document.fonts.addEventListener("loadingdone", () => {
   placeShortcuts();
   fitAll();
 });
-addEventListener("resize", () => {
+/** The page's width when the sky was drawn. */
+let width;
+function arrange() {
   placeShortcuts();
-  showPrayer(Date.now());
-  makeRoom();
+  placeSky(Date.now());
   fitAll();
-});
+}
+addEventListener("resize", arrange);
+// A scrollbar that comes or goes makes the page narrower or wider without a "resize".
+const rearrange = () => width && root.clientWidth !== width && arrange();
+new ResizeObserver(rearrange).observe(document.body);
 
 function openReader(x) {
   $("full").replaceChildren();
@@ -141,10 +146,17 @@ function tick() {
   if (note) Object.assign($("today"), { textContent: t(note), href: note === "noteKahf" ? `${SITE}/surah/18` : "" });
   if (note && note !== "noteKahf") $("today").removeAttribute("href");
   $("search").hidden = !settings.search;
-  showPrayer(now.getTime());
-  makeRoom();
+  placeSky(now.getTime());
   void showAdhkar();
   void showWeather();
+}
+
+/** With the scrollbar held, if there is one: for a moment the page is shorter, and would be drawn too wide without it. */
+function placeSky(now) {
+  if (innerWidth > root.clientWidth) root.style.overflowY = "scroll";
+  showPrayer(now);
+  makeRoom();
+  root.style.overflowY = "";
 }
 
 /** The sky, taller when what stands under the clock (a note, the search box) needs it. */
@@ -155,6 +167,7 @@ function makeRoom() {
 }
 
 function showPrayer(now) {
+  width = root.clientWidth;
   // Drawn at its own height, before makeRoom().
   $("sky").style.removeProperty("--more");
   const on = has("prayer") && !!settings.place;
@@ -558,6 +571,7 @@ async function showAll() {
   await showTasbih();
   // Once every card has its place.
   fitAll();
+  rearrange();
 }
 
 $("site").href = SITE;
