@@ -76,7 +76,7 @@ export function read([id, title, text]) {
     if (/^\[.*\]$/.test(raw)) { say.push(raw); continue; }
     const word = raw.replace(/\{([^}]+)\}/g, (_, x) => (x[0] === "+" ? (wait += Number(x)) : on.push(x), ""));
     const [spoken, shown] = word.split("=");
-    const mark = shown === undefined ? "" : (/[!?.,،؟:]+$/.exec(shown) ?? [""])[0];
+    const mark = shown === undefined || /[!?.,،؟:]$/.test(spoken) ? "" : (/[!?.,،؟:]+$/.exec(shown) ?? [""])[0];
     say.push(spoken + (shown === undefined ? "" : mark));
     words.push({ spoken: spoken + mark, shown: (shown ?? plain(spoken)).replaceAll("_", " "), on, line, wait, begins: end });
     end = /[.!?؟:]$/.test(spoken + mark);

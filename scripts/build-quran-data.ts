@@ -17,6 +17,8 @@ const QURAN_COM = "https://api.quran.com/api/v4";
 const ALQURAN = "https://api.alquran.cloud/v1";
 const OUT = fileURLToPath(new URL("../public/data/", import.meta.url));
 const TOTAL_AYAHS = 6236;
+/** Names the API writes with a hamza too many or too few. */
+const SPELLING: Record<string, string> = { ابراهيم: "إبراهيم", الانسان: "الإنسان", الإنفطار: "الانفطار", الإنشقاق: "الانشقاق" };
 
 interface Chapter {
   id: number;
@@ -88,7 +90,7 @@ async function main() {
   if (chapters.length !== 114) fail(`expected 114 chapters, got ${chapters.length}`);
   const chaptersOut = chapters.map((c) => ({
     id: c.id,
-    name_arabic: c.name_arabic,
+    name_arabic: SPELLING[c.name_arabic] ?? c.name_arabic,
     name_simple: c.name_simple,
     revelation_place: c.revelation_place,
     revelation_order: c.revelation_order,

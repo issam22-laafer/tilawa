@@ -4,6 +4,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SHORT, TOUR, read } from "./tour-script.mjs";
 import { BEATS, ITEMS, ROOM, SHORT_BEATS, SHORT_ITEMS } from "./tour-beats.mjs";
+import { QURAN, REEL, REEL_LISTEN } from "./quran-script.mjs";
+import * as quran from "./quran-beats.mjs";
+import * as reel from "./reel-beats.mjs";
+import * as listening from "./reel-listen-beats.mjs";
 
 /** When each word is said: the text without its directions, cut at the spaces. */
 function wordTimes({ characters, character_start_times_seconds: from, character_end_times_seconds: to }) {
@@ -36,16 +40,24 @@ function listen(file) {
   return { length: a.length / RATE, quiet };
 }
 
-/** `cut` is "tour", or "short": a minute and a half, without the titles between the chapters. */
+/** Of each film: its words, its scenes, its lists, its silences, and how long a title stays before the voice. */
+const CUTS = {
+  tour: { SCRIPT: TOUR, ALL: BEATS, LISTS: ITEMS, ROOM, title: 0.4 },
+  short: { SCRIPT: SHORT, ALL: SHORT_BEATS, LISTS: SHORT_ITEMS, ROOM, title: 0.1 },
+  quran: { SCRIPT: QURAN, ALL: quran.BEATS, LISTS: {}, ROOM: quran.ROOM, title: 0.9 },
+  reel: { SCRIPT: REEL, ALL: reel.BEATS, LISTS: {}, ROOM: reel.ROOM, title: 0.1 },
+  "reel-listen": { SCRIPT: REEL_LISTEN, ALL: listening.BEATS, LISTS: {}, ROOM: listening.ROOM, title: 0.1 },
+};
+/** `cut` is "tour", "short" (a minute and a half, without the titles between the chapters) or "quran" (the site's Quran section) or an upright "reel" of a minute and a half (of the Quran section, or "reel-listen"). */
 export function timeline(lang, cut = "tour") {
-  const short = cut === "short", [SCRIPT, ALL, LISTS] = short ? [SHORT, SHORT_BEATS, SHORT_ITEMS] : [TOUR, BEATS, ITEMS];
+  const upright = cut.startsWith("reel"), short = cut === "short" || upright, site = cut === "quran" || upright, { SCRIPT, ALL, LISTS, ROOM, title } = CUTS[cut];
   const A = {}, pieces = [], captions = [], chapters = [];
   let clock = 0.35;
   for (const c of SCRIPT[lang].map(read)) {
     const times = wordTimes(JSON.parse(readFileSync(new URL(`build/${cut}-${lang}-${c.id}.json`, import.meta.url), "utf8")));
     if (times.length !== c.words.length) throw new Error(`${lang} ${c.id}: ${times.length} words said, ${c.words.length} written`);
     A[`${c.id}@`] = clock - (chapters.length ? 0.1 : 0.35);
-    clock += c.title && !short ? 0.4 : 0.1;
+    clock += c.title ? title : 0.1;
     chapters.push({ id: c.id, title: c.title, at: A[`${c.id}@`] });
     const file = `${cut}-${lang}-${c.id}`, take = listen(file);
     let from = Math.max(0, times[0].from - 0.3), at = clock;
@@ -76,7 +88,7 @@ export function timeline(lang, cut = "tour") {
   // A chapter opens on its title, until its first picture.
   if (!short) for (const c of chapters) if (c.title) beats.push({ t: c.at, stage: "title", chapter: c.id, sfx: ["whoosh", -20, 0.95] });
   beats.sort((a, b) => a.t - b.t);
-  const items = Object.entries(LISTS[lang]).flatMap(([chapter, list]) => Object.entries(list).map(([k, text]) => ({ chapter, text, t: A[k] - 0.1 })));
+  const items = Object.entries(LISTS[lang] ?? {}).flatMap(([chapter, list]) => Object.entries(list).map(([k, text]) => ({ chapter, text, t: A[k] - 0.1 })));
   const F = (name, at, peak, speed = 1, stop) => ({ name, at, peak, speed, stop });
   const effects = [
     ...beats.flatMap((b) => [
@@ -84,10 +96,10 @@ export function timeline(lang, cut = "tour") {
       ...(b.click ? [F(b.fx ?? "click", b.t, (b.fx === "bead" ? -11 : -13) - (b.quiet ?? 0))] : b.fx ? [F(b.fx, b.t, -12 - (b.quiet ?? 0))] : []),
       ...(b.card || b.keysCard ? [F("notify", b.t, -11)] : []),
     ]),
-    F("typing", A.note - 0.4, -20, 1, 0.9), F("notify", A.note + 0.6, -10), F("notify", A.dua2 + 0.15, -12, 1.08),
-    F("bloom", A.dark, -20, 1.2), F("whoosh", A.ar, -20), F("whoosh", A.en, -20, 1.1), F("whoosh", A.fr, -20, 1.2),
+    ...(site ? [] : [F("typing", A.note - 0.4, -20, 1, 0.9), F("notify", A.note + 0.6, -10), F("notify", A.dua2 + 0.15, -12, 1.08),
+    F("bloom", A.dark, -20, 1.2), F("whoosh", A.ar, -20), F("whoosh", A.en, -20, 1.1), F("whoosh", A.fr, -20, 1.2)]),
   ];
-  effects.find((x) => x.name === "birds").stop = (A.next ?? A.month) - A.sun + 1.2;
+  if (!site) effects.find((x) => x.name === "birds").stop = (A.next ?? A.month) - A.sun + 1.2;
   return { lang, chapters, pieces, captions, A, beats, items, effects };
 }
-if (process.argv[1]?.endsWith("tour-timeline.mjs")) for (const l of ["en", "fr", "ar"]) { const t = timeline(l, process.env.FILM); console.log(l, t.A.length.toFixed(1), t.chapters.map((c) => `${c.id} ${c.at.toFixed(1)}`).join(", ")); }
+if (process.argv[1]?.endsWith("tour-timeline.mjs")) for (const l of /quran|reel/.test(process.env.FILM) ? ["ar"] : ["en", "fr", "ar"]) { const t = timeline(l, process.env.FILM); console.log(l, t.A.length.toFixed(1), t.chapters.map((c) => `${c.id} ${c.at.toFixed(1)}`).join(", ")); }

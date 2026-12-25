@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- A section of the website as a page: render(t) draws the moment t (see film.html, which it shares its look with). -->
+<html lang="ar">
+<meta charset="utf-8" />
+<link rel="stylesheet" href="film.css" />
+<style>
+  body > section { inset: 0; overflow: hidden; }
+  body > section > * { position: absolute; }
+  section:not(#stagePage) { background: var(--paper); }
+  svg.logo { left: 835px; top: 120px; width: 250px; height: 250px; }
+  .brand { left: 0; right: 0; text-align: center; font-family: Amiri; }
+  #intro .brand { top: 375px; font-size: 200px; line-height: 210px; }
+  #parts { left: 0; right: 0; top: 690px; display: flex; justify-content: center; gap: 22px; }
+  #parts span { padding: 0 34px; border-radius: 48px; border: 2px solid #cfc7b7; font-size: 40px; line-height: 88px; font-weight: 600; white-space: nowrap; }
+  /* The rest is paler, not gone: what is named is found on its page. */
+  #spot { box-shadow: 0 0 22px 3000px rgba(236, 230, 218, 0.64); }
+  #title h1 { left: 0; right: 0; top: 440px; text-align: center; font-size: 130px; line-height: 180px; font-weight: 600; }
+  #steps { left: 0; right: 0; top: 700px; display: flex; justify-content: center; gap: 14px; }
+  #steps b { width: 84px; height: 8px; border-radius: 4px; background: #cfc7b7; overflow: hidden; }
+  #steps b::after { content: ""; display: block; height: 100%; width: var(--p); background: var(--green); }
+  #big p { font-size: 140px; line-height: 190px; }
+  #end .brand { top: 420px; font-size: 180px; line-height: 190px; }
+  #end h2 { left: 0; right: 0; top: 615px; text-align: center; font-size: 50px; line-height: 70px; font-weight: 400; color: var(--faint); }
+  #add { top: 740px; font-size: 56px; letter-spacing: 0; }
+  #where { top: 905px; font-size: 38px; }
+  #address u { position: absolute; left: 0; right: 0; top: 7px; height: 30px; line-height: 29px; text-align: center; text-decoration: none; font-size: 15px; color: #5d564a; direction: ltr; unicode-bidi: isolate; }
+  .key { position: absolute; height: 128px; border-radius: 24px; border: 3px solid #bfb6a4; border-bottom-width: 12px; background: #fffdf8; font-size: 46px; line-height: 108px; font-weight: 600; text-align: center; box-shadow: 0 18px 50px rgba(60, 48, 25, 0.28); direction: ltr; }
+  /* The reel: upright, its words above the page. */
+  body.reel { width: 1080px; height: 1920px; }
+  .reel #stagePage { background: var(--paper) !important; }
+  .reel #win { width: 1080px; height: 1248px; } .reel #bar { width: 1080px; }
+  .reel #page, .reel .full { width: 1080px; height: 1160px; }
+  .reel #ground, .reel #ground2 { display: none; }
+  .reel #fade { top: 0; height: auto; background: linear-gradient(#ece6da 440px, rgba(236, 230, 218, 0) 510px, rgba(236, 230, 218, 0) 1580px, #ece6da 1700px); }
+  .reel #caption { left: 70px; right: 70px; top: 220px; height: 200px; display: flex; align-items: center; justify-content: center; font-size: 62px; line-height: 92px; white-space: pre-line; text-wrap: balance; }
+  .reel #spot { box-shadow: 0 0 22px 3000px rgba(236, 230, 218, 0.5); }
+  #sign { display: none; }
+  .reel #sign { display: block; left: 0; right: 0; top: 1690px; text-align: center; font-size: 40px; font-weight: 600; color: var(--green); }
+  .reel #big p { font-size: 150px; }
+  .reel svg.logo { left: 415px; top: 500px; }
+  .reel #end .brand { top: 800px; } .reel #end h2 { top: 1000px; }
+  .reel #add { left: 540px; top: 1115px; } .reel #where { top: 1290px; }
+</style>
+<body>
+  <section id="stagePage" style="background: var(--desk)">
+    <div id="world">
+      <div id="ground2"></div><div id="ground"></div><div id="win"></div>
+      <div id="bar"><div id="address"><i></i><u></u></div><div class="tab on" dir="rtl"><img src="../extension/icons/icon-32.png" />رحيقنا</div></div>
+      <div id="page"><img id="before" class="full" /><img id="shot" class="full" /><div id="spot"></div></div>
+    </div>
+    <div id="fade"></div>
+    <p id="sign" dir="ltr">www.rahiquna.com</p>
+  </section>
+  <section id="intro"><svg class="logo" viewBox="0 0 64 64"><polygon /><path /></svg><p class="brand">رحيقنا</p><div id="parts" dir="rtl"></div></section>
+  <section id="title"><h1 dir="rtl"></h1><div id="steps" dir="rtl"></div></section>
+  <section id="big"></section>
+  <section id="end"><svg class="logo" viewBox="0 0 64 64"><polygon /><path /></svg><p class="brand">رحيقنا</p><h2 dir="rtl"></h2><div id="add" dir="ltr"></div><div id="where" dir="rtl"></div></section>
+  <div id="keys"></div>
+  <div id="caption" dir="rtl"></div>
+  <div id="ring"></div>
+  <svg id="cursor" viewBox="0 0 46 46"><path d="M8 5v30l7.6-7.2 4.9 11.4 5.6-2.4-4.9-11.2H32Z" fill="#fff" stroke="#1e1c18" stroke-width="2.4" stroke-linejoin="round" /></svg>
+</body>
+<script src="site.js"></script>
+</html>

@@ -30,4 +30,4 @@ rahiquna-extension.zip
 
 # Promo film: made from promo/*.mjs
 promo/build/
-promo/*.mp4
+promo/**/*.mp4

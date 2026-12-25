@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Controls";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
+import { pageStartKey } from "@/lib/quran-local";
 
 /** "انتقل إلى": surah + ayah, juz, or mushaf page — keyboard friendly. */
 export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number }) {
@@ -83,7 +84,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; 
           onSubmit={(e) => {
             e.preventDefault();
             const p = Math.min(604, Math.max(1, Number(page) || 1));
-            go(`/page/${p}`);
+            void pageStartKey(p).then((key) => go(`/surah/${key.replace(":", "/")}`));
           }}
         >
           <p className="text-[13px] text-muted">{t("jump.page")}</p>

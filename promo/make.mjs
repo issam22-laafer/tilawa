@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-/** Puts a film together: node promo/make.mjs stills en 3.2 8 … | film en | sound en | join en; the whole tour with FILM=tour before it, its short cut with FILM=short. */
+/** Puts a film together: node promo/make.mjs stills en 3.2 8 … | film en | sound en | join en; the whole tour with FILM=tour before it, its short cut with FILM=short, the site's Quran section with FILM=quran, its upright reel with FILM=reel, the listening section's with FILM=reel-listen. */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 const [what, lang, ...rest] = process.argv.slice(2);
 const at = (f) => fileURLToPath(new URL(f, import.meta.url));
-const cut = process.env.FILM, tour = cut === "tour" || cut === "short";
+const cut = process.env.FILM, upright = !!cut?.startsWith("reel"), site = cut === "quran" || upright, tour = cut === "tour" || cut === "short" || site;
 const film = (await import(tour ? "./tour-timeline.mjs" : "./timeline.mjs")).timeline(lang, cut);
 /** The names of what is made. */
 const its = tour ? `${cut}-${lang}` : lang;
@@ -14,16 +14,20 @@ const FPS = 30, WORKERS = Number(process.env.WORKERS ?? 1);
 const read = (f, dir = "shots") => JSON.parse(readFileSync(at(`build/${dir}-${lang}/${f}.json`), "utf8"));
 const made = () => {
   if (!tour) return { ...film, B: read("boxes"), T: read("texts") };
+  if (site) {
+    const all = readdirSync(at(`build/${its}`)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(at(`build/${its}/${f}`), "utf8")));
+    return { ...film, cut, ...Object.fromEntries(["boxes", "urls", "seqs"].map((k) => [k, Object.assign({}, ...all.map((x) => x[k]))])) };
+  }
   const popup = read("boxes-popup", "tour");
   return { ...film, B: { page: read("boxes-page", "tour").boxes, popup: popup.boxes, old: read("boxes") }, T: popup.texts };
 };
 
 async function stage() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/chromium", args: ["--allow-file-access-from-files", "--force-color-profile=srgb", ...(process.env.FLAGS?.split(" ") ?? [])] });
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const page = await browser.newPage({ viewport: upright ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 } });
   page.on("pageerror", (e) => console.error("page:", e.message));
   await page.addInitScript((x) => (globalThis.FILM = x), made());
-  await page.goto(new URL(tour ? "tour.html" : "film.html", import.meta.url).href);
+  await page.goto(new URL(site ? "site.html" : tour ? "tour.html" : "film.html", import.meta.url).href);
   await page.evaluate(() => window.ready);
   return { browser, frame: async (t) => { await page.evaluate((x) => window.render(x), t); return page.screenshot({ type: "jpeg", quality: 96, timeout: 8000 }); } };
 }
