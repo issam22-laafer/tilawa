@@ -22,7 +22,7 @@ export function FilterBar({
   summary,
   className = "",
 }: {
-  search?: { value: string; onChange: (v: string) => void; label: string; placeholder?: string; onFocus?: () => void };
+  search?: { value: string; onChange: (v: string) => void; label: string; placeholder?: string; onFocus?: () => void; onRecite?: () => void };
   view?: ReactNode;
   children?: ReactNode;
   summary?: { text: ReactNode; onReset?: () => void; action?: ReactNode } | null;
@@ -30,7 +30,7 @@ export function FilterBar({
 }) {
   const { t } = useTranslation();
   const field = (cls: string) =>
-    search && <SearchField className={cls} value={search.value} onValueChange={search.onChange} label={search.label} placeholder={search.placeholder} onFocus={search.onFocus} />;
+    search && <SearchField className={cls} value={search.value} onValueChange={search.onChange} label={search.label} placeholder={search.placeholder} onFocus={search.onFocus} onRecite={search.onRecite} />;
   const rowSearch = !view && search;
   return (
     <div className={`mt-8 ${className}`}>

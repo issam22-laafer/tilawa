@@ -98,6 +98,7 @@ export function InstallPopup() {
   };
   return (
     <aside
+      data-install-popup=""
       aria-labelledby="install-popup-h"
       className="toast-in pointer-events-none fixed inset-x-0 z-[35] flex justify-center px-3 md:justify-end md:px-6 print:hidden"
       style={{ bottom: "calc(var(--dock-h, 0px) + 12px)" }}

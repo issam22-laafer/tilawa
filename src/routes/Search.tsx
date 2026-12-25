@@ -77,7 +77,7 @@ export default function Search() {
         }}
       >
         {/* Focus only for a fresh search, so returning with Back doesn't pop the keyboard. */}
-        <SearchField value={q} onValueChange={setQ} label={t("search.title")} placeholder={t("home.searchPlaceholder")} autoFocus={!urlQ} />
+        <SearchField value={q} onValueChange={setQ} label={t("search.title")} placeholder={t("home.searchPlaceholder")} onRecite={() => {}} autoFocus={!urlQ} />
       </form>
 
       {!dq && (

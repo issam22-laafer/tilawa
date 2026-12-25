@@ -201,6 +201,23 @@ Every route except Home is lazy-loaded. The shared layout in `app/Layout.tsx` pr
     are listed in Library → للمراجعة
   The state shows as a plum "وضع الحفظ ×" chip with a one-tap exit. Settings persist (`useSettings`:
   `hideText`, `memoStyle`, `memoHideWhileReciting`, `memoSelfCheck`).
+- **Tasmee' by voice (سمّع بصوتك)** — `features/recite/`, built on Tilawa (tilawa.dev, MIT, `@tilawa/core`).
+  The reader recites into the microphone; each word shows as it is said, and words left out, changed or skipped are
+  marked at once, and named in the bar; the list opens by itself at the end. Entry points: the microphone in the search
+  fields (home on large screens, Quran index, search page, search palette), in the reading toolbar (the ⋯ menu on
+  phones), the big button of the memorization panel, and "سمّع بصوتك من هنا" in the ayah menu.
+  - **Any surah:** from a search field, or when another surah than the open one is recited, the surah is recognised and
+    its page opens at that ayah (`recitation.ts`; `ReciteBar.tsx` is on every page).
+  - **Two marks:** red (`.recite-mistake`) for a mistake, amber (`.recite-doubt`) for "check this word", when the engine
+    heard something else but isn't sure. Changed words are often amber.
+  - **Pronunciation notes** (`reciteSounds`, off by default): vowels, letters, shadda, madd, ghunna, qalqalah, always
+    amber. Off because expert reciters got about one needless note a minute.
+  - The first time it downloads about 40 MB of models from tilawa.dev (cache `rahiquna-recite-v1`), and the page keeps
+    the code that runs them (`rahiquna-recite-code-v1`); then it works offline. Both are removed in Settings › Offline.
+  - All of it runs on the device: no audio and no usage counts are sent (`telemetry: false`).
+  - Hafs only; not for fast recitation or children's voices; it checks tajweed only with the notes on, and it can be wrong.
+  - `logic.ts` turns the engine's events into what is shown (tested by `scripts/check-recite.ts`, which also checks that
+    Tilawa and the reader split all 6,236 ayahs into the same words: run it after updating either).
 - **Keyboard:**
   - ←/→ for previous/next surah
   - J/K for next/previous ayah

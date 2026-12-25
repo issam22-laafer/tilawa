@@ -103,7 +103,7 @@ export function HeroAyah() {
           if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
         }}
       >
-        <SearchField variant="underline" size="lg" value={q} onValueChange={setQ} label={t("home.searchPlaceholder")} />
+        <SearchField variant="underline" size="lg" value={q} onValueChange={setQ} label={t("home.searchPlaceholder")} onRecite={() => {}} />
       </form>
     </section>
   );

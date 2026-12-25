@@ -20,6 +20,8 @@ const SOURCES = [
   { name: "BigDataCloud", url: "https://www.bigdatacloud.com", key: "about.srcReverse" },
   { name: "Hisn al-Muslim (hisnmuslim.com)", url: "https://www.hisnmuslim.com", key: "about.srcHisn" },
   { name: "Seen Arabic — Adhkar DB (MIT)", url: "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB", key: "about.srcAdhkar" },
+  { name: "Tilawa (MIT)", url: "https://tilawa.dev", key: "about.srcTilawa" },
+  { name: "Tanzil (CC BY 3.0)", url: "https://tanzil.net", key: "about.srcTanzil" },
   { name: "Wikimedia Commons (CC0)", url: "https://commons.wikimedia.org/wiki/File:Adhan.ogg", key: "about.srcAdhan" },
 ];
 
@@ -43,7 +45,7 @@ export default function About() {
       <section id="privacy" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="privacy-h">
         <SectionHeader id="privacy-h" title={t("footer.privacy")} />
         <ul className="measure mt-2 space-y-2 text-text">
-          {(["privacy1", "privacy2", "privacy3", "privacy4"] as const).map((k) => (
+          {(["privacy1", "privacy2", "privacy3", "privacy5", "privacy4"] as const).map((k) => (
             <li key={k} className="flex gap-3">
               <Check size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
               {t(`about.${k}`)}

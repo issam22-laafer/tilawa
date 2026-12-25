@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
-import { Bookmark, BookOpen, ChevronDown, Copy, Eye, EyeOff, Flag, Image, Languages, Link2, NotebookPen, Play } from "lucide-react";
+import { Bookmark, BookOpen, ChevronDown, Copy, Eye, EyeOff, Flag, Image, Languages, Link2, Mic, NotebookPen, Play } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
@@ -13,6 +13,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useReaderUi } from "./readerUi";
 import { ALL, useMemoReveal } from "./memo";
 import { GradeRow } from "./MemoGrade";
+import { open as recite } from "@/features/recite/store";
 import { POPOVER } from "@/components/ui/menuStyle";
 
 export interface AyahRef {
@@ -21,6 +22,8 @@ export interface AyahRef {
   key: string;
   text: string;
   surahName: string;
+  /** The last ayah of the surah, and its number of words. */
+  end: { ayah: number; words: number };
   /** First translation shown for this ayah, if any (for "copy with translation"). */
   translation?: string;
 }
@@ -48,6 +51,7 @@ export function useAyahActions(a: AyahRef): Action[] {
 
   const actions: Action[] = [
     { id: "play", label: t("reader.playFrom"), icon: Play, run: () => void playSurah(a.surah, a.ayah) },
+    { id: "recite", label: t("recite.fromHere"), icon: Mic, run: () => recite({ surah: a.surah, from: a.ayah, to: a.end.ayah }, a.end.words) },
     {
       // Memorization from this ayah: mode on, the repeat range starts here, the panel opens.
       id: "memo",

@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useParam
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import * as Dropdown from "@/components/ui/dropdown";
-import { BookOpenText, CornerDownLeft, EyeOff, Keyboard, MoreHorizontal, Navigation, Pause, Play, Rows3, SlidersHorizontal } from "lucide-react";
+import { BookOpenText, CornerDownLeft, EyeOff, Keyboard, Mic, MoreHorizontal, Navigation, Pause, Play, Rows3, SlidersHorizontal } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -27,6 +27,7 @@ import { AyahBlock } from "@/features/quran/reader/AyahBlock";
 import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
 import { ReviewBar } from "@/features/quran/reader/ReviewBar";
+import { isReciting, open as recite, useRecite } from "@/features/recite/store";
 import { SurahFacts } from "@/features/quran/reader/SurahFacts";
 import { useReviewSession } from "@/features/library/reviewSession";
 import { NoteDialog } from "@/features/quran/reader/NoteDialog";
@@ -105,6 +106,9 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const [flashKey, setFlashKey] = useState<string | null>(null);
   const [word, setWord] = useState<WordTarget | null>(null);
   const inReview = useReviewSession((x) => x.queue.length > 0);
+  // Tasmee' by voice takes the review bar's place while it is open.
+  const reciteOpen = useRecite((x) => x.status !== "off" && x.status !== "intro");
+  const reciting = useRecite(isReciting);
   const [autoScrolling, setAutoScrolling] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
@@ -564,14 +568,15 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     setWord({ verse: v, wordPos: Number(el.dataset.w), el });
   };
 
+  const wordsIn = useCallback((a: number) => verses.data?.[a - 1]?.words.filter((w) => w.char_type_name === "word").length ?? 0, [verses.data]);
   const resolveAyah = useCallback(
     (key: string): AyahRef | null => {
       const i = Number(key.split(":")[1]) - 1;
       const v = verses.data?.[i];
       if (!v) return null;
-      return { surah, ayah: v.verse_number, key, text: v.text_uthmani, surahName: name, translation: translations[0]?.texts?.[i] };
+      return { surah, ayah: v.verse_number, key, text: v.text_uthmani, surahName: name, end: { ayah: verses.data!.length, words: wordsIn(verses.data!.length) }, translation: translations[0]?.texts?.[i] };
     },
-    [verses.data, surah, name, translations],
+    [verses.data, surah, name, translations, wordsIn],
   );
 
   if (chapters.isError || verses.isError)
@@ -607,6 +612,16 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         }}
       >
         <EyeOff {...ICON} />
+      </IconButton>
+    </span>
+  );
+
+  // Recite from the ayah on screen; what is hidden stays the reader's choice.
+  const reciteHere = () => verses.data && recite({ surah, from: visibleVerse?.verse_number ?? 1, to: verses.data.length }, wordsIn(verses.data.length));
+  const reciteButton = (
+    <span data-section="adhkar" className="inline-flex">
+      <IconButton label={t("recite.title")} aria-pressed={reciting} className={reciting ? "bg-accent-tint !text-on-tint" : ""} onClick={reciteHere}>
+        <Mic {...ICON} />
       </IconButton>
     </span>
   );
@@ -664,6 +679,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                     : { label: t("reader.ayahMode"), icon: Rows3, run: () => s.set({ readerMode: "ayah" }) },
                 ]
               : []),
+            { label: t("recite.title"), icon: Mic, run: reciteHere },
             { label: t("reader.display"), icon: SlidersHorizontal, run: () => ui.set({ settingsOpen: true }) },
             { label: jumpLabel, icon: Navigation, run: () => setJumpOpen(true) },
             ...(s.autoScrollSpeed > 0 ? [{ label: autoScrolling ? t("reader.stopScroll") : t("reader.startScroll"), icon: CornerDownLeft, run: () => setAutoScrolling((x) => !x) }] : []),
@@ -757,6 +773,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             )}
             <MemoChip className="max-lg:hidden" />
             {memoButton}
+            {desktop && reciteButton}
             {playButton}
             {desktop ? (
               <>
@@ -863,11 +880,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       )}
 
       {/* Room under the last lines, so the review bar never covers them. */}
-      {inReview && <div aria-hidden="true" className="h-24" />}
+      {(inReview || reciteOpen) && <div aria-hidden="true" className="h-24" />}
 
       {/* While following is paused, offer a way back to the recited ayah (above the review bar when there is one). */}
       {followPaused && offscreen && isThisPlaying && (
-        <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center" style={{ bottom: `calc(var(--dock-h, 0px) + ${inReview ? 88 : 16}px)` }}>
+        <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center" style={{ bottom: `calc(var(--dock-h, 0px) + ${inReview || reciteOpen ? 88 : 16}px)` }}>
           <Button
             variant="secondary"
             size="sm"
@@ -887,7 +904,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
       {chapter && (
         <>
-          <ReviewBar />
+          {!reciteOpen && <ReviewBar />}
           <WordPopover
             // Re-read the ayah so meanings that arrive after the tap show up in the open popover.
             target={word && verses.data ? { ...word, verse: verses.data[word.verse.verse_number - 1] ?? word.verse } : word}
@@ -897,7 +914,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           <AyahSheet resolve={resolveAyah} />
           <NoteDialog surahName={name} />
           <ReaderSettings />
-          <MemoSheet surah={surah} count={chapter.verses_count} visibleAyah={visibleVerse?.verse_number ?? 1} />
+          <MemoSheet surah={surah} count={chapter.verses_count} visibleAyah={visibleVerse?.verse_number ?? 1} lastWord={wordsIn} />
           <JumpSheet open={jumpOpen} onOpenChange={setJumpOpen} surah={surah} ayah={visibleVerse?.verse_number ?? 1} />
           <ShortcutsSheet open={keysOpen} onOpenChange={setKeysOpen} />
           <Suspense fallback={null}>

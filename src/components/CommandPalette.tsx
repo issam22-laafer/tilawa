@@ -146,6 +146,7 @@ export function CommandPalette() {
               aria-expanded="true"
               aria-controls="palette-list"
               aria-activedescendant={items[active] ? `pi-${items[active].id}` : undefined}
+              onRecite={() => setOpen(false)}
               className="!h-14 !border-transparent !shadow-none"
             />
           </div>

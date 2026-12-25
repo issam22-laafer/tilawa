@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/Toast";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { usePlayer } from "@/features/player/store";
+import { checkSaved, useRecite } from "@/features/recite/store";
 import { useUi } from "@/components/ui/uiStore";
 import { InstallPopup, UpdatePrompt } from "@/features/pwa/PwaLines";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
@@ -19,6 +20,7 @@ import MobileShell from "@/components/mobile/MobileShell";
 const CommandPalette = lazy(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
 const CityDialog = lazy(() => import("@/features/prayer/CityDialog").then((m) => ({ default: m.CityDialog })));
 const PlayerSheet = lazy(() => import("@/features/player/PlayerSheet").then((m) => ({ default: m.PlayerSheet })));
+const ReciteBar = lazy(() => import("@/features/recite/ReciteBar").then((m) => ({ default: m.ReciteBar })));
 const ReciterPicker = lazy(() => import("@/features/player/ReciterPicker").then((m) => ({ default: m.ReciterPicker })));
 
 /** Mount a lazy overlay once it has been opened at least once (keeps close animations/state). */
@@ -67,6 +69,9 @@ export function Overlays() {
   const city = useOnce(useUi((s) => s.cityOpen));
   const sheet = useOnce(usePlayer((s) => s.expanded));
   const picker = useOnce(usePlayer((s) => s.pickerOpen));
+  const recite = useOnce(useRecite((s) => s.status !== "off"));
+  // Known before the first tap: on iPhones the microphone opens only within it.
+  useEffect(() => void checkSaved(), []);
   // One boundary each: the first open of one overlay (its chunk loading) must not hide the others, which
   // unmounted the open player sheet's effects for a moment when the reciter picker first opened over it.
   return (
@@ -75,6 +80,7 @@ export function Overlays() {
       <Suspense fallback={null}>{city && <CityDialog />}</Suspense>
       <Suspense fallback={null}>{sheet && <PlayerSheet />}</Suspense>
       <Suspense fallback={null}>{picker && <ReciterPicker />}</Suspense>
+      <Suspense fallback={null}>{recite && <ReciteBar />}</Suspense>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { forwardRef, useImperativeHandle, useRef, type InputHTMLAttributes, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, X } from "lucide-react";
+import { Mic, Search, X } from "lucide-react";
+import { open as recite } from "@/features/recite/store";
 
 interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "size" | "type"> {
   value: string;
@@ -12,6 +13,8 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "o
   kbd?: string;
   /** "underline": the preview's hero search (a 1.5px line that turns accent on focus). Default: a pill field. */
   variant?: "pill" | "underline";
+  /** A microphone while empty: recite, and the surah opens at that ayah. Called after it starts. */
+  onRecite?: () => void;
 }
 
 /**
@@ -29,7 +32,7 @@ export function keepOpenWhileClearing(e: KeyboardEvent | globalThis.KeyboardEven
  * Escape clears first; a second Escape is left to the surrounding dialog.
  */
 export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchField(
-  { value, onValueChange, label, size = "md", placeholder, className = "", onKeyDown, kbd, variant = "pill", ...rest },
+  { value, onValueChange, label, size = "md", placeholder, className = "", onKeyDown, kbd, variant = "pill", onRecite, ...rest },
   ref,
 ) {
   const { t } = useTranslation();
@@ -75,6 +78,21 @@ export const SearchField = forwardRef<HTMLInputElement, Props>(function SearchFi
         <kbd className="me-1.5 hidden shrink-0 rounded-[6px] border border-border px-1.5 py-0.5 font-ui text-[13px] text-text-3 hoverable:inline" dir="ltr">
           {kbd}
         </kbd>
+      )}
+      {!value && onRecite && (
+        <button
+          type="button"
+          data-section="adhkar"
+          aria-label={t("recite.find")}
+          title={t("recite.find")}
+          onClick={() => {
+            recite();
+            onRecite();
+          }}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent hover:bg-accent-tint"
+        >
+          <Mic size={20} strokeWidth={1.5} aria-hidden="true" />
+        </button>
       )}
       {value && (
         <button

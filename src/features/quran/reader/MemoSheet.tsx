@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { EyeOff, Play, X } from "lucide-react";
+import { EyeOff, Mic, Play, X } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl, Switch } from "@/components/ui/Controls";
@@ -11,12 +11,14 @@ import { usePlayer } from "@/features/player/store";
 import { RepeatControls } from "@/features/player/RepeatControls";
 import { useReaderUi } from "./readerUi";
 import { useMemoReveal, type MemoStyle } from "./memo";
+import { open as recite } from "@/features/recite/store";
+import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
 
 /**
  * وضع الحفظ والمراجعة: one panel for everything memorization needs — on/off, how ayahs are hidden,
  * hiding the ayah being recited (tasmee'), repeat range with a pause, and the self-check.
  */
-export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count: number; visibleAyah: number }) {
+export function MemoSheet({ surah, count, visibleAyah, lastWord }: { surah: number; count: number; visibleAyah: number; lastWord: (ayah: number) => number }) {
   const { t } = useTranslation();
   const open = useReaderUi((u) => u.memoOpen);
   const setUi = useReaderUi((u) => u.set);
@@ -29,6 +31,14 @@ export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count:
   const start = () => {
     s.set({ hideText: true });
     void playSurah(surah, repeat.mode === "range" ? repeat.from : visibleAyah);
+    close();
+  };
+
+  // Tasmee' by voice: the repeat range when one is set, else from the ayah on screen to the end of the surah.
+  const byVoice = () => {
+    const [from, to] = repeat.mode === "range" ? [Math.min(repeat.from, count), Math.min(repeat.to, count)] : [visibleAyah, count];
+    s.set({ hideText: true });
+    recite({ surah, from, to }, lastWord(to));
     close();
   };
 
@@ -59,6 +69,16 @@ export function MemoSheet({ surah, count, visibleAyah }: { surah: number; count:
       }
     >
       <div data-section="adhkar">
+        <button type="button" onClick={byVoice} className="mb-2 flex w-full items-center gap-3 rounded-[var(--r-lg)] border border-transparent bg-accent-tint px-4 py-3 text-start text-on-tint transition-colors hover:border-accent">
+          <Mic size={22} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+          <span>
+            <span className="block text-[16px] font-medium">{t("recite.title")}</span>
+            <span className="block text-[14px] leading-snug opacity-85">{t("recite.hint")}</span>
+          </span>
+        </button>
+        <div className="border-b border-rule">
+          <SoundsSwitch />
+        </div>
         <div className="border-b border-rule">
           <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("memo.on")} hint={t("memo.onHint")} />
         </div>

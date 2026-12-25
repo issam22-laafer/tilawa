@@ -5,6 +5,7 @@ import {
   Info,
   Mail,
   MapPin,
+  Mic,
   Navigation,
   RefreshCw,
   Rows3,
@@ -36,6 +37,7 @@ import {
 import { Select, Slider, Switch, TextToggle } from "@/components/ui/Controls";
 import { Group, Row } from "@/components/mobile/Grouped";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
+import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
 import { toast } from "@/components/ui/Toast";
 import { useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
 import { clearAllData, exportBackup, importBackup } from "@/features/settings/backup";
@@ -252,6 +254,9 @@ export default function Settings() {
             </ControlRow>
             <ControlRow icon={Navigation}>
               <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
+            </ControlRow>
+            <ControlRow icon={Mic}>
+              <SoundsSwitch />
             </ControlRow>
           </Group>
 

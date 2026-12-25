@@ -803,6 +803,11 @@
     --faint: var(--on-tint);
   }
 
+  /* The recitation bar takes the same place at the bottom: the install offer waits until it is closed. */
+  body:has([data-recite-bar]) [data-install-popup] {
+    display: none !important;
+  }
+
   /*
    * Recitation: the accent tint + a 3px accent bar on the inline-start edge (square on that side); the text
    * stays --text. Continuous view: the same tint inline (.recite-inline).
@@ -823,6 +828,19 @@
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
     transition: background-color 200ms var(--ease-out);
+  }
+  /* A word left out or said wrong in tasmee' by voice. */
+  .recite-mistake {
+    color: var(--danger);
+    background: linear-gradient(var(--danger), var(--danger)) 0 82% / 100% 2px no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* Heard differently, but not for certain: "check this word". */
+  .recite-doubt {
+    background: linear-gradient(var(--warning), var(--warning)) 0 82% / 100% 2px no-repeat, color-mix(in oklab, var(--warning) 14%, transparent);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   /* Memorization: a hidden word keeps its width as a quiet bar; tapping reveals it (see reader/memo.tsx). */
   /* A hidden word: a slim bar the width of the word, on the line where the letters sit (not a full-height block,

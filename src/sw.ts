@@ -6,6 +6,7 @@ import { ExpirationPlugin } from "workbox-expiration";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { RangeRequestsPlugin } from "workbox-range-requests";
 import { BRAND } from "./config/brand";
+import { RECITE_CACHE, RECITE_CODE_CACHE } from "./config/recite";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -18,9 +19,11 @@ declare const self: ServiceWorkerGlobalScope;
  *  NetworkOnly                    Open-Meteo, BigDataCloud, Aladhan (the UI shows an offline fallback)
  *  rahiquna-audio-v1   CacheFirst  downloaded audio only, with range support so seeking works offline
  *  rahiquna-hadith-v1  CacheFirst  hadith-api files on jsDelivr (pinned @1, never change); LRU of 300 entries
+ *  rahiquna-recite-v1   (page)     tasmee' by voice: its models, kept by the page itself (features/recite)
+ *  rahiquna-recite-code-v1  (page)     the code that runs them, kept once it was used and served from here
  * The names changed with each rename (tilawa → rahiqna → rahiquna): downloaded audio is carried over from the old caches.
  */
-const CACHES = { data: "rahiquna-data-v1", api: "rahiquna-api-v1", audio: "rahiquna-audio-v1", hadith: "rahiquna-hadith-v1" };
+const CACHES = { data: "rahiquna-data-v1", api: "rahiquna-api-v1", audio: "rahiquna-audio-v1", hadith: "rahiquna-hadith-v1", recite: RECITE_CACHE, reciteCode: RECITE_CODE_CACHE };
 const KEEP = new Set(Object.values(CACHES));
 const OLD_AUDIO = ["audio-v1", "tilawa-audio", "rahiqna-audio-v1"];
 
@@ -76,6 +79,12 @@ function serveApp() {
 
   // On-demand bundled data (not precached to keep the install small).
   registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/data/"), new CacheFirst({ cacheName: CACHES.data, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }));
+
+  // Tasmee' by voice: kept out of the install (15 MB); the page keeps it once it is used. The names hold a hash.
+  registerRoute(
+    ({ url, sameOrigin }) => sameOrigin && /^\/assets\/(recite-.*\.js|.*\.wasm)$/.test(url.pathname),
+    async ({ request }) => (await caches.match(request.url, { cacheName: CACHES.reciteCode })) ?? fetch(request),
+  );
 
   // Location and online prayer checks: never cached (stale coordinates/times would be wrong).
   registerRoute(({ url }) => ["geocoding-api.open-meteo.com", "api.bigdatacloud.net", "api.aladhan.com"].includes(url.hostname), new NetworkOnly());

@@ -150,6 +150,28 @@ Everything stays on the device, like the rest of Rahiquna: there are no accounts
 
 ---
 
+### 15. Tasmee' by voice (سمّع بصوتك)
+
+Recite from memory into the microphone, and the site follows word by word.
+
+- **Opens the surah for you:** tap the microphone in a search field and recite. The surah opens at the ayah being recited,
+  after a few seconds. It also moves there when another surah than the open one is recited.
+- **Shows mistakes as they happen:** on the word and by name in the bar. Red is a mistake (left out, changed, added or
+  skipped); amber means "check this word". The list opens by itself at the end, and its ayahs can go to the review list.
+- **Where:** the search fields, the reader's toolbar (the ⋯ menu on phones), the memorization panel, and the ayah menu.
+- **Pronunciation notes (optional, off):** vowels, letters, shadda, madd, ghunna and qalqalah. Turn them on in the
+  introduction, the memorization panel or the settings.
+- **Download:** about 40 MB, once, from tilawa.dev; then it works offline. Removed in Settings › Offline.
+- **Private:** the voice stays on the device.
+- **Limits:** Hafs only, not for fast recitation or children's voices, and it can be wrong.
+- **Checked** with reciters' recordings:
+  - 22 openings of surahs, all recognised in 3–10 seconds;
+  - 33 words cut out, 32 shown;
+  - 45 words changed, about 9 in 10 shown, more than half of them in amber;
+  - correct recitation: about one needless amber mark in five to ten minutes, no red one;
+  - pronunciation notes: about one needless note a minute.
+  Not yet measured with people reciting at home.
+
 ## Already in the app (verified, not rebuilt)
 
 - **1. Word-by-word meaning:** Reader › «معاني الكلمات» shows each word's meaning under it, and «معنى الكلمة عند النقر» shows a word's meaning on tap (`WordPopover.tsx`). The meanings are quran.com's English glosses. Word roots aren't in the data the app uses.

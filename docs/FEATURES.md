@@ -1043,6 +1043,7 @@ File: `src/routes/NotFound.tsx`.
 | `check-follow.ts` | Ayah following |
 | `check-backup.ts` | Backup file check |
 | `check-reciters.ts` | Reciter choice rules |
+| `check-recite.ts` | Tasmee' by voice: same words as Tilawa in every ayah, and the marking rules |
 | `check-morocco-method.ts` | Moroccan times within a minute of the official ones |
 
 `npm run lint` runs the type check and every `check-*` script except the Morocco one (`npm run check:morocco`), which needs the internet.

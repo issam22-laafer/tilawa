@@ -28,6 +28,8 @@ import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { AUDIO_NOTE } from "@/lib/storage";
 import { Note } from "@/components/ui/Display";
 import { useOnline } from "@/lib/useOnline";
+import { RECITE_BYTES } from "@/config/recite";
+import { checkSaved, removeModels, useRecite } from "@/features/recite/store";
 import { ADHANS, adhanItemId, adhanName } from "@/features/prayer/adhans";
 import { AdhanPicker } from "@/features/prayer/AdhanPicker";
 
@@ -151,6 +153,28 @@ function MoreTranslations() {
   );
 }
 
+/** What tasmee' by voice downloaded, removable here; it is downloaded from the reader, where it is used. */
+function ReciteDownload() {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const saved = useRecite((s) => s.saved);
+  useEffect(() => void checkSaved(), []);
+  if (!saved) return <p className="text-[14px] text-text-2">{t("recite.modelHint")}</p>;
+  return (
+    <div className="flex min-h-16 items-center justify-between gap-3 border-y border-border px-4 py-2">
+      <span>
+        <span className="block text-[13px] text-text-3">
+          <span className="text-accent">✓</span> {t("offline.availableOffline")}
+        </span>
+        <span className="block text-[13px] text-text-3">{formatBytes(RECITE_BYTES, n)}</span>
+      </span>
+      <Button variant="danger" size="sm" onClick={() => void removeModels()}>
+        {t("common.remove")}
+      </Button>
+    </div>
+  );
+}
+
 /** Downloaded adhans (removable here), and the picker to add more: nothing is downloaded by default. */
 function AdhanDownloads() {
   const { t } = useTranslation();
@@ -191,6 +215,7 @@ export default function OfflineDownloads() {
   const [confirmClear, setConfirmClear] = useState(false);
   const stopAll = useRef(false);
   const active = useDownloads((s) => s.active);
+  const reciteSaved = useRecite((s) => s.saved);
 
   useEffect(() => {
     void storageEstimate().then(setEst);
@@ -295,8 +320,11 @@ export default function OfflineDownloads() {
       <SectionHeader className="mt-14 md:mt-20" title={t("offline.adhan")} />
       <AdhanDownloads />
 
+      <SectionHeader className="mt-14 md:mt-20" title={t("recite.model")} />
+      <ReciteDownload />
+
       <div className="mt-10 border-t border-border pt-6">
-        <Button variant="danger" icon={<Trash2 size={18} strokeWidth={1.5} />} onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length}>
+        <Button variant="danger" icon={<Trash2 size={18} strokeWidth={1.5} />} onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length && !reciteSaved}>
           {t("offline.clearDownloads")}
         </Button>
       </div>
@@ -326,7 +354,7 @@ export default function OfflineDownloads() {
         danger
         onConfirm={async () => {
           stopAll.current = true;
-          await removeAllDownloads();
+          await Promise.all([removeAllDownloads(), removeModels()]);
           setConfirmClear(false);
         }}
       >

@@ -31,6 +31,8 @@ interface SettingsState {
   memoHideWhileReciting: boolean;
   /** "أتقنتها / تحتاج مراجعة" under each revealed ayah. */
   memoSelfCheck: boolean;
+  /** Tasmee' by voice also listens to how words are pronounced. Off by default: it gives needless notes even on expert reciters. */
+  reciteSounds: boolean;
   autoScrollSpeed: number; // px per second, 0 = off
   tafsirId: TafsirId | null; // null = default for language
   readerMode: "ayah" | "mushaf";
@@ -84,6 +86,7 @@ export const useSettings = create<SettingsState>()(
       memoStyle: "firstWord",
       memoHideWhileReciting: false,
       memoSelfCheck: true,
+      reciteSounds: false,
       translations: [],
       tafsirId: null,
       readerMode: "ayah",

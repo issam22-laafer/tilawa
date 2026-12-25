@@ -9,6 +9,8 @@ import { openAyahSheet } from "./readerUi";
 import { MemoWord, useMemoReveal, wordHidden } from "./memo";
 import { tajweedWords } from "./tajweed";
 import { useLibrary } from "@/features/library/store";
+import { isReciting, useRecite } from "@/features/recite/store";
+import { markClass, marksOf } from "@/features/recite/logic";
 
 /** Per ayah key, each word's tajweed HTML (index = position - 1). */
 type TajweedWords = Map<string, { __html: string }[]>;
@@ -60,7 +62,23 @@ const Page = memo(function Page({
       ? `${s.ayah}:${s.word ?? 0}`
       : "",
   );
-  const [pAyah, pWord] = playing ? playing.split(":").map(Number) : [-1, -1];
+  // Tasmee' by voice, on this page: the word the reader is saying, and the mistakes so far.
+  const recited = useRecite((s) =>
+    isReciting(s) && s.range?.surah === surah && s.cursor && s.cursor.ayah >= chunk.firstAyah && s.cursor.ayah <= chunk.lastAyah ? `${s.cursor.ayah}:${s.cursor.word}` : "",
+  );
+  // "3:3,7;8:1+": the marks of each ayah (logic.ts), as text.
+  const mistakeSig = useRecite((s) => {
+    if (s.range?.surah !== surah || !s.mistakes.length) return "";
+    const out: string[] = [];
+    for (let a = chunk.firstAyah; a <= chunk.lastAyah; a++) {
+      const marks = marksOf(s.mistakes, a);
+      if (marks) out.push(`${a}:${marks}`);
+    }
+    return out.join(";");
+  });
+  const mistakes = useMemo(() => new Map(mistakeSig.split(";").map((m) => [Number(m.split(":")[0]), markClass(m.split(":")[1] ?? "")])), [mistakeSig]);
+  const playedAyah = playing ? Number(playing.split(":")[0]) : -1;
+  const [pAyah, pWord] = recited || playing ? (recited || playing).split(":").map(Number) : [-1, -1];
 
   // Memorization, as in the ayah view: tap a hidden word to show the ayah up to it; the ayah sheet (its number)
   // shows it all and grades it. Tasmee' keeps the recited ayah hidden (memo.tsx reveals it afterwards).
@@ -91,7 +109,7 @@ const Page = memo(function Page({
       .join(","),
   );
   const savedOf = useMemo(() => new Map(savedSig.split(",").map((f, i) => [runs[i]?.verse.verse_key, f])), [savedSig, runs]);
-  const recitedHidden = (ayah: number) => hideText && hideWhileReciting && ayah === pAyah;
+  const recitedHidden = (ayah: number) => hideText && hideWhileReciting && ayah === playedAyah;
   const hiddenWord = (key: string, ayah: number, pos: number) => hideText && (recitedHidden(ayah) || wordHidden(style, pos - 1, revealedOf.get(key) ?? 0));
 
   return (
@@ -152,7 +170,7 @@ const Page = memo(function Page({
                         data-key={verse.verse_key}
                         data-w={word.position}
                         onClick={onWord}
-                        className={`${isPlaying && pWord > 0 && word.position <= pWord ? "text-recite-text" : ""} ${onWord ? "cursor-pointer" : ""}`}
+                        className={`${isPlaying && pWord > 0 && word.position <= pWord ? "text-recite-text" : ""} ${mistakes.get(ayah)?.(word.position) ?? ""} ${onWord ? "cursor-pointer" : ""}`}
                       >
                         {tajweed.get(key)?.[word.position - 1] && !hiddenWord(key, ayah, word.position) ? (
                           <span dangerouslySetInnerHTML={tajweed.get(key)![word.position - 1]} />

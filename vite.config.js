@@ -96,7 +96,7 @@ export default defineConfig(({ mode }) => {
             "audio/adhan-1.mp3",
           ],
           // Only the Arabic + Latin font subsets; screenshots and large optional files load on demand.
-          globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*", "screenshots/**", "legacy/**", "moved.html", "brand/**", ...SEO_PAGE_FILES],
+          globIgnores: ["**/*cyrillic*", "**/*greek*", "**/*vietnamese*", "screenshots/**", "legacy/**", "moved.html", "brand/**", "assets/recite-*", ...SEO_PAGE_FILES],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         },
         manifest: {
@@ -139,7 +139,11 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     resolve: {
-      alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+      alias: {
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
+        // Tilawa runs on the CPU here: the runtime without the WebGPU part is half the size.
+        "onnxruntime-web/all": "onnxruntime-web/wasm",
+      },
     },
     worker: { format: "es" },
     build: {
@@ -149,6 +153,8 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             react: ["react", "react-dom", "react-dom/client", "react-router-dom"],
+            // Tasmee' by voice, loaded when it is used (src/features/recite/engine.ts).
+            recite: ["./src/features/recite/engine.ts", "@tilawa/core/web", "onnxruntime-web/wasm"],
             query: ["@tanstack/react-query", "@tanstack/react-query-persist-client", "@tanstack/query-async-storage-persister", "idb-keyval"],
           },
         },

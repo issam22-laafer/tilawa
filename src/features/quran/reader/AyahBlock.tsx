@@ -13,6 +13,8 @@ import { ALL, MemoWord, useMemoReveal, wordHidden } from "./memo";
 import { GradeRow } from "./MemoGrade";
 import { tajweedWords } from "./tajweed";
 import { currentKey, useReviewSession } from "@/features/library/reviewSession";
+import { isReciting, useMistakeWords, useRecite, useRecitedWord } from "@/features/recite/store";
+import { markClass } from "@/features/recite/logic";
 
 interface Props {
   verse: Verse;
@@ -48,6 +50,10 @@ export const AyahBlock = memo(function AyahBlock({
   const { t } = useTranslation();
   const { n } = useNumber();
   const playing = usePlayingWord(surah, verse.verse_number);
+  // The word being said: by the reciter, or by the reader (tasmee' by voice), whose mistakes stay marked.
+  const said = Math.max(playing, useRecitedWord(surah, verse.verse_number));
+  const mistakes = useMistakeWords(surah, verse.verse_number);
+  const reciting = useRecite(isReciting);
   // The ayah open in the tafsir drawer or the action sheet: neutral "selected" surface.
   const selected = useReaderUi((u) => u.tafsirKey === verse.verse_key || u.sheet?.key === verse.verse_key);
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
@@ -95,7 +101,8 @@ export const AyahBlock = memo(function AyahBlock({
   };
 
   // With word timing, the words already recited take the accent colour.
-  const wordTone = (pos: number) => (playing > 0 && pos <= playing ? "text-recite-text" : "");
+  const wrong = useMemo(() => markClass(mistakes), [mistakes]);
+  const wordTone = (pos: number) => `${said > 0 && pos <= said ? "text-recite-text" : ""} ${wrong(pos)}`;
 
   // Tajweed text arrives as HTML with one <span data-w> per word. Where its word split differs from the reader's
   // (2 ayahs write two words as one), the numbers are dropped: no taps there rather than the wrong word's meaning.
@@ -112,8 +119,12 @@ export const AyahBlock = memo(function AyahBlock({
   }, [tajweedHtml, words.length]);
   const tajweedRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    tajweedRef.current?.querySelectorAll<HTMLElement>("[data-w]").forEach((el) => el.classList.toggle("text-recite-text", playing > 0 && Number(el.dataset.w) <= playing));
-  }, [playing, tajweed, memoOn]);
+    tajweedRef.current?.querySelectorAll<HTMLElement>("[data-w]").forEach((el) => {
+      const pos = Number(el.dataset.w);
+      el.classList.toggle("text-recite-text", said > 0 && pos <= said);
+      for (const c of ["recite-mistake", "recite-doubt"]) el.classList.toggle(c, wrong(pos) === c);
+    });
+  }, [said, wrong, tajweed, memoOn]);
 
   // Tapping the ayah-number marker opens the ayah's actions too, but only "⋯" is exposed to keyboards
   // and screen readers, so each ayah has one accessible control (the number stays readable as text).
@@ -215,14 +226,14 @@ export const AyahBlock = memo(function AyahBlock({
     </div>
   );
 
-  const state = playing >= 0 ? "ayah-playing" : selected || underReview ? "ayah-selected" : "";
+  const state = said >= 0 ? "ayah-playing" : selected || underReview ? "ayah-selected" : "";
   return (
     <article
       data-key={verse.verse_key}
       id={`ayah-${verse.verse_number}`}
       className={`ayah group/ayah relative -mx-3 border-b border-border px-3 pt-3 pb-6 ${state} ${flash ? "ayah-flash" : ""}`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
-      aria-current={playing >= 0 ? "true" : undefined}
+      aria-current={said >= 0 ? "true" : undefined}
     >
       {topRow}
       <div
@@ -295,8 +306,8 @@ export const AyahBlock = memo(function AyahBlock({
         </button>
       )}
 
-      {/* Self-grading once the ayah is revealed: each answer shows when the ayah comes back (review.ts). */}
-      {memoOn && (selfCheck || inSession) && !anyHidden && !recitedHidden && <GradeRow verseKey={key} onGraded={onGraded} className="mt-4" />}
+      {/* Self-grading once the ayah is revealed: each answer shows when the ayah comes back (review.ts). Not while reciting: the rows would push the text down. */}
+      {memoOn && (selfCheck || inSession) && !anyHidden && !recitedHidden && !reciting && <GradeRow verseKey={key} onGraded={onGraded} className="mt-4" />}
     </article>
   );
 });
