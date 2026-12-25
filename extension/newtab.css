@@ -4,6 +4,9 @@
   --faint: light-dark(#6f675b, #a49d8f);
 }
 html { background: var(--bg); }
+/* Only its background until newtab.js has drawn the page whole; were the script to fail, it shows after three seconds. */
+:root:not([data-ready]) body { visibility: hidden; animation: appear 0s 3s forwards; }
+@keyframes appear { to { visibility: visible; } }
 body { position: relative; display: flex; flex-direction: column; min-height: 100vh; max-width: 1640px; margin: 0 auto; color: var(--text); font: 15px/1.6 "Plex", system-ui, sans-serif; }
 p, h2, ol { margin: 0; padding: 0; }
 button, a { color: inherit; font: inherit; }

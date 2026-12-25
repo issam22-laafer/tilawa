@@ -16,6 +16,8 @@ const set = (values) => chrome.storage.local.set(values);
 const add = (parent, tag, props) => Object.assign(parent.appendChild(document.createElement(tag)), props);
 const name = (el, words) => Object.assign(el, { ariaLabel: words, title: words });
 
+// The largest file: asked for first, read while the settings come.
+const reading = pools();
 let settings = await getSettings();
 const off = () => {
   localStorage.setItem("newtab", "off");
@@ -24,7 +26,7 @@ const off = () => {
 if (!settings.newtab) off();
 let lang = await setLanguage(settings);
 const chapters = await surahs();
-const from = await pools();
+const from = await reading;
 const shown = {};
 
 // ——— The ayah, the dua and the hadith ———
@@ -132,6 +134,8 @@ function openReader(x) {
 // ——— Time and prayers ———
 
 const has = (part) => settings.parts.includes(part);
+/** What tick() draws a little after the rest. */
+let late;
 const tag = () => ({ ar: "ar-MA", en: "en-GB", fr: "fr" })[lang];
 function tick() {
   const now = new Date();
@@ -147,8 +151,7 @@ function tick() {
   if (note && note !== "noteKahf") $("today").removeAttribute("href");
   $("search").hidden = !settings.search;
   placeSky(now.getTime());
-  void showAdhkar();
-  void showWeather();
+  late = Promise.all([showAdhkar(), showWeather()]);
 }
 
 /** With the scrollbar held, if there is one: for a moment the page is shorter, and would be drawn too wide without it. */
@@ -214,7 +217,7 @@ function drawSky(day, next, now) {
   put($("horizon"), { x1: 44, x2: width - 44, y1: horizon, y2: horizon });
   put($("path"), { d: line(noon - reach, noon + reach) });
   put($("gone"), { d: up ? line(noon - reach, now) : "" });
-  put($("sun"), { transform: `translate(${x(now)} ${y(now)})`, visibility: up ? "visible" : "hidden" });
+  put($("sun"), { transform: `translate(${x(now)} ${y(now)})`, visibility: up ? "inherit" : "hidden" });
   $("dots").replaceChildren();
   for (const p of day) {
     const state = p.at === next.at ? "next" : p.at < now ? "past" : "";
@@ -618,4 +621,7 @@ for (const e of ["online", "offline"])
   });
 setInterval(tick, 1000);
 await showAll();
+// The page appears once, whole (see newtab.css): with its fonts, the adhkar and the weather kept, but without waiting for the internet.
+await Promise.race([Promise.all([late, document.fonts.ready]), new Promise((done) => setTimeout(done, 200))]);
+fitAll();
 root.dataset.ready = "";
