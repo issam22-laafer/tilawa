@@ -24,6 +24,8 @@ import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { AyahBlock } from "@/features/quran/reader/AyahBlock";
+import { WarshView, copyWarsh } from "@/features/quran/reader/WarshView";
+import { WARSH_FONT, useWarsh, warshAt } from "@/lib/warsh";
 import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
 import { ReviewBar } from "@/features/quran/reader/ReviewBar";
@@ -109,6 +111,10 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   // Tasmee' by voice takes the review bar's place while it is open.
   const reciteOpen = useRecite((x) => x.status !== "off" && x.status !== "intro");
   const reciting = useRecite(isReciting);
+  // Warsh is for reading: tafsir, memorization, review and tasmee' by voice show the Hafs text they work on.
+  const asWarsh = s.riwaya === "warsh" && !s.hideText && !inReview && !reciteOpen && !params.has("tafsir") && !params.has("memo");
+  const warshText = useWarsh(asWarsh);
+  const warsh = asWarsh ? warshText.data?.surahs[surah - 1] : undefined;
   const [autoScrolling, setAutoScrolling] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
@@ -158,6 +164,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     return () => cancel(id);
   }, [limit, total]);
   const shown = useMemo(() => verses.data?.slice(0, limit), [verses.data, limit]);
+  const shownWarsh = useMemo(() => warsh?.filter((v) => v.from <= limit), [warsh, limit]);
 
   const fontFamily = QURAN_FONT_FAMILY[s.quranFont];
   const name = chapter ? (lang === "ar" ? chapter.name_arabic : chapter.name_simple) : "";
@@ -245,9 +252,18 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   }, [slot]);
 
   const pinnedKey = useRef<string | null>(null);
+  // From one riwayah to the other, at the same ayah.
+  const wasWarsh = useRef(asWarsh);
+  useEffect(() => {
+    if (wasWarsh.current === asWarsh) return;
+    wasWarsh.current = asWarsh;
+    const a = Number(useReaderUi.getState().visibleKey?.split(":")[1] ?? 1);
+    if (a > 1 && !params.has("tafsir")) navigate(`/surah/${surah}/${a}`, { replace: true, state: location.state });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asWarsh]);
   // Deep link: bring the ayah fully into view under the toolbar and highlight it for 2 s.
   useEffect(() => {
-    if (!verses.data || !target || target > verses.data.length) return;
+    if (!verses.data || !target || target > verses.data.length || (asWarsh && !warsh)) return;
     const key = `${surah}:${target}`;
     const find = () => document.querySelector<HTMLElement>(`[data-key="${key}"]`);
     let cancelled = false;
@@ -292,7 +308,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       clearTimeout(id);
       events.forEach((e) => removeEventListener(e, release));
     };
-  }, [verses.data, target, surah, s.readerMode]);
+  }, [verses.data, target, surah, s.readerMode, asWarsh, warsh]);
 
   // Track the ayah at the top of the viewport (indicator, last-read, progress line) and reading-focus chrome.
   useEffect(() => {
@@ -341,7 +357,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       clearTimeout(saveTimer);
       cancelAnimationFrame(raf);
     };
-  }, [verses.data, surah, setLastRead, s.readerMode]);
+  }, [verses.data, surah, setLastRead, s.readerMode, warsh]);
 
   /* ---------- Follow the recitation (pauses 5 s after a manual scroll) ---------- */
   useEffect(() => {
@@ -513,10 +529,13 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     async (key: string) => {
       const v = verses.data?.[Number(key.split(":")[1]) - 1];
       if (!v) return;
-      await navigator.clipboard.writeText(`${v.text_uthmani} [${name}: ${n(v.verse_number)}]`);
+      if (warsh) {
+        const w = warshAt(warsh, v.verse_number);
+        await copyWarsh(w, name, n(w.ayah), t("reader.riwayaOf_warsh"));
+      } else await navigator.clipboard.writeText(`${v.text_uthmani} [${name}: ${n(v.verse_number)}]`);
       toast(t("reader.copiedAyah"));
     },
-    [verses.data, name, n, t],
+    [verses.data, warsh, name, n, t],
   );
 
   /* ---------- Keyboard (RTL-aware arrows) ---------- */
@@ -534,16 +553,18 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       // While this surah is recited, B / T / C act on the ayah being recited; otherwise on the one at the top.
       const pl = usePlayer.getState();
       const cur = pl.surah === surah && pl.status !== "idle" && pl.ayah ? `${surah}:${pl.ayah}` : vk;
-      if (e.key === nextKey || e.key === "j") scrollToAyah(va + 1);
-      else if (e.key === prevKey || e.key === "k") scrollToAyah(va - 1);
-      else if (e.key === " " && !(e.target as HTMLElement)?.closest("button,a")) {
+      // An ayah of Warsh can hold several of Hafs: on to the one after it.
+      const step = (by: 1 | -1) => (!warsh ? va + by : ((by > 0 ? warsh.find((v) => v.from > va) : warsh.filter((v) => v.from < va).at(-1))?.from ?? 0));
+      if (e.key === nextKey || e.key === "j") scrollToAyah(step(1));
+      else if (e.key === prevKey || e.key === "k") scrollToAyah(step(-1));
+      else if (!asWarsh && e.key === " " && !(e.target as HTMLElement)?.closest("button,a")) {
         e.preventDefault();
         startPlay();
       } else if (e.key === "b") {
         const was = useLibrary.getState().bookmarks.some((b) => b.key === cur);
         toggleBookmark(cur);
         toast(was ? t("reader.unbookmarked") : t("reader.bookmarked"));
-      } else if (e.key === "t") ui.set({ tafsirRequest: cur });
+      } else if (e.key === "t" && !asWarsh) ui.set({ tafsirRequest: cur });
       else if (e.key === "c") void copyAyah(cur);
       else if (e.key === "g") setJumpOpen(true);
       // "/" (the search palette) is handled once for every page, in Layout.
@@ -552,11 +573,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [surah, scrollToAyah, toggleBookmark, dir, t, ui, startPlay, copyAyah]);
+  }, [surah, scrollToAyah, toggleBookmark, dir, t, ui, startPlay, copyAyah, warsh, asWarsh]);
 
   /* ---------- Taps on the text (word meanings are opt-in) ---------- */
   const onTextClick = (e: React.MouseEvent) => {
-    if (!verses.data || s.hideText || !s.wordTap) return;
+    if (!verses.data || s.hideText || !s.wordTap || asWarsh) return;
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-w]");
     const key = el?.closest<HTMLElement>("[data-key]")?.dataset.key;
     if (!el || !key) return;
@@ -579,13 +600,14 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     [verses.data, surah, name, translations, wordsIn],
   );
 
-  if (chapters.isError || verses.isError)
+  if (chapters.isError || verses.isError || (asWarsh && warshText.isError))
     return (
       <div className="page">
         <LoadErrorOrOffline
           onRetry={() => {
             void chapters.refetch();
             void verses.refetch();
+            if (asWarsh) void warshText.refetch();
           }}
         />
       </div>
@@ -659,7 +681,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     </Popover.Root>
   );
 
-  const jumpLabel = visibleVerse ? t("reader.juzPage", { juz: n(visibleVerse.juz_number), page: n(visibleVerse.page_number) }) : t("jump.title");
+  const visibleWarsh = warsh && visibleVerse && warshAt(warsh, visibleVerse.verse_number);
+  const place = visibleWarsh ?? (visibleVerse && { juz: visibleVerse.juz_number, page: visibleVerse.page_number });
+  const jumpLabel = place ? t("reader.juzPage", { juz: n(place.juz), page: n(place.page) }) : t("jump.title");
+  // The surah as this text counts it.
+  const counted = chapter && (warsh ? { ...chapter, verses_count: warsh.length, pages: [warsh[0].page, warsh[warsh.length - 1].page] as [number, number] } : chapter);
 
   const moreMenu = (
     <Dropdown.Root>
@@ -679,7 +705,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
                     : { label: t("reader.ayahMode"), icon: Rows3, run: () => s.set({ readerMode: "ayah" }) },
                 ]
               : []),
-            { label: t("recite.title"), icon: Mic, run: reciteHere },
+            ...(asWarsh ? [] : [{ label: t("recite.title"), icon: Mic, run: reciteHere }]),
             { label: t("reader.display"), icon: SlidersHorizontal, run: () => ui.set({ settingsOpen: true }) },
             { label: jumpLabel, icon: Navigation, run: () => setJumpOpen(true) },
             ...(s.autoScrollSpeed > 0 ? [{ label: autoScrolling ? t("reader.stopScroll") : t("reader.startScroll"), icon: CornerDownLeft, run: () => setAutoScrolling((x) => !x) }] : []),
@@ -689,7 +715,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
               {x.label}
             </Dropdown.Item>
           ))}
-          {chapter && (
+          {chapter && !asWarsh && (
             <div className="border-t border-rule px-2 pt-1">
               <SurahDownload surah={surah} surahName={name} labeled />
             </div>
@@ -722,13 +748,15 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         <h1 className="font-display text-[38px] font-bold leading-tight text-text sm:text-[46px]">
           {chapter ? (lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`) : <span className="skeleton inline-block h-12 w-48 align-middle" />}
         </h1>
-        {chapter && (
+        {counted && (
           <p className="mt-2 text-[15px] text-text-2">
             {[
-              lang === "ar" ? chapter.name_simple : chapter.name_arabic,
-              t(`index.${chapter.revelation_place}`),
-              t("index.ayahs", { count: chapter.verses_count, n: n(chapter.verses_count) }),
+              lang === "ar" ? counted.name_simple : counted.name_arabic,
+              t(`index.${counted.revelation_place}`),
+              t("index.ayahs", { count: counted.verses_count, n: n(counted.verses_count) }),
               verses.data?.[0] ? t("home.juz", { n: n(verses.data[0].juz_number) }) : null,
+              // Who chose Warsh always sees which text this is.
+              s.riwaya === "warsh" ? t(asWarsh ? "reader.riwayaOf_warsh" : "reader.riwayaOf_hafs") : null,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -739,8 +767,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {slot &&
         createPortal(
           <>
-            {memoButton}
-            {playButton}
+            {!asWarsh && memoButton}
+            {!asWarsh && playButton}
             {moreMenu}
           </>,
           slot,
@@ -772,13 +800,13 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
               </Button>
             )}
             <MemoChip className="max-lg:hidden" />
-            {memoButton}
-            {desktop && reciteButton}
-            {playButton}
+            {!asWarsh && memoButton}
+            {!asWarsh && desktop && reciteButton}
+            {!asWarsh && playButton}
             {desktop ? (
               <>
                 {/* Beside the tafsir panel the column is narrower than the screen: icon-only actions. */}
-                {chapter && <SurahDownload surah={surah} surahName={name} labeled={large && !splitOpen} />}
+                {chapter && !asWarsh && <SurahDownload surah={surah} surahName={name} labeled={large && !splitOpen} />}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -803,14 +831,14 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       </div>
       )}
 
-      {/* Basmala: separate header for every surah except 1 (where it is ayah 1) and 9 (none). */}
-      {chapter?.bismillah_pre && (
-        <p className="quran-text pt-8 text-center text-text" style={{ fontFamily, fontSize: s.quranSize }} lang="ar" dir="rtl">
-          {basmala.data?.text_uthmani ?? " "}
+      {/* Basmala: separate header for every surah except 1 (where it is ayah 1; Warsh doesn't count it) and 9 (none). */}
+      {(chapter?.bismillah_pre || (warsh && surah === 1)) && (
+        <p className="quran-text pt-8 text-center text-text" style={{ fontFamily: asWarsh ? WARSH_FONT : fontFamily, fontSize: s.quranSize }} lang="ar" dir="rtl">
+          {(asWarsh ? warshText.data?.basmala : basmala.data?.text_uthmani) ?? " "}
         </p>
       )}
 
-      {translationOffline && (
+      {translationOffline && !asWarsh && (
         <p className="mt-6 text-[14px] text-muted" role="status">
           {t("offline.translationMissing")}{" "}
           <Link to="/settings/offline" className="link">
@@ -820,8 +848,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       )}
 
       {/* Text */}
-      <div onClick={onTextClick} className={s.wordTap && !s.hideText ? "word-tap" : undefined}>
-        {verses.isPending && (
+      <div onClick={onTextClick} className={s.wordTap && !s.hideText && !asWarsh ? "word-tap" : undefined}>
+        {(verses.isPending || (asWarsh && !warsh)) && (
           <div aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => (
               <div key={i} className="min-h-[160px] space-y-4 border-b border-border py-5">
@@ -831,7 +859,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             ))}
           </div>
         )}
-        {verses.data && chapter && s.readerMode === "ayah" && (
+        {shownWarsh && chapter && <WarshView verses={shownWarsh} surah={surah} surahName={name} mode={s.readerMode} flashAyah={flashKey ? Number(flashKey.split(":")[1]) : null} />}
+        {!asWarsh && verses.data && chapter && s.readerMode === "ayah" && (
           <div>
             {shown!.map((v, i) => (
               <AyahBlock
@@ -850,7 +879,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             ))}
           </div>
         )}
-        {verses.data && chapter && s.readerMode === "mushaf" && (
+        {!asWarsh && verses.data && chapter && s.readerMode === "mushaf" && (
           <MushafView verses={shown!} surah={surah} fontFamily={fontFamily} fontSize={s.quranSize} flashKey={flashKey ?? (tafsirOpen ? ui.tafsirKey : null)} hideText={s.hideText} tajweed={tajweed} />
         )}
       </div>
@@ -870,7 +899,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           )}
         </div>
       )}
-      {verses.data && chapter && <SurahFacts chapter={chapter} title={lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`} />}
+      {verses.data && chapter && counted && <SurahFacts chapter={counted} title={lang === "ar" ? `سورة ${chapter.name_arabic}` : `Surah ${chapter.name_simple}`} />}
       {verses.data && (
         <PrevNext
           label={t("reader.surahNav")}
@@ -915,7 +944,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
           <NoteDialog surahName={name} />
           <ReaderSettings />
           <MemoSheet surah={surah} count={chapter.verses_count} visibleAyah={visibleVerse?.verse_number ?? 1} lastWord={wordsIn} />
-          <JumpSheet open={jumpOpen} onOpenChange={setJumpOpen} surah={surah} ayah={visibleVerse?.verse_number ?? 1} />
+          <JumpSheet open={jumpOpen} onOpenChange={setJumpOpen} surah={surah} ayah={visibleWarsh?.ayah ?? visibleVerse?.verse_number ?? 1} warsh={asWarsh ? warshText.data?.surahs : undefined} />
           <ShortcutsSheet open={keysOpen} onOpenChange={setKeysOpen} />
           <Suspense fallback={null}>
             {ui.tafsirKey && verses.data && <TafsirDrawer chapter={chapter} verses={verses.data} pushed={!!pushedTafsir} split={wide} />}

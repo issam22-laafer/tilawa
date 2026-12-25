@@ -201,6 +201,14 @@ Every route except Home is lazy-loaded. The shared layout in `app/Layout.tsx` pr
     are listed in Library → للمراجعة
   The state shows as a plum "وضع الحفظ ×" chip with a one-tap exit. Settings persist (`useSettings`:
   `hideText`, `memoStyle`, `memoHideWhileReciting`, `memoSelfCheck`).
+- **Riwayah (رواية المصحف)** — Hafs or Warsh, in Settings › Reading and in the reader's display panel (`riwaya`).
+  - Warsh is for reading: `WarshView.tsx` shows its text ayah by ayah or continuous, with its own ayah numbers and pages.
+    Tafsir, memorization, review and tasmee' by voice show the Hafs text; listening and search also use Hafs.
+  - Links, bookmarks and the last place read keep the Hafs numbers in both, so changing the riwayah loses nothing.
+    `lib/warsh.ts` gives the Warsh ayah for a Hafs one: `/surah/2/255` opens Warsh 253.
+  - Text and font: King Fahd Complex, version 10. Built once by `scripts/build-warsh-data.ts` into
+    `public/data/warsh-10.json`; `scripts/check-warsh.ts` fails if a letter changes. A new version needs a new file name
+    (the service worker keeps `/data` files for good).
 - **Tasmee' by voice (سمّع بصوتك)** — `features/recite/`, built on Tilawa (tilawa.dev, MIT, `@tilawa/core`).
   The reader recites into the microphone; each word shows as it is said, and words left out, changed or skipped are
   marked at once, and named in the bar; the list opens by itself at the end. Entry points: the microphone in the search

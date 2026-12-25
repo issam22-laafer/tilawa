@@ -172,6 +172,15 @@ Recite from memory into the microphone, and the site follows word by word.
   - pronunciation notes: about one needless note a minute.
   Not yet measured with people reciting at home.
 
+### 16. Reading in the riwayah of Warsh (رواية ورش)
+
+Choose Hafs or Warsh in Settings › Reading, or in the reader's display panel.
+
+- **Text and font** from the King Fahd Quran Printing Complex, unchanged, with the ayah numbers of the Warsh mushaf (6,214).
+- **Same place, same bookmarks** when changing from one to the other.
+- **Works offline** once chosen.
+- **Reading only:** listening, tafsir, memorization, tasmee' by voice and search use Hafs.
+
 ## Already in the app (verified, not rebuilt)
 
 - **1. Word-by-word meaning:** Reader › «معاني الكلمات» shows each word's meaning under it, and «معنى الكلمة عند النقر» shows a word's meaning on tap (`WordPopover.tsx`). The meanings are quran.com's English glosses. Word roots aren't in the data the app uses.

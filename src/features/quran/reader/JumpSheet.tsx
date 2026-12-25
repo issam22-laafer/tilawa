@@ -7,9 +7,10 @@ import { Select } from "@/components/ui/Controls";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { pageStartKey } from "@/lib/quran-local";
+import type { WarshAyah } from "@/lib/warsh";
 
 /** "انتقل إلى": surah + ayah, juz, or mushaf page — keyboard friendly. */
-export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number }) {
+export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][] }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; 
     }
   }, [open, surah, ayah]);
 
-  const count = chapters?.[s - 1]?.verses_count ?? 1;
+  const count = warsh?.[s - 1].length ?? chapters?.[s - 1]?.verses_count ?? 1;
   const go = (to: string) => {
     onOpenChange(false);
     navigate(to);
@@ -40,7 +41,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; 
         onSubmit={(e) => {
           e.preventDefault();
           const ay = Math.min(count, Math.max(1, Number(a) || 1));
-          go(`/surah/${s}/${ay}`);
+          go(`/surah/${s}/${warsh?.[s - 1][ay - 1].from ?? ay}`);
         }}
       >
         <p className="text-[13px] text-muted">{t("jump.surahAyah")}</p>
@@ -84,6 +85,8 @@ export function JumpSheet({ open, onOpenChange, surah, ayah }: { open: boolean; 
           onSubmit={(e) => {
             e.preventDefault();
             const p = Math.min(604, Math.max(1, Number(page) || 1));
+            const w = warsh?.findIndex((list) => list[list.length - 1].page >= p) ?? -1;
+            if (warsh && w >= 0) return go(`/surah/${w + 1}/${warsh[w].find((v) => v.page >= p)!.from}`);
             void pageStartKey(p).then((key) => go(`/surah/${key.replace(":", "/")}`));
           }}
         >

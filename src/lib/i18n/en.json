@@ -298,6 +298,7 @@
     "privacy": "All your data (saved ayahs, notes, settings, khatma plan) stays on this device. You can export or delete it in Settings.",
     "sources": "Data sources",
     "srcQuran": "Mushaf text (Uthmani script, Hafs) bundled in the app, plus translations, tafsir and synced recitations",
+    "srcWarsh": "Mushaf text and font in the Warsh ‘an Nafi‘ riwayah, from the King Fahd Quran Printing Complex",
     "srcAlquran": "Diacritic-free text for search, Tafsir al-Jalalayn and downloadable translations",
     "srcMp3": "Reciter library and full-surah recitations",
     "srcEveryayah": "Ayah-by-ayah recitations for some reciters",
@@ -332,7 +333,7 @@
     "q5": "How are the prayer times calculated?",
     "a5": "They are calculated on your device from your city's coordinates, using the method your country follows. You can change the method and adjust each prayer by minutes on the prayer times page.",
     "q6": "Where do the Quran and hadith texts come from?",
-    "a6": "The Quran text is the Uthmani script, Hafs narration, from Quran.com. The hadith texts come from an open database; each hadith shows its book and number, and its grade where the source gives one. The full list is under “Data sources” on this page."
+    "a6": "The Quran text is the Uthmani script, Hafs narration, from Quran.com, and Warsh from the King Fahd Quran Printing Complex. The hadith texts come from an open database; each hadith shows its book and number, and its grade where the source gives one. The full list is under “Data sources” on this page."
   },
   "adhan": {
     "onlyWhileOpen": "The adhan sound plays while the app is open. For reminders at all times, add the prayer times to your phone's calendar.",
@@ -723,6 +724,12 @@
     "titleTail": "Full Arabic text with tashkeel"
   },
   "reader": {
+    "riwaya": "Riwayah of the text",
+    "riwaya_hafs": "Hafs ‘an ‘Asim",
+    "riwaya_warsh": "Warsh ‘an Nafi‘",
+    "riwayaOf_hafs": "Hafs",
+    "riwayaOf_warsh": "Warsh",
+    "riwayaHint": "For reading: the text and its ayah numbers. Listening, tafsir, memorization and search use Hafs.",
     "metaDescription_one": "Read Surah {{name}} in full Arabic text with tashkeel ({{n}} ayah), with tafsir, tajweed colours and word meanings, and listen to well-known reciters.",
     "metaDescription_other": "Read Surah {{name}} in full Arabic text with tashkeel ({{n}} ayahs), with tafsir, tajweed colours and word meanings, and listen to well-known reciters.",
     "surahNav": "Surah navigation",

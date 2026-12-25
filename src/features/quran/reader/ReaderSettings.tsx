@@ -14,6 +14,7 @@ import { useDownloads } from "@/lib/offline";
 import { Link } from "react-router-dom";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { TAJWEED_LEGEND } from "./tajweed";
+import { RiwayaToggle } from "./RiwayaToggle";
 
 export function TranslationPicker() {
   const { t } = useTranslation();
@@ -102,20 +103,28 @@ export function ReaderSettings() {
   const open = useReaderUi((s) => s.settingsOpen);
   const setUi = useReaderUi((s) => s.set);
   const s = useSettings();
+  // The rest works on the Hafs text.
+  const hafs = s.riwaya === "hafs";
 
   return (
     <Sheet open={open} onOpenChange={(o) => setUi({ settingsOpen: o })} title={t("reader.settings")}>
-      <Field label={t("settings.quranFont")}>
-        <TextToggle<QuranFont>
-          label={t("settings.quranFont")}
-          value={s.quranFont}
-          onChange={(v) => s.set({ quranFont: v })}
-          options={[
-            { value: "amiri-quran", label: "Amiri Quran" },
-            { value: "amiri", label: "Amiri" },
-          ]}
-        />
+      <Field label={t("reader.riwaya")}>
+        <RiwayaToggle />
+        {!hafs && <p className="mt-2 text-[13px] text-muted">{t("reader.riwayaHint")}</p>}
       </Field>
+      {hafs && (
+        <Field label={t("settings.quranFont")}>
+          <TextToggle<QuranFont>
+            label={t("settings.quranFont")}
+            value={s.quranFont}
+            onChange={(v) => s.set({ quranFont: v })}
+            options={[
+              { value: "amiri-quran", label: "Amiri Quran" },
+              { value: "amiri", label: "Amiri" },
+            ]}
+          />
+        </Field>
+      )}
       <Field label={`${t("settings.quranSize")} · ${n(s.quranSize)}`}>
         <Slider
           label={t("settings.quranSize")}
@@ -127,54 +136,58 @@ export function ReaderSettings() {
           dir={document.documentElement.dir as "rtl" | "ltr"}
         />
       </Field>
-      <div className="border-b border-rule">
-        <Switch checked={s.showTranslation} onChange={(v) => s.set({ showTranslation: v })} label={t("reader.showTranslation")} />
-        {s.showTranslation && (
-          <div className="pb-4">
-            <TranslationPicker />
+      {hafs && (
+        <>
+          <div className="border-b border-rule">
+            <Switch checked={s.showTranslation} onChange={(v) => s.set({ showTranslation: v })} label={t("reader.showTranslation")} />
+            {s.showTranslation && (
+              <div className="pb-4">
+                <TranslationPicker />
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      <div className="border-b border-rule">
-        <Switch
-          checked={s.wordByWord}
-          onChange={(v) => s.set({ wordByWord: v })}
-          label={t("reader.wordByWord")}
-          hint={t("reader.wordByWordHint")}
-        />
-      </div>
-      <div className="border-b border-rule">
-        <Switch checked={s.tajweed} onChange={(v) => s.set({ tajweed: v })} label={t("reader.tajweed")} hint={t("reader.tajweedHint")} />
-        {s.tajweed && (
-          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 pb-4 text-[13px]" aria-label={t("reader.tajweedLegend")}>
-            {TAJWEED_LEGEND.map((l) => (
-              <li key={l.cls} className="flex items-center gap-1.5 text-text-2">
-                <span className={`tj-${l.cls} font-quran text-[20px] leading-none`} aria-hidden="true">
-                  ●
-                </span>
-                {t(`reader.tj_${l.key}`)}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div className="border-b border-rule">
-        <Switch checked={s.wordTap} onChange={(v) => s.set({ wordTap: v })} label={t("reader.wordTap")} hint={t("reader.wordTapHint")} />
-      </div>
-      {/* Memorization has its own panel (hide styles, tasmee', repeat, self-check); this row opens it. */}
-      <div className="border-b border-rule py-3">
-        <Button
-          variant="ghost"
-          className="-ms-3"
-          icon={<EyeOff size={18} strokeWidth={1.6} />}
-          onClick={() => useReaderUi.getState().set({ settingsOpen: false, memoOpen: true })}
-        >
-          {t("memo.title")}
-        </Button>
-      </div>
-      <div className="border-b border-rule">
-        <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
-      </div>
+          <div className="border-b border-rule">
+            <Switch
+              checked={s.wordByWord}
+              onChange={(v) => s.set({ wordByWord: v })}
+              label={t("reader.wordByWord")}
+              hint={t("reader.wordByWordHint")}
+            />
+          </div>
+          <div className="border-b border-rule">
+            <Switch checked={s.tajweed} onChange={(v) => s.set({ tajweed: v })} label={t("reader.tajweed")} hint={t("reader.tajweedHint")} />
+            {s.tajweed && (
+              <ul className="flex flex-wrap gap-x-4 gap-y-1.5 pb-4 text-[13px]" aria-label={t("reader.tajweedLegend")}>
+                {TAJWEED_LEGEND.map((l) => (
+                  <li key={l.cls} className="flex items-center gap-1.5 text-text-2">
+                    <span className={`tj-${l.cls} font-quran text-[20px] leading-none`} aria-hidden="true">
+                      ●
+                    </span>
+                    {t(`reader.tj_${l.key}`)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="border-b border-rule">
+            <Switch checked={s.wordTap} onChange={(v) => s.set({ wordTap: v })} label={t("reader.wordTap")} hint={t("reader.wordTapHint")} />
+          </div>
+          {/* Memorization has its own panel (hide styles, tasmee', repeat, self-check); this row opens it. */}
+          <div className="border-b border-rule py-3">
+            <Button
+              variant="ghost"
+              className="-ms-3"
+              icon={<EyeOff size={18} strokeWidth={1.6} />}
+              onClick={() => useReaderUi.getState().set({ settingsOpen: false, memoOpen: true })}
+            >
+              {t("memo.title")}
+            </Button>
+          </div>
+          <div className="border-b border-rule">
+            <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
+          </div>
+        </>
+      )}
       <Field label={t("settings.digits")}>
         <TextToggle<DigitPref>
           label={t("settings.digits")}

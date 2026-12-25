@@ -1043,6 +1043,7 @@ File: `src/routes/NotFound.tsx`.
 | `check-follow.ts` | Ayah following |
 | `check-backup.ts` | Backup file check |
 | `check-reciters.ts` | Reciter choice rules |
+| `check-warsh.ts` | The text of Warsh is unaltered, and every Hafs ayah has its place in it |
 | `check-recite.ts` | Tasmee' by voice: same words as Tilawa in every ayah, and the marking rules |
 | `check-morocco-method.ts` | Moroccan times within a minute of the official ones |
 

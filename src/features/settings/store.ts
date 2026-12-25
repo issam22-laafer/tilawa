@@ -6,6 +6,8 @@ export type Lang = "ar" | "en" | "fr";
 export type Digits = "arab" | "latn";
 /** "auto" = Arabic-Indic for the Arabic UI, Western for en/fr (avoids mixed scripts). */
 export type DigitPref = "auto" | Digits;
+/** Whose reading the text is in: Hafs 'an 'Asim, or Warsh 'an Nafi' (for reading: lib/warsh.ts). */
+export type Riwaya = "hafs" | "warsh";
 export type QuranFont = "amiri-quran" | "amiri";
 export type TafsirId = number | "jalalayn";
 
@@ -16,6 +18,7 @@ interface SettingsState {
   haptics: boolean;
   digits: DigitPref;
   clock: "24h" | "12h";
+  riwaya: Riwaya;
   quranFont: QuranFont;
   quranSize: number; // px, 24–48
   translations: (number | string)[]; // 0–2: quran.com ids (online) or "aq:<edition>" (downloaded, offline)
@@ -81,6 +84,7 @@ export const useSettings = create<SettingsState>()(
       haptics: true,
       digits: "auto", // Arabic-Indic digits in the Arabic UI, Western in English and French
       clock: "24h",
+      riwaya: "hafs",
       ...READER_DEFAULTS,
       // Memorization preferences are remembered apart from the display "reset to defaults".
       memoStyle: "firstWord",

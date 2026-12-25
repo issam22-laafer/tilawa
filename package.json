@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "tsc -p . && node --experimental-strip-types scripts/check-contrast.ts && node --experimental-strip-types scripts/check-hadith.ts && node --experimental-strip-types scripts/check-review.ts && node --experimental-strip-types scripts/check-follow.ts && node --experimental-strip-types scripts/check-backup.ts && node --experimental-strip-types scripts/check-reciters.ts && node --experimental-strip-types scripts/check-recite.ts && node scripts/check-extension.mjs && node --experimental-strip-types scripts/check-seo.mjs",
+    "lint": "tsc -p . && node --experimental-strip-types scripts/check-contrast.ts && node --experimental-strip-types scripts/check-hadith.ts && node --experimental-strip-types scripts/check-review.ts && node --experimental-strip-types scripts/check-follow.ts && node --experimental-strip-types scripts/check-backup.ts && node --experimental-strip-types scripts/check-reciters.ts && node --experimental-strip-types scripts/check-recite.ts && node --experimental-strip-types scripts/check-warsh.ts && node scripts/check-extension.mjs && node --experimental-strip-types scripts/check-seo.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "assets": "node --experimental-strip-types scripts/generate-assets.mjs",

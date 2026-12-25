@@ -16,6 +16,7 @@ import {
   Wind,
   ALargeSmall,
   Bell,
+  BookOpen,
   BookOpenText,
   Calculator,
   Clock,
@@ -37,6 +38,7 @@ import {
 import { Select, Slider, Switch, TextToggle } from "@/components/ui/Controls";
 import { Group, Row } from "@/components/mobile/Grouped";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
+import { RiwayaToggle } from "@/features/quran/reader/RiwayaToggle";
 import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
 import { toast } from "@/components/ui/Toast";
 import { useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
@@ -203,6 +205,9 @@ export default function Settings() {
           </Group>
 
           <Group id="reading" title={groupTitle.reading} section="quran">
+            <ControlRow icon={BookOpen} title={t("reader.riwaya")} hint={t("reader.riwayaHint")}>
+              <RiwayaToggle />
+            </ControlRow>
             <ControlRow icon={Type} title={t("settings.quranFont")} inline>
               <TextToggle<QuranFont>
                 label={t("settings.quranFont")}

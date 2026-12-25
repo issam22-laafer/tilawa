@@ -300,6 +300,7 @@
     "privacy": "Toutes vos données (versets enregistrés, notes, réglages, plan de khatma) restent sur cet appareil. Vous pouvez les exporter ou les effacer dans Réglages.",
     "sources": "Sources des données",
     "srcQuran": "Texte du mushaf (graphie uthmani, Hafs) inclus dans l'application, traductions, tafsir et récitations synchronisées",
+    "srcWarsh": "Texte et police du mushaf selon la riwaya de Warsh ‘an Nafi‘, du Complexe du Roi Fahd pour l’impression du Coran",
     "srcAlquran": "Texte sans voyelles pour la recherche, Tafsir al-Jalalayn et traductions téléchargeables",
     "srcMp3": "Bibliothèque de récitateurs et sourates complètes",
     "srcEveryayah": "Récitations verset par verset pour certains récitateurs",
@@ -334,7 +335,7 @@
     "q5": "Comment les horaires de prière sont-ils calculés ?",
     "a5": "Ils sont calculés sur votre appareil à partir des coordonnées de votre ville, selon la méthode suivie dans votre pays. Vous pouvez changer la méthode et ajuster chaque prière en minutes sur la page des horaires.",
     "q6": "D’où viennent les textes du Coran et des hadiths ?",
-    "a6": "Le texte du Coran est en graphie uthmani, selon la lecture de Hafs, et vient de Quran.com. Les hadiths viennent d’une base de données ouverte ; chaque hadith affiche son livre et son numéro, et son degré lorsque la source l’indique. La liste complète se trouve sous « Sources des données » sur cette page."
+    "a6": "Le texte du Coran est en graphie uthmani, selon la lecture de Hafs, et vient de Quran.com ; celui de Warsh vient du Complexe du Roi Fahd pour l’impression du Coran. Les hadiths viennent d’une base de données ouverte ; chaque hadith affiche son livre et son numéro, et son degré lorsque la source l’indique. La liste complète se trouve sous « Sources des données » sur cette page."
   },
   "adhan": {
     "onlyWhileOpen": "Le son de l'adhan fonctionne quand l'application est ouverte. Pour des rappels permanents, ajoutez les horaires au calendrier de votre téléphone.",
@@ -731,6 +732,12 @@
     "titleTail": "Texte arabe intégral vocalisé"
   },
   "reader": {
+    "riwaya": "Riwaya du texte",
+    "riwaya_hafs": "Hafs ‘an ‘Asim",
+    "riwaya_warsh": "Warsh ‘an Nafi‘",
+    "riwayaOf_hafs": "Hafs",
+    "riwayaOf_warsh": "Warsh",
+    "riwayaHint": "Pour la lecture : le texte et la numérotation de ses versets. L’écoute, le tafsir, la mémorisation et la recherche utilisent Hafs.",
     "metaDescription_one": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} verset), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
     "metaDescription_many": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} versets), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
     "metaDescription_other": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} versets), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",

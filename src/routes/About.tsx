@@ -8,6 +8,7 @@ import { APP_VERSION } from "@/config/app";
 
 const SOURCES = [
   { name: "Quran.com API", url: "https://api.quran.com", key: "about.srcQuran" },
+  { name: "King Fahd Complex (KFGQPC)", url: "https://github.com/thetruetruth/quran-data-kfgqpc", key: "about.srcWarsh" },
   { name: "AlQuran Cloud", url: "https://alquran.cloud", key: "about.srcAlquran" },
   { name: "mp3quran.net", url: "https://mp3quran.net", key: "about.srcMp3" },
   { name: "EveryAyah", url: "https://everyayah.com", key: "about.srcEveryayah" },
