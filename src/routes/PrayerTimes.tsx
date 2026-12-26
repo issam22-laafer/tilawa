@@ -128,7 +128,7 @@ export default function PrayerTimes() {
               <span className="sm:hidden">{t("prayer.locateShort")}</span>
               <span className="max-sm:hidden">{t("prayer.useMyLocation")}</span>
             </Button>
-            <a href="#calc" onClick={() => setCalcOpen(true)} className="link basis-full text-[13px] pointer-coarse:py-2 sm:ms-auto sm:basis-auto">
+            <a href="#calc" onClick={() => setCalcOpen(true)} className="link !my-0 flex min-h-9 basis-full items-center !py-0 text-[13px] pointer-coarse:min-h-11 sm:ms-auto sm:basis-auto">
               {t("prayer.methodLine", { name: methodName(calc.method, lang) })}
             </a>
           </div>

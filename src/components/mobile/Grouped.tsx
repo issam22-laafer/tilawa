@@ -43,19 +43,22 @@ export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevro
       {Icon && <IconBadge icon={Icon} className={`my-2 ${danger ? "!bg-danger !text-on-accent" : ""}`} />}
       {/* The separator lives on this part, so it starts after the icon (inset hairline). */}
       <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pe-4 [li+li_&]:border-t [li+li_&]:border-border">
-        <span className="min-w-0 flex-1 py-3">
-          <span className={`line-clamp-2 block text-[16px] leading-snug ${danger ? "text-danger" : "text-text"}`}>{title}</span>
+        {/* Very narrow (or large text): the value goes under the label instead of squeezing it. */}
+        <span className="flex min-w-0 flex-1 items-center gap-3 @max-[300px]:flex-col @max-[300px]:items-start @max-[300px]:gap-0 @max-[300px]:py-3">
+        <span className="min-w-0 flex-1 py-3 @max-[300px]:py-0">
+          <span className={`block break-words hyphens-auto text-[16px] leading-snug ${danger ? "text-danger" : "text-text"}`}>{title}</span>
           {subtitle && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-text-2">{subtitle}</span>}
         </span>
-        {/* The current value: up to half the row, wrapping to two lines, so a long name never widens the page. */}
-        {trailing && <span className="line-clamp-2 min-w-0 max-w-[50%] text-end text-[14px] text-text-2">{trailing}</span>}
+        {/* The current value: up to 45% of the row, wrapping, so a long name never widens the page. */}
+        {trailing && <span className="min-w-0 max-w-[45%] text-end text-[14px] text-text-2 @max-[300px]:max-w-full @max-[300px]:text-start">{trailing}</span>}
+        </span>
         {chevron && <Chevron size={18} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />}
       </span>
     </>
   );
   const cls = "press flex w-full items-center gap-3 ps-4 text-start hover:bg-surface-2";
   return (
-    <li data-section={section}>
+    <li data-section={section} className="@container">
       {to ? (
         <Link to={to} className={cls}>
           {body}

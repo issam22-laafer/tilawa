@@ -92,10 +92,10 @@ export default function PrayerLog() {
       {/* The last two weeks: a grid to fill in what wasn't ticked on the day. */}
       <SectionHeader className="mt-10" title={t("log.history")} />
       <div className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
-        <table className="w-full table-fixed text-center">
+        <table className="w-full table-fixed text-center max-sm:[&_th:first-child]:ps-3">
           <thead>
             <tr className="border-b border-border text-[12px] text-text-2">
-              <th scope="col" className="w-[28%] py-2 ps-4 text-start font-medium">
+              <th scope="col" className="w-[30%] py-2 ps-4 text-start font-medium">
                 <span className="sr-only">{t("prayer.day")}</span>
               </th>
               {FIVE.map((k) => (
@@ -122,7 +122,7 @@ export default function PrayerLog() {
                           aria-pressed={on}
                           aria-label={`${name(k)} · ${dayName(key, i)}`}
                           onClick={() => tick(key, k)}
-                          className="mx-auto grid size-10 place-items-center rounded-full hover:bg-surface-2"
+                          className="mx-auto grid h-10 w-full max-w-10 place-items-center rounded-full hover:bg-surface-2"
                         >
                           <span className={`grid size-6 place-items-center rounded-full ${on ? "bg-accent text-on-accent" : "border border-border"}`} aria-hidden="true">
                             {on && <Check size={13} strokeWidth={3} />}

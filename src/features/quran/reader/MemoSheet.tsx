@@ -53,7 +53,7 @@ export function MemoSheet({ surah, count, visibleAyah, warsh, lastWord }: { sura
       title={t("memo.title")}
       // The actions stay in view on phones, below the settings (which scroll).
       footer={
-        <div data-section="adhkar" className={`grid gap-2 ${s.hideText ? "grid-cols-2" : ""} sm:flex sm:justify-end`}>
+        <div data-section="adhkar" className={`grid gap-2 ${s.hideText ? "min-[375px]:grid-cols-2" : ""} sm:flex sm:justify-end`}>
           {s.hideText && (
             // Everything revealed so far is hidden again: go over the same ayahs once more.
             <Button

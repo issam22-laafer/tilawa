@@ -88,7 +88,7 @@ const BarButton = forwardRef<HTMLButtonElement, { icon: LucideIcon; label: strin
       <span className={`inline-flex h-7 w-12 items-center justify-center rounded-full text-accent transition-colors duration-[var(--dur-fast)] ${pressed ? "bg-accent-tint" : ""}`}>
         <Icon size={22} strokeWidth={pressed ? 2 : 1.75} aria-hidden="true" />
       </span>
-      <span className="max-w-full truncate px-0.5">{label}</span>
+      <span className="max-w-full truncate px-0.5 @max-[340px]:px-0 @max-[340px]:text-[11.5px]">{label}</span>
     </button>
   );
 });

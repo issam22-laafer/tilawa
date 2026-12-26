@@ -105,7 +105,7 @@ export default function HadithHome() {
                   }
                   meta={
                     lang !== "ar" ? (
-                      <span className="font-surah text-[22px] leading-none text-text" lang="ar" dir="rtl">
+                      <span className="font-surah text-[22px] leading-[1.35] text-text @max-[345px]:hidden" lang="ar" dir="rtl">
                         {b.ar}
                       </span>
                     ) : undefined

@@ -97,7 +97,7 @@ function AppBar() {
         scrolled ? "border-border" : "border-transparent"
       }`}
     >
-      <div className="flex h-14 items-center gap-1 ps-2 pe-1">
+      <div className="@container flex h-14 items-center gap-1 ps-2 pe-1">
         {home ? (
           <Link to="/" aria-label={t("site.name")} className="press flex h-11 min-w-0 flex-1 items-center rounded-full px-2">
             <Wordmark size={22} />
@@ -122,7 +122,7 @@ function AppBar() {
               </button>
             ) : (
               <div className={`flex min-w-0 flex-1 items-center ${root ? "ps-2" : ""}`} aria-hidden="true">
-                <p className={`font-display font-bold text-text ${title.length > 20 ? "line-clamp-2 text-[17px] leading-[1.25]" : "truncate text-[22px] leading-tight"}`}>{title}</p>
+                <p className={`font-display font-bold text-text ${title.length > 20 ? "line-clamp-2 text-[17px] leading-[1.25]" : "truncate text-[22px] leading-tight @max-[340px]:text-[18px]"}`}>{title}</p>
               </div>
             )}
           </>
@@ -196,7 +196,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
       className={`chrome border-t bg-bg pb-[env(safe-area-inset-bottom)] ${hidden ? "border-transparent" : "border-border"}`}
       aria-hidden={hidden}
     >
-      <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
+      <ul className="@container grid h-16" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
         {TABS.map((tab) => {
           const active = tab.key === current?.key;
           // Another tab: back to its last screen, unless that is the screen already open (e.g. Settings
@@ -225,7 +225,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
                   <tab.icon size={22} strokeWidth={active ? 2 : 1.75} aria-hidden="true" />
                   {tab.key === "prayer" && blocked && <span className="absolute -end-1 -top-0.5 h-2 w-2 rounded-full bg-warn" aria-hidden="true" />}
                 </span>
-                <span className="max-w-full truncate px-0.5">{t(tab.label)}</span>
+                <span className="max-w-full truncate px-0.5 @max-[300px]:px-0 @max-[300px]:text-[11px]">{t(tab.label)}</span>
               </Link>
             </li>
           );
@@ -243,7 +243,7 @@ function ReadingBar({ hidden }: { hidden: boolean }) {
       data-dock-bar=""
       data-section="quran"
       inert={hidden}
-      className={`chrome border-t bg-bg pb-[env(safe-area-inset-bottom)] empty:hidden ${hidden ? "border-transparent" : "border-border"}`}
+      className={`chrome @container border-t bg-bg pb-[env(safe-area-inset-bottom)] empty:hidden ${hidden ? "border-transparent" : "border-border"}`}
     />
   );
 }

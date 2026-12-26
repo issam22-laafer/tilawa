@@ -913,7 +913,9 @@
     "barRecite": "سمّع",
     "bar": "أدوات القراءة",
     "sizeLetter": "ع",
-    "hafsNumber": "رقمها في رواية حفص: {{n}}"
+    "hafsNumber": "رقمها في رواية حفص: {{n}}",
+    "prevShort": "السابقة",
+    "nextShort": "التالية"
   },
   "settings": {
     "general": "عام",

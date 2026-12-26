@@ -39,6 +39,16 @@ function styleOf(arName: string): Style {
 
 const LOCALE = { ar: "ar", en: "eng", fr: "fr" } as const;
 
+/** The French list holds one name as a row of tags ("Coran,Audio,Library,MP3,Coran,Omar,Al,Darweez"): keep the name. */
+const cleanName = (name: string) =>
+  name.includes(",")
+    ? name
+        .split(",")
+        .filter((w) => !/^(coran|quran|audio|library|mp3)$/i.test(w.trim()))
+        .join(" ")
+        .trim()
+    : name.trim();
+
 /** Arabic list is the source of truth for style and rewaya; the UI language list supplies display names. */
 export function useMp3Reciters(lang: "ar" | "en" | "fr") {
   return useQuery({
@@ -57,8 +67,8 @@ export function useMp3Reciters(lang: "ar" | "en" | "fr") {
           return {
             id: r.id,
             name_ar: toArabic(r.name),
-            name_en: lang === "ar" ? toArabic(r.name) : loc.name.trim(),
-            letter: (lang === "ar" ? r.letter : loc.name.trim()[0]?.toUpperCase()) ?? "",
+            name_en: lang === "ar" ? toArabic(r.name) : cleanName(loc.name),
+            letter: (lang === "ar" ? r.letter : cleanName(loc.name)[0]?.toUpperCase()) ?? "",
             moshaf: r.moshaf.map((m) => {
               const locM = loc.moshaf.find((x) => x.id === m.id) ?? m;
               const [rewaya] = toArabic(m.name).split(" - ");
@@ -68,7 +78,7 @@ export function useMp3Reciters(lang: "ar" | "en" | "fr") {
                 server: m.server.replace(/^http:/, "https:"),
                 surahs: m.surah_list.split(",").map(Number).filter(Boolean),
                 name_ar: toArabic(r.name),
-                name_en: lang === "ar" ? toArabic(r.name) : loc.name.trim(),
+                name_en: lang === "ar" ? toArabic(r.name) : cleanName(loc.name),
                 style: styleOf(m.name),
                 rewaya_ar: rewaya.trim(),
                 rewaya_en: locM.name.split(" - ")[0].replace(/^Rewayat\s*/i, "").trim(),

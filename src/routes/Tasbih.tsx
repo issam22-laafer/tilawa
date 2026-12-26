@@ -207,7 +207,8 @@ export default function Tasbih() {
 
       <SectionHeader className="mt-10 md:mt-20" title={t("tasbih.today")} />
       <p className="text-[15px] text-text-2">{s.history[today] ? t("adhkar.tasbihToday", { n: n(s.history[today]) }) : t("adhkar.tasbihNone")}</p>
-      <ol className="mt-4 grid grid-cols-7 items-end gap-2" aria-label={t("tasbih.week")}>
+      {/* The week, once there is something to show. */}
+      {week.some((d) => s.history[d]) && <ol className="@container mt-4 grid grid-cols-7 items-end gap-2 max-sm:gap-1" aria-label={t("tasbih.week")}>
         {week.map((d) => {
           const v = s.history[d] ?? 0;
           return (
@@ -216,11 +217,11 @@ export default function Tasbih() {
               <span className="flex h-20 w-full items-end justify-center">
                 <span className={`block w-full max-w-8 rounded-t-[4px] ${d === today ? "bg-accent" : "bg-surface-3"}`} style={{ height: `${Math.max(4, (v / max) * 100)}%` }} aria-hidden="true" />
               </span>
-              <span className={`text-[13px] ${d === today ? "font-semibold text-text" : "text-text-3"}`}>{weekday(d)}</span>
+              <span className={`text-[13px] @max-[330px]:text-[11px] ${d === today ? "font-semibold text-text" : "text-text-3"}`}>{weekday(d)}</span>
             </li>
           );
         })}
-      </ol>
+      </ol>}
 
       <Sheet
         open={customOpen}

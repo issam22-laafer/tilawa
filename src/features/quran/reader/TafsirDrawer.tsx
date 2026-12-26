@@ -91,9 +91,9 @@ export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: 
       title={`${t("hero.tafsir")} · ${name} ${number}`}
       footer={
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <Button size="sm" className="justify-self-start" disabled={from <= 1 || group?.list[0].ayah === 1} onClick={() => go(from - 1)}>
+          <Button size="sm" className="justify-self-start" aria-label={t("reader.prevAyah")} disabled={from <= 1 || group?.list[0].ayah === 1} onClick={() => go(from - 1)}>
             <BackArrow />
-            <span className="max-[400px]:sr-only">{t("reader.prevAyah")}</span>
+            <span className="max-[400px]:hidden">{t("reader.prevShort")}</span>
           </Button>
           <div className="flex gap-1">
             <Button size="sm" variant="ghost" icon={<Copy size={16} strokeWidth={1.6} />} disabled={!q.data} onClick={() => void copy()} aria-label={t("reader.copy")}>
@@ -104,8 +104,8 @@ export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: 
               <span className="max-sm:sr-only md:sr-only">{t("reader.share")}</span>
             </Button>
           </div>
-          <Button size="sm" className="justify-self-end" disabled={to >= chapter.verses_count} onClick={() => go(to + 1)}>
-            <span className="max-[400px]:sr-only">{t("reader.nextAyah")}</span>
+          <Button size="sm" className="justify-self-end" aria-label={t("reader.nextAyah")} disabled={to >= chapter.verses_count} onClick={() => go(to + 1)}>
+            <span className="max-[400px]:hidden">{t("reader.nextShort")}</span>
             <Fwd />
           </Button>
         </div>

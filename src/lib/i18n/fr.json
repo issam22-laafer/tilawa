@@ -863,7 +863,9 @@
     "barRecite": "Réciter",
     "bar": "Outils de lecture",
     "sizeLetter": "A",
-    "hafsNumber": "Numéro selon Hafs : {{n}}"
+    "hafsNumber": "Numéro selon Hafs : {{n}}",
+    "prevShort": "Précédent",
+    "nextShort": "Suivant"
   },
   "settings": {
     "general": "Général",

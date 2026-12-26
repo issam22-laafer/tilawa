@@ -854,7 +854,9 @@
     "barRecite": "Recite",
     "bar": "Reading tools",
     "sizeLetter": "A",
-    "hafsNumber": "Number in Hafs: {{n}}"
+    "hafsNumber": "Number in Hafs: {{n}}",
+    "prevShort": "Previous",
+    "nextShort": "Next"
   },
   "settings": {
     "general": "General",

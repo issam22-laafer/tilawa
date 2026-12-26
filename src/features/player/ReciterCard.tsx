@@ -7,6 +7,7 @@ import { usePlayer } from "@/features/player/store";
 import type { LibraryReciter } from "@/lib/api/mp3quran";
 import { useNumber } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
+import { Avatar } from "@/components/ui/Display";
 import { useDefaultReciterId } from "./engine";
 import { useReadWith } from "./useReadWith";
 import { reciterName, type Reciter } from "./reciters";
@@ -28,17 +29,19 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
   const total = Math.max(...r.moshaf.map((x) => x.surahs.length));
   // A hairline row: the name in ink, the riwayah in muted under it, the surah count on the end side, a heart.
   return (
-    <li className="relative">
+    <li className="@container relative">
       <Link to={`/listen/${r.id}`} className="list-row list-row-link pe-12">
+        <span className="shrink-0 @max-[280px]:hidden">
+          <Avatar name={name} size={40} />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="list-title line-clamp-2 block">{name}</span>
           <span className="line-clamp-2 block text-[14px] text-text-2">
             {lang === "ar" ? m?.rewaya_ar : m?.rewaya_en}
-            {/* Phones: under the name, which then has the whole line. */}
-            <span className="text-text-3 sm:hidden"> · {t("listen.surahCount", { count: total, n: n(total) })}</span>
+            {/* Under the name, which then has the whole line. */}
+            <span className="text-text-3"> · {t("listen.surahCount", { count: total, n: n(total) })}</span>
           </span>
         </span>
-        <span className="shrink-0 text-[13px] text-text-3 max-sm:hidden">{t("listen.surahCount", { count: total, n: n(total) })}</span>
       </Link>
       <span className="absolute end-0 top-1/2 -translate-y-1/2">
         <IconButton
@@ -71,10 +74,13 @@ export function FollowReciterRow({ r }: { r: Reciter }) {
   const inUse = useDefaultReciterId() === r.id;
   const name = reciterName(r, lang);
   return (
-    <li className="list-row">
+    <li className="@container list-row">
+      <span className="shrink-0 @max-[330px]:hidden">
+        <Avatar name={name} size={40} />
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="list-title block truncate">{name}</span>
-        <span className="block truncate text-[14px] text-text-2">
+        <span className="list-title block break-words">{name}</span>
+        <span className="block text-[14px] leading-snug text-text-2">
           {styleLabel(r)} · <span className="text-accent">{t(r.engine === "segments" ? "player.followsWord" : "player.followsAyah")}</span>
         </span>
       </span>

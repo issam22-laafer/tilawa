@@ -66,10 +66,10 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
         <span className="list-num">{n(c.id)}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <span className="list-title truncate">{ar ? `سورة ${c.name_arabic}` : c.name_simple}</span>
+            <span className="list-title min-w-0 break-words">{ar ? `سورة ${c.name_arabic}` : c.name_simple}</span>
             {saved && <Bookmark size={14} strokeWidth={1.5} fill="currentColor" className="shrink-0 text-accent" aria-label={t("index.hasSaved")} />}
           </span>
-          <span className="block truncate text-[14px] text-text-2">
+          <span className="block text-[14px] leading-snug text-text-2">
             {partial ? (
               // Reading progress: "٢٥٥ من ٢٨٦" in the accent, and a 2px line under the row.
               <bdi className="text-accent">
@@ -143,7 +143,7 @@ export function JuzRows({ juzs, chapters, progress = {} }: { juzs: Juz[]; chapte
               <span className="list-num">{n(j.juz_number)}</span>
               <span className="min-w-0 flex-1">
                 <span className="list-title block">{t("index.juzName", { n: n(j.juz_number) })}</span>
-                <span className="block truncate text-[14px] text-text-2">
+                <span className="block text-[14px] leading-snug text-text-2">
                   <bdi>
                     {name(s0)} {n(Number(r0.split("-")[0]))}
                   </bdi>{" "}

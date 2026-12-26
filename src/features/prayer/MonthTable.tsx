@@ -52,7 +52,7 @@ export function MonthTable({ days, rows, today }: { days: CalendarDay[] | undefi
               >
                 <td className="whitespace-nowrap py-2.5 ps-1.5 align-top sm:ps-4">{n(Number(d.date.gregorian.day))}</td>
                 <td className={`whitespace-nowrap py-2.5 align-top font-normal ${isToday ? "" : "text-text-2"}`}>
-                  <span className="sm:hidden">{hijri.split(" ")[0]}</span>
+                  <span className="sm:hidden">{hijri.match(/[\d٠-٩]{1,2}/)?.[0]}</span>
                   <span className="max-sm:hidden">{hijri}</span>
                 </td>
                 {SIX.map((k) => (

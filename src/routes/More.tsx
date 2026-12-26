@@ -39,7 +39,7 @@ export default function More() {
 
       <ul className={`${SMALL_GRID} mt-2 md:mt-4 [&_.ledger-cell]:min-h-[92px]`}>
         {TILES.map((x) => (
-          <TileCard key={x.key} compact icon={x.icon} title={t(x.label)} to={x.to} section={x.section ?? x.key} />
+          <TileCard key={x.key} compact icon={x.icon} title={t(x.label)} to={x.to} section={x.key === "downloads" ? "honey" : (x.section ?? x.key)} />
         ))}
       </ul>
 

@@ -75,7 +75,7 @@ export function HeroAyah() {
           </p>
         )}
       </div>
-      <Link to={`/surah/${s}/${a}`} className="link mt-1 inline-flex min-h-11 items-center text-[15px] md:hidden">
+      <Link to={`/surah/${s}/${a}`} className="link !my-0 inline-flex min-h-11 items-center !py-0 text-[15px] md:hidden">
         {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
       </Link>
       {/* Phones: the surah link sits above, and the four actions share one line, in any language. */}

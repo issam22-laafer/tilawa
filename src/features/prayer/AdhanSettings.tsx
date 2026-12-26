@@ -271,7 +271,7 @@ export function AdhanSettings() {
             </p>
           </div>
           {!on || perm === "default" ? (
-            <Button variant="primary" size="sm" icon={<BellRing />} className="max-sm:ms-[52px]" onClick={() => void enable()}>
+            <Button variant="primary" size="sm" icon={<BellRing />} className="max-sm:h-auto max-sm:min-h-11 max-sm:w-full max-sm:whitespace-normal max-sm:py-2" onClick={() => void enable()}>
               {t(on ? "adhan.allow" : "adhan.enableAll")}
             </Button>
           ) : (

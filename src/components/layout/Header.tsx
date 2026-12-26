@@ -55,18 +55,19 @@ export function Header() {
       data-stuck={stuck || undefined}
       // Compact: 28px less padding, given back as bottom margin in the same transition, so the header's
       // footprint never changes — shrinking moves neither the content nor the scroll position (which used to
-      // pull the page back under the threshold and make it flicker).
-      className={`chrome sticky top-0 z-20 border-b transition-[padding,margin,background-color,border-color] duration-[var(--dur-base)] print:hidden ${
-        stuck ? "mb-7 border-border bg-bg/92 py-3.5 supports-[backdrop-filter]:backdrop-blur-[12px]" : "mb-0 border-transparent py-7"
+      // pull the page back under the threshold and make it flicker). Always on the page colour: text never shows
+      // through the bar, not even in the first pixels of a scroll.
+      className={`chrome sticky top-0 z-20 border-b transition-[padding,margin,border-color] duration-[var(--dur-base)] print:hidden ${
+        stuck ? "mb-7 border-border bg-bg/92 py-3.5 supports-[backdrop-filter]:backdrop-blur-[12px]" : "mb-0 border-transparent bg-bg py-7"
       }`}
     >
-      <div className="container-page flex items-center gap-6">
+      <div className="container-page flex items-center gap-4 lg:gap-6">
         <Link to="/" aria-label={t("site.name")} className="shrink-0">
           <Wordmark size={stuck ? 24 : 30} />
         </Link>
 
         <nav aria-label={t("nav.sections")} className="ms-auto min-w-0">
-          <ul className="flex items-center gap-x-5 overflow-x-auto [scrollbar-width:none] lg:gap-x-6">
+          <ul className="flex items-center gap-x-3 overflow-x-auto [scrollbar-width:none] lg:gap-x-6">
             {SECTIONS.map((s) => {
               const active = current === s.key;
               return (
@@ -74,13 +75,13 @@ export function Header() {
                   <Link
                     to={s.to}
                     aria-current={active ? "page" : undefined}
-                    className={`relative inline-flex min-h-11 items-center whitespace-nowrap text-[15px] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:rounded-full after:content-[''] ${
+                    className={`relative inline-flex min-h-11 items-center whitespace-nowrap text-[14px] lg:text-[15px] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:rounded-full after:content-[''] ${
                       active ? "font-semibold text-accent after:bg-accent" : "text-text-2 hover:text-accent"
                     }`}
                   >
                     {/* The preview's labels: القرآن · الاستماع · الأحاديث · مواقيت الصلاة · الأذكار · مكتبتي. */}
-                    <span className="lg:hidden">{t(s.short)}</span>
-                    <span className="hidden lg:inline">{t(s.key === "prayer" ? s.label : s.short)}</span>
+                    <span className="xl:hidden">{t(s.short)}</span>
+                    <span className="hidden xl:inline">{t(s.key === "prayer" ? s.label : s.short)}</span>
                   </Link>
                 </li>
               );
@@ -92,10 +93,12 @@ export function Header() {
           <button
             type="button"
             onClick={() => openPalette()}
-            className="press flex h-10 w-40 items-center gap-2 rounded-full border border-border-input px-3.5 text-[15px] text-text-3 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] xl:w-48"
+            aria-label={t("nav.searchShort")}
+            // A narrow window: the icon alone, so every section stays in the row.
+            className="press flex h-10 w-10 items-center justify-center gap-2 rounded-full border-border-input text-[15px] text-text-3 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] pointer-coarse:max-xl:h-11 pointer-coarse:max-xl:w-11 xl:w-48 xl:border xl:px-3.5"
           >
             <Search size={18} strokeWidth={1.5} className="shrink-0 text-text-2" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate text-start">{t("nav.searchShort")}</span>
+            <span className="min-w-0 flex-1 truncate text-start max-xl:hidden">{t("nav.searchShort")}</span>
             <kbd className="hidden shrink-0 font-ui text-[13px] xl:inline" dir="ltr">
               {mac ? "⌘K" : "Ctrl K"}
             </kbd>

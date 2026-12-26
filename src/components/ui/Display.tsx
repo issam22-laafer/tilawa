@@ -70,8 +70,12 @@ export function ProgressRing({ value, size = 48, stroke, label, children }: { va
 
 /** Reciters have no photos: a circle on the accent tint with one or two initials in the current script. */
 export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
-  const words = name.replace(/^(ال|al-|el-)/i, "").split(/[\s-]+/).filter(Boolean);
-  const initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] ?? "").slice(0, 1)).toUpperCase();
+  // Without the article (العفاسي → ع, Al-Husary → H), and Arabic letters kept apart rather than joined.
+  const words = name
+    .split(/[\s-]+/)
+    .map((w) => w.replace(/^(ال(?=..)|(al|el|as|ad|ash|ar|at|az)$)/i, "").replace(/[^\p{L}]/gu, ""))
+    .filter(Boolean);
+  const initials = [words[0], words.length > 1 ? words[words.length - 1] : ""].map((w) => w?.[0] ?? "").filter(Boolean).join(/[\u0600-\u06ff]/.test(name) ? "\u200c" : "").toUpperCase();
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-full bg-accent-tint font-semibold text-accent"

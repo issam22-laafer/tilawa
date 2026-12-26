@@ -161,7 +161,7 @@ export default function HadithSection() {
       </AppBarActions>
 
       <div ref={toolbar} className="sticky-bar mt-2 md:mt-4 flex items-center gap-2 py-2">
-        <p className="min-w-0 flex-1 truncate text-[14px] text-text-2">
+        <p className="line-clamp-2 min-w-0 flex-1 text-[14px] leading-snug text-text-2">
           {book ? bookName(book, lang) : ""} · {label}
         </p>
         <form onSubmit={go} className="flex items-center gap-1">

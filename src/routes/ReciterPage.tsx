@@ -132,7 +132,7 @@ export default function ReciterPage() {
       <BackLink to="/listen" label={t("nav.listen")} />
       <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <Avatar name={name} size={mobile ? 56 : 72} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 md:basis-80">
           <h1 className="page-title">{name}</h1>
           {otherName !== name && (
             <p className="w-fit text-[15px] text-text-2" lang={lang === "ar" ? "en" : "ar"} dir="auto">
@@ -206,7 +206,8 @@ export default function ReciterPage() {
         summary={q ? { text: t("listen.surahCount", { count: surahs.length, n: n(surahs.length) }), onReset: () => setQ("") } : null}
       />
 
-      <ul className={`mt-4 ${ROWS_GRID}`}>
+      {/* Three buttons per row: two columns until there is room for the surah's name in three. */}
+      <ul className={`mt-4 ${ROWS_GRID} lg:max-xl:!grid-cols-2`}>
         {surahs.map((s) => {
           const ch = chapters?.[s - 1];
           const isCurrent = playing.startsWith(`${m.id}|${s}|`);
@@ -217,7 +218,7 @@ export default function ReciterPage() {
           const pr = act?.status === "running" ? (act.total ? act.received / act.total : 0) : null;
           const failed = act?.status === "error";
           return (
-            <li key={s} className={`list-row !gap-2 !pe-2 ${isCurrent ? "!bg-accent-tint" : ""}`}>
+            <li key={s} className={`@container list-row !gap-2 !pe-2 ${isCurrent ? "!bg-accent-tint" : ""}`}>
               {/* The row itself plays the surah; queue and download stay separate icon buttons. */}
               <button
                 type="button"
@@ -231,13 +232,13 @@ export default function ReciterPage() {
               >
                 <span className="list-num">{isPlaying ? <Equalizer /> : n(s)}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="list-title block truncate">{ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s}</span>
+                  <span className="list-title block break-words">{ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s}</span>
                   {failed && <span className="block font-ui text-[13px] text-danger">{t("listen.failedRetry")}</span>}
                   {dl && !failed && <span className="block font-ui text-[13px] font-normal text-text-3">✓ {t("offline.availableOffline")}</span>}
                 </span>
               </button>
               {lang !== "ar" && ch && (
-                <span className="shrink-0 font-surah text-[20px] leading-none text-text-2 max-sm:hidden" lang="ar" dir="rtl">
+                <span className="shrink-0 font-surah text-[20px] leading-none text-text-2 @max-[330px]:hidden" lang="ar" dir="rtl">
                   {ch.name_arabic}
                 </span>
               )}

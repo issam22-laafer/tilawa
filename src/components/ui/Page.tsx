@@ -97,9 +97,9 @@ export function SectionHeader({ id, title, more, className = "" }: { id?: string
         {title}
       </h2>
       {more && (
-        <Link to={more.to} className="link shrink-0 text-[15px]">
+        <Link to={more.to} className="link !my-0 inline-flex min-h-11 items-center gap-1 !py-0 text-[15px]">
           {more.label}
-          <span aria-hidden="true">{isRtl() ? " ←" : " →"}</span>
+          <span aria-hidden="true">{isRtl() ? "←" : "→"}</span>
         </Link>
       )}
     </div>
@@ -126,7 +126,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
           <Back size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
           <span className="min-w-0">
             <span className="block text-[13px] font-medium text-text-3">{prev.caption}</span>
-            <span className="block truncate text-[16px] font-medium text-text group-hover:text-accent">{prev.title}</span>
+            <span className="line-clamp-2 block text-[16px] font-medium leading-snug text-text group-hover:text-accent">{prev.title}</span>
           </span>
         </Link>
       ) : null}
@@ -134,7 +134,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
         <Link to={next.to} rel="next" className={`${cls} justify-end text-end`}>
           <span className="min-w-0">
             <span className="block text-[13px] font-medium text-text-3">{next.caption}</span>
-            <span className="block truncate text-[16px] font-medium text-text group-hover:text-accent">{next.title}</span>
+            <span className="line-clamp-2 block text-[16px] font-medium leading-snug text-text group-hover:text-accent">{next.title}</span>
           </span>
           <Fwd size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
         </Link>
@@ -223,7 +223,7 @@ export function ListRow({
       {num != null && <span className="list-num">{num}</span>}
       {leading}
       <span className="min-w-0 flex-1">
-        <span className={`line-clamp-2 block ${titleClass}`}>{title}</span>
+        <span className={`line-clamp-3 block ${titleClass}`}>{title}</span>
         {subtitle && <span className="mt-0.5 block text-[14px] text-text-2">{subtitle}</span>}
       </span>
       {meta != null && <span className={`list-meta ${metaAccent ? "!text-accent" : ""}`}>{meta}</span>}
@@ -231,7 +231,7 @@ export function ListRow({
     </>
   );
   return (
-    <li className="h-full">
+    <li className="@container h-full">
       {to ? (
         <Link to={to} className="group list-row list-row-link h-full">
           {body}
