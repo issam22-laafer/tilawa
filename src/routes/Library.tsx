@@ -9,7 +9,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { ChipAction, FilterBar, SortMenu } from "@/components/ui/Filters";
-import { QUICK_GRID, StatCard, TileCard } from "@/components/ui/Card";
+import { SMALL_GRID, StatCard, TileCard } from "@/components/ui/Card";
 import { EmptyState, GroupCaption, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { reviewState, useLibrary, type ReviewState } from "@/features/library/store";
 import { useReviewSession } from "@/features/library/reviewSession";
@@ -18,9 +18,8 @@ import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { SavedEmpty, SavedList, collectionLabel, keyOrder, sortSaved, type SavedSort } from "@/features/quran/SavedRows";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
-import { getReciter, setReciter } from "@/features/player/engine";
+import { getReciter, setReciter, useDefaultReciterId } from "@/features/player/engine";
 import { reciterName } from "@/features/player/reciters";
-import { usePlayer } from "@/features/player/store";
 import { ReciterCard } from "@/features/player/ReciterCard";
 import { useMp3Reciters } from "@/lib/api/mp3quran";
 import { useChapters } from "@/lib/api/quran";
@@ -196,7 +195,7 @@ function Saved() {
 
 function Notes() {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, digits } = useNumber();
   const name = useSurahName();
   const navigate = useNavigate();
   const notes = useLibrary((s) => s.notes);
@@ -207,7 +206,7 @@ function Notes() {
     const nq = normalizeArabic(q).toLowerCase();
     return all.filter((x) => !nq || normalizeArabic(x.text).toLowerCase().includes(nq)).sort((a, b) => (sort === "recent" ? b.at - a.at : keyOrder(a.key) - keyOrder(b.key)));
   }, [all, q, sort]);
-  const fmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" });
+  const fmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", numberingSystem: digits });
 
   if (!all.length) return <EmptyState icon={NotebookPen} title={t("library.noNotesTitle")} text={t("library.noNotesHint")} action={{ to: "/quran", label: t("library.openQuran") }} />;
   return (
@@ -258,12 +257,12 @@ function Notes() {
 
 function History() {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, digits } = useNumber();
   const name = useSurahName();
   const history = useLibrary((s) => s.history);
   const [confirm, setConfirm] = useState(false);
-  const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" });
-  const dayFmt = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" });
+  const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", numberingSystem: digits });
+  const dayFmt = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", numberingSystem: digits });
   const dayKey = (at: number) => new Date(at).toDateString();
   const today = new Date().toDateString();
   const yesterday = new Date(Date.now() - 86_400_000).toDateString();
@@ -325,7 +324,7 @@ function History() {
 /** Memorization review queue: counts, Start review, then the ayahs grouped by surah. */
 function Review() {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, digits } = useNumber();
   const name = useSurahName();
   const review = useLibrary((s) => s.review);
   const setReview = useLibrary((s) => s.setReview);
@@ -335,7 +334,7 @@ function Review() {
   const count = (s: ReviewState) => entries.filter((e) => e.state === s).length;
   const due = entries.filter((e) => e.state === "due").sort((a, b) => keyOrder(a.key) - keyOrder(b.key));
   const shown = entries.filter((e) => filter === "all" || e.state === filter).sort((a, b) => keyOrder(a.key) - keyOrder(b.key));
-  const fmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" });
+  const fmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", numberingSystem: digits });
   const bySurah = new Map<number, typeof shown>();
   for (const e of shown) {
     const s = Number(e.key.split(":")[0]);
@@ -415,7 +414,7 @@ function Reciters() {
   const { t } = useTranslation();
   const { lang } = useNumber();
   const favs = useLibrary((s) => s.favoriteReciters);
-  const current = usePlayer((s) => s.reciterId);
+  const current = useDefaultReciterId();
   const library = useMp3Reciters(lang);
   if (!favs.length) return <EmptyState icon={Headphones} title={t("library.noRecitersTitle")} text={t("library.noReciters")} action={{ to: "/listen", label: t("library.browseReciters") }} />;
   // Library reciters (mp3quran) get the Listen card; curated ones a tile with "Use".
@@ -486,9 +485,9 @@ export default function Library() {
       <PageHeader title={t("nav.library")} subtitle={t("library.subtitle")} />
 
       {/* The overview: one tile per part, in its colour, with what is in it. Picks the part shown below
-          (?tab= in the URL). All six fit on a phone (3 × 2, 2 × 3 below 400px), so nothing hides off-screen. */}
-      <nav aria-label={t("nav.library")} className="mt-6">
-        <ul className={QUICK_GRID}>
+          (?tab= in the URL). All six fit on a phone in two short rows (3 × 2), so what is chosen shows below without scrolling. */}
+      <nav aria-label={t("nav.library")} className="mt-4 md:mt-6">
+        <ul className={`${SMALL_GRID} lg:grid-cols-6 max-md:[&_.ledger-cell]:min-h-[88px]`}>
           {TAB_KEYS.map((k) => (
             <TileCard
               key={k}
@@ -505,7 +504,7 @@ export default function Library() {
         </ul>
       </nav>
 
-      <div data-section={PART[tab].hue} className="mt-12">
+      <div data-section={PART[tab].hue} className="mt-7 md:mt-12">
         <SectionHeader title={t(`library.${tab}`)} />
         <div role="region" aria-label={t(`library.${tab}`)} className="[&>*:first-child]:!mt-4">
         {tab === "saved" && (

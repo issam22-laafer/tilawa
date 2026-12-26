@@ -28,12 +28,13 @@ export default function Adhkar() {
   const progressFor = (slug: "morning" | "evening") => {
     const cat = bundledCategory(slug, lang, "");
     const done = cat.items.filter((d) => (counts[`${slug}:${d.id}`] ?? 0) >= d.count).length;
-    return { done, total: cat.items.length, label: t("adhkar.progress", { done: n(done), total: n(cat.items.length) }) };
+    return { done, total: cat.items.length, label: done ? t("adhkar.progress", { done: n(done), total: n(cat.items.length) }) : t("adhkar.dhikrCount", { count: cat.items.length, n: n(cat.items.length) }) };
   };
 
   const chapters = useMemo(() => {
     const nq = normalizeArabic(q);
-    return (hisn.data ?? []).filter((c) => !nq || normalizeArabic(c.TITLE).includes(nq));
+    // In the order of the book (the numbers shown): the source lists them in its own.
+    return [...(hisn.data ?? [])].sort((a, b) => a.ID - b.ID).filter((c) => !nq || normalizeArabic(c.TITLE).includes(nq));
   }, [hisn.data, q]);
 
   const tasbihToday = useTasbih((s) => s.history[localDay()] ?? 0);
@@ -48,7 +49,7 @@ export default function Adhkar() {
       <PageHeader title={t("nav.adhkar")} subtitle={t("adhkar.subtitle")} />
 
       {/* The daily categories and the tasbih: one grid of tile cards. */}
-      <ul className={`mt-6 ${TILE_GRID}`}>
+      <ul className={`mt-4 md:mt-6 ${TILE_GRID} max-md:[&_.ledger-cell]:min-h-32`}>
         {CORE.map((c) => {
           const progress = c.slug === "morning" || c.slug === "evening" ? progressFor(c.slug) : null;
           const finished = !!progress && progress.done >= progress.total;
@@ -66,10 +67,10 @@ export default function Adhkar() {
             />
           );
         })}
-        <TileCard to="/tasbih" icon={Tasbih} section="terra" title={t("tasbih.title")} meta={t("adhkar.tasbihToday", { n: n(tasbihToday) })} />
+        <TileCard to="/tasbih" icon={Tasbih} section="terra" title={t("tasbih.title")} meta={tasbihToday ? t("adhkar.tasbihToday", { n: n(tasbihToday) }) : t("adhkar.tasbihNone")} />
       </ul>
 
-      <SectionHeader className="mt-14 md:mt-20" title={t("adhkar.hisn")} />
+      <SectionHeader className="mt-10 md:mt-20" title={t("adhkar.hisn")} />
       <p className="text-[14px] text-text-2">{t("adhkar.hisnHint")}</p>
       <FilterBar
         className="!mt-4"

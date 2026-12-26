@@ -6,13 +6,15 @@ import { useSettings } from "@/features/settings/store";
 import { getJson } from "@/lib/api/http";
 import { cleanTranslation, QURAN_COM, type Chapter, type Verse } from "@/lib/api/quran";
 import { formatNumber, ayahNumber } from "@/lib/format";
+import { WARSH_FONT, type WarshAyah } from "@/lib/warsh";
 import { APP_SLUG } from "@/config/app";
 import { ImageStudio, type TextStyle, type Token } from "./ImageStudio";
 
 const QURAN_STYLE: TextStyle = { family: '"Amiri Quran"', max: 96, min: 28, lineHeight: 2 };
+const WARSH_STYLE: TextStyle = { ...QURAN_STYLE, family: WARSH_FONT };
 
 /** Ayah image: the ayah with its marker in accent, "سورة … · n", optional translation. */
-export default function ImageDialog({ chapter, verses }: { chapter: Chapter; verses: Verse[] }) {
+export default function ImageDialog({ chapter, verses, warsh, oneToOne = false }: { chapter: Chapter; verses: Verse[]; /** Reading Warsh: the ayah as it is there. */ warsh?: WarshAyah; /** The same words as one Hafs ayah, so its translation fits. */ oneToOne?: boolean }) {
   const { t } = useTranslation();
   const key = useReaderUi((s) => s.imageKey);
   const setUi = useReaderUi((s) => s.set);
@@ -34,8 +36,12 @@ export default function ImageDialog({ chapter, verses }: { chapter: Chapter; ver
   });
 
   const tokens = useMemo<Token[]>(
-    () => (verse ? [...verse.text_uthmani.split(/\s+/).map((w) => ({ text: w, tone: "ink" as const })), { text: `﴿${ayahNumber(ayah)}﴾`, tone: "accent" as const }] : []),
-    [verse, ayah],
+    () =>
+      warsh
+        ? // Its font draws the number inside the ayah mark.
+          [...warsh.text.split(/\s+/).map((w) => ({ text: w, tone: "ink" as const })), { text: ayahNumber(warsh.ayah), tone: "accent" as const }]
+        : (verse ? [...verse.text_uthmani.split(/\s+/).map((w) => ({ text: w, tone: "ink" as const })), { text: `﴿${ayahNumber(ayah)}﴾`, tone: "accent" as const }] : []),
+    [verse, ayah, warsh],
   );
 
   return (
@@ -44,13 +50,13 @@ export default function ImageDialog({ chapter, verses }: { chapter: Chapter; ver
       onOpenChange={(o) => !o && setUi({ imageKey: null })}
       title={t("reader.image")}
       tokens={tokens}
-      style={QURAN_STYLE}
-      refLine={`سورة ${chapter.name_arabic} · ${formatNumber(ayah, digits)}`}
-      fileName={`${APP_SLUG}-${chapter.id}-${ayah}.png`}
-      shareTitle={`${chapter.name_arabic} ${ayah}`}
-      ariaLabel={verse ? `${chapter.name_arabic} ${ayah}` : ""}
-      canTranslate
-      withTranslation={withTr}
+      style={warsh ? WARSH_STYLE : QURAN_STYLE}
+      refLine={`سورة ${chapter.name_arabic} · ${formatNumber(warsh?.ayah ?? ayah, digits)}${warsh ? " · برواية ورش" : ""}`}
+      fileName={`${APP_SLUG}-${chapter.id}-${warsh ? `${warsh.ayah}-warsh` : ayah}.png`}
+      shareTitle={`${chapter.name_arabic} ${warsh?.ayah ?? ayah}`}
+      ariaLabel={verse ? `${chapter.name_arabic} ${warsh?.ayah ?? ayah}` : ""}
+      canTranslate={!warsh || oneToOne}
+      withTranslation={withTr && (!warsh || oneToOne)}
       onWithTranslation={setWithTr}
       translation={tr.data}
     />

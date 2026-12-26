@@ -56,6 +56,9 @@ export const useMemoReveal = create<{
   reset: () => set({ shown: {} }),
 }));
 
+/** The key of an ayah of Warsh there: its own number, since two of them can share a Hafs one. */
+export const warshMemoKey = (surah: number, ayah: number) => `w${surah}:${ayah}`;
+
 // Turning the mode on or off, or changing how ayahs are hidden, hides everything again.
 useSettings.subscribe((s, p) => {
   if (s.hideText !== p.hideText || s.memoStyle !== p.memoStyle) useMemoReveal.getState().reset();
@@ -73,5 +76,7 @@ usePlayer.subscribe((p, prev) => {
   const now = p.status !== "idle" && p.surah && p.ayah ? `${p.surah}:${p.ayah}` : null;
   const { reveal } = useMemoReveal.getState();
   if (was && was !== now) reveal(was, ALL);
+  const wasWarsh = prev.status !== "idle" && prev.surah && prev.warshAyah ? warshMemoKey(prev.surah, prev.warshAyah) : null;
+  if (wasWarsh && wasWarsh !== (p.status !== "idle" && p.surah && p.warshAyah ? warshMemoKey(p.surah, p.warshAyah) : null)) reveal(wasWarsh, ALL);
   if (now && p.word && !s.memoHideWhileReciting) reveal(now, p.word);
 });

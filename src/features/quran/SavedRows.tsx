@@ -29,14 +29,14 @@ export const collectionLabel = (c: string, general: string) => (c === DEFAULT_CO
 /** One saved ayah as a row card: reference, opening words in the Quran font, note line, date, ⋯ (move, remove). */
 function SavedRow({ b }: { b: BM }) {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, digits } = useNumber();
   const { data: chapters } = useChapters();
   const lib = useLibrary();
   const verse = useVerse(b.key);
   const note = lib.notes[b.key];
   const [s, a] = b.key.split(":").map(Number);
   const ch = chapters?.[s - 1];
-  const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(b.at);
+  const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", numberingSystem: digits }).format(b.at);
   const label = (c: string) => collectionLabel(c, t("library.general"));
   const remove = () => {
     lib.toggleBookmark(b.key);

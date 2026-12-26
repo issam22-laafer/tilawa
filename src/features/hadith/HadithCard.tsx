@@ -206,11 +206,11 @@ export const HadithCard = memo(function HadithCard({
     <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
       <ScrollText size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
       {link ? (
-        <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="truncate hover:text-accent hover:underline">
+        <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="min-w-0 leading-snug hover:text-accent hover:underline">
           {source}
         </Link>
       ) : (
-        <span className="truncate">{source}</span>
+        <span className="min-w-0 leading-snug">{source}</span>
       )}
       {showArabicNo && <span className="shrink-0 text-[13px] font-normal text-text-3">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
     </p>
@@ -265,7 +265,7 @@ export const HadithCard = memo(function HadithCard({
                 <p className="font-naskh text-[16px] leading-[1.9] text-text-2" lang="ar" dir="rtl" title={t("hadith.sanad")}>
                   {isnad}
                 </p>
-                {toggleIsnad("-ms-3")}
+                {toggleIsnad("mt-1")}
               </div>
             ) : (
               <div className="mt-2 flex items-baseline gap-2">

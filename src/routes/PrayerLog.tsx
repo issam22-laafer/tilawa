@@ -55,7 +55,7 @@ export default function PrayerLog() {
       <section aria-labelledby="log-today" className="mt-6 overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5">
           <h2 id="log-today" className="font-semibold text-text">
-            {t("log.today", { n: n(done.length), total: n(5) })}
+            {done.length ? t("log.today", { n: n(done.length), total: n(5) }) : t("log.todayNone")}
           </h2>
           {streak > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-tint px-3 py-1 text-[13px] font-medium text-accent">
@@ -64,7 +64,7 @@ export default function PrayerLog() {
             </span>
           )}
         </div>
-        <div className="grid grid-cols-5 border-t border-border">
+        <div className="@container grid grid-cols-5 border-t border-border">
           {FIVE.map((k) => {
             const on = done.includes(k);
             const due = timings ? toMinutes(timings[k]) <= nowMin : true;
@@ -74,12 +74,12 @@ export default function PrayerLog() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => tick(today, k)}
-                className={`flex min-h-24 min-w-0 flex-col items-center justify-center gap-1.5 border-s border-border px-1 py-3 transition-colors first:border-s-0 ${on ? "bg-accent-tint" : "hover:bg-surface-2"}`}
+                className={`flex min-h-24 min-w-0 flex-col items-center justify-center gap-1.5 border-s border-border px-0.5 py-3 transition-colors first:border-s-0 ${on ? "bg-accent-tint" : "hover:bg-surface-2"}`}
               >
                 <span className={`grid size-8 place-items-center rounded-full border-2 ${on ? "border-accent bg-accent text-on-accent" : due ? "border-border-strong text-transparent" : "border-border text-transparent"}`} aria-hidden="true">
                   <Check size={16} strokeWidth={3} />
                 </span>
-                <span className={`max-w-full truncate text-[14px] ${on ? "font-semibold text-text" : due ? "text-text" : "text-text-3"}`}>{name(k)}</span>
+                <span className={`max-w-full truncate text-[14px] @max-[300px]:text-[12px] @max-[260px]:text-[10.5px] ${on ? "font-semibold text-text" : due ? "text-text" : "text-text-3"}`}>{name(k)}</span>
                 <span className="text-[11px] tabular-nums text-text-3">
                   <bdi>{timings ? formatClock(timings[k], clock, digits, lang) : ""}</bdi>
                 </span>
@@ -110,7 +110,7 @@ export default function PrayerLog() {
               const row = days[key] ?? [];
               return (
                 <tr key={key} className="border-b border-border last:border-b-0">
-                  <th scope="row" className={`truncate py-1 ps-4 text-start text-[13px] font-normal ${i === 0 ? "font-semibold text-accent" : "text-text-2"}`}>
+                  <th scope="row" className={`py-1 ps-4 text-start text-[13px] leading-tight font-normal ${i === 0 ? "font-semibold text-accent" : "text-text-2"}`}>
                     {dayName(key, i)}
                   </th>
                   {FIVE.map((k) => {

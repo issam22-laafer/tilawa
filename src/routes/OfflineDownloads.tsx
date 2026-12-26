@@ -15,7 +15,7 @@ import {
   storageEstimate,
   useDownloads,
 } from "@/lib/offline";
-import { getReciter } from "@/features/player/engine";
+import { getReciter, useDefaultReciterId } from "@/features/player/engine";
 import { downloadAll, fullMushafSize, reciterDownloadable } from "@/features/player/downloads";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
@@ -68,7 +68,7 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
   return (
     <li className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0">
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-[16px] text-text">
+        <span className="flex flex-wrap items-center gap-x-2 text-[16px] leading-snug text-text">
           {title}
           {item && !active && (
             <span className="text-[13px] text-text-3">
@@ -105,8 +105,8 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
           </>
         )}
         {!item && !active && (
-          <Button variant="tonal" size="sm" icon={<Download size={16} strokeWidth={1.5} />} disabled={!online} onClick={onDownload} aria-label={online ? undefined : t("offline.needsInternet")}>
-            {t("listen.download")}
+          <Button variant="tonal" size="sm" icon={<Download size={16} strokeWidth={1.5} />} disabled={!online} onClick={onDownload} title={online ? undefined : t("offline.needsInternet")}>
+            {t("offline.download")}
           </Button>
         )}
       </span>
@@ -136,7 +136,7 @@ function MoreTranslations() {
   const list = (q.data ?? []).filter((e) => !TEXT_PACKS.some((p) => p.edition === e.identifier)).filter((e) => !filter || `${e.englishName} ${e.language} ${e.name}`.toLowerCase().includes(filter.toLowerCase()));
   return (
     <>
-      <Button variant="ghost" size="sm" className="mt-3 -ms-3" disabled={!navigator.onLine} onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" className="mt-3" disabled={!navigator.onLine} onClick={() => setOpen(true)}>
         {t("offline.moreTranslations")}
       </Button>
       <Sheet variant="center" open={open} onOpenChange={setOpen} title={t("offline.moreTranslations")}>
@@ -206,7 +206,7 @@ export default function OfflineDownloads() {
   const { n, lang } = useNumber();
   const online = useOnline();
   const items = useDownloads((s) => s.items);
-  const reciterId = usePlayer((s) => s.reciterId);
+  const reciterId = useDefaultReciterId();
   const reciter = getReciter(reciterId);
   const { data: chapters } = useChapters();
   const [est, setEst] = useState<{ usage: number; quota: number } | null>(null);
@@ -267,7 +267,7 @@ export default function OfflineDownloads() {
         )}
       </div>
 
-      <SectionHeader className="mt-14 md:mt-20" title={t("offline.texts")} />
+      <SectionHeader className="mt-10 md:mt-20" title={t("offline.texts")} />
       <ul className="border-y border-border">
         {TEXT_PACKS.map((p) => (
           <DownloadRow key={p.edition} id={`text:${p.edition}`} title={p.key ? t(p.key) : p.label} onDownload={() => downloadText(p.edition, p.key ? t(p.key) : p.label!)} />
@@ -281,7 +281,7 @@ export default function OfflineDownloads() {
       <MoreTranslations />
       <Note className="mt-3">{t("offline.textsHint")}</Note>
 
-      <SectionHeader className="mt-14 md:mt-20" title={t("offline.audio")} />
+      <SectionHeader className="mt-10 md:mt-20" title={t("offline.audio")} />
       <div className="card p-4 md:p-5 text-[15px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>{reciterName(reciter, lang)}</span>
@@ -317,14 +317,14 @@ export default function OfflineDownloads() {
         ))}
       </ul>
 
-      <SectionHeader className="mt-14 md:mt-20" title={t("offline.adhan")} />
+      <SectionHeader className="mt-10 md:mt-20" title={t("offline.adhan")} />
       <AdhanDownloads />
 
-      <SectionHeader className="mt-14 md:mt-20" title={t("recite.model")} />
+      <SectionHeader className="mt-10 md:mt-20" title={t("recite.model")} />
       <ReciteDownload />
 
       <div className="mt-10 border-t border-border pt-6">
-        <Button variant="danger" icon={<Trash2 size={18} strokeWidth={1.5} />} onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length && !reciteSaved}>
+        <Button variant="danger" className="h-auto min-h-11 max-w-full !whitespace-normal py-2 text-start" icon={<Trash2 size={18} strokeWidth={1.5} />} onClick={() => setConfirmClear(true)} disabled={!Object.keys(items).length && !reciteSaved}>
           {t("offline.clearDownloads")}
         </Button>
       </div>

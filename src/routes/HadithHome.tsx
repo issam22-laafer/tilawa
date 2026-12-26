@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { HadithCard } from "@/features/hadith/HadithCard";
 import { useHadithBooks } from "@/features/hadith/api";
@@ -6,6 +7,7 @@ import { useHadithOfTheDay } from "@/features/hadith/daily";
 import { bookAuthor, bookName } from "@/features/hadith/meta";
 import { useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
+import { SearchField } from "@/components/ui/SearchField";
 import { ListRow, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
@@ -13,6 +15,8 @@ import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 export default function HadithHome() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
   const books = useHadithBooks();
   const daily = useHadithOfTheDay();
   const last = useHadithSettings((s) => s.last);
@@ -30,6 +34,16 @@ export default function HadithHome() {
       <meta name="description" content={t("hadith.metaDescription")} />
       <PageHeader title={t("nav.hadithFull")} subtitle={all.length ? t("hadith.subtitleN", { n: n(all.length) }) : t("hadith.intro")} />
 
+      <form
+        className="mt-4 max-w-[560px]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (q.trim()) navigate(`/search?in=hadith&q=${encodeURIComponent(q.trim())}`);
+        }}
+      >
+        <SearchField value={q} onValueChange={setQ} label={t("hadith.searchIn")} />
+      </form>
+
       {lastBook && last && (
         <Link
           className="press mt-4 flex min-h-12 max-w-[560px] items-center gap-3 border-y border-border px-1 text-[15px] text-accent hover:bg-surface/70 before:h-0.5 before:w-4 before:shrink-0 before:rounded-full before:bg-accent before:content-['']"
@@ -45,7 +59,7 @@ export default function HadithHome() {
       )}
 
       {/* The one regular place for musk (kit): the hadith of the day as one card on the musk tint. */}
-      <section className="mt-14 md:mt-20" aria-labelledby="daily-h" data-section="musk">
+      <section className="mt-10 md:mt-20" aria-labelledby="daily-h" data-section="musk">
         <SectionHeader id="daily-h" title={<span className="text-musk">{t("hadith.ofTheDay")}</span>} />
         {daily.h && daily.book ? (
           <HadithCard h={daily.h} book={daily.book} link hero />
@@ -63,7 +77,7 @@ export default function HadithHome() {
 
       {books.isError && <LoadErrorOrOffline onRetry={() => books.refetch()} />}
       {groups.map((g) => (
-        <section key={g.id} className="mt-14 md:mt-20" aria-labelledby={`g-${g.id}`}>
+        <section key={g.id} className="mt-10 md:mt-20" aria-labelledby={`g-${g.id}`}>
           <SectionHeader id={`g-${g.id}`} title={g.title} />
           {/* The same ruled rows as the Quran index: number, the book's name, then author · count · offline. */}
           {books.isPending ? (
@@ -78,7 +92,7 @@ export default function HadithHome() {
                   title={<span lang={lang === "ar" ? "ar" : undefined}>{lang === "ar" ? b.ar : bookName(b, lang)}</span>}
                   subtitle={
                     <>
-                      {bookAuthor(b, lang)} · {t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })}
+                      {[bookAuthor(b, lang), t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })].filter(Boolean).join(" · ")}
                       {!b.hasSections && (
                         <>
                           {" · "}

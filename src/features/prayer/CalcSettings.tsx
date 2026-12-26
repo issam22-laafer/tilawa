@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Field, Select, TextToggle } from "@/components/ui/Controls";
+import { Field, Select, Stepper, TextToggle } from "@/components/ui/Controls";
 import { useSettings, type DigitPref } from "@/features/settings/store";
 import { METHOD_NAMES_AR, methodForCountry, methodName } from "@/lib/prayer/methods";
 import { useNumber } from "@/lib/format";
@@ -55,25 +55,23 @@ export function CalcSettings() {
         />
       </Field>
       <Field label={t("prayer.tune")}>
-        <div className="grid grid-cols-3 gap-x-6 gap-y-3 sm:grid-cols-6">
+        {/* Buttons, not a typed number: phone keypads have no minus sign. */}
+        <p className="-mt-1 mb-2 text-[13px] text-muted">{t("prayer.tuneHint")}</p>
+        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
           {tuneKeys.map((k) => (
-            <label key={k} className="text-[14px]">
-              <span className="block text-muted">{t(`prayer.${k.toLowerCase()}`)}</span>
-              <input
-                type="number"
+            <div key={k} className="flex items-center justify-between gap-3">
+              <span className="text-[15px]">{t(`prayer.${k.toLowerCase()}`)}</span>
+              <Stepper
+                label={`${t("prayer.tune")} — ${t(`prayer.${k.toLowerCase()}`)}`}
                 min={-30}
                 max={30}
                 value={p.tune[k]}
-                onChange={(e) =>
-                  p.set({ tune: { ...p.tune, [k]: Math.max(-30, Math.min(30, Math.round(Number(e.target.value) || 0))) } })
-                }
-                className="w-full border-b border-ink bg-transparent py-1 outline-none focus:border-accent"
-                aria-label={`${t("prayer.tune")} — ${t(`prayer.${k.toLowerCase()}`)}`}
+                onChange={(v) => p.set({ tune: { ...usePrayerSettings.getState().tune, [k]: v } })}
+                format={(v) => (v ? `\u200e${v > 0 ? "+" : "−"}${n(Math.abs(v))}` : n(0))}
               />
-            </label>
+            </div>
           ))}
         </div>
-        <p className="mt-2 text-[13px] text-muted">{t("prayer.tuneHint")}</p>
       </Field>
       <Field label={t("prayer.hijriOffset")}>
         <TextToggle<number>

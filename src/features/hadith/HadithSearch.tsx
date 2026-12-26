@@ -75,7 +75,7 @@ export function HadithSearchResults({ q }: { q: string }) {
   return (
     <section className="mt-8" aria-labelledby="search-hadith-h" data-section="hadith">
       <h2 id="search-hadith-h" className="text-[13px] font-medium text-text-3">
-        {t("search.hadith")} {index.data && <span>· {n(hits.length)}</span>}
+        {t("search.hadith")} {hits.length > 0 && <span>· {n(hits.length)}</span>}
       </h2>
       {index.isPending && <p className="mt-2 text-[14px] text-text-2">{t("search.hadithLoading")}</p>}
       {index.data && hits.length === 0 && <p className="mt-2 text-[14px] text-text-2">{t("search.hadithNone")}</p>}

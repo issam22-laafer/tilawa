@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Bell, CalendarDays, Compass, LocateFixed, MapPin } from "lucide-react";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
-import { usePrayerDay } from "@/features/prayer/usePrayerDay";
+import { useDayLabel, usePrayerDay } from "@/features/prayer/usePrayerDay";
 import { PrayerGrid } from "@/features/prayer/PrayerGrid";
 import { useUi } from "@/components/ui/uiStore";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -41,17 +41,9 @@ export function PrayerSection() {
   const { lang } = useNumber();
   const setCityOpen = useUi((s) => s.setCityOpen);
   const geo = useGeoLocate(lang);
-  const { place, q, next, nowMin, dates } = usePrayerDay();
-  const { digits } = useNumber();
-  // "city · weekday date · Hijri" (the date in the city's own time zone).
-  const weekday = (() => {
-    try {
-      return new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", numberingSystem: digits, timeZone: place?.timezone }).format(new Date());
-    } catch {
-      return dates?.greg ?? "";
-    }
-  })();
-
+  const { place, q, next, nowMin, date } = usePrayerDay();
+  // "city · weekday date · Hijri", the same names of the months as on the prayer page.
+  const { dayLabel, dayHijri } = useDayLabel(date, false, place?.countryCode);
   return (
     <section aria-labelledby="home-prayer-h" data-section="prayer">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -59,10 +51,10 @@ export function PrayerSection() {
         {place && (
           <p className="text-[14px] text-text-2">
             {place.name}
-            {dates && (
+            {date && (
               <>
                 {" · "}
-                <bdi>{weekday}</bdi> · <bdi>{dates.hijri}</bdi>
+                <bdi>{dayLabel}</bdi> · <bdi>{dayHijri}</bdi>
               </>
             )}
           </p>
@@ -137,9 +129,9 @@ export function ContinueAdhkarSplit() {
 
   // Side by side on phones too (smaller type and buttons), so both fit in one glance.
   const side = "flex min-w-0 flex-col items-start rounded-[var(--r-lg)] bg-accent-tint p-4 md:p-7";
-  const title = "mt-1 w-full truncate font-display text-[22px] font-bold leading-snug text-text md:text-[30px]";
+  const title = "mt-1 line-clamp-2 w-full font-display text-[21px] font-bold leading-snug text-text md:text-[30px]";
   // Two cards side by side on phones: a long label (French) wraps inside the card instead of spilling out.
-  const btn = "mt-4 max-w-full max-md:whitespace-normal max-md:text-center max-md:leading-tight max-md:h-auto max-md:min-h-9 max-md:py-1.5 max-md:px-4 max-md:text-[14px] md:mt-5";
+  const btn = "mt-4 max-w-full max-md:whitespace-normal max-md:text-center max-md:leading-tight max-md:h-auto max-md:min-h-11 max-md:py-1.5 max-md:px-4 max-md:text-[14px] md:mt-5";
   return (
     <div className="grid grid-cols-2 gap-3 md:gap-4">
       <section className={side} data-section="quran" aria-labelledby="home-continue-h">
@@ -167,7 +159,10 @@ export function ContinueAdhkarSplit() {
         <h2 id="home-adhkar-h" className={title}>
           {t(`adhkar.${slug}`)}
         </h2>
-        <p className="mt-1 text-[14px] text-text-2 md:text-[15px]">{items ? <bdi>{of(done, items.length)}</bdi> : t("adhkar.hisn")}</p>
+        <p className="mt-1 text-[14px] text-text-2 md:text-[15px]">
+          {/* Nothing counted yet: how many there are ("٠ من ٢٦" reads as a stray dot). */}
+          {!items ? t("adhkar.hisn") : done ? <bdi>{of(done, items.length)}</bdi> : t("adhkar.dhikrCount", { count: items.length, n: n(items.length) })}
+        </p>
         {items && <ProgressBar className="mt-3 w-full max-w-[220px]" value={(done / Math.max(1, items.length)) * 100} label={of(done, items.length)} />}
         <Link to={`/adhkar/${slug}`} className={buttonClass("secondary", "md", btn)}>
           {items && done >= items.length ? t("adhkar.doneToday") : t("home.startAdhkar")}

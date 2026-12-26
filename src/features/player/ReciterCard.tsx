@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { Heart } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { IconButton } from "@/components/ui/IconButton";
 import { useLibrary } from "@/features/library/store";
 import { usePlayer } from "@/features/player/store";
 import type { LibraryReciter } from "@/lib/api/mp3quran";
 import { useNumber } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
-import { toast } from "@/components/ui/Toast";
-import { setReciter } from "./engine";
+import { useDefaultReciterId } from "./engine";
+import { useReadWith } from "./useReadWith";
 import { reciterName, type Reciter } from "./reciters";
 import { useStyleLabel } from "./ReciterPicker";
 import { preferredMoshaf } from "./choose";
@@ -20,7 +20,7 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
   const favs = useLibrary((s) => s.favoriteReciters);
   const toggleFav = useLibrary((s) => s.toggleFavoriteReciter);
   const playingId = usePlayer((s) => s.playingId);
-  const defaultId = usePlayer((s) => s.reciterId);
+  const defaultId = useDefaultReciterId();
   // The same recording the reciter's page opens on, so the card and the page agree.
   const m = r.moshaf[preferredMoshaf(r.moshaf, [playingId, defaultId, ...favs])];
   const fav = r.moshaf.some((x) => favs.includes(x.id));
@@ -31,10 +31,14 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
     <li className="relative">
       <Link to={`/listen/${r.id}`} className="list-row list-row-link pe-12">
         <span className="min-w-0 flex-1">
-          <span className="list-title block truncate">{name}</span>
-          <span className="block truncate text-[14px] text-text-2">{lang === "ar" ? m?.rewaya_ar : m?.rewaya_en}</span>
+          <span className="list-title line-clamp-2 block">{name}</span>
+          <span className="line-clamp-2 block text-[14px] text-text-2">
+            {lang === "ar" ? m?.rewaya_ar : m?.rewaya_en}
+            {/* Phones: under the name, which then has the whole line. */}
+            <span className="text-text-3 sm:hidden"> · {t("listen.surahCount", { count: total, n: n(total) })}</span>
+          </span>
         </span>
-        <span className="shrink-0 text-[13px] text-text-3">{t("listen.surahCount", { count: total, n: n(total) })}</span>
+        <span className="shrink-0 text-[13px] text-text-3 max-sm:hidden">{t("listen.surahCount", { count: total, n: n(total) })}</span>
       </Link>
       <span className="absolute end-0 top-1/2 -translate-y-1/2">
         <IconButton
@@ -62,9 +66,9 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
 export function FollowReciterRow({ r }: { r: Reciter }) {
   const { t } = useTranslation();
   const { lang } = useNumber();
-  const navigate = useNavigate();
+  const readWith = useReadWith();
   const styleLabel = useStyleLabel();
-  const inUse = usePlayer((s) => s.reciterId === r.id);
+  const inUse = useDefaultReciterId() === r.id;
   const name = reciterName(r, lang);
   return (
     <li className="list-row">
@@ -80,8 +84,7 @@ export function FollowReciterRow({ r }: { r: Reciter }) {
         <Button
           size="sm"
           onClick={() => {
-            setReciter(r.id);
-            toast(t("listen.chosenForReading", { name }), { action: { label: t("listen.openReader"), run: () => navigate("/continue") } });
+            readWith(r, name);
           }}
         >
           {t("listen.useForReading")}

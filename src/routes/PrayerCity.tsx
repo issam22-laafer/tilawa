@@ -53,7 +53,9 @@ function CityPage({ city }: { city: PageCity }) {
   const next = nextPrayer(timings, nowMin);
   const { dayLabel, dayHijri, friday } = useDayLabel(shown, offset === 0, "MA");
 
-  const mine = !!saved && distanceKm(saved.lat, saved.lng, city.lat, city.lng) < 1;
+  // Yours when it is the nearest listed city (a place found by GPS is never exactly on the city's own point).
+  const away = saved ? distanceKm(saved.lat, saved.lng, city.lat, city.lng) : Infinity;
+  const mine = !!saved && away < 25 && near.every((c) => distanceKm(saved.lat, saved.lng, c.lat, c.lng) > away);
   const deg = n(Math.round(qiblaBearing(city.lat, city.lng)));
   const km = Math.round(distanceKm(city.lat, city.lng, MAKKAH.lat, MAKKAH.lng) / 10) * 10;
   const monthName = (yy: number, mm: number, month: "long" | "short" = "long") =>
@@ -133,7 +135,8 @@ function CityPage({ city }: { city: PageCity }) {
       <section aria-labelledby="city-year" className="mt-12 md:mt-16">
         <SectionHeader id="city-year" title={t("prayerCity.year")} />
         <p className="-mt-1 text-[14px] text-text-2">{t("prayerCity.yearIntro", { city: name })}</p>
-        <table className="mt-6 w-full table-fixed border-collapse border-b border-border text-[13px] tabular-nums sm:text-[14px]">
+        <div className="@container">
+        <table className="mt-6 w-full table-fixed border-collapse border-b border-border text-[13px] tabular-nums sm:text-[14px] @max-[320px]:text-[11.5px] @max-[320px]:[&_th]:text-[10.5px]">
           <thead>
             <tr className="border-b border-border-strong text-[13px] text-text-2">
               <th scope="col" className="w-[22%] py-2.5 ps-3 text-start font-medium sm:ps-4">{t("prayerCity.monthCol")}</th>
@@ -158,6 +161,7 @@ function CityPage({ city }: { city: PageCity }) {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
 
       <section aria-labelledby="city-near" className="mt-12 md:mt-16">

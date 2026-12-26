@@ -23,7 +23,7 @@ const between = (a: string, b: string) => Math.round((parse(b) - parse(a)) / day
 /** Setup form: plan by number of days, end date or daily amount; start from the beginning or where you stopped. */
 function Setup() {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, digits } = useNumber();
   const start = useKhatma((s) => s.start);
   const lastPage = useLibrary((s) => s.lastRead?.page);
   const today = localDay();
@@ -38,7 +38,7 @@ function Setup() {
   const total = by === "days" ? days : by === "date" ? Math.max(1, between(today, date) + 1) : Math.ceil(remaining / perDay);
   const target = addDays(today, total - 1);
   const pages = Math.ceil(remaining / total);
-  const fmt = (d: string) => new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const fmt = (d: string) => new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC", numberingSystem: digits }).format(new Date(`${d}T00:00:00Z`));
   const validDate = (v: string) => (v && parse(v) > parse(today) ? "" : t("khatma.dateError"));
 
   return (

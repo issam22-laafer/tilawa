@@ -13,6 +13,7 @@ export function RepeatControls({ count }: { count: number }) {
   const { t } = useTranslation();
   const { n } = useNumber();
   const p = usePlayer();
+  const ayah = p.warshAyah ?? p.ayah;
   return (
     <div className="border-b border-rule py-4">
       <div className={row}>
@@ -26,8 +27,8 @@ export function RepeatControls({ count }: { count: number }) {
             setRepeat({
               ...p.repeat,
               mode,
-              from: mode === "range" ? (p.ayah ?? p.repeat.from ?? 1) : p.repeat.from,
-              to: mode === "range" ? Math.min(count, (p.ayah ?? p.repeat.from ?? 1) + 4) : p.repeat.to,
+              from: mode === "range" ? (ayah ?? p.repeat.from ?? 1) : p.repeat.from,
+              to: mode === "range" ? Math.min(count, (ayah ?? p.repeat.from ?? 1) + 4) : p.repeat.to,
             })
           }
           options={[

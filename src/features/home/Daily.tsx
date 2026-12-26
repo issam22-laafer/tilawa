@@ -17,6 +17,7 @@ import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
 import { SavedList, SavedEmpty, sortSaved } from "@/features/quran/SavedRows";
 import { useChapters, useJuzs, useVerse } from "@/lib/api/quran";
 import { ayahNumber, useNumber } from "@/lib/format";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 /** Same ayah for everyone on a given calendar day; a coprime stride spreads days across the whole Quran. */
 function ayahOfTheDay(d = new Date()): string {
@@ -60,7 +61,7 @@ export function HeroAyah() {
       <p id="hero-label" className="text-[14px] font-medium text-honey">
         {t("hero.label")}
       </p>
-      <div className="mx-auto mt-6 max-w-[860px]" lang="ar" dir="rtl">
+      <div className="mx-auto mt-2 max-w-[860px] md:mt-6" lang="ar" dir="rtl">
         {verse.isPending && (
           <div className="flex flex-col items-center gap-5 py-3" aria-hidden="true">
             <span className="skeleton block h-9 w-[90%]" />
@@ -74,12 +75,27 @@ export function HeroAyah() {
           </p>
         )}
       </div>
-      <Link to={`/surah/${s}/${a}`} className="link mt-3 inline-block text-[15px] md:hidden">
+      <Link to={`/surah/${s}/${a}`} className="link mt-1 inline-flex min-h-11 items-center text-[15px] md:hidden">
         {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
       </Link>
-      {/* Phones: the surah link sits above, and the four actions fit on one line. */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 md:mt-4">
-        <Link to={`/surah/${s}/${a}`} className="link me-3 text-[15px] max-md:hidden">
+      {/* Phones: the surah link sits above, and the four actions share one line, in any language. */}
+      <div className="mt-1 grid grid-cols-4 gap-2 md:hidden">
+        {(
+          [
+            [playing ? Pause : Play, playing ? t("hero.pause") : t("hero.listen"), () => (loaded ? toggle() : void playSurah(s, a))],
+            [BookOpenText, t("hero.tafsir"), () => navigate(`/surah/${s}/${a}?tafsir=1`)],
+            [Copy, t("common.copy"), copy],
+            [Share2, t("hero.share"), share],
+          ] as const
+        ).map(([Icon, label, run]) => (
+          <button key={label} type="button" disabled={!verse.data} onClick={() => void run()} className="press flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-[var(--r-md)] bg-surface-2 px-1 text-[13px] text-text disabled:opacity-50">
+            <Icon size={18} strokeWidth={1.75} className="text-accent" aria-hidden="true" />
+            <span className="max-w-full truncate">{label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 max-md:hidden">
+        <Link to={`/surah/${s}/${a}`} className="link me-3 text-[15px]">
           {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
         </Link>
         <Button variant="ghost" size="sm" icon={playing ? <Pause /> : <Play />} disabled={!verse.data} onClick={() => (loaded ? toggle() : void playSurah(s, a))}>
@@ -120,10 +136,12 @@ export function SurahTabs() {
   const [order, setOrder] = useState<(typeof ORDERS)[number]>("mushaf");
   const chapters = useChapters();
   const juzs = useJuzs();
+  // Phones have the Quran tab one tap away: a short taste here, then "all surahs".
+  const rows = useIsMobile() ? 5 : 12;
   const progress = useLibrary((s) => s.progress);
   const bookmarks = useLibrary((s) => s.bookmarks);
   const saved = new Set(bookmarks.map((b) => Number(b.key.split(":")[0])));
-  const list = [...(chapters.data ?? [])].sort((x, y) => (order === "mushaf" ? x.id - y.id : x.revelation_order - y.revelation_order)).slice(0, 12);
+  const list = [...(chapters.data ?? [])].sort((x, y) => (order === "mushaf" ? x.id - y.id : x.revelation_order - y.revelation_order)).slice(0, rows);
   const Arrow = () => <span aria-hidden="true">{lang === "ar" ? " ←" : " →"}</span>;
 
   return (
@@ -150,8 +168,8 @@ export function SurahTabs() {
       </Tabs.Root>
       <div className="mt-2 [&_.tile-list]:border-t-0">
         {tab === "surahs" && (chapters.data ? <SurahRows chapters={list} progress={progress} saved={saved} order={order} /> : <RowsSkeleton count={9} />)}
-        {tab === "juzs" && (juzs.data && chapters.data ? <JuzRows juzs={juzs.data.slice(0, 12)} chapters={chapters.data} progress={progress} /> : <RowsSkeleton count={9} />)}
-        {tab === "saved" && (bookmarks.length ? <SavedList items={sortSaved(bookmarks, "newest").slice(0, 12)} /> : <SavedEmpty />)}
+        {tab === "juzs" && (juzs.data && chapters.data ? <JuzRows juzs={juzs.data.slice(0, rows)} chapters={chapters.data} progress={progress} /> : <RowsSkeleton count={9} />)}
+        {tab === "saved" && (bookmarks.length ? <SavedList items={sortSaved(bookmarks, "newest").slice(0, rows)} /> : <SavedEmpty />)}
       </div>
       <p className="mt-6 text-[15px]">
         <Link to={tab === "surahs" ? "/quran" : `/quran?tab=${tab}`} className="link">

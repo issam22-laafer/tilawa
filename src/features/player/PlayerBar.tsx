@@ -5,7 +5,7 @@ import { IconButton, ICON } from "@/components/ui/IconButton";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { usePlayer } from "./store";
-import { getReciter, nextAyah, stop, toggle } from "./engine";
+import { getReciter, nextAyah, playingReciterId, stop, toggle } from "./engine";
 import { reciterName } from "./reciters";
 
 /**
@@ -18,8 +18,8 @@ export function PlayerBar() {
   const { n, lang } = useNumber();
   const status = usePlayer((s) => s.status);
   const surah = usePlayer((s) => s.surah);
-  const ayah = usePlayer((s) => s.ayah);
-  const reciterId = usePlayer((s) => s.playingId ?? s.reciterId);
+  const ayah = usePlayer((s) => s.warshAyah ?? s.ayah);
+  const reciterId = usePlayer((s) => playingReciterId(s));
   const position = usePlayer((s) => s.position);
   const duration = usePlayer((s) => s.duration);
   const set = usePlayer((s) => s.set);

@@ -127,7 +127,7 @@ export function CityDialog() {
       <button
         type="button"
         tabIndex={-1}
-        className={`flex min-h-14 w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-2 text-start ${i === activeIdx ? "bg-surface-2" : ""}`}
+        className={`flex min-h-14 w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-2 text-start ${i === activeIdx ? "bg-surface-2 pointer-coarse:bg-transparent" : ""} active:bg-surface-2`}
         onMouseEnter={() => setActive(i)}
         onClick={() => choose(r.place)}
       >

@@ -16,6 +16,8 @@ import { IconBadge } from "./IconBadge";
 export const TILE_GRID = "chip-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
 /** Ruled grid for quick-access cells: three columns on phones, six on desktop. */
 // Two columns on the narrowest phones, so labels like "Téléchargements" are not split mid-word.
+/** Three small tiles a row on phones, two on the narrowest ones (or with large interface text), where a word would split. */
+export const SMALL_GRID = "chip-grid grid-cols-[repeat(auto-fill,minmax(max(6rem,calc((100%-1rem)/3)),1fr))]";
 export const QUICK_GRID = "chip-grid grid-cols-2 min-[400px]:grid-cols-3 lg:grid-cols-6";
 
 /** A plain line icon in the section accent (no tinted square). */
@@ -79,8 +81,8 @@ export function TileCard({
     <>
       {Icon && <IconBadge icon={Icon} size="sm" />}
       <span className="min-w-0">
-        <span className="line-clamp-2 block hyphens-auto break-words text-[14px] font-medium leading-snug text-text">{title}</span>
-        {meta && <span className="mt-0.5 block truncate text-[13px] tabular-nums text-text-2">{meta}</span>}
+        <span className="line-clamp-2 block hyphens-auto break-words text-[14px] font-medium leading-snug text-text max-[389px]:text-[13px]">{title}</span>
+        {meta && <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug tabular-nums text-text-2">{meta}</span>}
       </span>
     </>
   ) : (
@@ -98,7 +100,7 @@ export function TileCard({
       </span>
       {(meta || footer) && (
         <span className="mt-auto block text-[13px] text-text-3">
-          {meta && <span className="block truncate tabular-nums">{meta}</span>}
+          {meta && <span className="line-clamp-2 block leading-snug tabular-nums">{meta}</span>}
           {footer}
         </span>
       )}
@@ -109,7 +111,7 @@ export function TileCard({
       )}
     </>
   );
-  const cls = `ledger-cell press ${compact ? "min-h-24 !gap-2 !py-3" : "min-h-36"}`;
+  const cls = `ledger-cell press ${compact ? "min-h-24 !gap-2 !py-3 max-[389px]:!px-2.5" : "min-h-36"}`;
   return (
     <li data-section={section} className="relative">
       {to ? (

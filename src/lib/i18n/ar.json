@@ -131,7 +131,10 @@
     "short_maghrib": "المغرب",
     "short_isha": "العشاء",
     "monthlyMetaDescription": "جدول مواقيت الصلاة لشهر كامل في مدينتك مع التاريخ الهجري، للطباعة أو الإضافة إلى التقويم.",
-    "titleTail": "أوقات الأذان اليوم في مدينتك"
+    "titleTail": "أوقات الأذان اليوم في مدينتك",
+    "locateShort": "موقعي",
+    "exportMenu": "طباعة وتصدير",
+    "hijriShort": "هـ"
   },
   "prayerCity": {
     "heading": "مواقيت الصلاة في {{city}}",
@@ -433,7 +436,7 @@
     "tasbihHint": "عدّاد التسبيح",
     "autoAdvance": "الانتقال إلى الذكر التالي تلقائيًا",
     "chapterCount_one": "باب واحد",
-    "chapterCount_other": "{{n}} بابًا",
+    "chapterCount_other": "{{n}} باب",
     "display": "خيارات العرض",
     "doneToday": "أُنجِزت اليوم",
     "exit": "خروج",
@@ -452,7 +455,19 @@
     "undone": "أُنقِص واحد",
     "virtue": "الفضل",
     "categoryMetaDescription": "{{title}} كاملة مكتوبة من حصن المسلم، مع عدّاد لكل ذكر يحفظ تقدّمك اليومي.",
-    "titleTail": "مكتوبة كاملة"
+    "titleTail": "مكتوبة كاملة",
+    "dhikrCount_zero": "لا أذكار",
+    "dhikrCount_one": "ذكر واحد",
+    "dhikrCount_two": "ذكران",
+    "dhikrCount_few": "{{n}} أذكار",
+    "dhikrCount_many": "{{n}} ذكرًا",
+    "dhikrCount_other": "{{n}} ذكر",
+    "focusShort": "تركيز",
+    "tasbihNone": "لم تبدأ اليوم",
+    "chapterCount_zero": "لا أبواب",
+    "chapterCount_two": "بابان",
+    "chapterCount_few": "{{n}} أبواب",
+    "chapterCount_many": "{{n}} بابًا"
   },
   "image": {
     "template": "القالب",
@@ -576,13 +591,16 @@
     "itemCount_other": "{{n}} عنصر",
     "historyCount_one": "سورة واحدة مقروءة",
     "historyCount_other": "{{n}} سورة مقروءة",
-    "savedHadith": "الأحاديث المحفوظة"
+    "savedHadith": "الأحاديث المحفوظة",
+    "historyCount_zero": "لا سور مقروءة",
+    "historyCount_two": "سورتان مقروءتان",
+    "historyCount_few": "{{n}} سور مقروءة",
+    "historyCount_many": "{{n}} سورة مقروءة"
   },
   "listen": {
     "intro": "مكتبة القراء من موقع mp3quran، بروايات متعددة.",
     "rewaya": "الرواية",
     "allRiwayat": "كل الروايات",
-    "letters": "الفهرس الأبجدي",
     "moshafCount_zero": "لا مصاحف",
     "moshafCount_one": "مصحف واحد",
     "moshafCount_two": "مصحفان",
@@ -623,13 +641,12 @@
     "favourites": "المفضلون",
     "findSurah": "ابحث عن سورة",
     "fullOnly": "المصحف كاملًا فقط",
-    "noMatch": "لا يوجد قارئ يطابق هذا التصفية.",
+    "noMatch": "لا يوجد قارئ يطابق هذه التصفية.",
     "playAll": "تشغيل الكل",
     "style": "الأسلوب",
     "style_murattal": "مرتل",
     "style_mujawwad": "مجود",
     "style_muallim": "معلم",
-    "sort_default": "ترتيب الفهرس",
     "sort_az": "أ إلى ي",
     "surahCount_one": "سورة واحدة",
     "surahCount_other": "{{n}} سورة",
@@ -640,7 +657,17 @@
     "chosenForReading": "{{name}} يتلو الآن أثناء قراءتك",
     "openReader": "تابع القراءة",
     "titleTail": "القرآن الكريم بأصوات القرّاء",
-    "reciterMetaDescription": "استمع إلى القرآن الكريم بصوت {{name}} ({{rewaya}})، ونزّل السور للاستماع دون اتصال."
+    "reciterMetaDescription": "استمع إلى القرآن الكريم بصوت {{name}} ({{rewaya}})، ونزّل السور للاستماع دون اتصال.",
+    "wellKnown": "الأشهر أولًا",
+    "letterAny": "حسب الحرف",
+    "surahCount_zero": "لا سور",
+    "surahCount_two": "سورتان",
+    "surahCount_few": "{{n}} سور",
+    "surahCount_many": "{{n}} سورة",
+    "chosenForWarsh": "{{name}} يتلو لك عند القراءة برواية ورش",
+    "chosenForHafs": "{{name}} يتلو لك عند القراءة برواية حفص",
+    "readWarsh": "اقرأ برواية ورش",
+    "readHafs": "اقرأ برواية حفص"
   },
   "player": {
     "label": "مشغل التلاوة",
@@ -772,7 +799,7 @@
     "riwaya_warsh": "ورش عن نافع",
     "riwayaOf_hafs": "برواية حفص",
     "riwayaOf_warsh": "برواية ورش",
-    "riwayaHint": "للقراءة: نص المصحف وعدّ آياته. أما الاستماع والتفسير والحفظ والبحث فبرواية حفص.",
+    "riwayaHint": "مع ورش: النص وعدّ الآيات والاستماع والتفسير والحفظ بروايته. أما معاني الكلمات وألوان التجويد والتسميع بالصوت والبحث فبرواية حفص.",
     "metaDescription_zero": "سورة {{name}}",
     "metaDescription_one": "سورة {{name}}: آية واحدة",
     "metaDescription_two": "سورة {{name}}: آيتان",
@@ -881,7 +908,12 @@
     "factOrder": "ترتيبها في المصحف",
     "factRevealed": "ترتيب النزول",
     "factPages": "الصفحات في مصحف المدينة",
-    "factJuz": "الأجزاء"
+    "factJuz": "الأجزاء",
+    "barMemo": "الحفظ",
+    "barRecite": "سمّع",
+    "bar": "أدوات القراءة",
+    "sizeLetter": "ع",
+    "hafsNumber": "رقمها في رواية حفص: {{n}}"
   },
   "settings": {
     "general": "عام",
@@ -967,7 +999,9 @@
     "undo": "تراجع عن الأخير",
     "vibration": "الاهتزاز",
     "week": "آخر ٧ أيام",
-    "metaDescription": "سبحة إلكترونية لسبحان الله والحمد لله والله أكبر وغيرها، مع هدف للعدّ ومجموع يومي."
+    "metaDescription": "سبحة إلكترونية لسبحان الله والحمد لله والله أكبر وغيرها، مع هدف للعدّ ومجموع يومي.",
+    "start": "اضغط للعدّ",
+    "goal": "الهدف: {{n}}"
   },
   "pwa": {
     "updateReady": "تحديث جديد متاح",
@@ -1093,7 +1127,8 @@
     "ayah": "الآية",
     "go": "انتقال",
     "juz": "الجزء",
-    "page": "الصفحة"
+    "page": "الصفحة",
+    "open": "انتقل إلى آية أو صفحة"
   },
   "keys": {
     "title": "اختصارات لوحة المفاتيح",
@@ -1178,7 +1213,8 @@
     "bookMetaDescription": "{{name}} ({{author}}): {{n}} حديثًا بأسانيدها وأرقامها ودرجاتها، مرتبة على الكتب والأبواب.",
     "titleTail": "البخاري ومسلم والسنن والأربعون النووية",
     "sectionMetaDescription": "{{section}} من {{book}}: عدد أحاديثه {{count}}، من رقم {{first}} إلى رقم {{last}}، بنصوصها العربية كاملة.",
-    "fortyMetaDescription": "{{name}} مكتوبة كاملة بنصها العربي: {{n}} حديثًا، لكل حديث صفحته، مع الترجمة والنسخ والمشاركة."
+    "fortyMetaDescription": "{{name}} مكتوبة كاملة بنصها العربي: {{n}} حديثًا، لكل حديث صفحته، مع الترجمة والنسخ والمشاركة.",
+    "searchIn": "ابحث في الأحاديث"
   },
   "mobile": {
     "worship": "العبادات",
@@ -1340,7 +1376,8 @@
     "error_load": "تعذّر التجهيز",
     "error_stopped": "توقف الاستماع",
     "model": "التسميع بصوتك",
-    "modelHint": "نزّله من زر «سمّع بصوتك» في أي سورة، ليعمل بعدها دون إنترنت."
+    "modelHint": "نزّله من زر «سمّع بصوتك» في أي سورة، ليعمل بعدها دون إنترنت.",
+    "hafsOnly": "التسميع بالصوت متاح برواية حفص فقط حتى الآن."
   },
   "welcome": {
     "label": "أهلًا بك",
@@ -1379,7 +1416,8 @@
     "addMissed": "أضف صلاة {{name}} فائتة",
     "qadaTotal": "المجموع",
     "private": "السجل خاص بك ولا يغادر هذا الجهاز؛ يُحفظ مع النسخة الاحتياطية.",
-    "metaDescription": "سجّل صلواتك اليومية وتابع ما فاتك منها لقضائه، محفوظًا على جهازك فقط."
+    "metaDescription": "سجّل صلواتك اليومية وتابع ما فاتك منها لقضائه، محفوظًا على جهازك فقط.",
+    "todayNone": "صلوات اليوم"
   },
   "ramadan": {
     "title": "رمضان · اليوم {{n}}",

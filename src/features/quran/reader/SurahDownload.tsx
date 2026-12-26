@@ -33,7 +33,8 @@ export function SurahDownload({ surah, surahName, labeled = false }: { surah: nu
         title={t("offline.surahReady")}
         aria-label={`${t("offline.surahReady")} — ${t("offline.removeSurah")}`}
         onClick={() => {
-          if (confirm(t("offline.removeSurahConfirm", { surah: surahName }))) void removeDownload(id).then(() => toast(t("offline.removed")));
+          // Asked in the app's own toast: the browser's dialog stops the recitation and looks foreign in the PWA.
+          toast(t("offline.removeSurahConfirm", { surah: surahName }), { action: { label: t("common.remove"), run: () => void removeDownload(id).then(() => toast(t("offline.removed"))) } });
         }}
       >
         <Check size={18} strokeWidth={1.8} aria-hidden="true" />

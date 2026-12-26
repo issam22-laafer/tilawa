@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Select, Slider, TextToggle } from "@/components/ui/Controls";
 import { buttonClass } from "@/components/ui/Button";
-import { QURAN_FONT_FAMILY, useSettings, type DigitPref, type Theme } from "@/features/settings/store";
+import { QURAN_FONT_FAMILY, QURAN_SIZE, useSettings, type DigitPref, type Theme } from "@/features/settings/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { LANGS } from "./Header";
 import { POPOVER } from "@/components/ui/menuStyle";
@@ -78,7 +78,7 @@ export function QuickSettings() {
             <span className="text-[13px] text-text-3" aria-hidden="true">
               A
             </span>
-            <Slider label={t("settings.quranSize")} value={s.quranSize} min={20} max={56} step={2} onChange={(v) => s.set({ quranSize: v })} dir={s.lang === "ar" ? "rtl" : "ltr"} />
+            <Slider label={t("settings.quranSize")} value={s.quranSize} {...QURAN_SIZE} onChange={(v) => s.set({ quranSize: v })} dir={s.lang === "ar" ? "rtl" : "ltr"} />
             <span className="text-[20px] text-text-3" aria-hidden="true">
               A
             </span>

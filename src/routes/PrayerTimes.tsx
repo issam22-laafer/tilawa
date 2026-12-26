@@ -18,7 +18,8 @@ import { isRamadan } from "@/features/home/Today";
 import { dateInZone, toMinutes, useCalcParams, useTimings } from "@/lib/api/prayer";
 import { methodName } from "@/lib/prayer/methods";
 import { formatClock, useNumber } from "@/lib/format";
-
+import { useIsMobile } from "@/lib/useIsMobile";
+import { TileCard } from "@/components/ui/Card";
 
 /** No saved place: the only thing to do is set one. */
 function EmptyLocation() {
@@ -44,7 +45,6 @@ function EmptyLocation() {
   );
 }
 
-/** A large tappable tile for a prayer tool (monthly table, qibla): icon, title, one line under it. */
 /** A tool of the prayer page as a ruled row (the site's list row): its coloured icon, title, one quiet line. */
 function ToolTile({ to, icon, title, sub, section }: { to: string; icon: typeof Compass; title: string; sub: string; section: string }) {
   return (
@@ -83,6 +83,7 @@ export default function PrayerTimes() {
   const { hash } = useRouterLocation();
   const [calcOpen, setCalcOpen] = useState(hash === "#calc");
   const [offset, setOffset] = useState(0);
+  const mobile = useIsMobile();
 
   useEffect(() => {
     if (hash === "#calc") setCalcOpen(true);
@@ -116,17 +117,18 @@ export default function PrayerTimes() {
               type="button"
               onClick={() => setCityOpen(true)}
               aria-label={`${t("prayer.changeCity")}: ${place.name}`}
-              className="clickable inline-flex h-10 min-w-0 max-w-full items-center gap-2 rounded-full border border-border bg-surface ps-3 pe-4 text-[15px]"
+              className="clickable inline-flex h-10 min-w-0 max-w-full items-center gap-2 rounded-full border pointer-coarse:h-11 border-border bg-surface ps-3 pe-4 text-[15px]"
             >
               <MapPin size={18} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
               <span className="truncate font-medium text-text">{place.name}</span>
               {place.country && <span className="hidden truncate text-text-2 sm:inline">· {place.country}</span>}
               <ChevronDown size={16} strokeWidth={1.75} className="shrink-0 text-text-2" aria-hidden="true" />
             </button>
-            <Button variant="ghost" size="sm" icon={<LocateFixed />} loading={geo.status === "locating"} onClick={geo.locate}>
-              {t("prayer.useMyLocation")}
+            <Button variant="ghost" size="sm" icon={<LocateFixed />} loading={geo.status === "locating"} onClick={geo.locate} aria-label={t("prayer.useMyLocation")}>
+              <span className="sm:hidden">{t("prayer.locateShort")}</span>
+              <span className="max-sm:hidden">{t("prayer.useMyLocation")}</span>
             </Button>
-            <a href="#calc" onClick={() => setCalcOpen(true)} className="link basis-full text-[13px] sm:ms-auto sm:basis-auto">
+            <a href="#calc" onClick={() => setCalcOpen(true)} className="link basis-full text-[13px] pointer-coarse:py-2 sm:ms-auto sm:basis-auto">
               {t("prayer.methodLine", { name: methodName(calc.method, lang) })}
             </a>
           </div>
@@ -142,7 +144,7 @@ export default function PrayerTimes() {
           )}
 
           {/* Today at a glance. Phones: hero, the day, tools. Desktop: hero over tools on one side, the day on the other. */}
-          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-6">
+          <div className="mt-3 grid grid-cols-1 gap-4 md:mt-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-6">
             <NextPrayerCard
               timings={today}
               tz={place.timezone}
@@ -158,6 +160,14 @@ export default function PrayerTimes() {
                 ) : undefined
               }
             />
+            {/* Phones: the tools as three tiles right under the next prayer, not after the whole day. */}
+            {mobile && (
+              <ul className="chip-grid grid-cols-3 [&_.ledger-cell]:!min-h-[84px]">
+                <TileCard compact to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} />
+                <TileCard compact to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} />
+                <TileCard compact to="/prayer-times/log" icon={ListChecks} section="honey" title={t("log.title")} />
+              </ul>
+            )}
             <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <PrayerDayList
                 timings={timings}
@@ -172,11 +182,11 @@ export default function PrayerTimes() {
                 onToday={offset !== 0 ? () => setOffset(0) : undefined}
               />
             </div>
-            <ul className="tile-list grid content-start sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 [&>li]:min-w-0">
+            {!mobile && (<ul className="tile-list grid content-start sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 [&>li]:min-w-0">
               <ToolTile to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} sub={t("prayer.thisMonth")} />
               <ToolTile to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} sub={place.name} />
               <ToolTile to="/prayer-times/log" icon={ListChecks} section="honey" title={t("log.title")} sub={t("log.tileSub")} />
-            </ul>
+            </ul>)}
           </div>
 
           <RamadanCard className="mt-6" />

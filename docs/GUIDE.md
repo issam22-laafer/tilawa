@@ -202,8 +202,13 @@ Every route except Home is lazy-loaded. The shared layout in `app/Layout.tsx` pr
   The state shows as a plum "وضع الحفظ ×" chip with a one-tap exit. Settings persist (`useSettings`:
   `hideText`, `memoStyle`, `memoHideWhileReciting`, `memoSelfCheck`).
 - **Riwayah (رواية المصحف)** — Hafs or Warsh, in Settings › Reading and in the reader's display panel (`riwaya`).
-  - Warsh is for reading: `WarshView.tsx` shows its text ayah by ayah or continuous, with its own ayah numbers and pages.
-    Tafsir, memorization, review and tasmee' by voice show the Hafs text; listening and search also use Hafs.
+  - `WarshView.tsx` shows the Warsh text ayah by ayah or continuous, with its own ayah numbers and pages. Tafsir, ayah
+    image, copy, notes, translations, memorization, listening and downloads all work in it.
+  - Tafsir and translations come by Hafs number. `warshGroup()` in `lib/warsh-place.ts` finds the Hafs ayahs a Warsh ayah
+    covers; the tafsir panel names the Hafs number when it differs.
+  - Listening: 11 complete Warsh recordings (`WARSH` in `features/player/reciters.ts`) follow the ayah, with mp3quran's
+    timings (`fetchReadTimings`). The Warsh reciter is remembered apart from the Hafs one (`warshReciterId`).
+  - Hafs only: tasmee' by voice, review sessions, word meanings, tajweed colours, word highlighting and search.
   - Links, bookmarks and the last place read keep the Hafs numbers in both, so changing the riwayah loses nothing.
     `lib/warsh.ts` gives the Warsh ayah for a Hafs one: `/surah/2/255` opens Warsh 253.
   - Text and font: King Fahd Complex, version 10. Built once by `scripts/build-warsh-data.ts` into

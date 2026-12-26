@@ -13,6 +13,8 @@ interface ReaderUi {
   visibleKey: string | null;
   /** Ayah action sheet: which ayah, and the element it was opened from (desktop anchoring). */
   sheet: { key: string; rect: DOMRect | null } | null;
+  /** Reading Warsh: the number, in Warsh, of the ayah the sheet was opened on (its Hafs key can stand for two). */
+  warshPick: number | null;
   set: (p: Partial<ReaderUi>) => void;
 }
 
@@ -25,8 +27,9 @@ export const useReaderUi = create<ReaderUi>()((set) => ({
   memoOpen: false,
   visibleKey: null,
   sheet: null,
+  warshPick: null,
   set: (p) => set(p),
 }));
 
-export const openAyahSheet = (key: string, el?: Element | null) =>
-  useReaderUi.getState().set({ sheet: { key, rect: el?.getBoundingClientRect() ?? null } });
+export const openAyahSheet = (key: string, el?: Element | null, warshPick: number | null = null) =>
+  useReaderUi.getState().set({ sheet: { key, rect: el?.getBoundingClientRect() ?? null }, warshPick });

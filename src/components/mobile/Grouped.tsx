@@ -10,7 +10,7 @@ import { IconBadge } from "@/components/ui/IconBadge";
 /** `section` gives the group's icons that section's hue (data-section in index.css). */
 export function Group({ id, title, children, footer, section }: { id?: string; title?: ReactNode; children: ReactNode; footer?: ReactNode; section?: string }) {
   return (
-    <section id={id} data-section={section} className="mt-14 first:mt-2 md:mt-20">
+    <section id={id} data-section={section} className="mt-10 first:mt-2 md:mt-20">
       {title && (
         <h2 className="mb-3 flex items-center gap-3 font-display text-[26px] font-bold leading-snug text-text">
           <span className="h-6 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
@@ -44,8 +44,8 @@ export function Row({ icon: Icon, title, subtitle, trailing, to, onClick, chevro
       {/* The separator lives on this part, so it starts after the icon (inset hairline). */}
       <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pe-4 [li+li_&]:border-t [li+li_&]:border-border">
         <span className="min-w-0 flex-1 py-3">
-          <span className={`block truncate text-[16px] ${danger ? "text-danger" : "text-text"}`}>{title}</span>
-          {subtitle && <span className="block truncate text-[14px] text-text-2">{subtitle}</span>}
+          <span className={`line-clamp-2 block text-[16px] leading-snug ${danger ? "text-danger" : "text-text"}`}>{title}</span>
+          {subtitle && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-text-2">{subtitle}</span>}
         </span>
         {/* The current value: up to half the row, wrapping to two lines, so a long name never widens the page. */}
         {trailing && <span className="line-clamp-2 min-w-0 max-w-[50%] text-end text-[14px] text-text-2">{trailing}</span>}

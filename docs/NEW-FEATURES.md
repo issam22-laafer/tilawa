@@ -179,7 +179,12 @@ Choose Hafs or Warsh in Settings › Reading, or in the reader's display panel.
 - **Text and font** from the King Fahd Quran Printing Complex, unchanged, with the ayah numbers of the Warsh mushaf (6,214).
 - **Same place, same bookmarks** when changing from one to the other.
 - **Works offline** once chosen.
-- **Reading only:** listening, tafsir, memorization, tasmee' by voice and search use Hafs.
+- **Same tools as Hafs:** tafsir, translations, ayah image, copy, notes, bookmarks, memorization and self-check.
+  Images and copied text say «برواية ورش».
+- **Listening:** 11 Warsh reciters (Al-Husary by default), each following the ayah, with repeat and offline downloads.
+  Each riwayah remembers its own reciter.
+- **Ayah numbers:** where Warsh numbers an ayah differently, the tafsir panel also shows its number in Hafs.
+- **Hafs only for now:** tasmee' by voice, review sessions, word meanings, tajweed colours and search.
 
 ## Already in the app (verified, not rebuilt)
 

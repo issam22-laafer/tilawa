@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Gauge,
@@ -41,10 +41,10 @@ import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { RiwayaToggle } from "@/features/quran/reader/RiwayaToggle";
 import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
 import { toast } from "@/components/ui/Toast";
-import { useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
+import { QURAN_SIZE, useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
 import { clearAllData, exportBackup, importBackup } from "@/features/settings/backup";
 import { TranslationPicker } from "@/features/quran/reader/ReaderSettings";
-import { getReciter } from "@/features/player/engine";
+import { getReciter, useDefaultReciterId } from "@/features/player/engine";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
@@ -91,12 +91,42 @@ function ControlRow({ icon: Icon, title, hint, inline, children }: { icon: Lucid
 
 const GROUPS = ["appearance", "reading", "listening", "prayer", "data", "app"] as const;
 
+/** The group at the top of the screen, and its link kept in view in the row of links. */
+function useGroupOnScreen(chips: RefObject<HTMLElement | null>) {
+  const [here, setHere] = useState<string>(GROUPS[0]);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const line = (chips.current?.getBoundingClientRect().bottom ?? 0) + 60;
+        const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+        setHere(atEnd && scrollY > 0 ? GROUPS[GROUPS.length - 1] : ([...GROUPS].reverse().find((g) => (document.getElementById(g)?.getBoundingClientRect().top ?? Infinity) <= line) ?? GROUPS[0]));
+      });
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", onScroll);
+    };
+  }, [chips]);
+  useEffect(() => {
+    const row = chips.current;
+    const a = row?.querySelector<HTMLElement>(`a[href="#${here}"]`);
+    if (!row || !a) return;
+    const r = a.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    row.scrollBy({ left: r.left + r.width / 2 - (box.left + box.width / 2) });
+  }, [here, chips]);
+  return here;
+}
+
 /** Grouped rows on phones; a sticky group menu on the start side on desktop. Every row shows its current value. */
 export default function Settings() {
   const { t } = useTranslation();
   const { n, lang, s: digitsOf } = useNumber();
   const s = useSettings();
-  const reciterId = usePlayer((p) => p.reciterId);
+  const reciterId = useDefaultReciterId();
   const autoContinue = usePlayer((p) => p.autoContinue);
   const speed = usePlayer((p) => p.speed);
   const setPlayer = usePlayer((p) => p.set);
@@ -106,6 +136,8 @@ export default function Settings() {
   const setCityOpen = useUi((u) => u.setCityOpen);
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const chipsRef = useRef<HTMLElement>(null);
+  const here = useGroupOnScreen(chipsRef);
   const [translationsOpen, setTranslationsOpen] = useState(false);
   const total = Object.values(downloads).reduce((a, d) => a + d.size, 0);
   const digitOptions = useDigitOptions();
@@ -143,7 +175,26 @@ export default function Settings() {
       <meta name="robots" content="noindex" />
       <PageHeader title={t("nav.settings")} subtitle={t("library.localOnly")} />
 
-      <div className="mt-6 gap-12 lg:grid lg:grid-cols-[180px_minmax(0,1fr)]">
+      {/* Phones and tablets: the groups as one line of links that stays under the app bar; the one on screen is marked. */}
+      <nav ref={chipsRef} aria-label={t("settings.sections")} className="sticky-bar tab-scroller mt-2 flex gap-2 overflow-x-auto py-2 lg:hidden">
+        {GROUPS.map((g) => (
+          <a
+            key={g}
+            href={`#${g}`}
+            aria-current={here === g ? "true" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(g)?.scrollIntoView({ block: "start" });
+              history.replaceState(history.state, "", `#${g}`);
+            }}
+            className={`press inline-flex h-10 shrink-0 items-center rounded-full border px-3.5 text-[14px] pointer-coarse:h-11 ${here === g ? "border-border-input bg-accent-tint font-semibold text-text" : "border-border-input text-text-2"}`}
+          >
+            {groupTitle[g]}
+          </a>
+        ))}
+      </nav>
+
+      <div className="mt-4 gap-12 lg:mt-6 lg:grid lg:grid-cols-[180px_minmax(0,1fr)]">
         {/* Wide screens: the group menu on the start side; a click scrolls and updates the hash. */}
         <nav aria-label={t("settings.sections")} className="sticky top-[calc(var(--header-h,0px)+24px)] hidden self-start lg:block">
           <ul className="space-y-0.5 text-[15px]">
@@ -157,7 +208,7 @@ export default function Settings() {
           </ul>
         </nav>
 
-        <div className="min-w-0 max-w-[680px]">
+        <div className="min-w-0 max-w-[680px] max-lg:mx-auto max-lg:[&>section]:scroll-mt-[calc(var(--header-h,0px)+72px)]">
           {updateReady && applyUpdate && (
             <div className="card mb-6 flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">
               <span className="text-[15px]">{t("pwa.updateReady")}</span>
@@ -168,6 +219,9 @@ export default function Settings() {
           )}
 
           <Group id="appearance" title={groupTitle.appearance} section="plum">
+            <ControlRow icon={Globe} title={t("footer.language")}>
+              <TextToggle<Lang> stretch label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: <span lang={l.code}>{l.label}</span> }))} />
+            </ControlRow>
             <ControlRow icon={SunMoon} title={t("settings.theme")}>
               <TextToggle<Theme> stretch label={t("settings.theme")} value={s.theme} onChange={s.setTheme} options={themes} />
             </ControlRow>
@@ -221,7 +275,7 @@ export default function Settings() {
             </ControlRow>
             <ControlRow icon={ALargeSmall} title={t("settings.quranSize")} hint={n(s.quranSize)}>
               <div className="flex items-center gap-4">
-                <Slider label={t("settings.quranSize")} value={s.quranSize} min={20} max={56} step={2} onChange={(v) => s.set({ quranSize: v })} dir={lang === "ar" ? "rtl" : "ltr"} />
+                <Slider label={t("settings.quranSize")} value={s.quranSize} {...QURAN_SIZE} onChange={(v) => s.set({ quranSize: v })} dir={lang === "ar" ? "rtl" : "ltr"} />
                 <span className="quran-text w-16 shrink-0 text-center text-gold" style={{ fontSize: Math.min(s.quranSize, 40), lineHeight: 1.4 }} lang="ar" aria-hidden="true">
                   ﴿١﴾
                 </span>
@@ -319,9 +373,6 @@ export default function Settings() {
           />
 
           <Group id="app" title={groupTitle.app} section="lapis">
-            <ControlRow icon={Globe} title={t("footer.language")}>
-              <TextToggle<Lang> stretch label={t("footer.language")} value={s.lang} onChange={s.setLang} options={LANGS.map((l) => ({ value: l.code, label: <span lang={l.code}>{l.label}</span> }))} />
-            </ControlRow>
             {installed ? <Row icon={Smartphone} title={t("pwa.installed")} /> : <Row icon={Smartphone} title={t("pwa.install")} onClick={startInstall} />}
             <Row
               icon={RefreshCw}

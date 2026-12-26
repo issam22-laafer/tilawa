@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { warshAt } from "../src/lib/warsh-place.ts";
+import { warshAt, warshGroup } from "../src/lib/warsh-place.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const { basmala, surahs } = read("warsh-10.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
@@ -28,4 +28,19 @@ for (const [i, list] of surahs.entries()) {
 }
 const at = (s: number, a: number) => warshAt(surahs[s - 1].map(([, , , from, to], k) => ({ ayah: k + 1, from, to })), a).ayah;
 assert.deepEqual([at(1, 2), at(1, 7), at(2, 2), at(2, 255), at(2, 286), at(18, 110), at(112, 4)], [1, 6, 1, 253, 285, 105, 4]);
+// Going through the tafsir by "next" meets every ayah of both counts, and never stands still.
+for (const list of surahs) {
+  const verses = list.map(([, , , from, to], k) => ({ ayah: k + 1, from, to }));
+  const last = verses.at(-1)!.to;
+  const hafs = new Set<number>(), warsh = new Set<number>();
+  for (let a = 1; a <= last; ) {
+    const g = warshGroup(verses, a);
+    assert.ok(g.to >= a);
+    for (let x = g.from; x <= g.to; x++) hafs.add(x);
+    g.list.forEach((v) => warsh.add(v.ayah));
+    a = g.to + 1;
+  }
+  assert.equal(warsh.size, verses.length);
+  assert.equal(hafs.size, last - verses[0].from + 1);
+}
 console.log("warsh ok: 6214 ayahs, all 6236 of Hafs found in them");

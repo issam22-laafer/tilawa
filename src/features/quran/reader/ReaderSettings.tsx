@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { Sheet } from "@/components/ui/Sheet";
 import { Field, Slider, Switch, TextToggle } from "@/components/ui/Controls";
-import { READER_DEFAULTS, useSettings, type DigitPref, type QuranFont } from "@/features/settings/store";
+import { QURAN_SIZE, READER_DEFAULTS, useSettings, type DigitPref, type QuranFont } from "@/features/settings/store";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { useTranslationResources } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
@@ -15,6 +16,17 @@ import { Link } from "react-router-dom";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { TAJWEED_LEGEND } from "./tajweed";
 import { RiwayaToggle } from "./RiwayaToggle";
+
+/** One translation, the whole line a touch target. */
+function TranslationRow({ on, onChange, name, note }: { on: boolean; onChange: () => void; name: string; note: string }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 border-b border-rule py-1.5 pe-1 text-[15px] leading-snug">
+      <input type="checkbox" checked={on} onChange={onChange} className="size-5 shrink-0 accent-[var(--accent)]" />
+      <span className={`min-w-0 flex-1 ${on ? "font-medium text-accent" : ""}`}>{name}</span>
+      <span className="shrink-0 text-[13px] capitalize text-muted">{note}</span>
+    </label>
+  );
+}
 
 export function TranslationPicker() {
   const { t } = useTranslation();
@@ -63,11 +75,7 @@ export function TranslationPicker() {
               const on = selected.includes(id);
               return (
                 <li key={d.id}>
-                  <label className="flex cursor-pointer items-baseline gap-3 border-b border-rule py-2 text-[15px]">
-                    <input type="checkbox" checked={on} onChange={() => toggle(id)} className="h-4 w-4 shrink-0 accent-[var(--accent)]" />
-                    <span className={on ? "text-accent" : ""}>{d.title}</span>
-                    <span className="ms-auto text-[13px] text-muted">{t("offline.ready")}</span>
-                  </label>
+                  <TranslationRow on={on} onChange={() => toggle(id)} name={d.title} note={t("offline.ready")} />
                 </li>
               );
             })}
@@ -79,16 +87,12 @@ export function TranslationPicker() {
       {q.isError && (
         <LoadErrorOrOffline onRetry={() => q.refetch()} />
       )}
-      <ul className="mt-2 max-h-64 overflow-y-auto">
+      <ul className="mt-2 max-h-72 overflow-y-auto">
         {list.map((r) => {
           const on = selected.includes(r.id);
           return (
             <li key={r.id}>
-              <label className="flex cursor-pointer items-baseline gap-3 border-b border-rule py-2 text-[15px]">
-                <input type="checkbox" checked={on} onChange={() => toggle(r.id)} className="h-4 w-4 shrink-0 accent-[var(--accent)]" />
-                <span className={on ? "text-accent" : ""}>{r.name}</span>
-                <span className="ms-auto text-[13px] capitalize text-muted">{r.language_name}</span>
-              </label>
+              <TranslationRow on={on} onChange={() => toggle(r.id)} name={r.name} note={r.language_name} />
             </li>
           );
         })}
@@ -103,11 +107,45 @@ export function ReaderSettings() {
   const open = useReaderUi((s) => s.settingsOpen);
   const setUi = useReaderUi((s) => s.set);
   const s = useSettings();
-  // The rest works on the Hafs text.
+  // Word meanings, tajweed colours and the choice of font exist for the Hafs text.
   const hafs = s.riwaya === "hafs";
+  const size = (by: 1 | -1) => s.set({ quranSize: Math.min(QURAN_SIZE.max, Math.max(QURAN_SIZE.min, s.quranSize + by * QURAN_SIZE.step)) });
 
   return (
     <Sheet open={open} onOpenChange={(o) => setUi({ settingsOpen: o })} title={t("reader.settings")}>
+      {/* What is changed most often comes first: the size, then the layout, then the text itself. */}
+      <Field label={`${t("settings.quranSize")} · ${n(s.quranSize)}`}>
+        <div className="flex items-center gap-2">
+          <IconButton label={t("common.decrease")} disabled={s.quranSize <= QURAN_SIZE.min} onClick={() => size(-1)} className="bg-surface-2">
+            <span className="font-display text-[15px] leading-none" aria-hidden="true">{t("reader.sizeLetter")}</span>
+          </IconButton>
+          <div className="min-w-0 flex-1">
+            <Slider label={t("settings.quranSize")} value={s.quranSize} {...QURAN_SIZE} onChange={(v) => s.set({ quranSize: v })} dir={document.documentElement.dir as "rtl" | "ltr"} />
+          </div>
+          <IconButton label={t("common.increase")} disabled={s.quranSize >= QURAN_SIZE.max} onClick={() => size(1)} className="bg-surface-2">
+            <span className="font-display text-[25px] leading-none" aria-hidden="true">{t("reader.sizeLetter")}</span>
+          </IconButton>
+        </div>
+      </Field>
+      <Field label={t("reader.mode")}>
+        <TextToggle<"ayah" | "mushaf">
+          label={t("reader.mode")}
+          value={s.readerMode}
+          onChange={(v) => s.set({ readerMode: v })}
+          options={[
+            { value: "ayah", label: t("reader.ayahMode") },
+            { value: "mushaf", label: t("reader.mushafMode") },
+          ]}
+        />
+      </Field>
+      <Field label={t("settings.lineSpacing")}>
+        <TextToggle<"compact" | "normal" | "relaxed">
+          label={t("settings.lineSpacing")}
+          value={s.lineSpacing ?? "normal"}
+          onChange={(v) => s.set({ lineSpacing: v })}
+          options={(["compact", "normal", "relaxed"] as const).map((v) => ({ value: v, label: t(`settings.spacing_${v}`) }))}
+        />
+      </Field>
       <Field label={t("reader.riwaya")}>
         <RiwayaToggle />
         {!hafs && <p className="mt-2 text-[13px] text-muted">{t("reader.riwayaHint")}</p>}
@@ -125,69 +163,59 @@ export function ReaderSettings() {
           />
         </Field>
       )}
-      <Field label={`${t("settings.quranSize")} · ${n(s.quranSize)}`}>
-        <Slider
-          label={t("settings.quranSize")}
-          value={s.quranSize}
-          min={24}
-          max={48}
-          step={2}
-          onChange={(v) => s.set({ quranSize: v })}
-          dir={document.documentElement.dir as "rtl" | "ltr"}
-        />
-      </Field>
+      <div className="border-b border-rule">
+        <Switch checked={s.showTranslation} onChange={(v) => s.set({ showTranslation: v })} label={t("reader.showTranslation")} />
+        {s.showTranslation && (
+          <div className="pb-4">
+            <TranslationPicker />
+          </div>
+        )}
+      </div>
       {hafs && (
-        <>
-          <div className="border-b border-rule">
-            <Switch checked={s.showTranslation} onChange={(v) => s.set({ showTranslation: v })} label={t("reader.showTranslation")} />
-            {s.showTranslation && (
-              <div className="pb-4">
-                <TranslationPicker />
-              </div>
-            )}
-          </div>
-          <div className="border-b border-rule">
-            <Switch
-              checked={s.wordByWord}
-              onChange={(v) => s.set({ wordByWord: v })}
-              label={t("reader.wordByWord")}
-              hint={t("reader.wordByWordHint")}
-            />
-          </div>
-          <div className="border-b border-rule">
-            <Switch checked={s.tajweed} onChange={(v) => s.set({ tajweed: v })} label={t("reader.tajweed")} hint={t("reader.tajweedHint")} />
-            {s.tajweed && (
-              <ul className="flex flex-wrap gap-x-4 gap-y-1.5 pb-4 text-[13px]" aria-label={t("reader.tajweedLegend")}>
-                {TAJWEED_LEGEND.map((l) => (
-                  <li key={l.cls} className="flex items-center gap-1.5 text-text-2">
-                    <span className={`tj-${l.cls} font-quran text-[20px] leading-none`} aria-hidden="true">
-                      ●
-                    </span>
-                    {t(`reader.tj_${l.key}`)}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div className="border-b border-rule">
-            <Switch checked={s.wordTap} onChange={(v) => s.set({ wordTap: v })} label={t("reader.wordTap")} hint={t("reader.wordTapHint")} />
-          </div>
-          {/* Memorization has its own panel (hide styles, tasmee', repeat, self-check); this row opens it. */}
-          <div className="border-b border-rule py-3">
-            <Button
-              variant="ghost"
-              className="-ms-3"
-              icon={<EyeOff size={18} strokeWidth={1.6} />}
-              onClick={() => useReaderUi.getState().set({ settingsOpen: false, memoOpen: true })}
-            >
-              {t("memo.title")}
-            </Button>
-          </div>
-          <div className="border-b border-rule">
-            <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
-          </div>
-        </>
+        <div className="border-b border-rule">
+          <Switch
+            checked={s.wordByWord}
+            onChange={(v) => s.set({ wordByWord: v })}
+            label={t("reader.wordByWord")}
+            hint={t("reader.wordByWordHint")}
+          />
+        </div>
       )}
+      {hafs && (
+        <div className="border-b border-rule">
+          <Switch checked={s.tajweed} onChange={(v) => s.set({ tajweed: v })} label={t("reader.tajweed")} hint={t("reader.tajweedHint")} />
+          {s.tajweed && (
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 pb-4 text-[13px]" aria-label={t("reader.tajweedLegend")}>
+              {TAJWEED_LEGEND.map((l) => (
+                <li key={l.cls} className="flex items-center gap-1.5 text-text-2">
+                  <span className={`tj-${l.cls} font-quran text-[20px] leading-none`} aria-hidden="true">
+                    ●
+                  </span>
+                  {t(`reader.tj_${l.key}`)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {hafs && (
+        <div className="border-b border-rule">
+          <Switch checked={s.wordTap} onChange={(v) => s.set({ wordTap: v })} label={t("reader.wordTap")} hint={t("reader.wordTapHint")} />
+        </div>
+      )}
+      {/* Memorization has its own panel (hide styles, tasmee', repeat, self-check); this row opens it. */}
+      <div className="border-b border-rule py-3">
+        <Button
+          variant="ghost"
+          icon={<EyeOff size={18} strokeWidth={1.6} />}
+          onClick={() => useReaderUi.getState().set({ settingsOpen: false, memoOpen: true })}
+        >
+          {t("memo.title")}
+        </Button>
+      </div>
+      <div className="border-b border-rule">
+        <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
+      </div>
       <Field label={t("settings.digits")}>
         <TextToggle<DigitPref>
           label={t("settings.digits")}

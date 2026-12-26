@@ -20,7 +20,7 @@ interface SettingsState {
   clock: "24h" | "12h";
   riwaya: Riwaya;
   quranFont: QuranFont;
-  quranSize: number; // px, 24–48
+  quranSize: number; // px, QURAN_SIZE
   translations: (number | string)[]; // 0–2: quran.com ids (online) or "aq:<edition>" (downloaded, offline)
   showTranslation: boolean;
   wordByWord: boolean;
@@ -57,6 +57,9 @@ interface SettingsState {
 }
 
 /** Reader display preferences — what "Reset to defaults" in the reader sheet restores. */
+/** The text sizes offered, the same wherever it is set. */
+export const QURAN_SIZE = { min: 20, max: 56, step: 2 };
+
 export const READER_DEFAULTS = {
   quranFont: "amiri-quran" as QuranFont,
   quranSize: 32,

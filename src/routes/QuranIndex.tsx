@@ -134,7 +134,7 @@ export default function QuranIndex() {
           </Tabs.Root>
         }
         search={{ value: q, onChange: setQ, label: t("quran.searchSurah"), onFocus: () => tab !== "surahs" && setParam("tab", null), onRecite: () => {} }}
-        summary={tab === "surahs" && chapters.data ? { text: t("quran.surahCount", { count: list.length, n: n(list.length) }), onReset: filtered || dq ? reset : undefined } : null}
+        summary={tab === "surahs" && chapters.data && (filtered || dq) ? { text: t("quran.surahCount", { count: list.length, n: n(list.length) }), onReset: reset } : null}
       >
         {tab === "surahs" && (
           <>

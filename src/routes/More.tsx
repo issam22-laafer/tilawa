@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Database, Info, Mail, Settings, Share2, Shield, Smartphone } from "lucide-react";
-import { QUICK_GRID, TileCard } from "@/components/ui/Card";
+import { CalendarDays, Database, Info, Mail, Settings, Share2, Shield, Smartphone, type LucideIcon } from "lucide-react";
+import { SMALL_GRID, TileCard } from "@/components/ui/Card";
 import { Group, Row } from "@/components/mobile/Grouped";
 import { EXTRAS, SECTIONS } from "@/components/layout/nav";
 import { toast } from "@/components/ui/Toast";
@@ -11,7 +11,12 @@ import { Wordmark } from "@/components/layout/Brand";
 import { APP_VERSION } from "@/config/app";
 
 const pick = (key: string) => [...SECTIONS, ...EXTRAS].find((x) => x.key === key)!;
-const TILES = ["adhkar", "library", "memo", "tasbih", "qibla", "downloads"].map(pick);
+// Everything without a tab of its own, three to a row: worship, then what is one's own, then the prayer tools.
+const TILES: { key: string; to: string; label: string; icon: LucideIcon; section?: string }[] = [
+  ...["adhkar", "tasbih", "memo", "library", "khatma", "downloads", "prayerLog"].map(pick),
+  { key: "calendar", to: "/prayer-times/calendar", label: "prayer.monthly", icon: CalendarDays, section: "lapis" },
+  pick("qibla"),
+];
 
 /** Phone "More" tab: the destinations without a tab, then the app pages. */
 export default function More() {
@@ -32,9 +37,9 @@ export default function More() {
       <meta name="robots" content="noindex" />
       <PageHeader title={t("nav.more")} />
 
-      <ul className={`mt-4 ${QUICK_GRID}`}>
+      <ul className={`${SMALL_GRID} mt-2 md:mt-4 [&_.ledger-cell]:min-h-[92px]`}>
         {TILES.map((x) => (
-          <TileCard key={x.key} compact icon={x.icon} title={t(x.label)} to={x.to} section={"section" in x ? x.section : x.key} />
+          <TileCard key={x.key} compact icon={x.icon} title={t(x.label)} to={x.to} section={x.section ?? x.key} />
         ))}
       </ul>
 

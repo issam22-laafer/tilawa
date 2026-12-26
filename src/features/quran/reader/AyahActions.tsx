@@ -1,4 +1,5 @@
 import { useState, type ComponentType } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import { Bookmark, BookOpen, ChevronDown, Copy, Eye, EyeOff, Flag, Image, Languages, Link2, Mic, NotebookPen, Play } from "lucide-react";
@@ -11,9 +12,10 @@ import { useSettings } from "@/features/settings/store";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useReaderUi } from "./readerUi";
-import { ALL, useMemoReveal } from "./memo";
+import { ALL, useMemoReveal, warshMemoKey } from "./memo";
 import { GradeRow } from "./MemoGrade";
 import { open as recite } from "@/features/recite/store";
+import type { WarshAyah } from "@/lib/warsh";
 import { POPOVER } from "@/components/ui/menuStyle";
 
 export interface AyahRef {
@@ -26,7 +28,12 @@ export interface AyahRef {
   end: { ayah: number; words: number };
   /** First translation shown for this ayah, if any (for "copy with translation"). */
   translation?: string;
+  /** Reading Warsh: `ayah` and `text` are its own; the key, and everything saved or linked, stay on the Hafs number. */
+  warsh?: WarshAyah;
 }
+
+/** Following the reader by voice knows the Hafs text only, so it is not offered on an ayah of Warsh. */
+const HAFS_ONLY = ["recite"];
 
 interface Action {
   id: string;
@@ -43,14 +50,16 @@ export function useAyahActions(a: AyahRef): Action[] {
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === a.key));
   const hasNote = useLibrary((s) => !!s.notes[a.key]);
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
-  const marked = useLibrary((s) => s.readingMark?.surah === a.surah && s.readingMark.ayah === a.ayah);
+  const hafs = a.warsh?.from ?? a.ayah;
+  const marked = useLibrary((s) => s.readingMark?.surah === a.surah && s.readingMark.ayah >= hafs && s.readingMark.ayah <= (a.warsh?.to ?? hafs));
   const setReadingMark = useLibrary((s) => s.setReadingMark);
   const showTranslation = useSettings((s) => s.showTranslation && s.translations.length > 0);
   const ui = useReaderUi((s) => s.set);
-  const url = `${location.origin}/surah/${a.surah}/${a.ayah}`;
+  const navigate = useNavigate();
+  const url = `${location.origin}/surah/${a.surah}/${hafs}`;
 
   const actions: Action[] = [
-    { id: "play", label: t("reader.playFrom"), icon: Play, run: () => void playSurah(a.surah, a.ayah) },
+    { id: "play", label: t("reader.playFrom"), icon: Play, run: () => void playSurah(a.surah, hafs, { warshAyah: a.warsh?.ayah }) },
     { id: "recite", label: t("recite.fromHere"), icon: Mic, run: () => recite({ surah: a.surah, from: a.ayah, to: a.end.ayah }, a.end.words) },
     {
       // Memorization from this ayah: mode on, the repeat range starts here, the panel opens.
@@ -73,7 +82,7 @@ export function useAyahActions(a: AyahRef): Action[] {
         toggleBookmark(a.key);
         // Saved → offer the list; removed → offer undo.
         if (bookmarked) toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(a.key) } });
-        else toast(t("reader.bookmarked"), { action: { label: t("reader.viewSaved"), run: () => (location.href = "/library?tab=saved") } });
+        else toast(t("reader.bookmarked"), { action: { label: t("reader.viewSaved"), run: () => navigate("/library?tab=saved") } });
       },
     },
     {
@@ -83,12 +92,12 @@ export function useAyahActions(a: AyahRef): Action[] {
       active: marked,
       run: () => {
         const before = useLibrary.getState().readingMark;
-        setReadingMark(marked ? null : { surah: a.surah, ayah: a.ayah });
+        setReadingMark(marked ? null : { surah: a.surah, ayah: hafs });
         const undo = { label: t("common.undo"), run: () => useLibrary.setState({ readingMark: before }) };
         toast(marked ? t("reader.unmarked") : t("reader.marked", { place: `${a.surahName} ${n(a.ayah)}` }), { action: undo });
       },
     },
-    { id: "tafsir", label: t("hero.tafsir"), icon: BookOpen, run: () => ui({ tafsirRequest: a.key }) },
+    { id: "tafsir", label: t("hero.tafsir"), icon: BookOpen, run: () => ui({ tafsirRequest: a.warsh ? `${a.surah}:${a.warsh.to}` : a.key }) },
   ];
   if (!showTranslation) actions.push({ id: "translation", label: t("reader.translationAction"), icon: Languages, run: () => ui({ settingsOpen: true }) });
   actions.push(
@@ -96,7 +105,7 @@ export function useAyahActions(a: AyahRef): Action[] {
     { id: "image", label: t("reader.image"), icon: Image, run: () => ui({ imageKey: a.key }) },
     { id: "note", label: hasNote ? t("reader.editNote") : t("reader.note"), icon: NotebookPen, active: hasNote, run: () => ui({ noteKey: a.key }) },
   );
-  return actions;
+  return a.warsh ? actions.filter((x) => !HAFS_ONLY.includes(x.id)) : actions;
 }
 
 async function shareLink(url: string, title: string, copiedLabel: string) {
@@ -117,7 +126,7 @@ function CopyRow({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowC
   const { t } = useTranslation();
   const { n } = useNumber();
   const [open, setOpen] = useState(false);
-  const ref = `[${a.surahName}: ${n(a.ayah)}]`;
+  const ref = `[${a.surahName}: ${n(a.ayah)}${a.warsh ? `، ${t("reader.riwayaOf_warsh")}` : ""}]`;
   const copy = async (text: string) => {
     await navigator.clipboard.writeText(text);
     onDone();
@@ -154,11 +163,12 @@ function CopyRow({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowC
 function MemoActions({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowClass: string }) {
   const { t } = useTranslation();
   const reveal = useMemoReveal((s) => s.reveal);
-  const shownAll = useMemoReveal((s) => (s.shown[a.key] ?? 0) >= ALL);
+  const memoKey = a.warsh ? warshMemoKey(a.surah, a.warsh.ayah) : a.key;
+  const shownAll = useMemoReveal((s) => (s.shown[memoKey] ?? 0) >= ALL);
   return (
     <div className="border-b border-rule pb-3">
       {!shownAll && (
-        <button type="button" className={rowClass} onClick={() => reveal(a.key, ALL)}>
+        <button type="button" className={rowClass} onClick={() => reveal(memoKey, ALL)}>
           <Eye size={20} strokeWidth={1.6} aria-hidden="true" className="shrink-0" />
           {t("memo.revealAyah")}
         </button>
@@ -168,8 +178,12 @@ function MemoActions({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; 
   );
 }
 
-export function AyahActionList({ a, onDone }: { a: AyahRef; onDone: () => void }) {
-  const actions = useAyahActions(a);
+/** What a reader does most with an ayah: four large buttons on top of the sheet, the rest listed below. */
+const QUICK = ["play", "tafsir", "bookmark", "share"];
+
+export function AyahActionList({ a, onDone, quick = false }: { a: AyahRef; onDone: () => void; quick?: boolean }) {
+  const all = useAyahActions(a);
+  const actions = quick ? all.filter((x) => !QUICK.includes(x.id)) : all;
   const memoOn = useSettings((s) => s.hideText);
   const row = "flex min-h-12 w-full items-center gap-3 border-b border-rule text-start text-[16px] hover:text-accent";
   // Order: listen · save · tafsir · (translation) · copy · share · image · note
@@ -193,6 +207,25 @@ export function AyahActionList({ a, onDone }: { a: AyahRef; onDone: () => void }
   );
   return (
     <>
+      {quick && (
+        <ul className="grid grid-cols-4 gap-2 pb-2">
+          {QUICK.map((id) => all.find((x) => x.id === id)!).map((x) => (
+            <li key={x.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  onDone();
+                  void x.run();
+                }}
+                className={`press flex h-full min-h-[76px] w-full flex-col items-center justify-start gap-1.5 rounded-[var(--r-md)] px-1 pt-3 pb-2 text-center text-[13px] leading-tight ${x.active ? "bg-accent-tint text-on-tint" : "bg-surface-2 text-text"}`}
+              >
+                <x.icon size={22} strokeWidth={1.6} aria-hidden={true} className="shrink-0 text-accent" fill={x.id === "bookmark" && x.active ? "currentColor" : "none"} />
+                {x.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {memoOn && <MemoActions a={a} onDone={onDone} rowClass={row} />}
       <ul>
         {shown.filter((x) => first.includes(x.id)).map(item)}
@@ -217,7 +250,7 @@ export function AyahSheet({ resolve }: { resolve: (key: string) => AyahRef | nul
   if (asSheet || !sheet?.rect)
     return (
       <Sheet open={!!a} onOpenChange={(o) => !o && close()} variant="center" title={title}>
-        {a && <AyahActionList a={a} onDone={close} />}
+        {a && <AyahActionList a={a} onDone={close} quick />}
       </Sheet>
     );
 

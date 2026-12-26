@@ -91,8 +91,8 @@ export function BackLink({ to, label }: { to: string; label: ReactNode }) {
 /** A block heading inside a page (18/600) with an optional ghost "see all" on the end side. */
 export function SectionHeader({ id, title, more, className = "" }: { id?: string; title: ReactNode; more?: { to: string; label: ReactNode }; className?: string }) {
   return (
-    <div className={`flex min-h-11 items-center justify-between gap-4 ${className}`}>
-      <h2 id={id} className="flex items-center gap-3 font-display text-[26px] font-bold leading-snug text-text">
+    <div className={`flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 ${className}`}>
+      <h2 id={id} className="flex min-w-0 items-center gap-3 font-display text-[26px] font-bold leading-snug text-text">
         <span className="h-6 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
         {title}
       </h2>
@@ -120,7 +120,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
   // Two cells of one ruled grid, like the tiles.
   const cls = "ledger-cell press group !flex-row !items-center !gap-3 min-h-16 !py-3";
   return (
-    <nav className="ledger mt-12 grid-cols-2" aria-label={label}>
+    <nav className={`ledger mt-10 md:mt-12 ${prev && next ? "grid-cols-2" : "grid-cols-1"}`} aria-label={label}>
       {prev ? (
         <Link to={prev.to} rel="prev" className={cls}>
           <Back size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
@@ -129,9 +129,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
             <span className="block truncate text-[16px] font-medium text-text group-hover:text-accent">{prev.title}</span>
           </span>
         </Link>
-      ) : (
-        <span />
-      )}
+      ) : null}
       {next ? (
         <Link to={next.to} rel="next" className={`${cls} justify-end text-end`}>
           <span className="min-w-0">
@@ -140,9 +138,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
           </span>
           <Fwd size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
         </Link>
-      ) : (
-        <span />
-      )}
+      ) : null}
     </nav>
   );
 }

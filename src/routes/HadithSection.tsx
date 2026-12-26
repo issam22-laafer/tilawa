@@ -11,6 +11,9 @@ import { NO_FRENCH, translationEdition, useHadithBook, useHadithSection, useHadi
 import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/meta";
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
+import { useIsMobile } from "@/lib/useIsMobile";
+import { AppBarActions } from "@/components/mobile/AppBarActions";
+import { IconButton } from "@/components/ui/IconButton";
 import NotFound from "./NotFound";
 import { PageHeader, PrevNext } from "@/components/ui/Page";
 import { Note } from "@/components/ui/Display";
@@ -95,6 +98,7 @@ export default function HadithSection() {
   const target = parseHadithNumber(params.get("h") ?? undefined);
   const [jump, setJump] = useState("");
   const [displayOpen, setDisplayOpen] = useState(false);
+  const mobile = useIsMobile();
   const toolbar = useRef<HTMLDivElement>(null);
 
   const items = useMemo(() => (q.data && sec ? toItems(q.data, sec) : []), [q.data, sec]);
@@ -150,7 +154,13 @@ export default function HadithSection() {
         }
       />
 
-      <div ref={toolbar} className="sticky-bar mt-4 flex items-center gap-2 py-2">
+      <AppBarActions>
+        <IconButton label={t("hadith.display")} onClick={() => setDisplayOpen(true)}>
+          <SlidersHorizontal size={22} strokeWidth={1.75} />
+        </IconButton>
+      </AppBarActions>
+
+      <div ref={toolbar} className="sticky-bar mt-2 md:mt-4 flex items-center gap-2 py-2">
         <p className="min-w-0 flex-1 truncate text-[14px] text-text-2">
           {book ? bookName(book, lang) : ""} · {label}
         </p>
@@ -164,9 +174,11 @@ export default function HadithSection() {
             className="input !h-10 w-32 px-3 text-[14px] pointer-coarse:!h-11"
           />
         </form>
-        <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
-          <span className="max-sm:sr-only">{t("hadith.display")}</span>
-        </Button>
+        {!mobile && (
+          <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)}>
+            {t("hadith.display")}
+          </Button>
+        )}
       </div>
 
       {q.isPending && sec && (

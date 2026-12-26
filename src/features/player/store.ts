@@ -1,10 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { CURATED, DEFAULT_RECITER, type SurahReciter } from "./reciters";
+import { CURATED, DEFAULT_RECITER, DEFAULT_WARSH, WARSH, type SurahReciter } from "./reciters";
 
 export interface Repeat {
   mode: "off" | "ayah" | "range";
   times: number; // total plays per cycle (1 = no repeat)
+  // The range, in the ayah numbers of the recording that plays.
   from: number;
   to: number;
   /** Seconds of silence before each repeat (memorization: time to recite it back). */
@@ -23,6 +24,8 @@ export interface PlayerState {
    * are offered for. Only an explicit choice changes it (picker, "Use for reading"), never playing from Listen.
    */
   reciterId: string;
+  /** The same, while the text on screen is that of Warsh. */
+  warshReciterId: string;
   /** mp3quran reciters chosen from the library are remembered here so they can be resolved by id. */
   extraReciters: Record<string, SurahReciter>;
   speed: number;
@@ -36,6 +39,8 @@ export interface PlayerState {
   status: "idle" | "loading" | "playing" | "paused" | "error";
   surah: number | null;
   ayah: number | null;
+  /** A recording of Warsh: the ayah's number there (`ayah` is then the Hafs ayah it begins with, as links and saves use). */
+  warshAyah: number | null;
   word: number | null;
   position: number;
   duration: number;
@@ -52,6 +57,7 @@ export const usePlayer = create<PlayerState>()(
   persist(
     (set) => ({
       reciterId: DEFAULT_RECITER,
+      warshReciterId: DEFAULT_WARSH,
       extraReciters: {},
       speed: 1,
       volume: 1,
@@ -61,6 +67,7 @@ export const usePlayer = create<PlayerState>()(
       status: "idle",
       surah: null,
       ayah: null,
+      warshAyah: null,
       word: null,
       position: 0,
       duration: 0,
@@ -77,6 +84,7 @@ export const usePlayer = create<PlayerState>()(
       version: 1,
       partialize: (s) => ({
         reciterId: s.reciterId,
+        warshReciterId: s.warshReciterId,
         extraReciters: s.extraReciters,
         speed: s.speed,
         volume: s.volume,
@@ -88,7 +96,8 @@ export const usePlayer = create<PlayerState>()(
       // the house default, so the name shown, the audio played and the downloads offered always agree.
       merge: (persisted, current) => {
         const p = { ...current, ...(persisted as Partial<PlayerState>) };
-        if (!CURATED.some((r) => r.id === p.reciterId) && !p.extraReciters?.[p.reciterId]) p.reciterId = DEFAULT_RECITER;
+        if (![...CURATED, ...WARSH].some((r) => r.id === p.reciterId) && !p.extraReciters?.[p.reciterId]) p.reciterId = DEFAULT_RECITER;
+        if (!WARSH.some((r) => r.id === p.warshReciterId) && !p.extraReciters?.[p.warshReciterId]) p.warshReciterId = DEFAULT_WARSH;
         return p;
       },
     },

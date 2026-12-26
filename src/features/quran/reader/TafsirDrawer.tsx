@@ -10,13 +10,14 @@ import { BackArrow, Fwd } from "@/components/ui/Fwd";
 import { defaultTafsir, useSettings, type TafsirId } from "@/features/settings/store";
 import { TAFSIRS, useTafsir, type Chapter, type Verse } from "@/lib/api/quran";
 import { useNumber, ayahNumber } from "@/lib/format";
+import { WARSH_FONT, warshGroup, type WarshAyah } from "@/lib/warsh";
 import { useReaderUi } from "./readerUi";
 
 /**
  * Tafsir drawer, driven by the URL (/surah/:n/:ayah?tafsir=…): Back closes it, links reopen it.
  * ≥1280px it is a non-blocking split view; below, a drawer; on phones a bottom sheet.
  */
-export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapter: Chapter; verses: Verse[]; pushed: boolean; split: boolean }) {
+export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: { chapter: Chapter; verses: Verse[]; /** The surah in Warsh, when that is what is read. */ warsh?: WarshAyah[]; pushed: boolean; split: boolean }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const navigate = useNavigate();
@@ -24,8 +25,14 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
   const saved = useSettings((s) => s.tafsirId);
   const setSettings = useSettings((s) => s.set);
   const tafsirId: TafsirId = saved ?? defaultTafsir(lang);
-  const q = useTafsir(tafsirId, key);
   const ayah = key ? Number(key.split(":")[1]) : 0;
+  // Reading Warsh: its text and numbers, with the tafsir of all of the ayah (the books go by the Hafs numbers).
+  const group = warsh && ayah ? warshGroup(warsh, ayah) : null;
+  const [from, to] = group ? [group.from, group.to] : [ayah, ayah];
+  const q = useTafsir(tafsirId, key ? Array.from({ length: to - from + 1 }, (_, i) => `${chapter.id}:${from + i}`) : []);
+  const range = (a: number, b: number) => (a === b ? n(a) : `${n(a)}–${n(b)}`);
+  const number = group ? range(group.list[0].ayah, group.list[group.list.length - 1].ayah) : n(ayah);
+  const hafsNumber = range(from, to);
   const verse = verses[ayah - 1];
   const meta = TAFSIRS.find((x) => x.id === tafsirId);
   const rtl = meta?.lang !== "en";
@@ -47,8 +54,8 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
       if ((e.target as HTMLElement)?.tagName === "SELECT") return;
       const prevKey = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
       const nextKey = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
-      if (e.key === prevKey) go(ayah - 1);
-      else if (e.key === nextKey) go(ayah + 1);
+      if (e.key === prevKey) go(from - 1);
+      else if (e.key === nextKey) go(to + 1);
       else return;
       e.preventDefault();
       e.stopPropagation();
@@ -58,14 +65,14 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
   });
 
   const copy = async () => {
-    await navigator.clipboard.writeText(`${(q.data ?? []).join("\n\n")}\n\n[${name}: ${n(ayah)}] — ${meta ? (lang === "ar" ? meta.ar : meta.en) : ""}`);
+    await navigator.clipboard.writeText(`${(q.data ?? []).join("\n\n")}\n\n[${name}: ${number}] — ${meta ? (lang === "ar" ? meta.ar : meta.en) : ""}`);
     toast(t("reader.copied"));
   };
   const share = async () => {
     const url = `${location.origin}/surah/${chapter.id}/${ayah}?tafsir=${typeof tafsirId === "number" ? tafsirId : 1}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${t("hero.tafsir")} · ${name} ${n(ayah)}`, url });
+        await navigator.share({ title: `${t("hero.tafsir")} · ${name} ${number}`, url });
       } catch {
         /* cancelled */
       }
@@ -81,10 +88,10 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
       modal={!split}
       onOpenChange={(o) => !o && close()}
       backCloses={false}
-      title={`${t("hero.tafsir")} · ${name} ${n(ayah)}`}
+      title={`${t("hero.tafsir")} · ${name} ${number}`}
       footer={
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <Button size="sm" className="justify-self-start" disabled={ayah <= 1} onClick={() => go(ayah - 1)}>
+          <Button size="sm" className="justify-self-start" disabled={from <= 1 || group?.list[0].ayah === 1} onClick={() => go(from - 1)}>
             <BackArrow />
             <span className="max-[400px]:sr-only">{t("reader.prevAyah")}</span>
           </Button>
@@ -97,7 +104,7 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
               <span className="max-sm:sr-only md:sr-only">{t("reader.share")}</span>
             </Button>
           </div>
-          <Button size="sm" className="justify-self-end" disabled={ayah >= chapter.verses_count} onClick={() => go(ayah + 1)}>
+          <Button size="sm" className="justify-self-end" disabled={to >= chapter.verses_count} onClick={() => go(to + 1)}>
             <span className="max-[400px]:sr-only">{t("reader.nextAyah")}</span>
             <Fwd />
           </Button>
@@ -114,7 +121,19 @@ export default function TafsirDrawer({ chapter, verses, pushed, split }: { chapt
         />
       </label>
 
-      {verse && (
+      {group && (
+        <>
+          <p className="quran-text mt-5 text-[24px] leading-[2]" style={{ fontFamily: WARSH_FONT }} lang="ar" dir="rtl">
+            {group.list.map((v) => (
+              <span key={v.ayah}>
+                {v.text} <span className="text-accent">{ayahNumber(v.ayah)}</span>{" "}
+              </span>
+            ))}
+          </p>
+          {hafsNumber !== number && <p className="mt-2 text-[13px] text-text-2">{t("reader.hafsNumber", { n: hafsNumber })}</p>}
+        </>
+      )}
+      {!group && verse && (
         <p className="quran-text mt-5 text-[24px] leading-[2]" lang="ar" dir="rtl">
           {verse.text_uthmani} <span className="text-accent">﴿{ayahNumber(ayah)}﴾</span>
         </p>

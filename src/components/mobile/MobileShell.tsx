@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Search, Settings } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Search, Settings } from "lucide-react";
 import { Toaster } from "@/components/ui/Toast";
 import { create } from "zustand";
-import { activeSection, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
+import { activeSection, hasReadingBar, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { Wordmark } from "@/components/layout/Brand";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
@@ -52,8 +52,8 @@ const iconBtn = "press inline-flex h-11 w-11 shrink-0 items-center justify-cente
 /**
  * Top app bar, the same three slots on every screen (56px + the safe area, on --bg; a hairline once scrolled):
  *  start   Home: the lockup (mark + name, links home) · other tab roots: nothing · sub-pages: back (mirrored in RTL)
- *  title   always shown, on the start side, one line (the reader adds the juz as a second line)
- *  end     the page's own actions (#appbar-actions, the reader) · search (not on /search or the reader)
+ *  title   always shown, on the start side, one line (the reader adds the juz and page; a tap there goes to another place)
+ *  end     the page's own actions (AppBarActions) if it has any, otherwise search (not on /search) and the language
  *          · settings on the tab roots
  * Theme lives in Settings › المظهر, not in the bar.
  */
@@ -62,6 +62,8 @@ function AppBar() {
   const { pathname } = useLocation();
   const goBack = useGoBack();
   const sub = useChrome((s) => s.sub);
+  const onTitle = useChrome((s) => s.onTitle);
+  const ownActions = useChrome((s) => s.actions > 0);
   const home = pathname === "/";
   const root = isTabRoot(pathname);
   const reader = isReaderPath(pathname);
@@ -108,23 +110,32 @@ function AppBar() {
               </button>
             )}
             {/* The page keeps its own h1 for screen readers; this is the visible label of the screen. */}
-            <div className={`flex min-w-0 flex-1 items-center ${root ? "ps-2" : ""}`} aria-hidden="true">
-              <div className="min-w-0">
-                <p className="truncate font-display text-[22px] font-bold leading-tight text-text">{title}</p>
-                {reader && sub && <p className="truncate text-[13px] leading-snug text-text-2">{sub}</p>}
+            {reader && onTitle ? (
+              <button type="button" onClick={onTitle} aria-label={`${title}. ${t("jump.open")}`} className="press flex h-12 min-w-0 flex-1 items-center rounded-[var(--r-md)] px-1 text-start">
+                <span className="min-w-0">
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className="truncate font-display text-[20px] font-bold leading-tight text-text">{title}</span>
+                    <ChevronDown size={16} strokeWidth={2} className="shrink-0 text-text-2" aria-hidden="true" />
+                  </span>
+                  {sub && <span className="block truncate text-[13px] leading-snug text-text-2">{sub}</span>}
+                </span>
+              </button>
+            ) : (
+              <div className={`flex min-w-0 flex-1 items-center ${root ? "ps-2" : ""}`} aria-hidden="true">
+                <p className={`font-display font-bold text-text ${title.length > 20 ? "line-clamp-2 text-[17px] leading-[1.25]" : "truncate text-[22px] leading-tight"}`}>{title}</p>
               </div>
-            </div>
+            )}
           </>
         )}
 
         <div className="flex shrink-0 items-center">
-          {reader && <div id="appbar-actions" className="flex items-center" />}
-          {!reader && pathname !== "/search" && (
+          <div id="appbar-actions" className="flex items-center empty:hidden" />
+          {!ownActions && pathname !== "/search" && (
             <Link to="/search" aria-label={t("nav.search")} className={`${iconBtn} text-text-2`}>
               <Search size={22} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           )}
-          {!reader && <LanguageMenu />}
+          {!ownActions && !reader && <LanguageMenu />}
           {root && (
             <Link to="/settings" aria-label={t("nav.settings")} className={`${iconBtn} text-text-2`}>
               <Settings size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -136,15 +147,32 @@ function AppBar() {
   );
 }
 
-/** Keyboard open (visual viewport noticeably shorter than the layout viewport). */
+/**
+ * Keyboard open: what is visible is noticeably shorter than the tallest it has been at this width. Android shrinks the
+ * page itself (`interactive-widget` in index.html); iPhones only cover it, so `--kb` tells sheets how much to rise.
+ */
 function useKeyboardOpen() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const on = () => setOpen(innerHeight - vv.height > 150);
+    const full = { w: innerWidth, h: innerHeight };
+    const on = () => {
+      if (innerWidth !== full.w) Object.assign(full, { w: innerWidth, h: innerHeight });
+      full.h = Math.max(full.h, innerHeight);
+      // × scale: a pinch zoom is not a keyboard.
+      const seen = vv.height * vv.scale;
+      setOpen(full.h - seen > 150);
+      const covered = vv.scale > 1.01 ? 0 : innerHeight - vv.height - vv.offsetTop;
+      document.documentElement.style.setProperty("--kb", covered > 100 ? `${Math.round(covered)}px` : "0px");
+    };
     vv.addEventListener("resize", on);
-    return () => vv.removeEventListener("resize", on);
+    vv.addEventListener("scroll", on);
+    return () => {
+      vv.removeEventListener("resize", on);
+      vv.removeEventListener("scroll", on);
+      document.documentElement.style.removeProperty("--kb");
+    };
   }, []);
   return open;
 }
@@ -163,6 +191,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
   return (
     // On the paper with a hairline on top; the active tab: accent icon, ink label and a 2px accent bar.
     <nav
+      data-dock-bar=""
       aria-label={t("nav.sections")}
       className={`chrome border-t bg-bg pb-[env(safe-area-inset-bottom)] ${hidden ? "border-transparent" : "border-border"}`}
       aria-hidden={hidden}
@@ -206,8 +235,21 @@ function TabBar({ hidden }: { hidden: boolean }) {
   );
 }
 
+/** In a surah, the reader's own actions sit where the tabs are (Surah.tsx fills it): under the thumb while reading. */
+function ReadingBar({ hidden }: { hidden: boolean }) {
+  return (
+    <div
+      id="reading-bar"
+      data-dock-bar=""
+      data-section="quran"
+      inert={hidden}
+      className={`chrome border-t bg-bg pb-[env(safe-area-inset-bottom)] empty:hidden ${hidden ? "border-transparent" : "border-border"}`}
+    />
+  );
+}
+
 /**
- * Mini player above the tab bar, then the safe area.
+ * Mini player above the tab bar (or the reading bar), then the safe area.
  * - `tabsHidden` (reading, scrolling down): only the tab bar slides away; the player stays docked at the bottom,
  *   so what is being recited can still be paused while reading along.
  * - `allHidden` (on-screen keyboard): everything slides away.
@@ -215,7 +257,7 @@ function TabBar({ hidden }: { hidden: boolean }) {
  * page's bottom padding mid-scroll made the end of a surah jump and the bar flicker in and out), and --dock-h,
  * the part on screen now, for things that float above it (toasts, "back to the ayah being recited").
  */
-function Dock({ tabsHidden, allHidden }: { tabsHidden: boolean; allHidden: boolean }) {
+function Dock({ tabsHidden, allHidden, reading }: { tabsHidden: boolean; allHidden: boolean; reading: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [down, setDown] = useState(0);
   useEffect(() => {
@@ -223,7 +265,7 @@ function Dock({ tabsHidden, allHidden }: { tabsHidden: boolean; allHidden: boole
     const root = document.documentElement;
     const apply = () => {
       const full = el.offsetHeight;
-      const nav = el.querySelector("nav");
+      const nav = el.querySelector<HTMLElement>("[data-dock-bar]");
       const hasPlayer = (el.firstElementChild?.childElementCount ?? 0) > 0;
       const safe = nav ? parseFloat(getComputedStyle(nav).paddingBottom) || 0 : 0;
       const tabs = nav ? nav.offsetHeight - safe : 0;
@@ -242,7 +284,7 @@ function Dock({ tabsHidden, allHidden }: { tabsHidden: boolean; allHidden: boole
       ro.disconnect();
       mo.disconnect();
     };
-  }, [tabsHidden, allHidden]);
+  }, [tabsHidden, allHidden, reading]);
   return (
     // The mini-player card floats 8px above the full-width tab bar.
     <div
@@ -253,7 +295,7 @@ function Dock({ tabsHidden, allHidden }: { tabsHidden: boolean; allHidden: boole
       <div className="mx-2 mb-2 overflow-hidden rounded-[var(--r-md)] border border-border bg-surface shadow-2 empty:hidden">
         <PlayerBar />
       </div>
-      <TabBar hidden={tabsHidden || allHidden} />
+      {reading ? <ReadingBar hidden={tabsHidden || allHidden} /> : <TabBar hidden={tabsHidden || allHidden} />}
     </div>
   );
 }
@@ -359,7 +401,8 @@ function Screen() {
   }, [loc.pathname, goBack]);
 
   return (
-    <div ref={ref} className="min-h-[100dvh] bg-bg" style={{ paddingTop: `calc(${APPBAR}px + env(safe-area-inset-top))` }}>
+    // As tall as what is visible above the dock: a page that fits never scrolls.
+    <div ref={ref} className="bg-bg" style={{ minHeight: "calc(100dvh - var(--dock-space, 0px) - 16px)", paddingTop: `calc(${APPBAR}px + env(safe-area-inset-top))` }}>
       <OfflineBanner className="-mx-0" />
       <main id="main" className="container-page" tabIndex={-1} data-section={activeSection(loc.pathname) ?? undefined} data-root={loc.pathname === "/" ? "true" : "false"}>
         <Suspense fallback={<RouteFallback />}>
@@ -423,7 +466,7 @@ export default function MobileShell() {
       <AppBar />
       <Screen />
       {/* The tab bar steps aside for the on-screen keyboard, and in the reader while scrolling down. */}
-      <Dock tabsHidden={readingDown} allHidden={keyboard} />
+      <Dock tabsHidden={readingDown} allHidden={keyboard} reading={hasReadingBar(pathname)} />
       <Overlays />
       <UpdatePrompt />
       <InstallDialog />

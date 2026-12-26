@@ -87,7 +87,7 @@ export default function Juz() {
         </div>
       )}
 
-      <SectionHeader className="mt-14 md:mt-20" title={t("juz.surahsIn")} />
+      <SectionHeader className="mt-10 md:mt-20" title={t("juz.surahsIn")} />
       {(juzs.isPending || chapters.isPending) && <RowsSkeleton count={3} />}
       {(juzs.isError || chapters.isError) && (
         <LoadErrorOrOffline

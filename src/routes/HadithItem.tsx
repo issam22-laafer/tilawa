@@ -23,6 +23,9 @@ import { bookName, parseHadithNumber, sectionTitle } from "@/features/hadith/met
 import { hadithSnippet } from "@/features/hadith/parse";
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
+import { useIsMobile } from "@/lib/useIsMobile";
+import { AppBarActions } from "@/components/mobile/AppBarActions";
+import { IconButton } from "@/components/ui/IconButton";
 import NotFound from "./NotFound";
 import { PrevNext, PageHeader } from "@/components/ui/Page";
 
@@ -52,6 +55,7 @@ export default function HadithItem() {
   // The whole kitab, for exact neighbours (numbers have gaps) and an instant "read in context".
   const section = useHadithSection(item.data ? book : null, item.data?.section ?? null, tr);
   const [displayOpen, setDisplayOpen] = useState(false);
+  const mobile = useIsMobile();
 
   const h: Hadith | undefined = book?.hasSections ? item.data : forty.data?.find((x) => x.number === num);
   const list = book?.hasSections ? section.data : forty.data;
@@ -83,11 +87,18 @@ export default function HadithItem() {
         ]}
         title={t("hadith.hadithN", { n: n(num) })}
         actions={
-          <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)} aria-label={t("hadith.display")}>
-            <span className="max-sm:sr-only">{t("hadith.display")}</span>
-          </Button>
+          !mobile && (
+            <Button size="sm" variant="ghost" icon={<SlidersHorizontal size={16} strokeWidth={1.6} />} onClick={() => setDisplayOpen(true)}>
+              {t("hadith.display")}
+            </Button>
+          )
         }
       />
+      <AppBarActions>
+        <IconButton label={t("hadith.display")} onClick={() => setDisplayOpen(true)}>
+          <SlidersHorizontal size={22} strokeWidth={1.75} />
+        </IconButton>
+      </AppBarActions>
 
       {book && h ? (
         <HadithCard h={h} book={book} contextLink />

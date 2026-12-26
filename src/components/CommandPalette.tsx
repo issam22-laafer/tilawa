@@ -155,7 +155,7 @@ export function CommandPalette() {
               <li role="presentation" className="flex flex-wrap items-center gap-2 px-2 pt-1 pb-2 text-[13px] text-text-3">
                 <span>{t("palette.try")}</span>
                 {["kahf", "2:255", t("palette.hintMorning")].map((h) => (
-                  <button key={h} type="button" onClick={() => setQ(h)} className="rounded-[var(--r-sm)] border border-border px-2 py-0.5 text-text-2 hover:bg-surface-2" dir="auto">
+                  <button key={h} type="button" onClick={() => setQ(h)} className="rounded-[var(--r-sm)] border border-border px-2 py-0.5 text-text-2 hover:bg-surface-2 pointer-coarse:min-h-11 pointer-coarse:px-3" dir="auto">
                     {h}
                   </button>
                 ))}

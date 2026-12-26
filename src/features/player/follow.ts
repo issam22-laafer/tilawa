@@ -21,7 +21,7 @@ export function ayahIndexAt(timings: readonly AyahTiming[], ms: number): number 
 }
 
 /**
- * Following works with timed recordings (quran.com, ayah and word) and one-file-per-ayah recordings (ayah).
- * mp3quran's full-surah files have no timings, so those reciters can play but cannot follow.
+ * Following works with timed recordings (quran.com, ayah and word; the Warsh ones of mp3quran, ayah) and one-file-per-ayah
+ * recordings (ayah). The rest of mp3quran's full-surah files can play but cannot follow.
  */
-export const followsAyah = (r: { engine: string }) => r.engine === "segments" || r.engine === "ayah";
+export const followsAyah = (r: { engine: string; read?: number }) => r.engine === "segments" || r.engine === "ayah" || r.read != null;

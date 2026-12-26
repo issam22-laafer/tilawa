@@ -94,7 +94,7 @@ export default function Qibla() {
 
       {place && (
         <div className="mt-6 flex flex-col items-center text-center">
-          <svg viewBox="0 0 200 200" className="h-[280px] w-[280px] md:h-[360px] md:w-[360px]" role="img" aria-label={t("qibla.aria", { n: n(Math.round(bearing)) })}>
+          <svg viewBox="0 0 200 200" className="aspect-square h-auto w-full max-w-[280px] md:max-w-[360px]" role="img" aria-label={t("qibla.aria", { n: n(Math.round(bearing)) })}>
             {/* Fixed marker: where the phone points. */}
             <path d="M100 2 L94 12 L106 12 Z" fill="var(--text)" />
             <g transform={`rotate(${ring} 100 100)`} style={{ transition: "transform 120ms linear" }}>
@@ -104,7 +104,7 @@ export default function Qibla() {
               ))}
               {/* Kaaba marker on the ring at the Qibla bearing, with the direction line. */}
               <g transform={`rotate(${bearing} 100 100)`}>
-                <line x1="100" y1="100" x2="100" y2="34" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+                <line x1="100" y1="100" x2="100" y2="54" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
                 <rect x="93" y="9" width="14" height="14" rx="2" fill="var(--text)" />
                 <rect x="93" y="12" width="14" height="2.5" fill="var(--gold)" />
               </g>

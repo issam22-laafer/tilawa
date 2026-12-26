@@ -125,9 +125,10 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             const el = e.currentTarget as HTMLElement;
-            (el.querySelector<HTMLElement>("[data-autofocus]") ?? el).focus();
+            // Phones: not a search field, whose keyboard would cover the list it filters.
+            (el.querySelector<HTMLElement>(phone ? "[data-autofocus]:not([type=search])" : "[data-autofocus]") ?? el).focus();
           }}
-          className={`sheet-panel fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col overscroll-contain rounded-t-[var(--r-xl)] rounded-b-none border border-border bg-surface shadow-2 outline-none ${DESKTOP[variant]} ${
+          className={`sheet-panel fixed inset-x-0 bottom-[var(--kb,0px)] z-50 flex max-h-[calc(90dvh-var(--kb,0px))] flex-col overscroll-contain rounded-t-[var(--r-xl)] rounded-b-none border border-border bg-surface shadow-2 outline-none ${DESKTOP[variant]} ${
             // A non-blocking side panel (tafsir split view) opens below the header, which stays as on every page.
             !blocking ? "md:top-[var(--header-h,0px)]! md:h-[calc(100dvh-var(--header-h,0px))]!" : ""
           } ${widthClass ?? ""}`}
@@ -135,7 +136,7 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
           <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className="shrink-0 touch-none md:touch-auto">
             {phone && <span className="mx-auto mt-2 block h-1 w-9 rounded-full bg-surface-3" aria-hidden="true" />}
             <div className="flex items-center justify-between gap-4 px-4 py-2 md:px-6 md:py-3">
-              <Dialog.Title className="min-w-0 truncate text-[length:var(--fs-heading)] font-semibold text-text">{title}</Dialog.Title>
+              <Dialog.Title className="min-w-0 line-clamp-2 leading-snug text-[length:var(--fs-heading)] font-semibold text-text">{title}</Dialog.Title>
               <div className="-me-2 flex shrink-0 items-center">
                 {headerExtra}
                 <Dialog.Close asChild>

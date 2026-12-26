@@ -10,8 +10,12 @@ import { buildIcs, downloadFile as download } from "@/lib/prayer/ics";
 import { BackLink, PageHeader } from "@/components/ui/Page";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { CalendarPlus, ChevronLeft, ChevronRight, FileSpreadsheet, Printer } from "lucide-react";
+import { IconButton, ICON } from "@/components/ui/IconButton";
+import * as Menu from "@/components/ui/dropdown";
+import { MENU, MENU_ITEM } from "@/components/ui/menuStyle";
+import { AppBarActions } from "@/components/mobile/AppBarActions";
+import { useIsMobile } from "@/lib/useIsMobile";
+import { CalendarPlus, ChevronLeft, ChevronRight, FileSpreadsheet, Printer, Share } from "lucide-react";
 
 export default function PrayerCalendar() {
   const { t } = useTranslation();
@@ -21,6 +25,7 @@ export default function PrayerCalendar() {
   const [, tm, ty] = today.split("-").map(Number);
   const [ym, setYm] = useState({ y: ty, m: tm });
   const q = useCalendar(place, ym.y, ym.m);
+  const mobile = useIsMobile();
   const thisMonth = ym.y === ty && ym.m === tm;
   // Open on today's row.
   useEffect(() => {
@@ -57,6 +62,39 @@ export default function PrayerCalendar() {
 
   const names = Object.fromEntries(SIX.map((k) => [k, t(`prayer.${k.toLowerCase()}`)]));
 
+  const fileName = `${APP_SLUG}-${ym.y}-${String(ym.m).padStart(2, "0")}`;
+  // Print and the two exports: buttons beside the month on wide screens, one menu in the app bar on phones.
+  const exports = [
+    { label: t("prayer.print"), icon: Printer, disabled: false, run: () => window.print() },
+    {
+      label: t("prayer.exportIcs"),
+      icon: CalendarPlus,
+      disabled: !q.data,
+      run: () =>
+        download(
+          `${fileName}.ics`,
+          buildIcs(
+            q.data!.map((d) => {
+              const [dd, mm, yy] = d.date.gregorian.date.split("-").map(Number);
+              return { date: { y: yy, m: mm, d: dd }, timings: d.timings };
+            }),
+            { tz: place!.timezone, place: place!.name, names },
+          ),
+          "text/calendar",
+        ),
+    },
+    {
+      label: t("prayer.exportCsv"),
+      icon: FileSpreadsheet,
+      disabled: !q.data,
+      run: () => {
+        const head = ["date", ...SIX].join(",");
+        const rows = q.data!.map((d) => [d.date.gregorian.date, ...SIX.map((k) => d.timings[k])].join(","));
+        download(`${fileName}.csv`, [head, ...rows].join("\n"), "text/csv");
+      },
+    },
+  ];
+
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
       <title>{`${t("prayer.monthly")} · ${t("site.name")}`}</title>
@@ -64,13 +102,35 @@ export default function PrayerCalendar() {
       <BackLink to="/prayer-times" label={t("nav.prayer")} />
       <PageHeader title={t("prayer.monthly")} subtitle={place?.name} />
 
+      {place && (
+        <AppBarActions>
+          <Menu.Root>
+            <Menu.Trigger asChild>
+              <IconButton label={t("prayer.exportMenu")}>
+                <Share {...ICON} />
+              </IconButton>
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Content align="end" sideOffset={4} collisionPadding={12} className={MENU}>
+                {exports.map((x) => (
+                  <Menu.Item key={x.label} className={MENU_ITEM} disabled={x.disabled} onSelect={x.run}>
+                    <x.icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                    {x.label}
+                  </Menu.Item>
+                ))}
+              </Menu.Content>
+            </Menu.Portal>
+          </Menu.Root>
+        </AppBarActions>
+      )}
+
       {!place && <LocationPrompt />}
 
       {place && (
         <>
         {/* The month, always visible (the title moves into the app bar on phones), with previous / next. */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 md:mt-4">
+          <div className="flex items-center gap-1 max-md:w-full max-md:justify-between">
             <IconButton label={t("prayer.prevMonth")} onClick={() => shift(-1)} className="print:hidden">
               <PrevIcon size={20} strokeWidth={1.5} />
             </IconButton>
@@ -87,45 +147,15 @@ export default function PrayerCalendar() {
               </Button>
             )}
           </div>
-        <div className="flex flex-wrap items-center gap-1 print:hidden">
-          <Button size="sm" variant="ghost" icon={<Printer size={16} strokeWidth={1.6} />} onClick={() => window.print()}>
-            {t("prayer.print")}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<CalendarPlus size={16} strokeWidth={1.6} />}
-            disabled={!q.data}
-            onClick={() =>
-              download(
-                `${APP_SLUG}-${ym.y}-${String(ym.m).padStart(2, "0")}.ics`,
-                buildIcs(
-                  q.data!.map((d) => {
-                    const [dd, mm, yy] = d.date.gregorian.date.split("-").map(Number);
-                    return { date: { y: yy, m: mm, d: dd }, timings: d.timings };
-                  }),
-                  { tz: place.timezone, place: place.name, names },
-                ),
-                "text/calendar",
-              )
-            }
-          >
-            {t("prayer.exportIcs")}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<FileSpreadsheet size={16} strokeWidth={1.6} />}
-            disabled={!q.data}
-            onClick={() => {
-              const head = ["date", ...SIX].join(",");
-              const rows = q.data!.map((d) => [d.date.gregorian.date, ...SIX.map((k) => d.timings[k])].join(","));
-              download(`${APP_SLUG}-${ym.y}-${String(ym.m).padStart(2, "0")}.csv`, [head, ...rows].join("\n"), "text/csv");
-            }}
-          >
-            {t("prayer.exportCsv")}
-          </Button>
-        </div>
+          {!mobile && (
+            <div className="flex flex-wrap items-center gap-1 print:hidden">
+              {exports.map((x) => (
+                <Button key={x.label} size="sm" variant="ghost" icon={<x.icon size={16} strokeWidth={1.6} />} disabled={x.disabled} onClick={x.run}>
+                  {x.label}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
         </>
       )}

@@ -22,6 +22,8 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl, Slider, Switch } from "@/components/ui/Controls";
 import { IconButton, ICON } from "@/components/ui/IconButton";
+import { followsAyah } from "./follow";
+import { useWarsh, WARSH_FONT } from "@/lib/warsh";
 import { useSettings } from "@/features/settings/store";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
@@ -35,6 +37,7 @@ import {
   setSpeed,
   setVolume,
   toggle,
+  playingReciterId,
 } from "./engine";
 import { reciterName } from "./reciters";
 import { RepeatControls } from "./RepeatControls";
@@ -59,10 +62,13 @@ export function PlayerSheet() {
   const { data: chapters } = useChapters();
   const [now, setNow] = useState(Date.now());
   const ch = p.surah ? chapters?.[p.surah - 1] : undefined;
-  const reciter = getReciter(p.playingId ?? p.reciterId);
-  const timed = reciter.engine !== "surah";
+  const reciter = getReciter(playingReciterId(p));
+  const timed = followsAyah(reciter) && !!p.ayah;
   const rtl = document.documentElement.dir === "rtl";
-  const verse = useVerse(p.expanded && timed && p.surah && p.ayah ? `${p.surah}:${p.ayah}` : null);
+  // A recording of Warsh shows its own text and numbers.
+  const warsh = useWarsh(p.expanded && p.warshAyah != null).data?.surahs[(p.surah ?? 1) - 1];
+  const warshVerse = p.warshAyah ? warsh?.[p.warshAyah - 1] : undefined;
+  const verse = useVerse(p.expanded && timed && !p.warshAyah && p.surah && p.ayah ? `${p.surah}:${p.ayah}` : null);
 
   useEffect(() => {
     if (p.sleep.mode !== "time") return;
@@ -71,7 +77,7 @@ export function PlayerSheet() {
   }, [p.sleep.mode]);
 
   if (!p.surah) return null;
-  const count = ch?.verses_count ?? 1;
+  const count = (p.warshAyah ? warsh?.length : undefined) ?? ch?.verses_count ?? 1;
   const sleepLeft = p.sleep.mode === "time" && p.sleep.until ? Math.max(0, Math.ceil((p.sleep.until - now) / 60000)) : 0;
   const playing = p.status === "playing";
   const surahName = ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : "";
@@ -97,10 +103,10 @@ export function PlayerSheet() {
         <p className="mt-1 truncate text-[15px] text-text">{reciterName(reciter, lang)}</p>
         {timed && p.ayah ? (
           <div className="mx-auto mt-4 max-w-[560px] rounded-[var(--r-md)] bg-surface-2 p-4">
-            <p className="text-[13px] tabular-nums text-text-3">{t("player.ayahOf", { n: n(p.ayah), total: n(count) })}</p>
-            {verse.data && (
-              <p className="quran-text mt-1 line-clamp-4 text-[22px] leading-[2] text-text" lang="ar" dir="rtl">
-                {verse.data.text_uthmani}
+            <p className="text-[13px] tabular-nums text-text-3">{t("player.ayahOf", { n: n(p.warshAyah ?? p.ayah), total: n(count) })}</p>
+            {(warshVerse || verse.data) && (
+              <p className="quran-text mt-1 line-clamp-4 text-[22px] leading-[2] text-text" style={warshVerse && { fontFamily: WARSH_FONT }} lang="ar" dir="rtl">
+                {warshVerse?.text ?? verse.data?.text_uthmani}
               </p>
             )}
             <Link to={`/surah/${p.surah}/${p.ayah}`} onClick={() => p.set({ expanded: false })} className={buttonClass("ghost", "sm", "mt-1")}>
@@ -151,7 +157,7 @@ export function PlayerSheet() {
 
       {/* Volume */}
       <div className="mx-auto mt-4 flex max-w-[320px] items-center gap-3 text-text-2">
-        <button type="button" className="shrink-0 hover:text-ink" onClick={() => setVolume(p.volume > 0 ? 0 : 1)} aria-label={t("player.volume")}>
+        <button type="button" className="-m-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:text-ink" onClick={() => setVolume(p.volume > 0 ? 0 : 1)} aria-label={t("player.volume")}>
           {p.volume === 0 ? <VolumeX size={18} strokeWidth={1.6} aria-hidden="true" /> : <Volume1 size={18} strokeWidth={1.6} aria-hidden="true" />}
         </button>
         <div className="flex-1">

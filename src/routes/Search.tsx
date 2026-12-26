@@ -9,6 +9,7 @@ import { TextSearchResults } from "@/features/quran/TextSearchResults";
 import { HadithSearchResults } from "@/features/hadith/HadithSearch";
 import { textQueryOf, useSearchItems } from "@/features/search/useSearchItems";
 import { useDebounced } from "@/lib/useDebounced";
+import { useNumber } from "@/lib/format";
 
 const RECENT_KEY = "rahiquna-search-recent";
 const readRecent = (): string[] => {
@@ -25,11 +26,15 @@ export default function Search() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const urlQ = params.get("q") ?? "";
+  // Come from the hadith page (?in=hadith): its results are first, and it stays so while typing.
+  const hadithFirst = params.get("in") === "hadith";
+  const query = (words: string) => ({ ...(hadithFirst ? { in: "hadith" } : {}), ...(words ? { q: words } : {}) }) as Record<string, string>;
+  const { s: digitsOf } = useNumber();
   // Text shared from another app (manifest share_target) may come as the title only, or carry a link: keep the words.
   useEffect(() => {
     if (!params.has("title") && !params.has("url") && !/https?:\/\//.test(urlQ)) return;
     const words = (params.get("q") || params.get("title") || "").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
-    setParams(words ? { q: words } : {}, { replace: true });
+    setParams(query(words), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [q, setQ] = useState(urlQ);
@@ -42,7 +47,7 @@ export default function Search() {
 
   // Typing → ?q= (replace); Back/links → the field.
   useEffect(() => {
-    if (dq !== urlQ) setParams(dq ? { q: dq } : {}, { replace: true });
+    if (dq !== urlQ) setParams(query(dq), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dq]);
   useEffect(() => {
@@ -73,7 +78,7 @@ export default function Search() {
         onSubmit={(e) => {
           e.preventDefault();
           // Enter pushes a history entry (typing only replaces it).
-          if (q.trim()) setParams({ q: q.trim() });
+          if (q.trim()) setParams(query(q.trim()));
         }}
       >
         {/* Focus only for a fresh search, so returning with Back doesn't pop the keyboard. */}
@@ -110,13 +115,15 @@ export default function Search() {
           <h2 className="mt-6 mb-2 text-[13px] font-medium text-text-3">{t("search.suggestions")}</h2>
           <div className="flex flex-wrap gap-2">
             {[...SUGGESTIONS, t("search.suggestWord")].map((s) => (
-              <button key={s} type="button" onClick={() => setQ(s)} className="press h-9 rounded-full border border-border bg-surface px-3.5 text-[14px] text-text hover:bg-surface-2" dir="auto">
-                {s}
+              <button key={s} type="button" onClick={() => setQ(s)} className="press h-9 rounded-full border border-border bg-surface px-3.5 text-[14px] text-text hover:bg-surface-2 pointer-coarse:h-11" dir="auto">
+                {digitsOf(s)}
               </button>
             ))}
           </div>
         </div>
       )}
+
+      {dq && hadithFirst && <HadithSearchResults q={dq} />}
 
       {dq && (
         <div className="mt-4 space-y-4">
@@ -133,7 +140,7 @@ export default function Search() {
                     <span className={it.group === "surahs" ? "font-quran text-[20px] leading-[1.7] text-text" : "text-text"} lang={it.group === "surahs" ? "ar" : undefined}>
                       {it.title}
                     </span>
-                    {it.meta && <span className="shrink-0 text-[13px] text-text-3">{it.meta}</span>}
+                    {it.meta && <span className="shrink-0 text-[13px] text-text-3">{digitsOf(String(it.meta))}</span>}
                   </Link>
                 </li>
               ))}
@@ -159,7 +166,7 @@ export default function Search() {
           <TextSearchResults q={textQ} />
         </section>
       )}
-      {dq && <HadithSearchResults q={dq} />}
+      {dq && !hadithFirst && <HadithSearchResults q={dq} />}
     </section>
   );
 }

@@ -128,7 +128,10 @@
     "short_maghrib": "Magh.",
     "short_isha": "Isha",
     "monthlyMetaDescription": "A full month of prayer times for your city with Hijri dates, to print or add to your calendar.",
-    "titleTail": "Today's adhan times in your city"
+    "titleTail": "Today's adhan times in your city",
+    "locateShort": "My location",
+    "exportMenu": "Print and export",
+    "hijriShort": "AH"
   },
   "prayerCity": {
     "heading": "Prayer times in {{city}}",
@@ -445,7 +448,15 @@
     "undone": "One count removed",
     "virtue": "Virtue",
     "categoryMetaDescription": "{{title}} in full from Hisn al-Muslim, with a counter for each dhikr that keeps your daily progress.",
-    "titleTail": "full text"
+    "titleTail": "full text",
+    "dhikrCount_zero": "No adhkar",
+    "dhikrCount_one": "{{n}} dhikr",
+    "dhikrCount_two": "{{n}} adhkar",
+    "dhikrCount_few": "{{n}} adhkar",
+    "dhikrCount_many": "{{n}} adhkar",
+    "dhikrCount_other": "{{n}} adhkar",
+    "focusShort": "Focus",
+    "tasbihNone": "Not started today"
   },
   "image": {
     "template": "Template",
@@ -559,7 +570,6 @@
     "intro": "Reciter library from mp3quran, in several riwayat.",
     "rewaya": "Riwaya",
     "allRiwayat": "All riwayat",
-    "letters": "A–Z index",
     "moshafCount_one": "{{n}} recording",
     "moshafCount_other": "{{n}} recordings",
     "moshaf": "Recording",
@@ -594,7 +604,6 @@
     "style_murattal": "Murattal",
     "style_mujawwad": "Mujawwad",
     "style_muallim": "Teaching",
-    "sort_default": "Catalogue order",
     "sort_az": "A to Z",
     "surahCount_one": "{{n}} surah",
     "surahCount_other": "{{n}} surahs",
@@ -605,7 +614,13 @@
     "chosenForReading": "{{name}} now recites as you read",
     "openReader": "Continue reading",
     "titleTail": "The Quran by hundreds of reciters",
-    "reciterMetaDescription": "Listen to the Quran recited by {{name}} ({{rewaya}}), and download surahs for offline listening."
+    "reciterMetaDescription": "Listen to the Quran recited by {{name}} ({{rewaya}}), and download surahs for offline listening.",
+    "wellKnown": "Best known first",
+    "letterAny": "By letter",
+    "chosenForWarsh": "{{name}} now recites when you read in Warsh",
+    "chosenForHafs": "{{name}} now recites when you read in Hafs",
+    "readWarsh": "Read in Warsh",
+    "readHafs": "Read in Hafs"
   },
   "player": {
     "label": "Recitation player",
@@ -729,7 +744,7 @@
     "riwaya_warsh": "Warsh ‘an Nafi‘",
     "riwayaOf_hafs": "Hafs",
     "riwayaOf_warsh": "Warsh",
-    "riwayaHint": "For reading: the text and its ayah numbers. Listening, tafsir, memorization and search use Hafs.",
+    "riwayaHint": "With Warsh, the text, ayah numbers, listening, tafsir and memorization follow it. Word meanings, tajweed colours, reciting aloud and search use Hafs.",
     "metaDescription_one": "Read Surah {{name}} in full Arabic text with tashkeel ({{n}} ayah), with tafsir, tajweed colours and word meanings, and listen to well-known reciters.",
     "metaDescription_other": "Read Surah {{name}} in full Arabic text with tashkeel ({{n}} ayahs), with tafsir, tajweed colours and word meanings, and listen to well-known reciters.",
     "surahNav": "Surah navigation",
@@ -834,7 +849,12 @@
     "factOrder": "Order in the mushaf",
     "factRevealed": "Order of revelation",
     "factPages": "Pages in the Madinah mushaf",
-    "factJuz": "Juz"
+    "factJuz": "Juz",
+    "barMemo": "Memorize",
+    "barRecite": "Recite",
+    "bar": "Reading tools",
+    "sizeLetter": "A",
+    "hafsNumber": "Number in Hafs: {{n}}"
   },
   "settings": {
     "general": "General",
@@ -920,7 +940,9 @@
     "undo": "Undo last",
     "vibration": "Vibration",
     "week": "Last 7 days",
-    "metaDescription": "A digital tasbih for subhanallah, alhamdulillah, Allahu akbar and more, with a target and a daily total."
+    "metaDescription": "A digital tasbih for subhanallah, alhamdulillah, Allahu akbar and more, with a target and a daily total.",
+    "start": "Tap to count",
+    "goal": "Goal: {{n}}"
   },
   "pwa": {
     "updateReady": "A new version is available",
@@ -1046,7 +1068,8 @@
     "ayah": "Ayah",
     "go": "Go",
     "juz": "Juz",
-    "page": "Page"
+    "page": "Page",
+    "open": "Go to an ayah or page"
   },
   "keys": {
     "title": "Keyboard shortcuts",
@@ -1123,7 +1146,8 @@
     "bookMetaDescription": "{{name}} ({{author}}): {{n}} hadiths with their chains, numbers and grades, arranged by book and chapter.",
     "titleTail": "Bukhari, Muslim, the Sunan and an-Nawawi's Forty",
     "sectionMetaDescription": "{{section}}, {{book}}: {{count}} hadith, numbers {{first}} to {{last}}, with the full Arabic text.",
-    "fortyMetaDescription": "{{name}} in full Arabic text: {{n}} hadith, each on its own page, with translation, copy and share."
+    "fortyMetaDescription": "{{name}} in full Arabic text: {{n}} hadith, each on its own page, with translation, copy and share.",
+    "searchIn": "Search the hadiths"
   },
   "mobile": {
     "worship": "Worship",
@@ -1269,7 +1293,8 @@
     "error_load": "Couldn’t get ready",
     "error_stopped": "Listening stopped",
     "model": "Recite aloud",
-    "modelHint": "Download it with the “Recite aloud” button in any surah. It then works offline."
+    "modelHint": "Download it with the “Recite aloud” button in any surah. It then works offline.",
+    "hafsOnly": "Reciting aloud works with Hafs only for now."
   },
   "welcome": {
     "label": "Welcome",
@@ -1304,7 +1329,8 @@
     "addMissed": "Add a missed {{name}} prayer",
     "qadaTotal": "Total",
     "private": "Your log is private and never leaves this device; it is included in backups.",
-    "metaDescription": "Tick off your daily prayers and keep count of the ones to make up, saved on your device only."
+    "metaDescription": "Tick off your daily prayers and keep count of the ones to make up, saved on your device only.",
+    "todayNone": "Today’s prayers"
   },
   "ramadan": {
     "title": "Ramadan · day {{n}}",

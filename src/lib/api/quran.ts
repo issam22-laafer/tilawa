@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { loadChapters, loadJuzs, loadSurah, loadVerse, pageStartKey } from "@/lib/quran-local";
 import { getTextPack } from "@/lib/offline";
 import { getJson } from "./http";
@@ -226,10 +226,9 @@ export function tafsirToParagraphs(html: string): string[] {
   return parts.map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
 
-export function useTafsir(id: TafsirId, key: string | null) {
-  return useQuery({
+const tafsirQuery = (id: TafsirId, key: string) =>
+  queryOptions({
     queryKey: ["tafsir", id, key],
-    enabled: !!key,
     queryFn: async ({ signal }) => {
       if (id === "jalalayn") {
         const d = await getJson<{ data: { text: string } }>(`${ALQURAN}/ayah/${key}/ar.jalalayn`, signal);
@@ -238,7 +237,7 @@ export function useTafsir(id: TafsirId, key: string | null) {
       // Al-Muyassar can be downloaded in full (Settings → Offline); use it when present.
       if (id === 16) {
         const pack = await getTextPack("ar.muyassar");
-        const v = pack && (await loadVerse(key!));
+        const v = pack && (await loadVerse(key));
         if (pack && v) return tafsirToParagraphs(pack[v.id - 1]);
       }
       const d = await getJson<{ tafsir: { text: string } }>(`${QURAN_COM}/tafsirs/${id}/by_ayah/${key}`, signal);
@@ -246,6 +245,19 @@ export function useTafsir(id: TafsirId, key: string | null) {
     },
     staleTime: FOREVER,
     gcTime: 7 * 24 * 60 * 60 * 1000,
+  });
+
+/** The tafsir of one ayah or several (an ayah of Warsh can cover up to three of Hafs), as one text. */
+export function useTafsir(id: TafsirId, keys: string[]) {
+  return useQueries({
+    queries: keys.map((key) => tafsirQuery(id, key)),
+    combine: (all) => ({
+      // Some books explain neighbouring ayahs together and give each the same text: once is enough.
+      data: all.every((q) => q.data) ? all.flatMap((q, i) => (i && q.data!.join() === all[i - 1].data!.join() ? [] : q.data!)) : undefined,
+      isPending: all.some((q) => q.isPending),
+      isError: all.some((q) => q.isError),
+      refetch: () => all.forEach((q) => q.isError && void q.refetch()),
+    }),
   });
 }
 

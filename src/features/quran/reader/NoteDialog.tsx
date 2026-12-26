@@ -7,7 +7,7 @@ import { useLibrary } from "@/features/library/store";
 import { useNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
 
-export function NoteDialog({ surahName }: { surahName: string }) {
+export function NoteDialog({ surahName, numberOf }: { surahName: string; /** The number to show for a key (Warsh counts differently). */ numberOf?: (key: string) => number }) {
   const { t } = useTranslation();
   const { n } = useNumber();
   const key = useReaderUi((s) => s.noteKey);
@@ -19,10 +19,40 @@ export function NoteDialog({ surahName }: { surahName: string }) {
   useEffect(() => setText(existing ?? ""), [key, existing]);
 
   const close = () => setUi({ noteKey: null });
-  const ayah = key ? Number(key.split(":")[1]) : 0;
+  const ayah = key ? (numberOf?.(key) ?? Number(key.split(":")[1])) : 0;
 
   return (
-    <Sheet open={!!key} onOpenChange={(o) => !o && close()} variant="center" title={`${t("reader.note")} · ${surahName} ${n(ayah)}`}>
+    <Sheet
+      open={!!key}
+      onOpenChange={(o) => !o && close()}
+      variant="center"
+      title={`${t("reader.note")} · ${surahName} ${n(ayah)}`}
+      footer={
+        <div className="flex justify-end gap-3">
+          {existing && (
+            <Button
+              variant="danger"
+              onClick={() => {
+                setNote(key!, "");
+                close();
+              }}
+            >
+              {t("common.delete")}
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            onClick={() => {
+              setNote(key!, text);
+              toast(t("reader.noteSaved"));
+              close();
+            }}
+          >
+            {t("common.save")}
+          </Button>
+        </div>
+      }
+    >
       <textarea
         data-autofocus
         value={text}
@@ -32,29 +62,6 @@ export function NoteDialog({ surahName }: { surahName: string }) {
         placeholder={t("reader.notePlaceholder")}
         className="w-full resize-y border-b border-ink bg-transparent py-2 leading-[1.8] outline-none focus:border-accent"
       />
-      <div className="mt-5 flex justify-end gap-3">
-        {existing && (
-          <Button
-            variant="danger"
-            onClick={() => {
-              setNote(key!, "");
-              close();
-            }}
-          >
-            {t("common.delete")}
-          </Button>
-        )}
-        <Button
-          variant="primary"
-          onClick={() => {
-            setNote(key!, text);
-            toast(t("reader.noteSaved"));
-            close();
-          }}
-        >
-          {t("common.save")}
-        </Button>
-      </div>
     </Sheet>
   );
 }

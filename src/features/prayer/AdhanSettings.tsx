@@ -292,7 +292,7 @@ export function AdhanSettings() {
         </div>
 
         {/* The five prayers: tap one to choose adhan, silent notification or off. */}
-        <div role="group" aria-label={t("adhan.perPrayer")} className="grid grid-cols-5 border-t border-border">
+        <div role="group" aria-label={t("adhan.perPrayer")} className="@container grid grid-cols-5 border-t border-border">
           {FIVE.map((k) => (
             <div key={k} className="min-w-0 border-s border-border first:border-s-0">
               <AdhanStateButton k={k} variant="cell" />

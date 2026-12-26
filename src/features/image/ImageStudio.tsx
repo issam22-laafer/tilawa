@@ -58,6 +58,10 @@ function wrap(ctx: CanvasRenderingContext2D, tokens: Token[], maxWidth: number):
     line.push(tk);
   }
   if (line.length) lines.push(line);
+  // The ayah number never sits alone on the last line: the last word comes down with it.
+  const last = lines[lines.length - 1];
+  const before = lines[lines.length - 2];
+  if (last?.length === 1 && last[0].tone === "accent" && before?.length > 2) last.unshift(before.pop()!);
   return lines;
 }
 
@@ -92,10 +96,12 @@ function draw(
   ctx.fillRect(0, 0, W, H);
 
   const pad = 96;
-  const top = o.size === "story" ? 220 : 140;
+  const top = o.size === "story" ? 220 : 100;
   const bottom = (o.size === "story" ? 260 : 190) + (o.subLine ? 44 : 0);
   const maxW = W - pad * 2;
-  const availH = H - top - bottom;
+  // The source block below starts BAND above `bottom`: the text ends before it.
+  const BAND = 60;
+  const availH = H - top - bottom - BAND;
   const trSize = 30;
 
   // The largest size whose wrapped text (plus translation) fits the frame.
@@ -142,7 +148,7 @@ function draw(
   // Source, optional status line, then the site mark — on a solid band so a long text never covers them.
   const refY = H - bottom + 40;
   ctx.fillStyle = p.bg;
-  ctx.fillRect(0, refY - 100, W, H - refY + 100);
+  ctx.fillRect(0, refY - 40 - BAND, W, H - refY + 40 + BAND);
   ctx.fillStyle = p.rule;
   ctx.fillRect(W / 2 - 60, refY - 70, 120, 2);
   ctx.direction = "rtl";
@@ -250,10 +256,32 @@ export function ImageStudio({
   const disabled = !ready || !fits;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={title} variant="center" widthClass="md:max-w-[760px]">
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      variant="center"
+      widthClass="md:max-w-[760px]"
+      footer={
+        // Always in reach, whatever the image's height.
+        <div className="flex gap-2 max-md:[&>button]:flex-1 max-md:[&>button]:px-2 md:justify-end">
+          <Button variant="primary" icon={<Download size={18} strokeWidth={1.7} />} onClick={download} disabled={disabled}>
+            {t("image.download")}
+          </Button>
+          <Button icon={<Copy size={18} strokeWidth={1.6} />} onClick={copy} disabled={disabled}>
+            {t("image.copy")}
+          </Button>
+          {canShareFiles && (
+            <Button icon={<Share2 size={18} strokeWidth={1.6} />} onClick={share} disabled={disabled}>
+              {t("reader.share")}
+            </Button>
+          )}
+        </div>
+      }
+    >
       <div className="grid gap-6 md:grid-cols-[1fr_230px]">
         <div className="flex items-center justify-center rounded-[8px] border border-rule bg-ink/[.03] p-3">
-          <canvas ref={canvasRef} className="h-auto max-h-[52vh] w-auto max-w-full" role="img" aria-label={ariaLabel} />
+          <canvas ref={canvasRef} className="h-auto max-h-[38dvh] w-auto md:max-h-[52vh] max-w-full" role="img" aria-label={ariaLabel} />
         </div>
         <div className="space-y-5 text-[15px]">
           <div>
@@ -297,19 +325,6 @@ export function ImageStudio({
               )}
             </p>
           )}
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button variant="primary" size="sm" icon={<Download size={16} strokeWidth={1.7} />} onClick={download} disabled={disabled}>
-              {t("image.download")}
-            </Button>
-            <Button size="sm" icon={<Copy size={16} strokeWidth={1.6} />} onClick={copy} disabled={disabled}>
-              {t("image.copy")}
-            </Button>
-            {canShareFiles && (
-              <Button size="sm" icon={<Share2 size={16} strokeWidth={1.6} />} onClick={share} disabled={disabled}>
-                {t("reader.share")}
-              </Button>
-            )}
-          </div>
         </div>
       </div>
     </Sheet>

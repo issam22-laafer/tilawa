@@ -129,7 +129,10 @@
     "short_maghrib": "Magh.",
     "short_isha": "Isha",
     "monthlyMetaDescription": "Les horaires de prière d’un mois entier pour votre ville, avec les dates de l’hégire, à imprimer ou ajouter à votre agenda.",
-    "titleTail": "Les heures de l’adhan aujourd’hui dans votre ville"
+    "titleTail": "Les heures de l’adhan aujourd’hui dans votre ville",
+    "locateShort": "Ma position",
+    "exportMenu": "Imprimer et exporter",
+    "hijriShort": "Hég."
   },
   "prayerCity": {
     "heading": "Horaires de prière à {{city}}",
@@ -447,7 +450,15 @@
     "undone": "Un compte retiré",
     "virtue": "Mérite",
     "categoryMetaDescription": "{{title}} au complet, tirés de Hisn al-Muslim, avec un compteur pour chaque dhikr qui garde votre progression du jour.",
-    "titleTail": "texte complet"
+    "titleTail": "texte complet",
+    "dhikrCount_zero": "Aucun dhikr",
+    "dhikrCount_one": "{{n}} dhikr",
+    "dhikrCount_two": "{{n}} adhkar",
+    "dhikrCount_few": "{{n}} adhkar",
+    "dhikrCount_many": "{{n}} adhkar",
+    "dhikrCount_other": "{{n}} adhkar",
+    "focusShort": "Focus",
+    "tasbihNone": "Pas encore aujourd’hui"
   },
   "image": {
     "template": "Modèle",
@@ -564,7 +575,6 @@
     "intro": "Bibliothèque de récitateurs de mp3quran, en plusieurs riwayat.",
     "rewaya": "Riwaya",
     "allRiwayat": "Toutes les riwayat",
-    "letters": "Index alphabétique",
     "moshafCount_one": "{{n}} enregistrement",
     "moshafCount_many": "{{n}} enregistrements",
     "moshafCount_other": "{{n}} enregistrements",
@@ -601,7 +611,6 @@
     "style_murattal": "Murattal",
     "style_mujawwad": "Mujawwad",
     "style_muallim": "Enseignement",
-    "sort_default": "Ordre du catalogue",
     "sort_az": "A à Z",
     "surahCount_one": "{{n}} sourate",
     "surahCount_other": "{{n}} sourates",
@@ -612,7 +621,13 @@
     "chosenForReading": "{{name}} récite désormais pendant votre lecture",
     "openReader": "Reprendre la lecture",
     "titleTail": "Le Coran par des centaines de récitateurs",
-    "reciterMetaDescription": "Écoutez le Coran récité par {{name}} ({{rewaya}}) et téléchargez les sourates pour une écoute hors ligne."
+    "reciterMetaDescription": "Écoutez le Coran récité par {{name}} ({{rewaya}}) et téléchargez les sourates pour une écoute hors ligne.",
+    "wellKnown": "Les plus connus",
+    "letterAny": "Par lettre",
+    "chosenForWarsh": "{{name}} récite quand vous lisez en Warsh",
+    "chosenForHafs": "{{name}} récite quand vous lisez en Hafs",
+    "readWarsh": "Lire en Warsh",
+    "readHafs": "Lire en Hafs"
   },
   "player": {
     "label": "Lecteur de récitation",
@@ -737,7 +752,7 @@
     "riwaya_warsh": "Warsh ‘an Nafi‘",
     "riwayaOf_hafs": "Hafs",
     "riwayaOf_warsh": "Warsh",
-    "riwayaHint": "Pour la lecture : le texte et la numérotation de ses versets. L’écoute, le tafsir, la mémorisation et la recherche utilisent Hafs.",
+    "riwayaHint": "Avec Warsh, le texte, la numérotation, l’écoute, le tafsir et la mémorisation la suivent. Le sens des mots, les couleurs du tajwid, la récitation à voix haute et la recherche utilisent Hafs.",
     "metaDescription_one": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} verset), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
     "metaDescription_many": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} versets), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
     "metaDescription_other": "Lisez la sourate {{name}} en texte arabe intégral vocalisé ({{n}} versets), avec tafsir, couleurs du tajwid et sens des mots, et écoutez les récitateurs les plus connus.",
@@ -843,7 +858,12 @@
     "factOrder": "Ordre dans le mushaf",
     "factRevealed": "Ordre de révélation",
     "factPages": "Pages du mushaf de Médine",
-    "factJuz": "Juz"
+    "factJuz": "Juz",
+    "barMemo": "Mémoriser",
+    "barRecite": "Réciter",
+    "bar": "Outils de lecture",
+    "sizeLetter": "A",
+    "hafsNumber": "Numéro selon Hafs : {{n}}"
   },
   "settings": {
     "general": "Général",
@@ -929,7 +949,9 @@
     "undo": "Annuler le dernier",
     "vibration": "Vibration",
     "week": "7 derniers jours",
-    "metaDescription": "Un tasbih numérique pour subhanallah, alhamdulillah, Allahu akbar et plus, avec un objectif et un total quotidien."
+    "metaDescription": "Un tasbih numérique pour subhanallah, alhamdulillah, Allahu akbar et plus, avec un objectif et un total quotidien.",
+    "start": "Touchez",
+    "goal": "Objectif : {{n}}"
   },
   "pwa": {
     "updateReady": "Une nouvelle version est disponible",
@@ -1055,7 +1077,8 @@
     "ayah": "Verset",
     "go": "Aller",
     "juz": "Juz",
-    "page": "Page"
+    "page": "Page",
+    "open": "Aller à un verset ou une page"
   },
   "keys": {
     "title": "Raccourcis clavier",
@@ -1132,12 +1155,13 @@
     "bookMetaDescription": "{{name}} ({{author}}) : {{n}} hadiths avec leurs chaînes, numéros et degrés, classés par livre et chapitre.",
     "titleTail": "Boukhari, Mouslim, les Sounan et les quarante d’an-Nawawi",
     "sectionMetaDescription": "{{section}}, {{book}} : {{count}} hadiths, du numéro {{first}} au numéro {{last}}, avec le texte arabe intégral.",
-    "fortyMetaDescription": "{{name}} en texte arabe intégral : {{n}} hadiths, chacun sur sa page, avec traduction, copie et partage."
+    "fortyMetaDescription": "{{name}} en texte arabe intégral : {{n}} hadiths, chacun sur sa page, avec traduction, copie et partage.",
+    "searchIn": "Chercher dans les hadiths"
   },
   "mobile": {
     "worship": "Adoration",
     "app": "Application",
-    "downloads": "Téléchargements",
+    "downloads": "Hors ligne",
     "install": "Installer l’application",
     "about": "À propos",
     "back": "Retour",
@@ -1278,7 +1302,8 @@
     "error_load": "La préparation a échoué",
     "error_stopped": "L’écoute s’est arrêtée",
     "model": "Réciter à voix haute",
-    "modelHint": "Téléchargez-le avec le bouton « Réciter à voix haute » dans une sourate. Il fonctionne ensuite hors ligne."
+    "modelHint": "Téléchargez-le avec le bouton « Réciter à voix haute » dans une sourate. Il fonctionne ensuite hors ligne.",
+    "hafsOnly": "La récitation à voix haute ne marche qu’avec Hafs pour l’instant."
   },
   "welcome": {
     "label": "Bienvenue",
@@ -1313,7 +1338,8 @@
     "addMissed": "Ajouter une prière de {{name}} manquée",
     "qadaTotal": "Total",
     "private": "Votre journal est privé et ne quitte pas cet appareil ; il est inclus dans les sauvegardes.",
-    "metaDescription": "Cochez vos prières du jour et comptez celles à rattraper, enregistrées sur votre appareil uniquement."
+    "metaDescription": "Cochez vos prières du jour et comptez celles à rattraper, enregistrées sur votre appareil uniquement.",
+    "todayNone": "Les prières du jour"
   },
   "ramadan": {
     "title": "Ramadan · jour {{n}}",

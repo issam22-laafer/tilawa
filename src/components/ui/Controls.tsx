@@ -501,7 +501,7 @@ export function Stepper({
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
-        inputMode="numeric"
+        inputMode={min < 0 ? "text" : "numeric"}
         value={draft ?? format(value)}
         onFocus={() => setDraft(String(value))}
         onChange={(e) => setDraft(e.target.value)}

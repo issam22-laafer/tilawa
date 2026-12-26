@@ -5,27 +5,31 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Controls";
 import { FilterBar } from "@/components/ui/Filters";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
-import { MENU, MENU_ITEM, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
+import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { normalizeArabic } from "@/lib/arabic-normalize";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
-import { BookOpenText, CircleCheck, Download, Heart, ListPlus, MoreHorizontal, Pause, Play, RotateCw, Share2, Trash2 } from "lucide-react";
+import { BookOpenText, CircleCheck, Download, Heart, ListPlus, Pause, Play, RotateCw, Share2, Trash2 } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toast";
 import { RowsSkeleton } from "@/features/quran/IndexRows";
 import { useLibrary } from "@/features/library/store";
 import { usePlayer } from "@/features/player/store";
-import { enqueue, playSurah, setReciter, toggle } from "@/features/player/engine";
+import { enqueue, playSurah, toggle, useDefaultReciterId } from "@/features/player/engine";
 import { surahFileUrl, type SurahReciter } from "@/features/player/reciters";
+import { useReadWith } from "@/features/player/useReadWith";
 import { preferredMoshaf } from "@/features/player/choose";
 import { useMp3Reciters } from "@/lib/api/mp3quran";
 import { useChapters } from "@/lib/api/quran";
-import { formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
+import { cancelDownload, formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
 import { audioItemId, downloadAll, downloadSurah } from "@/features/player/downloads";
 import { useNumber } from "@/lib/format";
 import { BackLink } from "@/components/ui/Page";
+import { ConfirmSheet } from "@/components/ui/Sheet";
+import { AppBarActions } from "@/components/mobile/AppBarActions";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 /** Make sure the player can resolve this mp3quran reciter by id. */
 function ensure(r: SurahReciter) {
@@ -35,7 +39,6 @@ function ensure(r: SurahReciter) {
 
 export default function ReciterPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const reciters = useMp3Reciters(lang);
@@ -43,13 +46,17 @@ export default function ReciterPage() {
   // The recording picked from the menu; otherwise the one in use, a favourite, or the best (choose.ts).
   const [chosen, setChosen] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  /** The size of the whole recording, while asking before downloading it all. */
+  const [askAll, setAskAll] = useState<string | null>(null);
+  const mobile = useIsMobile();
   const stopAll = useRef(false);
   const downloads = useDownloads((s) => s.items);
   const active = useDownloads((s) => s.active);
   const favs = useLibrary((s) => s.favoriteReciters);
   const toggleFav = useLibrary((s) => s.toggleFavoriteReciter);
   const playingId = usePlayer((s) => s.playingId);
-  const defaultId = usePlayer((s) => s.reciterId);
+  const defaultId = useDefaultReciterId();
+  const readWith = useReadWith();
   const playing = usePlayer((s) => (s.status !== "idle" ? `${s.playingId}|${s.surah}|${s.status}` : ""));
 
   if (reciters.isPending)
@@ -61,7 +68,7 @@ export default function ReciterPage() {
     );
   if (reciters.isError)
     return (
-      <div className="pt-[104px]">
+      <div className="page">
         <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />
       </div>
     );
@@ -74,11 +81,13 @@ export default function ReciterPage() {
   const fav = favs.includes(m.id);
 
   async function download(surah: number, title: string) {
-    const size = await remoteSize(surahFileUrl(m, surah));
-    if (size && !confirm(t("listen.confirmDownload", { title, size: formatBytes(size, n) }))) return;
     ensure(m);
+    // Starts at once, with its size and a way out: the browser's question box looks foreign in the installed app.
+    const size = await remoteSize(surahFileUrl(m, surah));
+    toast(`${t("listen.downloading")} · ${title}${size ? ` · ${formatBytes(size, n)}` : ""}`, { action: { label: t("common.cancel"), run: () => cancelDownload(audioItemId(m.id, surah)) } });
     const ok = await downloadSurah(m, surah, `${name} — ${title}`);
-    toast(ok ? t("listen.downloaded") : t("listen.downloadFailed"));
+    if (ok) toast(t("listen.downloaded"));
+    else if (useDownloads.getState().active[audioItemId(m.id, surah)]?.status === "error") toast(t("listen.downloadFailed"));
   }
   const titleOf = (s: number) => {
     const ch = chapters?.[s - 1];
@@ -87,9 +96,13 @@ export default function ReciterPage() {
   async function downloadEverything() {
     const one = await remoteSize(surahFileUrl(m, m.surahs[0] ?? 1));
     const estimate = one ? formatBytes(one * m.surahs.length, n) : "?";
-    if (!confirm(t("listen.confirmDownloadAll", { n: n(m.surahs.length), size: estimate }))) return;
+    setAskAll(estimate);
+  }
+  async function startAll() {
+    setAskAll(null);
     ensure(m);
     stopAll.current = false;
+    toast(t("offline.downloadStarted"));
     await downloadAll(m, (s) => `${name} — ${titleOf(s)}`, () => stopAll.current);
   }
   async function share() {
@@ -100,6 +113,10 @@ export default function ReciterPage() {
       toast(t("common.copied"));
     }
   }
+  const favourite = () => {
+    ensure(m);
+    toggleFav(m.id);
+  };
   const otherName = lang === "ar" ? rec.name_en : rec.name_ar;
   const nq = normalizeArabic(q).toLowerCase();
   const surahs = m.surahs.filter((s) => {
@@ -114,7 +131,7 @@ export default function ReciterPage() {
       <meta name="description" content={t("listen.reciterMetaDescription", { name, rewaya: lang === "ar" ? m.rewaya_ar : m.rewaya_en })} />
       <BackLink to="/listen" label={t("nav.listen")} />
       <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <Avatar name={name} size={72} />
+        <Avatar name={name} size={mobile ? 56 : 72} />
         <div className="min-w-0 flex-1">
           <h1 className="page-title">{name}</h1>
           {otherName !== name && (
@@ -127,9 +144,10 @@ export default function ReciterPage() {
           </p>
         </div>
         {/* Actions sit opposite the title, like every page header. */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2">
           <Button
             variant="primary"
+            className="max-md:col-span-2"
             icon={<Play size={18} strokeWidth={1.5} />}
             onClick={() => {
               ensure(m);
@@ -148,40 +166,34 @@ export default function ReciterPage() {
             disabled={defaultId === m.id}
             icon={defaultId === m.id ? <CircleCheck size={18} strokeWidth={1.5} /> : <BookOpenText size={18} strokeWidth={1.5} />}
             onClick={() => {
-              setReciter(m.id, m);
-              toast(t("listen.chosenForReading", { name }), { action: { label: t("listen.openReader"), run: () => navigate("/continue") } });
+              readWith(m, name);
             }}
           >
             {defaultId === m.id ? t("listen.inUse") : t("listen.useForReading")}
           </Button>
-          <Button
-            variant="secondary"
-            aria-pressed={fav}
-            icon={<Heart size={18} strokeWidth={1.5} fill={fav ? "currentColor" : "none"} />}
-            onClick={() => {
-              ensure(m);
-              toggleFav(m.id);
-            }}
-          >
-            {t("player.favorite")}
-          </Button>
-          <Menu.Root>
-            <Menu.Trigger asChild>
-              <IconButton label={t("reader.more")}>
-                <MoreHorizontal size={20} strokeWidth={1.5} />
+          {!mobile && (
+            <>
+              <Button variant="secondary" aria-pressed={fav} icon={<Heart size={18} strokeWidth={1.5} fill={fav ? "currentColor" : "none"} />} onClick={favourite}>
+                {t("player.favorite")}
+              </Button>
+              <IconButton label={t("reader.share")} onClick={() => void share()}>
+                <Share2 size={20} strokeWidth={1.5} />
               </IconButton>
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Content align="end" sideOffset={4} className={MENU}>
-                <Menu.Item className={MENU_ITEM} onSelect={() => void share()}>
-                  <Share2 size={20} strokeWidth={1.5} aria-hidden="true" />
-                  {t("reader.share")}
-                </Menu.Item>
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu.Root>
+            </>
+          )}
         </div>
       </header>
+      <AppBarActions>
+        <IconButton label={fav ? t("player.unfavorite") : t("player.favorite")} aria-pressed={fav} onClick={favourite}>
+          <Heart size={22} strokeWidth={1.75} fill={fav ? "currentColor" : "none"} />
+        </IconButton>
+        <IconButton label={t("reader.share")} onClick={() => void share()}>
+          <Share2 size={20} strokeWidth={1.75} />
+        </IconButton>
+      </AppBarActions>
+      <ConfirmSheet open={askAll != null} onOpenChange={(o) => !o && setAskAll(null)} title={t("listen.downloadAll")} confirmLabel={t("offline.download")} onConfirm={() => void startAll()}>
+        {t("listen.confirmDownloadAll", { n: n(m.surahs.length), size: askAll ?? "" })}
+      </ConfirmSheet>
       <FilterBar
         search={{ value: q, onChange: setQ, label: t("listen.findSurah") }}
         view={

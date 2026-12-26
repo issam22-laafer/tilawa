@@ -43,7 +43,7 @@ export default function About() {
       <PageHeader title={t("site.name")} subtitle={t("site.tagline")} />
       <p className="measure mt-4 leading-[1.8] text-text">{t("about.body")}</p>
 
-      <section id="privacy" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="privacy-h">
+      <section id="privacy" className="mt-10 md:mt-20 scroll-mt-24" aria-labelledby="privacy-h">
         <SectionHeader id="privacy-h" title={t("footer.privacy")} />
         <ul className="measure mt-2 space-y-2 text-text">
           {(["privacy1", "privacy2", "privacy3", "privacy5", "privacy4"] as const).map((k) => (
@@ -56,7 +56,7 @@ export default function About() {
       </section>
 
       {/* The same questions and answers are in the page crawlers read (scripts/seo-pages.mjs). */}
-      <section id="faq" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="faq-h">
+      <section id="faq" className="mt-10 md:mt-20 scroll-mt-24" aria-labelledby="faq-h">
         <SectionHeader id="faq-h" title={t("about.faq")} />
         <div className="mt-2 divide-y divide-border border-y border-border">
           {([1, 2, 3, 4, 5, 6] as const).map((i) => (
@@ -68,12 +68,12 @@ export default function About() {
         </div>
       </section>
 
-      <section id="sources" className="mt-14 md:mt-20 scroll-mt-24" aria-labelledby="sources-h">
+      <section id="sources" className="mt-10 md:mt-20 scroll-mt-24" aria-labelledby="sources-h">
         <SectionHeader id="sources-h" title={t("about.sources")} />
         <ul className="mt-2 border-y border-border">
           {[...SOURCES.map((s) => ({ name: s.name, url: s.url, note: t(s.key) })), ...FONTS.map((f) => ({ ...f, note: t("about.font") }))].map((s) => (
-            <li key={s.name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-3 last:border-b-0">
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
+            <li key={s.name} className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border px-4 py-1 last:border-b-0">
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
                 {s.name}
               </a>
               <span className="text-[14px] text-text-2">{s.note}</span>

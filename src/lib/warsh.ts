@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api/http";
 
-export { warshAt } from "./warsh-place";
+export { warshAt, warshGroup } from "./warsh-place";
 
 /**
  * The text in the riwayah of Warsh 'an Nafi' (built by scripts/build-warsh-data.ts), for reading. It has its own count

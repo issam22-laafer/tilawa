@@ -87,6 +87,8 @@ export function activeSection(pathname: string): string | null {
 
 export const isTabRoot = (pathname: string) => TABS.some((t) => t.root === pathname);
 export const isReaderPath = (pathname: string) => pathname.startsWith("/surah/");
+/** A surah that exists: on phones its reading bar takes the tab bar's place. */
+export const hasReadingBar = (pathname: string) => /^\/surah\/([1-9]\d?|10\d|11[0-4])(\/|$)/.test(pathname);
 
 /** Where "back" goes when there is no in-app history (a deep link opened in a fresh tab). */
 export function parentOf(pathname: string): string {
@@ -114,8 +116,13 @@ export function useGoBack() {
   };
 }
 
-/** The reader's app-bar subtitle (current juz). The chrome itself never hides: it is the same on every page. */
-export const useChrome = create<{ sub: string; setSub: (sub: string) => void }>()((set) => ({
+/**
+ * What a page gives the phone app bar: the reader's subtitle (juz and page) and what a tap on its title opens,
+ * and how many blocks of actions it put there (AppBarActions).
+ */
+export const useChrome = create<{ sub: string; setSub: (sub: string) => void; onTitle: (() => void) | null; actions: number }>()((set) => ({
   sub: "",
   setSub: (sub) => set({ sub }),
+  onTitle: null,
+  actions: 0,
 }));

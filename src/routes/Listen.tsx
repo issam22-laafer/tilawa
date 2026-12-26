@@ -11,7 +11,8 @@ import { EmptyState, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useLibrary } from "@/features/library/store";
 import { useMp3Reciters, useRiwayat, type LibraryReciter } from "@/lib/api/mp3quran";
 import { FollowReciterRow, ReciterCard } from "@/features/player/ReciterCard";
-import { CURATED, reciterName } from "@/features/player/reciters";
+import { CURATED, reciterName, WARSH } from "@/features/player/reciters";
+import { fameRank } from "@/features/player/fame";
 import { followsAyah } from "@/features/player/follow";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
@@ -56,12 +57,12 @@ export default function Listen() {
         (!full || r.moshaf.some((m) => m.surahs.length >= 114)) &&
         (!letter || r.letter === letter),
     );
-    return sort === "az" ? [...out].sort((a, b) => name(a).localeCompare(name(b), lang)) : out;
+    return [...out].sort((a, b) => (sort === "az" ? name(a).localeCompare(name(b), lang) : fameRank(a.name_ar) - fameRank(b.name_ar)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reciters.data, q, rewaya, style, full, sort, lang]);
+  }, [reciters.data, q, rewaya, style, full, sort, letter, lang]);
   const followList = useMemo(() => {
     const nq = normalizeArabic(q).toLowerCase();
-    const out = CURATED.filter((r) => followsAyah(r) && (!nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).toLowerCase().includes(nq)) && (!style || r.style === style));
+    const out = [...CURATED, ...WARSH].filter((r) => followsAyah(r) && (!nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).toLowerCase().includes(nq)) && (!style || r.style === style));
     return sort === "az" ? [...out].sort((a, b) => reciterName(a, lang).localeCompare(reciterName(b, lang), lang)) : out;
   }, [q, style, sort, lang]);
   const favourites = useMemo(() => (reciters.data ?? []).filter((r) => r.moshaf.some((m) => favs.includes(m.id))).slice(0, 8), [reciters.data, favs]);
@@ -100,7 +101,7 @@ export default function Listen() {
       <PageHeader title={t("nav.listen")} subtitle={reciters.data ? t("listen.reciterCount", { count: reciters.data.length, n: n(reciters.data.length) }) : t("listen.intro")} />
 
       {favourites.length > 0 && (
-        <section className="mt-14 md:mt-20" aria-labelledby="fav-h">
+        <section className="mt-10 md:mt-20" aria-labelledby="fav-h">
           <SectionHeader id="fav-h" title={t("listen.favourites")} />
           <ul className={`mt-2 ${ROWS_GRID}`}>
             {favourites.map((r) => (
@@ -127,7 +128,7 @@ export default function Listen() {
         </Chip>
         {!follow && letters.length > 0 && (
           <FilterMenu
-            label={t("listen.letters")}
+            label={t("listen.letterAny")}
             value={letter}
             defaultValue=""
             onChange={(v) => setParam("letter", v || null)}
@@ -153,7 +154,7 @@ export default function Listen() {
           value={sort}
           onChange={(v) => setParam("sort", v === "default" ? null : v)}
           options={[
-            { value: "default", label: t("listen.sort_default") },
+            { value: "default", label: t("listen.wellKnown") },
             { value: "az", label: t("listen.sort_az") },
           ]}
         />

@@ -13,8 +13,10 @@ export function adjacentSurah(r: Reciter, from: number, dir: 1 | -1): number | n
   return null;
 }
 
-/** The reader shows the Hafs text: a recording in another riwayah does not match it word for word. */
+/** Reading Hafs, a recording in another riwayah does not match it word for word. */
 export const isHafs = (r: { rewaya_ar: string; rewaya_en: string }) => /حفص|hafs/i.test(`${r.rewaya_ar} ${r.rewaya_en}`);
+
+export const isWarsh = (r: { rewaya_ar: string; rewaya_en: string }) => /ورش|warsh/i.test(`${r.rewaya_ar} ${r.rewaya_en}`);
 
 export interface MoshafLike {
   id: string;

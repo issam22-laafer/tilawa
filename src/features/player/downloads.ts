@@ -5,10 +5,11 @@ import { QURAN_COM } from "@/lib/api/quran";
 import { loadChapters } from "@/lib/quran-local";
 import { canDownloadAudio, downloadAudio, isDownloaded, useDownloads } from "@/lib/offline";
 import { ayahFileUrl, surahFileUrl, type Reciter } from "./reciters";
+import { fetchReadTimings, readKey } from "@/lib/api/mp3quran";
 
 /** What to fetch so one surah of one reciter plays offline. */
 export const audioItemId = (reciterId: string, surah: number) => `audio:${reciterId}:${surah}`;
-export const timestampsKey = (qdcId: number, surah: number) => `rec:${qdcId}:${surah}`;
+export const timestampsKey = (qdcId: number | string, surah: number) => `rec:${qdcId}:${surah}`;
 
 interface Plan {
   urls: string[];
@@ -20,7 +21,10 @@ async function planSurah(r: Reciter, surah: number): Promise<Plan | null> {
     const file = await getJson<{ audio_file: { audio_url: string } }>(`${QURAN_COM}/chapter_recitations/${r.qdcId}/${surah}?segments=true`);
     return { urls: [file.audio_file.audio_url], extra: [[timestampsKey(r.qdcId, surah), file.audio_file]] };
   }
-  if (r.engine === "surah") return r.surahs.includes(surah) ? { urls: [surahFileUrl(r, surah)], extra: [] } : null;
+  if (r.engine === "surah") {
+    if (!r.surahs.includes(surah)) return null;
+    return { urls: [surahFileUrl(r, surah)], extra: r.read ? [[timestampsKey(readKey(r.read), surah), await fetchReadTimings(r.read, surah)]] : [] };
+  }
   // Per-ayah reciter: every ayah file of the surah.
   const chapters = await loadChapters();
   let start = 0;
@@ -63,4 +67,4 @@ export async function downloadAll(r: Reciter, titleFor: (surah: number) => strin
 }
 
 /** Timestamps saved with a download (offline ayah highlighting). */
-export const savedTimestamps = <T>(qdcId: number, surah: number) => idbGet<T>(timestampsKey(qdcId, surah), idbStore);
+export const savedTimestamps = <T>(qdcId: number | string, surah: number) => idbGet<T>(timestampsKey(qdcId, surah), idbStore);

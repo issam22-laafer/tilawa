@@ -7,6 +7,8 @@ import { SegmentedControl, Switch } from "@/components/ui/Controls";
 import { Fwd } from "@/components/ui/Fwd";
 import { useSettings } from "@/features/settings/store";
 import { playSurah, readingReciter } from "@/features/player/engine";
+import { followsAyah } from "@/features/player/follow";
+import type { WarshAyah } from "@/lib/warsh";
 import { usePlayer } from "@/features/player/store";
 import { RepeatControls } from "@/features/player/RepeatControls";
 import { useReaderUi } from "./readerUi";
@@ -18,19 +20,21 @@ import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
  * وضع الحفظ والمراجعة: one panel for everything memorization needs — on/off, how ayahs are hidden,
  * hiding the ayah being recited (tasmee'), repeat range with a pause, and the self-check.
  */
-export function MemoSheet({ surah, count, visibleAyah, lastWord }: { surah: number; count: number; visibleAyah: number; lastWord: (ayah: number) => number }) {
+/** Reading Warsh (`warsh`: its ayahs), `count` and `visibleAyah` are its own numbers. */
+export function MemoSheet({ surah, count, visibleAyah, warsh, lastWord }: { surah: number; count: number; visibleAyah: number; warsh?: WarshAyah[]; lastWord: (ayah: number) => number }) {
   const { t } = useTranslation();
   const open = useReaderUi((u) => u.memoOpen);
   const setUi = useReaderUi((u) => u.set);
   const s = useSettings();
   const repeat = usePlayer((p) => p.repeat);
   // Hiding the ayah being recited needs a recording that follows the ayah.
-  const timed = usePlayer((p) => readingReciter(surah, p).engine !== "surah");
+  const timed = usePlayer((p) => followsAyah(readingReciter(surah, p)));
   const close = () => setUi({ memoOpen: false });
 
   const start = () => {
     s.set({ hideText: true });
-    void playSurah(surah, repeat.mode === "range" ? repeat.from : visibleAyah);
+    const from = Math.min(repeat.mode === "range" ? repeat.from : visibleAyah, count);
+    void playSurah(surah, warsh ? warsh[from - 1].from : from, { warshAyah: warsh && from });
     close();
   };
 
@@ -69,16 +73,22 @@ export function MemoSheet({ surah, count, visibleAyah, lastWord }: { surah: numb
       }
     >
       <div data-section="adhkar">
-        <button type="button" onClick={byVoice} className="mb-2 flex w-full items-center gap-3 rounded-[var(--r-lg)] border border-transparent bg-accent-tint px-4 py-3 text-start text-on-tint transition-colors hover:border-accent">
-          <Mic size={22} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-          <span>
-            <span className="block text-[16px] font-medium">{t("recite.title")}</span>
-            <span className="block text-[14px] leading-snug opacity-85">{t("recite.hint")}</span>
-          </span>
-        </button>
-        <div className="border-b border-rule">
-          <SoundsSwitch />
-        </div>
+        {warsh ? (
+          <p className="mb-2 rounded-[var(--r-md)] bg-surface-2 px-4 py-3 text-[14px] leading-[1.7] text-text-2">{t("recite.hafsOnly")}</p>
+        ) : (
+          <>
+            <button type="button" onClick={byVoice} className="mb-2 flex w-full items-center gap-3 rounded-[var(--r-lg)] border border-transparent bg-accent-tint px-4 py-3 text-start text-on-tint transition-colors hover:border-accent">
+              <Mic size={22} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              <span>
+                <span className="block text-[16px] font-medium">{t("recite.title")}</span>
+                <span className="block text-[14px] leading-snug opacity-85">{t("recite.hint")}</span>
+              </span>
+            </button>
+            <div className="border-b border-rule">
+              <SoundsSwitch />
+            </div>
+          </>
+        )}
         <div className="border-b border-rule">
           <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("memo.on")} hint={t("memo.onHint")} />
         </div>

@@ -12,7 +12,7 @@ import type { WarshAyah } from "@/lib/warsh";
 /** "انتقل إلى": surah + ayah, juz, or mushaf page — keyboard friendly. */
 export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][] }) {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, s: localize } = useNumber();
   const navigate = useNavigate();
   const { data: chapters } = useChapters();
   const [s, setS] = useState(surah);
@@ -32,6 +32,9 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: bo
     onOpenChange(false);
     navigate(to);
   };
+  // Kept in ASCII digits, shown in the digits chosen; either may be typed.
+  const typed = (v: string) => v.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  const shown = (v: string) => (v ? localize(v) : "");
   const input = "input w-full text-[16px] tabular-nums";
 
   return (
@@ -56,9 +59,11 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: bo
             className={input}
             inputMode="numeric"
             aria-label={t("jump.ayah")}
-            placeholder={`1–${count}`}
-            value={a}
-            onChange={(e) => setA(e.target.value.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))))}
+            placeholder={`${n(1)}–${n(count)}`}
+            value={shown(a)}
+            // Ready to type over: the ayah on screen is there only as a start.
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setA(typed(e.target.value))}
           />
         </div>
         <Button type="submit" variant="primary" full>
@@ -66,22 +71,25 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: bo
         </Button>
       </form>
 
-      <div className="mt-6 grid gap-6 border-t border-rule pt-5 sm:grid-cols-2">
+      {/* A juz, a page: one line each, its button at the end. */}
+      <div className="mt-6 grid gap-5 border-t border-rule pt-5 sm:grid-cols-2">
         <form
-          className="space-y-3"
+          className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
             go(`/juz/${juz}`);
           }}
         >
           <p className="text-[13px] text-muted">{t("jump.juz")}</p>
-          <Select<number> label={t("jump.juz")} value={juz} onChange={setJuz} options={Array.from({ length: 30 }, (_, i) => ({ value: i + 1, label: t("index.juzName", { n: n(i + 1) }) }))} />
-          <Button type="submit" full>
-            {t("jump.go")}
-          </Button>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <Select<number> label={t("jump.juz")} value={juz} onChange={setJuz} options={Array.from({ length: 30 }, (_, i) => ({ value: i + 1, label: t("index.juzName", { n: n(i + 1) }) }))} />
+            <Button type="submit" className="!h-11">
+              {t("jump.go")}
+            </Button>
+          </div>
         </form>
         <form
-          className="space-y-3"
+          className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
             const p = Math.min(604, Math.max(1, Number(page) || 1));
@@ -91,17 +99,12 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: bo
           }}
         >
           <p className="text-[13px] text-muted">{t("jump.page")}</p>
-          <input
-            className={input}
-            inputMode="numeric"
-            aria-label={t("jump.page")}
-            placeholder="1–604"
-            value={page}
-            onChange={(e) => setPage(e.target.value.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))))}
-          />
-          <Button type="submit" full>
-            {t("jump.go")}
-          </Button>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <input className={input} inputMode="numeric" aria-label={t("jump.page")} placeholder={`${n(1)}–${n(604)}`} value={shown(page)} onChange={(e) => setPage(typed(e.target.value))} />
+            <Button type="submit" className="!h-11">
+              {t("jump.go")}
+            </Button>
+          </div>
         </form>
       </div>
     </Sheet>

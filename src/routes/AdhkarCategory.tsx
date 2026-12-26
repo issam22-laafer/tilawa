@@ -15,6 +15,8 @@ import NotFound from "./NotFound";
 import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/adhkar/data";
 import { useAdhkar, useAdhkarDisplay, useTodayCounts } from "@/features/adhkar/store";
 import { useNumber } from "@/lib/format";
+import { useIsMobile } from "@/lib/useIsMobile";
+import { AppBarActions } from "@/components/mobile/AppBarActions";
 import { haptic } from "@/lib/haptics";
 import { BackLink, PageHeader } from "@/components/ui/Page";
 
@@ -64,8 +66,12 @@ function Counter({ count, total, onTap, onUndo, label, size = 64 }: { count: num
       ) : (
         // "٠/٣" isolated left to right, so the count and the total never swap in RTL.
         <bdi dir="ltr" className={`${size >= 120 ? "text-[40px] font-semibold" : "text-[15px] font-medium"} leading-tight`}>
-          {n(count)}
-          <span className="text-text-2">/{n(total)}</span>
+          {/* Untouched: how many times ("×٣"); then the count ("١/٣"). An Arabic zero reads as a stray dot. */}
+          {count ? n(count) : "×"}
+          <span className={count ? "text-text-2" : ""}>
+            {count ? "/" : ""}
+            {n(total)}
+          </span>
         </bdi>
       )}
     </button>
@@ -247,6 +253,7 @@ export default function AdhkarCategory() {
   const reset = useAdhkar((s) => s.resetCategory);
   const autoAdvance = useAdhkarDisplay((s) => s.autoAdvance);
   const [focus, setFocus] = useState(false);
+  const mobile = useIsMobile();
   const [displayOpen, setDisplayOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const core = CORE.find((c) => c.slug === slug);
@@ -283,6 +290,39 @@ export default function AdhkarCategory() {
     }
   };
   const evening = slug === "morning";
+  // Beside the title on wide screens, in the app bar on phones.
+  const actions = (
+    <>
+      {!mobile && (
+        <IconButton label={t("adhkar.focus")} onClick={() => setFocus(true)}>
+          <Maximize2 {...ICON} />
+        </IconButton>
+      )}
+      <IconButton label={t("adhkar.display")} onClick={() => setDisplayOpen(true)}>
+        <Type {...ICON} />
+      </IconButton>
+      <Menu.Root>
+        <Menu.Trigger asChild>
+          <IconButton label={t("reader.more")}>
+            <MoreHorizontal {...ICON} />
+          </IconButton>
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Content align="end" sideOffset={4} className={MENU}>
+            <Menu.Item className={MENU_ITEM} onSelect={share}>
+              <Share2 size={20} strokeWidth={1.5} aria-hidden="true" />
+              {t("reader.share")}
+            </Menu.Item>
+            <Menu.Separator className={MENU_SEPARATOR} />
+            <Menu.Item className={MENU_ITEM_DANGER} disabled={done === 0} onSelect={() => setConfirmReset(true)}>
+              <RotateCcw size={20} strokeWidth={1.5} aria-hidden="true" />
+              {t("adhkar.resetToday")}
+            </Menu.Item>
+          </Menu.Content>
+        </Menu.Portal>
+      </Menu.Root>
+    </>
+  );
 
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
@@ -291,45 +331,20 @@ export default function AdhkarCategory() {
       <BackLink to="/adhkar" label={t("nav.adhkar")} />
       <PageHeader
         title={cat?.title ?? <span className="skeleton inline-block h-9 w-48" />}
-        actions={
-          cat && (
-            <div className="-me-2 flex">
-              <IconButton label={t("adhkar.focus")} onClick={() => setFocus(true)}>
-                <Maximize2 {...ICON} />
-              </IconButton>
-              <IconButton label={t("adhkar.display")} onClick={() => setDisplayOpen(true)}>
-                <Type {...ICON} />
-              </IconButton>
-              <Menu.Root>
-                <Menu.Trigger asChild>
-                  <IconButton label={t("reader.more")}>
-                    <MoreHorizontal {...ICON} />
-                  </IconButton>
-                </Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Content align="end" sideOffset={4} className={MENU}>
-                    <Menu.Item className={MENU_ITEM} onSelect={share}>
-                      <Share2 size={20} strokeWidth={1.5} aria-hidden="true" />
-                      {t("reader.share")}
-                    </Menu.Item>
-                    <Menu.Separator className={MENU_SEPARATOR} />
-                    <Menu.Item className={MENU_ITEM_DANGER} disabled={done === 0} onSelect={() => setConfirmReset(true)}>
-                      <RotateCcw size={20} strokeWidth={1.5} aria-hidden="true" />
-                      {t("adhkar.resetToday")}
-                    </Menu.Item>
-                  </Menu.Content>
-                </Menu.Portal>
-              </Menu.Root>
-            </div>
-          )
-        }
+        actions={!mobile && cat && <div className="-me-2 flex">{actions}</div>}
       />
+      {cat && <AppBarActions>{actions}</AppBarActions>}
       {cat && (
-        <div className="sticky-bar flex items-center gap-4 py-3">
+        <div className="sticky-bar flex items-center gap-4 py-2 md:py-3">
           <span className={`shrink-0 text-[14px] tabular-nums ${complete ? "text-success" : "text-text-2"}`} aria-live="polite">
-            {t("adhkar.progressCompleted", { done: n(done), total: n(cat.items.length) })}
+            {done ? t("adhkar.progressCompleted", { done: n(done), total: n(cat.items.length) }) : t("adhkar.dhikrCount", { count: cat.items.length, n: n(cat.items.length) })}
           </span>
           <ProgressBar value={(done / Math.max(1, cat.items.length)) * 100} label={cat.title} className="flex-1" />
+          {mobile && cat.items.length > 0 && (
+            <Button variant="tonal" size="sm" icon={<Maximize2 />} onClick={() => setFocus(true)}>
+              {t("adhkar.focusShort")}
+            </Button>
+          )}
         </div>
       )}
 

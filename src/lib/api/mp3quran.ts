@@ -93,3 +93,9 @@ export function useRiwayat(lang: "ar" | "en" | "fr") {
       ),
   });
 }
+
+/** When each ayah of a recording begins and ends (ms). Ayah 0 is what comes before the first: isti'adha and basmala. */
+export type ReadTiming = { ayah: number; start_time: number; end_time: number };
+export const readKey = (read: number) => `mp3q-${read}`;
+export const fetchReadTimings = (read: number, surah: number) =>
+  getJson<ReadTiming[]>(`${BASE}/ayat_timing?surah=${surah}&read=${read}`).then((d) => d.filter((x) => x.ayah > 0).map(({ ayah, start_time, end_time }) => ({ ayah, start_time, end_time })));

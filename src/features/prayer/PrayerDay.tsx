@@ -134,7 +134,7 @@ export function PrayerDayList({
           <Prev size={20} strokeWidth={1.5} />
         </IconButton>
         <div className="min-w-0 flex-1 text-center" aria-live="polite">
-          <p className="truncate text-[15px] font-semibold text-text">
+          <p className="line-clamp-2 leading-snug text-balance text-[15px] font-semibold text-text">
             <bdi>{dayLabel}</bdi>
           </p>
           <p className="truncate text-[13px] text-text-2">

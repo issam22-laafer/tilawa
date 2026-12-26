@@ -33,7 +33,7 @@ export function FilterBar({
     search && <SearchField className={cls} value={search.value} onValueChange={search.onChange} label={search.label} placeholder={search.placeholder} onFocus={search.onFocus} onRecite={search.onRecite} />;
   const rowSearch = !view && search;
   return (
-    <div className={`mt-8 ${className}`}>
+    <div className={`mt-5 md:mt-8 ${className}`}>
       {view && (
         // Tabs carry their own rule; on desktop it runs under the search too.
         <div className="mb-4 md:flex md:items-center md:justify-between md:gap-8 md:has-[[role=tablist]]:border-b md:has-[[role=tablist]]:border-border md:[&_[role=tablist]]:border-b-0">
@@ -70,7 +70,7 @@ export function FilterBar({
 
 /** The shared pill: every control in a filter row has this size and shape. */
 const PILL =
-  "press relative inline-flex h-9 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[14px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']";
+  "press relative inline-flex h-9 max-w-full shrink-0 items-center gap-1.5 pointer-coarse:h-11 whitespace-nowrap rounded-full border px-3.5 text-[14px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']";
 const PILL_IDLE = "border-border-input text-text-2 hover:border-accent hover:bg-accent-tint hover:text-on-tint";
 const PILL_ON = "border-border-input bg-accent-tint font-semibold text-text";
 

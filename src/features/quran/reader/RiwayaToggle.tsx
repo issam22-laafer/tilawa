@@ -12,8 +12,8 @@ export function RiwayaToggle() {
       label={t("reader.riwaya")}
       value={s.riwaya}
       onChange={(riwaya) => {
-        // Memorization works on the Hafs text, so it ends here. The text is fetched now, to be there offline.
-        s.set(riwaya === "warsh" ? { riwaya, hideText: false } : { riwaya });
+        // The text is fetched now, to be there offline.
+        s.set({ riwaya });
         if (riwaya === "warsh") void loadWarsh().catch(() => {});
       }}
       options={[

@@ -22,11 +22,13 @@ export interface AyahReciter extends Base {
   source: { kind: "islamic"; edition: string } | { kind: "everyayah"; folder: string };
 }
 
-/** mp3quran.net full-surah file, no timestamps. */
+/** mp3quran.net full-surah file. */
 export interface SurahReciter extends Base {
   engine: "surah";
   server: string;
   surahs: number[];
+  /** Its id in mp3quran's ayah timings, for recordings checked to follow the text (WARSH below); the others can't follow. */
+  read?: number;
 }
 
 export type Reciter = SegmentsReciter | AyahReciter | SurahReciter;
@@ -76,7 +78,39 @@ export const CURATED: Reciter[] = [
   ayah("jibreel", { kind: "islamic", edition: "ar.muhammadjibreel" }, "محمد جبريل", "Muhammad Jibreel"),
 ];
 
+/**
+ * Recordings in the riwayah of Warsh, for reading its text: complete, with ayah timings that count the ayahs as that text
+ * does (all 114 surahs of each compared with public/data/warsh-10.json). Same ids as in the Listen library.
+ */
+const warsh = (reciter: number, read: number, folder: string, name_ar: string, name_en: string, featured = false): SurahReciter => ({
+  id: `mp3q-${reciter}-${read}`,
+  engine: "surah",
+  server: `https://cdn.mp3quran.net/audio/${folder}/`,
+  surahs: Array.from({ length: 114 }, (_, i) => i + 1),
+  read,
+  name_ar,
+  name_en,
+  style: "murattal",
+  featured,
+  rewaya_ar: "ورش عن نافع",
+  rewaya_en: "Warsh",
+});
+export const WARSH: SurahReciter[] = [
+  warsh(118, 120, "mahmoud-husary/r3", "محمود خليل الحصري", "Mahmoud Khalil Al-Husary", true),
+  warsh(51, 52, "abdulbasit-abdulsamad/r2", "عبد الباسط عبد الصمد", "Abdul Basit Abdul Samad", true),
+  warsh(80, 80, "omar-kazabri/r1", "عمر القزابري", "Omar Al-Qazabri", true),
+  warsh(16, 16, "laayoun-kouchi/r1", "العيون الكوشي", "Laayoun El Kouchi", true),
+  warsh(14, 14, "yassen-jazairi/r1", "ياسين الجزائري", "Yassin Al-Jazairi", true),
+  warsh(178, 178, "ibrahim-dosari/r1", "إبراهيم الدوسري", "Ibrahim Ad-Dosari", true),
+  warsh(21199, 10920, "abdelmoujib-benkirane/r1", "عبد المجيب بنكيران", "Abdelmoujib Benkirane"),
+  warsh(21204, 10926, "mustapha-gharbi/r1", "مصطفى غربي", "Mustapha Gharbi"),
+  warsh(27, 27, "rachid-belalia/r1", "رشيد بلعالية", "Rachid Belalia"),
+  warsh(134, 134, "muhammad-saayed/r1", "محمد سايد", "Mohammad Saayed"),
+  warsh(265, 301, "ahmad-deeban/r7", "أحمد ديبان", "Ahmad Deeban"),
+];
+
 export const DEFAULT_RECITER = "qdc-7";
+export const DEFAULT_WARSH = WARSH[0].id;
 
 export function ayahFileUrl(r: AyahReciter, surah: number, ayahNo: number, globalAyah: number): string {
   if (r.source.kind === "islamic")

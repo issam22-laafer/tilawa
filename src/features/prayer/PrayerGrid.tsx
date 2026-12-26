@@ -37,11 +37,11 @@ export function AdhanStateButton({ k, variant = "icon" }: { k: Prayer5; variant?
           <button
             type="button"
             aria-label={label}
-            className={`flex min-h-[84px] w-full min-w-0 flex-col items-center justify-center gap-1 px-1 py-3 transition-colors hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] ${mode === "off" ? "" : "bg-accent-tint"}`}
+            className={`flex min-h-[84px] w-full min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-3 transition-colors hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] ${mode === "off" ? "" : "bg-accent-tint"}`}
           >
             <Icon size={20} strokeWidth={1.6} className={mode === "off" ? "text-text-3" : "text-accent"} aria-hidden="true" />
-            <span className={`max-w-full truncate text-[14px] ${mode === "off" ? "text-text-2" : "font-semibold text-text"}`}>{name}</span>
-            <span className={`max-w-full truncate text-[11px] ${mode === "off" ? "text-text-3" : "text-accent"}`}>{t(`adhan.mode_${mode}`)}</span>
+            <span className={`max-w-full truncate text-[14px] @max-[300px]:text-[12px] @max-[260px]:text-[10.5px] ${mode === "off" ? "text-text-2" : "font-semibold text-text"}`}>{name}</span>
+            <span className={`max-w-full truncate text-[11px] @max-[260px]:text-[9.5px] ${mode === "off" ? "text-text-3" : "text-accent"}`}>{t(`adhan.mode_${mode}`)}</span>
           </button>
         ) : (
           <button

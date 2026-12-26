@@ -135,20 +135,12 @@ export default function Tasbih() {
         </Chip>
       </ChipRow>
 
-      <div className="mt-2 divide-y divide-border">
-        <Switch checked={s.autoAdvance} onChange={(v) => {
-            s.set({ autoAdvance: v });
-            if (v && !inSet) s.choose(PRESETS[0].id, true);
-          }} label={t("tasbih.afterPrayer")} />
-        <Switch checked={!!s.noTarget} onChange={(v) => s.set({ noTarget: v })} label={t("tasbih.noTarget")} />
-      </div>
-
       {/* The counter: the whole area around the circle counts too. */}
       <button
         type="button"
         data-tap
         onClick={tap}
-        className="mt-4 flex min-h-[52vh] w-full select-none flex-col items-center justify-center rounded-[var(--r-md)]"
+        className="mt-3 flex min-h-[max(300px,calc(100dvh-var(--header-h,0px)-var(--dock-space,0px)-172px))] md:min-h-[52vh] w-full select-none flex-col items-center justify-center rounded-[var(--r-md)]"
         aria-label={t("tasbih.tap", { label, n: n(s.count) })}
         style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
       >
@@ -173,9 +165,14 @@ export default function Tasbih() {
               />
             )}
           </svg>
-          <span className={`relative text-[64px] font-semibold leading-none tabular-nums ${reached ? "text-accent" : "text-text"}`}>{n(s.count)}</span>
+          {/* Untouched: what to do and how many (an Arabic zero this large is just a dot). */}
+          {s.count ? (
+            <span className={`relative text-[64px] font-semibold leading-none tabular-nums ${reached ? "text-accent" : "text-text"}`}>{n(s.count)}</span>
+          ) : (
+            <span className="relative text-[26px] font-semibold leading-tight text-text">{t("tasbih.start")}</span>
+          )}
           <span className={`relative mt-2 text-[15px] ${reached ? "font-semibold text-accent" : "text-text-2"}`}>
-            {target ? (reached ? t("tasbih.reached") : t("common.outOf", { n: n(target) })) : t("tasbih.free")}
+            {!target ? t("tasbih.free") : reached ? t("tasbih.reached") : t(s.count ? "common.outOf" : "tasbih.goal", { n: n(target) })}
           </span>
         </span>
         <span className="mt-6 hidden text-[13px] text-text-3 pointer-fine:block">{t("tasbih.keysHint")}</span>
@@ -184,8 +181,8 @@ export default function Tasbih() {
         {announce}
       </p>
 
-      {/* Controls: Reset, Undo last, Sound, Vibration. */}
-      <div className="mt-2 flex flex-wrap justify-center gap-2">
+      {/* Controls: Reset, Undo last, Sound, Vibration (icons over their names on phones, so the four share one line). */}
+      <div className="mt-2 flex flex-wrap justify-center gap-2 max-md:grid max-md:grid-cols-4 max-md:[&>button]:h-auto max-md:[&>button]:min-h-14 max-md:[&>button]:min-w-0 max-md:[&>button]:flex-col max-md:[&>button]:gap-1 max-md:[&>button]:whitespace-normal max-md:[&>button]:rounded-[var(--r-md)] max-md:[&>button]:px-1 max-md:[&>button]:py-1.5 max-md:[&>button]:text-[13px] max-md:[&>button]:leading-tight">
         <Button variant="secondary" size="sm" icon={<RotateCcw size={16} strokeWidth={1.5} />} disabled={!s.count} onClick={askReset}>
           {t("tasbih.reset")}
         </Button>
@@ -200,14 +197,22 @@ export default function Tasbih() {
         </Button>
       </div>
 
-      <SectionHeader className="mt-14 md:mt-20" title={t("tasbih.today")} />
-      <p className="text-[15px] text-text-2">{t("adhkar.tasbihToday", { n: n(s.history[today] ?? 0) })}</p>
+      <div className="mt-6 divide-y divide-border border-y border-border">
+        <Switch checked={s.autoAdvance} onChange={(v) => {
+            s.set({ autoAdvance: v });
+            if (v && !inSet) s.choose(PRESETS[0].id, true);
+          }} label={t("tasbih.afterPrayer")} />
+        <Switch checked={!!s.noTarget} onChange={(v) => s.set({ noTarget: v })} label={t("tasbih.noTarget")} />
+      </div>
+
+      <SectionHeader className="mt-10 md:mt-20" title={t("tasbih.today")} />
+      <p className="text-[15px] text-text-2">{s.history[today] ? t("adhkar.tasbihToday", { n: n(s.history[today]) }) : t("adhkar.tasbihNone")}</p>
       <ol className="mt-4 grid grid-cols-7 items-end gap-2" aria-label={t("tasbih.week")}>
         {week.map((d) => {
           const v = s.history[d] ?? 0;
           return (
             <li key={d} className="flex flex-col items-center gap-1">
-              <span className="text-[13px] tabular-nums text-text-2">{n(v)}</span>
+              <span className="min-h-5 text-[13px] tabular-nums text-text-2">{v ? n(v) : null}</span>
               <span className="flex h-20 w-full items-end justify-center">
                 <span className={`block w-full max-w-8 rounded-t-[4px] ${d === today ? "bg-accent" : "bg-surface-3"}`} style={{ height: `${Math.max(4, (v / max) * 100)}%` }} aria-hidden="true" />
               </span>
