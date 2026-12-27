@@ -10,6 +10,7 @@ import { fullDaysStreak, usePrayerLog } from "@/features/prayer/logStore";
 import { dateInZone, toMinutes } from "@/lib/api/prayer";
 import { useSettings } from "@/features/settings/store";
 import { formatClock, useNumber } from "@/lib/format";
+import { completePreset } from "@/features/habits/store";
 import { haptic } from "@/lib/haptics";
 
 const DAYS = 14;
@@ -42,6 +43,8 @@ export default function PrayerLog() {
   const tick = (date: string, k: Prayer5) => {
     haptic("light");
     toggle(date, k);
+    // The fifth prayer of today ticks the habit "the five prayers".
+    if (date === today && usePrayerLog.getState().days[today]?.length === 5) completePreset("salat");
   };
 
   return (

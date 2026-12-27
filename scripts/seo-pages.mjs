@@ -172,6 +172,7 @@ export function seoPages(brandName) {
           : null,
     })),
     { path: "/tasbih", crumbs: [home, sec.adhkar], title: title(t("tasbih.title")), description: t("tasbih.metaDescription") },
+    { path: "/habits", title: title(t("habits.title")), description: t("habits.metaDescription") },
     { path: "/listen", title: tailed("nav.listen", "listen.titleTail"), description: t("listen.metaDescription") },
     { path: "/hadith", title: tailed("nav.hadithFull", "hadith.titleTail"), description: t("hadith.metaDescription"), links: books.map((b) => [b.ar, `/hadith/${b.key}`]) },
     ...books.flatMap((b) => bookPages(b)),

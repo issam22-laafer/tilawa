@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@/components/ui/dropdown";
-import { Bookmark, Headphones, ScrollText, History as HistoryIcon, MoreHorizontal, NotebookPen, RotateCcw, Target, Trash2, type LucideIcon } from "lucide-react";
+import { Bookmark, Headphones, ScrollText, History as HistoryIcon, ListTodo, MoreHorizontal, NotebookPen, RotateCcw, Target, Trash2, type LucideIcon } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { Badge } from "@/components/ui/Display";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -13,6 +13,9 @@ import { SMALL_GRID, StatCard, TileCard } from "@/components/ui/Card";
 import { EmptyState, GroupCaption, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { reviewState, useLibrary, type ReviewState } from "@/features/library/store";
 import { useReviewSession } from "@/features/library/reviewSession";
+import { HabitTracker } from "@/features/habits/HabitTracker";
+import { habitsOn, isDone } from "@/features/habits/logic";
+import { useHabits, useToday } from "@/features/habits/store";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
 import { useAyahNumbers } from "@/features/quran/reading";
@@ -453,7 +456,7 @@ function Reciters() {
   );
 }
 
-const TAB_KEYS = ["saved", "notes", "history", "review", "khatma", "reciters"] as const;
+const TAB_KEYS = ["saved", "notes", "history", "review", "khatma", "reciters", "habits"] as const;
 type TabKey = (typeof TAB_KEYS)[number];
 /** Each part's icon and colour: on its tile, its heading bar, its number circles and buttons. */
 const PART: Record<TabKey, { icon: LucideIcon; hue: string }> = {
@@ -463,6 +466,7 @@ const PART: Record<TabKey, { icon: LucideIcon; hue: string }> = {
   review: { icon: RotateCcw, hue: "plum" },
   khatma: { icon: Target, hue: "green" },
   reciters: { icon: Headphones, hue: "honey" },
+  habits: { icon: ListTodo, hue: "green" },
 };
 
 export default function Library() {
@@ -475,6 +479,10 @@ export default function Library() {
   const items = (count: number) => t("library.itemCount", { count, n: n(count) });
   const due = Object.values(lib.review).filter((v) => reviewState(v) === "due").length;
   const notes = Object.values(lib.notes).filter((x) => x.text.trim()).length;
+  const { habits, log } = useHabits();
+  const today = useToday();
+  const habitsDue = habitsOn(habits, log, today);
+  const habitsLeft = habitsDue.filter((h) => !isDone(log, today, h.id)).length;
   // What each tile says under its name: how much is in it, or what to do next.
   const meta: Record<TabKey, string> = {
     saved: items(lib.bookmarks.length + lib.savedHadith.length),
@@ -483,7 +491,10 @@ export default function Library() {
     review: due ? `${n(due)} ${t("memo.state_due")}` : items(Object.keys(lib.review).length),
     khatma: plan ? t("home.khatma", { p: n(khatmaPercent(plan)) }) : t("khatma.start"),
     reciters: items(lib.favoriteReciters.length),
+    habits: !habits.length ? t("habits.homeStartHint") : habitsLeft ? t("habits.left", { count: habitsLeft, n: n(habitsLeft) }) : t(habitsDue.length ? "habits.allDone" : "habits.noneToday"),
   };
+
+  const title = (k: TabKey) => t(k === "habits" ? "habits.title" : `library.${k}`);
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
@@ -492,16 +503,16 @@ export default function Library() {
       <PageHeader title={t("nav.library")} subtitle={t("library.subtitle")} />
 
       {/* The overview: one tile per part, in its colour, with what is in it. Picks the part shown below
-          (?tab= in the URL). All six fit on a phone in two short rows (3 × 2), so what is chosen shows below without scrolling. */}
+          (?tab= in the URL). They fit on a phone in two short rows of three and the habits across, so what is chosen shows below without scrolling. */}
       <nav aria-label={t("nav.library")} className="mt-4 md:mt-6">
-        <ul className={`${SMALL_GRID} lg:grid-cols-6 max-md:[&_.ledger-cell]:min-h-[88px]`}>
+        <ul className={`${SMALL_GRID} lg:grid-cols-7 max-md:[&_.ledger-cell]:min-h-[88px] max-lg:[&>:last-child]:col-span-full max-lg:[&>:last-child_.ledger-cell]:!min-h-0 max-lg:[&>:last-child_.ledger-cell]:!flex-row max-lg:[&>:last-child_.ledger-cell]:!items-center max-lg:[&>:last-child_.ledger-cell]:!justify-start`}>
           {TAB_KEYS.map((k) => (
             <TileCard
               key={k}
               compact
               icon={PART[k].icon}
               section={PART[k].hue}
-              title={t(`library.${k}`)}
+              title={title(k)}
               meta={meta[k]}
               now={k === "review" && due > 0 && tab !== k}
               current={tab === k}
@@ -512,8 +523,8 @@ export default function Library() {
       </nav>
 
       <div data-section={PART[tab].hue} className="mt-7 md:mt-12">
-        <SectionHeader title={t(`library.${tab}`)} />
-        <div role="region" aria-label={t(`library.${tab}`)} className="[&>*:first-child]:!mt-4">
+        <SectionHeader title={title(tab)} />
+        <div role="region" aria-label={title(tab)} className="[&>*:first-child]:!mt-4">
         {tab === "saved" && (
           <>
             <Saved />
@@ -527,6 +538,11 @@ export default function Library() {
         {tab === "khatma" && (
           <div className="mt-3">
             <KhatmaPlanner />
+          </div>
+        )}
+        {tab === "habits" && (
+          <div>
+            <HabitTracker />
           </div>
         )}
         </div>

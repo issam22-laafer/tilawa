@@ -24,6 +24,7 @@ const Qibla = lazyNow(() => import("@/routes/Qibla"));
 const PrayerLog = lazyNow(() => import("@/routes/PrayerLog"));
 const Adhkar = lazyNow(() => import("@/routes/Adhkar"));
 const AdhkarCategory = lazyNow(() => import("@/routes/AdhkarCategory"));
+const Habits = lazyNow(() => import("@/routes/Habits"));
 const Tasbih = lazyNow(() => import("@/routes/Tasbih"));
 const Library = lazyNow(() => import("@/routes/Library"));
 const Listen = lazyNow(() => import("@/routes/Listen"));
@@ -205,6 +206,7 @@ export default function App() {
         <Route path="adhkar" element={<Adhkar />} />
         <Route path="adhkar/:slug" element={<AdhkarCategory />} />
         <Route path="tasbih" element={<Tasbih />} />
+        <Route path="habits" element={<Habits />} />
         <Route path="library" element={<Library />} />
         <Route path="listen" element={<Listen />} />
         <Route path="listen/:id" element={<ReciterPage />} />

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { localDay } from "@/features/adhkar/store";
+import { completePreset } from "@/features/habits/store";
 import { TOTAL_PAGES } from "@/lib/api/quran";
 
 export interface KhatmaPlan {
@@ -55,6 +56,7 @@ export const useKhatma = create<KhatmaState>()(
         const w = todayWird(plan);
         if (w.doneToday) return;
         set({ plan: { ...plan, page: w.to + 1, done: { ...plan.done, [localDay()]: { from: w.from, to: w.to } } } });
+        completePreset("quran");
       },
       undoToday: () => {
         const plan = get().plan;

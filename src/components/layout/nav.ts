@@ -1,4 +1,4 @@
-import { BookOpen, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ListTodo, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
 import { Tasbih } from "@/components/ui/icons";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -43,6 +43,7 @@ export const EXTRAS: Extra[] = [
   { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: Tasbih, group: "worship", section: "adhkar" },
   { key: "qibla", to: "/prayer-times/qibla", label: "prayer.qibla", icon: Compass, group: "worship", section: "prayer" },
   { key: "prayerLog", to: "/prayer-times/log", label: "log.title", icon: ListChecks, group: "worship", section: "prayer" },
+  { key: "habits", to: "/habits", label: "habits.title", icon: ListTodo, group: "worship", section: "green" },
   { key: "khatma", to: "/library?tab=khatma", label: "library.khatma", icon: Target, group: "worship", section: "library" },
   { key: "downloads", to: "/settings/offline", label: "mobile.downloads", icon: Download, group: "library", section: "neutral" },
   { key: "settings", to: "/settings", label: "nav.settings", icon: Settings, group: "app", section: "neutral" },
@@ -70,7 +71,7 @@ export const TABS: Tab[] = [
     root: "/more",
     label: "nav.more",
     icon: LayoutGrid,
-    match: ["/more", "/settings", "/about", ...SECTIONS.filter((s) => !TAB_SECTIONS.includes(s.key)).flatMap((s) => s.match)],
+    match: ["/more", "/habits", "/settings", "/about", ...SECTIONS.filter((s) => !TAB_SECTIONS.includes(s.key)).flatMap((s) => s.match)],
   },
 ];
 
@@ -98,7 +99,7 @@ export function parentOf(pathname: string): string {
   if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
   if (pathname === "/tasbih") return "/adhkar";
   if (pathname === "/search" || isTabRoot(pathname)) return "/";
-  if (["/library", "/settings", "/about", "/adhkar"].includes(pathname)) return "/more";
+  if (["/library", "/habits", "/settings", "/about", "/adhkar"].includes(pathname)) return "/more";
   const m = pathname.match(/^\/hadith\/([^/]+)\/(section\/[^/]+|[^/]+)$/);
   if (m) return `/hadith/${m[1]}`;
   return pathname.replace(/\/[^/]+$/, "") || "/";

@@ -26,6 +26,7 @@ export function Footer() {
         <div className="flex flex-col items-start gap-2 md:items-end">
           <nav aria-label={t("footer.links")} className="flex flex-wrap gap-x-5 text-[14px]">
             {[
+              ["/habits", t("habits.title")],
               ["/about", t("footer.about")],
               ["/about#privacy", t("footer.privacy")],
               ["/about#sources", t("footer.sources")],

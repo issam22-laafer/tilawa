@@ -14,6 +14,7 @@ import { toast } from "@/components/ui/Toast";
 import NotFound from "./NotFound";
 import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/adhkar/data";
 import { useAdhkar, useAdhkarDisplay, useTodayCounts } from "@/features/adhkar/store";
+import { completePreset } from "@/features/habits/store";
 import { useNumber } from "@/lib/format";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { AppBarActions } from "@/components/mobile/AppBarActions";
@@ -87,6 +88,11 @@ function useDhikrCount(slug: string, d: Dhikr) {
     tap: () => {
       const next = tap(key, d.count);
       haptic(next >= d.count ? "success" : "light");
+      // The last of them ticks the habit of the same name.
+      if (next >= d.count && (slug === "morning" || slug === "evening")) {
+        const { counts } = useAdhkar.getState();
+        if (bundledCategory(slug, "ar", "").items.every((x) => (counts[`${slug}:${x.id}`] ?? 0) >= x.count)) completePreset(slug);
+      }
       return next;
     },
     undo: () => {

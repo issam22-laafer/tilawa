@@ -5,6 +5,7 @@ import { Group, Row } from "@/components/mobile/Grouped";
 import { EXTRAS, SECTIONS } from "@/components/layout/nav";
 import { toast } from "@/components/ui/Toast";
 import { startInstall } from "@/features/pwa/InstallDialog";
+import { HabitsCard } from "@/features/habits/HabitsCard";
 import { usePwa } from "@/features/pwa/pwa";
 import { PageHeader } from "@/components/ui/Page";
 import { Wordmark } from "@/components/layout/Brand";
@@ -13,9 +14,10 @@ import { APP_VERSION } from "@/config/app";
 const pick = (key: string) => [...SECTIONS, ...EXTRAS].find((x) => x.key === key)!;
 // Everything without a tab of its own, three to a row: worship, then what is one's own, then the prayer tools.
 const TILES: { key: string; to: string; label: string; icon: LucideIcon; section?: string }[] = [
-  ...["adhkar", "tasbih", "memo", "library", "khatma", "downloads", "prayerLog"].map(pick),
+  ...["adhkar", "tasbih", "memo", "library", "khatma", "prayerLog"].map(pick),
   { key: "calendar", to: "/prayer-times/calendar", label: "prayer.monthly", icon: CalendarDays, section: "lapis" },
   pick("qibla"),
+  pick("downloads"),
 ];
 
 /** Phone "More" tab: the destinations without a tab, then the app pages. */
@@ -37,9 +39,11 @@ export default function More() {
       <meta name="robots" content="noindex" />
       <PageHeader title={t("nav.more")} />
 
-      <ul className={`${SMALL_GRID} mt-2 md:mt-4 [&_.ledger-cell]:min-h-[92px]`}>
+      {/* The day's habits across the top: the one thing here that changes through the day. */}
+      <HabitsCard className="mt-2 md:mt-4" />
+      <ul className={`${SMALL_GRID} mt-2 [&_.ledger-cell]:min-h-[92px]`}>
         {TILES.map((x) => (
-          <TileCard key={x.key} compact icon={x.icon} title={t(x.label)} to={x.to} section={x.key === "downloads" ? "honey" : (x.section ?? x.key)} />
+          <TileCard key={x.key} compact icon={x.icon} title={t(x.label)} to={x.to} section={x.section ?? x.key} />
         ))}
       </ul>
 

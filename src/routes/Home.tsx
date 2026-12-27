@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ContinueAdhkarSplit, PrayerSection } from "@/features/home/Today";
 import { HeroAyah, SurahTabs } from "@/features/home/Daily";
+import { HabitsCard } from "@/features/habits/HabitsCard";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { RamadanCard } from "@/features/ramadan/RamadanCard";
 
@@ -19,10 +20,20 @@ export default function Home() {
       <meta name="description" content={t("site.description")} />
       <h1 className="sr-only">{t("site.name")}</h1>
       <HeroAyah />
-      {mobile && <ContinueAdhkarSplit />}
+      {mobile && (
+        <div>
+          <ContinueAdhkarSplit />
+          <HabitsCard className="mt-3" />
+        </div>
+      )}
       <PrayerSection />
       <RamadanCard className="-mt-6 md:-mt-12" />
-      {!mobile && <ContinueAdhkarSplit />}
+      {!mobile && (
+        <div>
+          <ContinueAdhkarSplit />
+          <HabitsCard className="mt-4" />
+        </div>
+      )}
       <div>
         <SurahTabs />
       </div>

@@ -12,6 +12,7 @@ import { formatClock, useNumber } from "@/lib/format";
 import { usePlayer } from "@/features/player/store";
 import { DEFAULT_ADHAN, NO_ADHAN, getAdhan, resolveAdhanSrc, soundFor, type AdhanId } from "./adhans";
 import { toast } from "@/components/ui/Toast";
+import { useHabitReminders } from "@/features/habits/useHabitReminders";
 
 /**
  * One audio element for every adhan, reused: browsers (Safari above all) only let a page start sound on its own once
@@ -179,9 +180,9 @@ export function notify(title: string, body: string, url = "/prayer-times") {
 /** How long after a missed prayer time it is still worth mentioning. */
 const LATE_MINUTES = 30;
 
-/** Re-render on a Web Worker tick and whenever the tab becomes visible again. */
+/** Re-render on a Web Worker tick and whenever the tab becomes visible again; returns the count of them. */
 function useReliableTick() {
-  const [, setTick] = useState(0);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     const bump = () => setTick((n) => n + 1);
     let worker: Worker | null = null;
@@ -200,6 +201,7 @@ function useReliableTick() {
       window.removeEventListener("focus", bump);
     };
   }, []);
+  return tick;
 }
 
 /**
@@ -212,7 +214,7 @@ export function AdhanScheduler() {
   const clock = useSettings((s) => s.clock);
   /** The minute of the last check ("date" + minutes): tells a prayer slept through from an alert switched on after it. */
   const lastCheck = useRef<{ date: string; min: number } | null>(null);
-  useReliableTick();
+  useHabitReminders(useReliableTick(), notify, openPath);
   const { place, q, nowMin, date, next } = usePrayerDay(20_000);
   const adhan = usePrayerSettings((s) => s.adhan);
   const wantsSound = FIVE.some((k) => adhan.enabled[k] && !adhan.silent?.[k] && soundFor(adhan, k) !== NO_ADHAN);
