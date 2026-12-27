@@ -40,7 +40,7 @@ function ensure(r: SurahReciter) {
 export default function ReciterPage() {
   const { id } = useParams();
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, sep } = useNumber();
   const reciters = useMp3Reciters(lang);
   const { data: chapters } = useChapters();
   // The recording picked from the menu; otherwise the one in use, a favourite, or the best (choose.ts).
@@ -84,7 +84,7 @@ export default function ReciterPage() {
     ensure(m);
     // Starts at once, with its size and a way out: the browser's question box looks foreign in the installed app.
     const size = await remoteSize(surahFileUrl(m, surah));
-    toast(`${t("listen.downloading")} · ${title}${size ? ` · ${formatBytes(size, n)}` : ""}`, { action: { label: t("common.cancel"), run: () => cancelDownload(audioItemId(m.id, surah)) } });
+    toast(`${t("listen.downloading")} · ${title}${size ? ` (${formatBytes(size, n)})` : ""}`, { action: { label: t("common.cancel"), run: () => cancelDownload(audioItemId(m.id, surah)) } });
     const ok = await downloadSurah(m, surah, `${name} — ${title}`);
     if (ok) toast(t("listen.downloaded"));
     else if (useDownloads.getState().active[audioItemId(m.id, surah)]?.status === "error") toast(t("listen.downloadFailed"));
@@ -140,7 +140,7 @@ export default function ReciterPage() {
             </p>
           )}
           <p className="mt-1 text-[14px] text-text-3">
-            {[lang === "ar" ? m.rewaya_ar : m.rewaya_en, t(`listen.style_${m.style}`), t("listen.surahCount", { count: m.surahs.length, n: n(m.surahs.length) })].filter(Boolean).join(" · ")}
+            {[lang === "ar" ? m.rewaya_ar : m.rewaya_en, t(`listen.style_${m.style}`), t("listen.surahCount", { count: m.surahs.length, n: n(m.surahs.length) })].filter(Boolean).join(sep)}
           </p>
         </div>
         {/* Actions sit opposite the title, like every page header. */}

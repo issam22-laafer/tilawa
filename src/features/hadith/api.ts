@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { HttpError } from "@/lib/api/http";
+import { cleanText } from "./parse";
 
 /**
  * Hadith data: fawazahmed0/hadith-api (The Unlicense), static JSON on jsDelivr, pinned to @1.
@@ -14,11 +15,12 @@ const FOREVER = Infinity;
 
 // ---------- schemas ----------
 
+const HadithText = z.string().transform(cleanText);
 const GradeSchema = z.object({ name: z.string(), grade: z.string() });
 const ApiHadithSchema = z.object({
   hadithnumber: z.number(),
   arabicnumber: z.union([z.number(), z.string()]).optional(),
-  text: z.string(),
+  text: HadithText,
   grades: z.array(GradeSchema).default([]),
   reference: z.object({ book: z.number(), hadith: z.number() }),
 });
@@ -42,10 +44,10 @@ const BookSchema = z.object({
   bytes: z.number().nullable(),
 });
 const SectionSchema = z.object({ n: z.number(), en: z.string(), first: z.number(), last: z.number(), count: z.number(), strays: z.number().optional() });
-const FortySchema = z.array(z.object({ n: z.number(), an: z.union([z.number(), z.string()]).optional(), text: z.string() }));
+const FortySchema = z.array(z.object({ n: z.number(), an: z.union([z.number(), z.string()]).optional(), text: HadithText }));
 const GradesFileSchema = z.record(z.string(), z.array(z.tuple([z.string(), z.string()])));
 const TranslationFileSchema = z.record(z.string(), z.string());
-const DailySchema = z.array(z.object({ book: z.string(), number: z.number(), section: z.number(), text: z.string() }));
+const DailySchema = z.array(z.object({ book: z.string(), number: z.number(), section: z.number(), text: HadithText }));
 
 export type HadithBook = z.infer<typeof BookSchema>;
 export type HadithSection = z.infer<typeof SectionSchema>;

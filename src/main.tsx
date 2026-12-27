@@ -1,4 +1,5 @@
 import "@/lib/migrate-first";
+import "@/lib/backstack"; // before the router
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";

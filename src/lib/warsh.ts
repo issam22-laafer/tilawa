@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api/http";
 
-export { warshAt, warshGroup } from "./warsh-place";
+export { warshAt, warshGroup, warshHizb } from "./warsh-place";
 
 /**
  * The text in the riwayah of Warsh 'an Nafi' (built by scripts/build-warsh-data.ts), for reading. It has its own count
@@ -26,9 +26,10 @@ interface WarshText {
 export const WARSH_FONT = '"KFGQPC Warsh", "Amiri Quran", serif';
 
 type Raw = { basmala: string; surahs: [string, number, number, number, number][][] };
+const FILE = "/data/warsh-10.json";
 let loaded: Promise<WarshText> | undefined;
 export function loadWarsh(): Promise<WarshText> {
-  loaded ??= getJson<Raw>("/data/warsh-10.json").then(
+  loaded ??= getJson<Raw>(FILE).then(
     (d) => ({ basmala: d.basmala, surahs: d.surahs.map((s) => s.map(([text, page, juz, from, to], i) => ({ ayah: i + 1, text, page, juz, from, to }))) }),
     (e) => {
       loaded = undefined; // allow retry after a failure
@@ -38,3 +39,13 @@ export function loadWarsh(): Promise<WarshText> {
   return loaded;
 }
 export const useWarsh = (enabled: boolean) => useQuery({ queryKey: ["warsh"], enabled, queryFn: loadWarsh, staleTime: Infinity });
+
+/**
+ * For a reader of Warsh: its text on the device, to read offline. Choosing it fetches it, but on a first visit the
+ * service worker does not see that request, so nothing would be kept.
+ */
+export async function keepWarsh() {
+  if (!("serviceWorker" in navigator) || !("caches" in window)) return;
+  await navigator.serviceWorker.ready;
+  if (navigator.serviceWorker.controller && !(await caches.match(FILE))) await fetch(FILE);
+}

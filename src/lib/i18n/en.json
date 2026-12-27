@@ -264,6 +264,8 @@
     "version": "Version {{v}}"
   },
   "common": {
+    "pageError": "This page couldn't be shown",
+    "pageErrorHint": "Something unexpected happened. Your data is safe on this device.",
     "loadError": "Couldn't load.",
     "retry": "Try again",
     "offline": "You're offline. Downloaded content still works.",
@@ -475,7 +477,6 @@
   "khatma": {
     "intro": "Choose how long your khatma should take; we'll spread the mushaf's {{n}} pages across the days and set each day's wird.",
     "target": "Duration",
-    "days": "{{n}} days",
     "customDate": "Pick a date",
     "start": "Start khatma",
     "progress": "Progress",
@@ -756,6 +757,8 @@
     "settings": "Reading settings",
     "ayahN": "Ayah {{n}}",
     "sajda": "Sajda",
+    "sakta": "Sakta",
+    "saktaHint": "A short pause without taking a breath, then reading goes on",
     "reveal": "Tap to reveal",
     "playFrom": "Play from here",
     "bookmark": "Save ayah",
@@ -1138,7 +1141,7 @@
     "showSanad": "Show chain",
     "hideSanad": "Hide chain",
     "groupForty": "Forty hadith (available offline)",
-    "groupSix": "The six books",
+    "groupSix": "The six books and the Muwatta",
     "offlineBadge": "Offline",
     "subtitleN": "{{n}} collections",
     "save": "Save hadith",
@@ -1237,6 +1240,9 @@
     "hideAgain": "Hide again"
   },
   "recite": {
+    "inHafs": "Reciting aloud uses Hafs",
+    "inHafsText": "Your recitation is checked against the Hafs text, so the page shows Hafs while you recite. Warsh comes back when you finish.",
+    "inHafsGo": "Start reciting",
     "title": "Recite aloud",
     "hint": "Recite from memory. Each word is followed, and what you forget is marked.",
     "fromHere": "Recite aloud from here",
@@ -1295,8 +1301,7 @@
     "error_load": "Couldn’t get ready",
     "error_stopped": "Listening stopped",
     "model": "Recite aloud",
-    "modelHint": "Download it with the “Recite aloud” button in any surah. It then works offline.",
-    "hafsOnly": "Reciting aloud works with Hafs only for now."
+    "modelHint": "Download it with the “Recite aloud” button in any surah. It then works offline."
   },
   "welcome": {
     "label": "Welcome",
@@ -1343,5 +1348,19 @@
     "taraweeh": "Taraweeh tonight",
     "taraweehDone": "I prayed Taraweeh tonight",
     "month": "Taraweeh {{t}} of 30 · juz {{j}} of 30"
+  },
+  "mushaf": {
+    "hizb": "Hizb {{n}}",
+    "part": {
+      "start": "Start of",
+      "eighth": "⅛ of",
+      "quarter": "¼ of",
+      "eighths3": "⅜ of",
+      "half": "½ of",
+      "eighths5": "⅝ of",
+      "quarters3": "¾ of",
+      "eighths7": "⅞ of",
+      "anEighth": "An eighth of"
+    }
   }
 }

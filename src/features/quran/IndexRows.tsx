@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@/components/ui/dropdown";
 import { BookOpenText, Bookmark, EyeOff, MoreHorizontal, Play } from "lucide-react";
-import type { Chapter, Juz } from "@/lib/api/quran";
+import type { Chapter } from "@/lib/api/quran";
+import { juzRead, useAyahNumbers, type JuzPart } from "./reading";
 import { useNumber } from "@/lib/format";
 import { MENU, MENU_ITEM } from "@/components/ui/menuStyle";
 import { ProgressRing } from "@/components/ui/Display";
@@ -50,8 +51,12 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const [menu, setMenu] = useState(false);
+  // Counted as the riwayah read counts them.
+  const numbers = useAyahNumbers();
+  const count = numbers.count(c.id, c.verses_count);
+  const reached = read ? numbers.at(c.id, read) : 0;
   const partial = !!read && read < c.verses_count;
-  const { progress: ofTotal } = useNumber();
+  const { progress: ofTotal, sep } = useNumber();
   const ar = lang === "ar";
   // Meccan in honey, Medinan in teal: the revelation place reads at a glance down the list.
   const place = (
@@ -59,7 +64,7 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
       {t(`index.${c.revelation_place}`)}
     </span>
   );
-  const ayahs = t("index.ayahs", { count: c.verses_count, n: n(c.verses_count) });
+  const ayahs = t("index.ayahs", { count, n: n(count) });
   return (
     <li className="group/row relative" onContextMenu={(e) => (e.preventDefault(), setMenu(true))}>
       <Link to={partial ? `/surah/${c.id}/${read}` : `/surah/${c.id}`} className="list-row list-row-link hoverable:pe-14">
@@ -74,15 +79,15 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
               // Reading progress: "٢٥٥ من ٢٨٦" in the accent, and a 2px line under the row.
               <bdi className="text-accent">
                 <span className="sr-only">{t("index.partlyRead")}: </span>
-                {ofTotal(read!, c.verses_count)}
+                {ofTotal(reached, count)}
               </bdi>
             ) : ar ? (
               <>
-                {c.name_simple} · {place} · {ayahs}
+                {c.name_simple}{sep}{place}{sep}{ayahs}
               </>
             ) : (
               <>
-                {place} · {ayahs}
+                {place}{sep}{ayahs}
               </>
             )}
           </span>
@@ -93,7 +98,7 @@ function SurahRow({ c, read, saved, order }: { c: Chapter; read?: number; saved:
             {c.name_arabic}
           </span>
         )}
-        {partial && <span className="absolute bottom-0 start-0 h-0.5 bg-accent" style={{ width: `${(read! / c.verses_count) * 100}%` }} aria-hidden="true" />}
+        {partial && <span className="absolute bottom-0 start-0 h-0.5 bg-accent" style={{ width: `${(reached / count) * 100}%` }} aria-hidden="true" />}
       </Link>
       <span className="absolute end-1 top-1/2 -translate-y-1/2 has-[[data-state=open]]:z-10">
         <SurahMenu id={c.id} open={menu} onOpenChange={setMenu} />
@@ -112,44 +117,33 @@ export function SurahRows({ chapters, progress, saved, order = "mushaf" }: { cha
   );
 }
 
-/** How much of a juz was read, from the furthest ayah reached per surah. */
-function juzRead(j: Juz, progress: Record<number, number>) {
-  let read = 0;
-  for (const [s, range] of Object.entries(j.verse_mapping)) {
-    const [a, b] = range.split("-").map(Number);
-    const reached = progress[Number(s)] ?? 0;
-    read += Math.max(0, Math.min(reached, b) - a + 1);
-  }
-  return (read / j.verses_count) * 100;
-}
-
-export function JuzRows({ juzs, chapters, progress = {} }: { juzs: Juz[]; chapters: Chapter[]; progress?: Record<number, number> }) {
+export function JuzRows({ juzs, chapters, progress = {} }: { /** From useJuzParts: in the numbers of the riwayah read. */ juzs: JuzPart[][]; chapters: Chapter[]; progress?: Record<number, number> }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
-  const name = (s: string) => {
-    const ch = chapters[Number(s) - 1];
-    return ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : s;
+  const name = (s: number) => {
+    const ch = chapters[s - 1];
+    return ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(s);
   };
   return (
     <ul className={ROWS_GRID}>
-      {juzs.map((j) => {
-        const entries = Object.entries(j.verse_mapping);
-        const [s0, r0] = entries[0];
-        const [s1, r1] = entries[entries.length - 1];
-        const pct = juzRead(j, progress);
+      {juzs.map((parts, i) => {
+        const juz = i + 1;
+        const first = parts[0];
+        const last = parts[parts.length - 1];
+        const pct = juzRead(parts, progress);
         return (
-          <li key={j.juz_number}>
-            <Link to={`/juz/${j.juz_number}`} className="list-row list-row-link">
-              <span className="list-num">{n(j.juz_number)}</span>
+          <li key={juz}>
+            <Link to={`/juz/${juz}`} className="list-row list-row-link">
+              <span className="list-num">{n(juz)}</span>
               <span className="min-w-0 flex-1">
-                <span className="list-title block">{t("index.juzName", { n: n(j.juz_number) })}</span>
+                <span className="list-title block">{t("index.juzName", { n: n(juz) })}</span>
                 <span className="block text-[14px] leading-snug text-text-2">
                   <bdi>
-                    {name(s0)} {n(Number(r0.split("-")[0]))}
+                    {name(first.surah)} {n(first.from)}
                   </bdi>{" "}
                   –{" "}
                   <bdi>
-                    {name(s1)} {n(Number(r1.split("-")[1]))}
+                    {name(last.surah)} {n(last.to)}
                   </bdi>
                 </span>
               </span>

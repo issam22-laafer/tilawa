@@ -81,7 +81,7 @@ export const useLibrary = create<LibraryState>()(
           const key = `${h.book}:${h.number}`;
           return s.savedHadith.some((x) => x.key === key)
             ? { savedHadith: s.savedHadith.filter((x) => x.key !== key) }
-            : { savedHadith: [{ key, book: h.book, number: h.number, text: h.text.slice(0, 240), at: Date.now() }, ...s.savedHadith] };
+            : { savedHadith: [{ key, book: h.book, number: h.number, text: h.text.slice(0, 400), at: Date.now() }, ...s.savedHadith] };
         }),
       review: {},
       setReview: (key, state) =>

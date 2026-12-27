@@ -266,6 +266,8 @@
     "version": "Version {{v}}"
   },
   "common": {
+    "pageError": "Impossible d'afficher cette page",
+    "pageErrorHint": "Une erreur inattendue s'est produite. Vos données restent sur cet appareil.",
     "loadError": "Échec du chargement.",
     "retry": "Réessayer",
     "offline": "Vous êtes hors ligne. Le contenu téléchargé reste disponible.",
@@ -477,7 +479,6 @@
   "khatma": {
     "intro": "Choisissez la durée de votre khatma : les {{n}} pages du mushaf seront réparties sur les jours, avec le wird de chaque jour.",
     "target": "Durée",
-    "days": "{{n}} jours",
     "customDate": "Choisir une date",
     "start": "Commencer la khatma",
     "progress": "Progression",
@@ -765,6 +766,8 @@
     "settings": "Réglages de lecture",
     "ayahN": "Verset {{n}}",
     "sajda": "Prosternation",
+    "sakta": "Sakta",
+    "saktaHint": "Une courte pause sans reprendre son souffle, puis la lecture continue",
     "reveal": "Touchez pour afficher",
     "playFrom": "Écouter à partir d'ici",
     "bookmark": "Enregistrer le verset",
@@ -1147,7 +1150,7 @@
     "showSanad": "Afficher l'isnad",
     "hideSanad": "Masquer l'isnad",
     "groupForty": "Les quarante hadiths (disponibles hors ligne)",
-    "groupSix": "Les six livres",
+    "groupSix": "Les six livres et le Muwatta",
     "offlineBadge": "Hors ligne",
     "subtitleN": "{{n}} recueils",
     "save": "Enregistrer le hadith",
@@ -1246,6 +1249,9 @@
     "hideAgain": "Masquer à nouveau"
   },
   "recite": {
+    "inHafs": "La récitation utilise Hafs",
+    "inHafsText": "Votre récitation est comparée au texte de Hafs : la page l’affiche pendant que vous récitez. Warsh revient à la fin.",
+    "inHafsGo": "Commencer",
     "title": "Réciter à voix haute",
     "hint": "Récitez de mémoire : chaque mot est suivi, et les oublis sont signalés.",
     "fromHere": "Réciter à voix haute d’ici",
@@ -1304,8 +1310,7 @@
     "error_load": "La préparation a échoué",
     "error_stopped": "L’écoute s’est arrêtée",
     "model": "Réciter à voix haute",
-    "modelHint": "Téléchargez-le avec le bouton « Réciter à voix haute » dans une sourate. Il fonctionne ensuite hors ligne.",
-    "hafsOnly": "La récitation à voix haute ne marche qu’avec Hafs pour l’instant."
+    "modelHint": "Téléchargez-le avec le bouton « Réciter à voix haute » dans une sourate. Il fonctionne ensuite hors ligne."
   },
   "welcome": {
     "label": "Bienvenue",
@@ -1352,5 +1357,19 @@
     "taraweeh": "Tarawih ce soir",
     "taraweehDone": "J’ai prié les tarawih ce soir",
     "month": "Tarawih {{t}} sur 30 · juz {{j}} sur 30"
+  },
+  "mushaf": {
+    "hizb": "Hizb {{n}}",
+    "part": {
+      "start": "Début du",
+      "eighth": "⅛ du",
+      "quarter": "¼ du",
+      "eighths3": "⅜ du",
+      "half": "½ du",
+      "eighths5": "⅝ du",
+      "quarters3": "¾ du",
+      "eighths7": "⅞ du",
+      "anEighth": "Un huitième du"
+    }
   }
 }

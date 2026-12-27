@@ -2,6 +2,8 @@ import { lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { Layout } from "./Layout";
+import { lazyNow } from "@/lib/lazyNow";
+import { keepWarsh } from "@/lib/warsh";
 import Home from "@/routes/Home";
 import NotFound from "@/routes/NotFound";
 import { applyTheme, QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
@@ -13,30 +15,30 @@ import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
 
 // Route-level code splitting.
-const QuranIndex = lazy(() => import("@/routes/QuranIndex"));
-const Surah = lazy(() => import("@/routes/Surah"));
-const PrayerTimes = lazy(() => import("@/routes/PrayerTimes"));
-const PrayerCalendar = lazy(() => import("@/routes/PrayerCalendar"));
-const PrayerCity = lazy(() => import("@/routes/PrayerCity"));
-const Qibla = lazy(() => import("@/routes/Qibla"));
-const PrayerLog = lazy(() => import("@/routes/PrayerLog"));
-const Adhkar = lazy(() => import("@/routes/Adhkar"));
-const AdhkarCategory = lazy(() => import("@/routes/AdhkarCategory"));
-const Tasbih = lazy(() => import("@/routes/Tasbih"));
-const Library = lazy(() => import("@/routes/Library"));
-const Listen = lazy(() => import("@/routes/Listen"));
-const ReciterPage = lazy(() => import("@/routes/ReciterPage"));
-const Settings = lazy(() => import("@/routes/Settings"));
-const About = lazy(() => import("@/routes/About"));
-const OfflineDownloads = lazy(() => import("@/routes/OfflineDownloads"));
-const HadithHome = lazy(() => import("@/routes/HadithHome"));
-const HadithBook = lazy(() => import("@/routes/HadithBook"));
-const HadithSection = lazy(() => import("@/routes/HadithSection"));
-const HadithItem = lazy(() => import("@/routes/HadithItem"));
-const More = lazy(() => import("@/routes/More"));
+const QuranIndex = lazyNow(() => import("@/routes/QuranIndex"));
+const Surah = lazyNow(() => import("@/routes/Surah"));
+const PrayerTimes = lazyNow(() => import("@/routes/PrayerTimes"));
+const PrayerCalendar = lazyNow(() => import("@/routes/PrayerCalendar"));
+const PrayerCity = lazyNow(() => import("@/routes/PrayerCity"));
+const Qibla = lazyNow(() => import("@/routes/Qibla"));
+const PrayerLog = lazyNow(() => import("@/routes/PrayerLog"));
+const Adhkar = lazyNow(() => import("@/routes/Adhkar"));
+const AdhkarCategory = lazyNow(() => import("@/routes/AdhkarCategory"));
+const Tasbih = lazyNow(() => import("@/routes/Tasbih"));
+const Library = lazyNow(() => import("@/routes/Library"));
+const Listen = lazyNow(() => import("@/routes/Listen"));
+const ReciterPage = lazyNow(() => import("@/routes/ReciterPage"));
+const Settings = lazyNow(() => import("@/routes/Settings"));
+const About = lazyNow(() => import("@/routes/About"));
+const OfflineDownloads = lazyNow(() => import("@/routes/OfflineDownloads"));
+const HadithHome = lazyNow(() => import("@/routes/HadithHome"));
+const HadithBook = lazyNow(() => import("@/routes/HadithBook"));
+const HadithSection = lazyNow(() => import("@/routes/HadithSection"));
+const HadithItem = lazyNow(() => import("@/routes/HadithItem"));
+const More = lazyNow(() => import("@/routes/More"));
 const Gallery = import.meta.env.DEV ? lazy(() => import("@/dev/Gallery")) : () => null;
-const Juz = lazy(() => import("@/routes/Juz"));
-const Search = lazy(() => import("@/routes/Search"));
+const Juz = lazyNow(() => import("@/routes/Juz"));
+const Search = lazyNow(() => import("@/routes/Search"));
 
 /** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
 function ContinueRedirect() {
@@ -69,6 +71,12 @@ function useThemeAndLang() {
   useEffect(() => {
     document.documentElement.style.setProperty("--font-quran", QURAN_FONT_FAMILY[quranFont] ?? "");
   }, [quranFont]);
+  const warsh = useSettings((s) => s.riwaya === "warsh");
+  useEffect(() => {
+    if (!warsh) return;
+    const id = setTimeout(() => void keepWarsh().catch(() => {}), 3000);
+    return () => clearTimeout(id);
+  }, [warsh]);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-color-scheme: dark)");
@@ -106,15 +114,20 @@ function useScrollMemory() {
   // Layout effect: the listener is removed during the commit, before the browser clamps the
   // scroll position for the (shorter) next page — otherwise that clamped value would be saved.
   useLayoutEffect(() => {
-    let raf = 0;
-    let pending = 0;
+    let pending: number | null = null;
+    let saving: ReturnType<typeof setTimeout> | undefined;
+    const write = () => {
+      clearTimeout(saving);
+      saving = undefined;
+      if (pending == null) return;
+      sessionStorage.setItem(`scroll:${key}`, String(pending));
+      sessionStorage.setItem(pathKey, String(pending));
+      pending = null;
+    };
+    // Written a few times a second, not at every frame: storage makes the scrolling wait.
     const save = () => {
-      pending = Math.round(scrollY); // read now, not in the frame callback
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        sessionStorage.setItem(`scroll:${key}`, String(pending));
-        sessionStorage.setItem(pathKey, String(pending));
-      });
+      pending = Math.round(scrollY); // read now, not when it is written
+      saving ??= setTimeout(write, 200);
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
     // A fresh page load always has key "default"; never restore a stale offset into it.
@@ -133,10 +146,12 @@ function useScrollMemory() {
       restore();
     } else if (!hash && !isInitial && !keepScroll) window.scrollTo(0, 0);
     window.addEventListener("scroll", save, { passive: true });
+    window.addEventListener("pagehide", write);
     return () => {
       clearTimeout(timer);
-      cancelAnimationFrame(raf);
+      write();
       window.removeEventListener("scroll", save);
+      window.removeEventListener("pagehide", write);
     };
   }, [key, hash, navType, keepScroll, restorePath, pathKey]);
 }

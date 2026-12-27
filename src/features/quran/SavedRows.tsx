@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import * as Menu from "@/components/ui/dropdown";
 import { Bookmark, Check, FolderInput, MoreHorizontal, StickyNote, Trash2 } from "lucide-react";
 import { DEFAULT_COLLECTION, useLibrary, type Bookmark as BM } from "@/features/library/store";
-import { useChapters, useVerse } from "@/lib/api/quran";
+import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { EmptyState } from "@/components/ui/Page";
 import { Badge } from "@/components/ui/Display";
@@ -12,6 +12,8 @@ import { FilterBar, SortMenu } from "@/components/ui/Filters";
 import { MENU, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "@/components/ui/menuStyle";
 import { toast } from "@/components/ui/Toast";
 import { ROWS_GRID } from "./IndexRows";
+import { useReadingAyah } from "./reading";
+import { withSigns } from "./Signs";
 
 export const keyOrder = (k: string) => k.split(":").map(Number).reduce((s, a) => s * 1000 + a);
 export type SavedSort = "newest" | "mushaf";
@@ -32,7 +34,7 @@ function SavedRow({ b }: { b: BM }) {
   const { n, lang, digits } = useNumber();
   const { data: chapters } = useChapters();
   const lib = useLibrary();
-  const verse = useVerse(b.key);
+  const verse = useReadingAyah(b.key);
   const note = lib.notes[b.key];
   const [s, a] = b.key.split(":").map(Number);
   const ch = chapters?.[s - 1];
@@ -48,13 +50,13 @@ function SavedRow({ b }: { b: BM }) {
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-text-2">
             <bdi>
-              {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(s)} · {n(s)}:{n(a)}
+              {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(s)}: {n(verse.data?.ayah ?? a)}
             </bdi>
             {b.collection !== DEFAULT_COLLECTION && <Badge tone="neutral">{label(b.collection)}</Badge>}
             {note && <StickyNote size={14} strokeWidth={1.5} className="text-text-3" aria-label={t("reader.note")} />}
           </span>
-          <span className="mt-1 block font-quran text-[20px] leading-[1.9] text-text" lang="ar" dir="rtl">
-            {verse.data ? opening(verse.data.text_uthmani) : " "}
+          <span className="mt-1 block font-quran text-[20px] leading-[1.9] text-text" style={{ fontFamily: verse.data?.family }} lang="ar" dir="rtl">
+            {verse.data ? withSigns(opening(verse.data.text)) : " "}
           </span>
           {note && (
             <span className="block truncate text-[14px] text-text-2" dir="auto">

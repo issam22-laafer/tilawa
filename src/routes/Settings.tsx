@@ -228,7 +228,7 @@ export default function Settings() {
             <ControlRow icon={ALargeSmall} title={t("settings.uiSize")} hint={`${n(Math.round((s.uiScale ?? 1) * 100))}${lang === "ar" ? "٪" : "%"}`}>
               <Slider label={t("settings.uiSize")} value={s.uiScale ?? 1} min={0.9} max={1.3} step={0.05} onChange={(v) => s.set({ uiScale: Math.round(v * 100) / 100 })} dir={lang === "ar" ? "rtl" : "ltr"} />
             </ControlRow>
-            <ControlRow icon={Hash} title={t("settings.digits")} hint={t("settings.digitsPreview", { example: digitsOf("12:24 · 114") })}>
+            <ControlRow icon={Hash} title={t("settings.digits")} hint={t("settings.digitsPreview", { example: digitsOf("12:24") + "، " + digitsOf("114") })}>
               <TextToggle<DigitPref>
                 stretch
                 label={t("settings.digits")}

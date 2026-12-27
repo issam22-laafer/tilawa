@@ -88,7 +88,8 @@ export function SortMenu<T extends string>({ value, options, onChange, label }: 
         >
           <ArrowDownUp size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           <span className="truncate">{current?.label}</span>
-          <ChevronDown size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
+          {/* Narrow phones: the row fits without it. */}
+          <ChevronDown size={16} strokeWidth={1.5} className="shrink-0 max-[399px]:hidden" aria-hidden="true" />
         </button>
       </Menu.Trigger>
       <RadioMenu value={value} options={options} onChange={onChange} />

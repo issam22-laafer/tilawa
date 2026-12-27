@@ -45,6 +45,17 @@ export const useReviewSession = create<ReviewSession>()(
 /** The ayah being reviewed: the first in the queue not graded yet (null once all are). */
 export const currentKey = (s: Pick<ReviewSession, "queue" | "done">) => s.queue.find((k) => !s.done[k]) ?? null;
 
+/**
+ * The ayah a grade is for. One of Warsh can hold several of Hafs (`to`: the last): in a session it stands for the one
+ * under review.
+ */
+export function reviewKey(s: Pick<ReviewSession, "queue" | "done">, key: string, to?: number) {
+  const cur = currentKey(s);
+  if (!cur || !to || s.queue.includes(key)) return key;
+  const [[cs, ca], [ks, ka]] = [cur, key].map((k) => k.split(":").map(Number));
+  return cs === ks && ca >= ka && ca <= to ? cur : key;
+}
+
 /** Grade an ayah from the reader: schedules it, and in a session marks it done so the session moves on. */
 export function gradeAyah(key: string, g: Grade) {
   useLibrary.getState().grade(key, g);

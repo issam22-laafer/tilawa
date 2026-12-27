@@ -114,7 +114,8 @@ export function WordPopover({ target, onClose, surahName }: { target: WordTarget
           sideOffset={6}
           collisionPadding={12}
           aria-label={t("reader.wordMeaning")}
-          className={`${POPOVER} w-64`}
+          // The meaning arrives after it opens: its room is kept, so it is placed where all of it fits.
+          className={`${POPOVER} min-h-[264px] w-64`}
           // Keep focus on the text: the popover is a glance, and the next word stays one click away.
           onOpenAutoFocus={(e) => e.preventDefault()}
           // A click on another word switches to it (the text's own click handler) instead of only closing.

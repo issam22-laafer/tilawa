@@ -63,7 +63,7 @@ function Setup() {
           <ChipRow label={t("khatma.byDays")}>
             {[7, 15, 30, 60].map((d) => (
               <Chip key={d} role="radio" selected={days === d} onClick={() => setDays(d)}>
-                {t("khatma.days", { n: n(d) })}
+                {t("khatma.daysCount", { count: d, n: n(d) })}
               </Chip>
             ))}
           </ChipRow>

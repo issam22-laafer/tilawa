@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Check, RotateCcw, SkipForward, X } from "lucide-react";
 import { currentKey, useReviewSession } from "@/features/library/reviewSession";
 import { useNumber } from "@/lib/format";
+import { useAyahNumbers } from "@/features/quran/reading";
 import { useChapters } from "@/lib/api/quran";
 
 const goTo = (navigate: ReturnType<typeof useNavigate>, key: string) => {
@@ -20,6 +21,7 @@ export function ReviewBar() {
   const { progress, n, lang } = useNumber();
   const chapters = useChapters();
   const navigate = useNavigate();
+  const numbers = useAyahNumbers();
   const queue = useReviewSession((s) => s.queue);
   const done = useReviewSession((s) => s.done);
   const tick = useReviewSession((s) => s.tick);
@@ -39,11 +41,11 @@ export function ReviewBar() {
 
   if (!queue.length) return null;
   const btn = "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[14px] text-text-2 hover:bg-text/[.07] hover:text-text";
-  // "البقرة · ٢٥٥": which ayah is under review.
+  // "البقرة: ٢٥٥": which ayah is under review.
   const where = (key: string) => {
     const [s, a] = key.split(":").map(Number);
     const c = chapters.data?.[s - 1];
-    return `${c ? (lang === "ar" ? c.name_arabic : c.name_simple) : n(s)} · ${n(a)}`;
+    return `${c ? (lang === "ar" ? c.name_arabic : c.name_simple) : n(s)}: ${n(numbers.at(s, a))}`;
   };
   const close = (
     <button type="button" className={`${btn} w-11 !px-0`} onClick={end} aria-label={t("memo.endSession")} title={t("memo.endSession")}>

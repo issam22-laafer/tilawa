@@ -30,6 +30,8 @@ export function useNumber() {
     progress: (current: number, total: number) =>
       lang === "ar" ? `${formatNumber(current, digits, lang)} من ${formatNumber(total, digits, lang)}` : `\u2066${formatNumber(current, digits, lang)} / ${formatNumber(total, digits, lang)}\u2069`,
     s: (v: string) => localizeDigits(v, digits),
+    /** Between facts, numbers among them: a middle dot beside Arabic digits is read as a zero ("٣ ·" as "٣٠"). */
+    sep: digits === "arab" ? "، " : " · ",
     digits,
     lang,
   };

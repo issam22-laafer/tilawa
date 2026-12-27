@@ -7,6 +7,7 @@ import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { useHadithBooks } from "./api";
 import { bookName } from "./meta";
+import { cleanText } from "./parse";
 
 interface Entry {
   book: string;
@@ -36,9 +37,14 @@ function useHadithIndex(enabled: boolean) {
       const out: Entry[] = [];
       for (const h of pool) {
         seen.add(`${h.book}:${h.number}`);
-        out.push({ book: h.book, number: h.number, norm: normalizeArabic(h.text), text: h.text });
+        const text = cleanText(h.text);
+        out.push({ book: h.book, number: h.number, norm: normalizeArabic(text), text });
       }
-      for (const h of small) if (!seen.has(`${h.b}:${h.n}`)) out.push({ book: h.b, number: h.n, norm: normalizeArabic(h.t), text: h.t });
+      for (const h of small) {
+        if (seen.has(`${h.b}:${h.n}`)) continue;
+        const text = cleanText(h.t);
+        out.push({ book: h.b, number: h.n, norm: normalizeArabic(text), text });
+      }
       return out;
     },
   });
@@ -75,7 +81,7 @@ export function HadithSearchResults({ q }: { q: string }) {
   return (
     <section className="mt-8" aria-labelledby="search-hadith-h" data-section="hadith">
       <h2 id="search-hadith-h" className="text-[13px] font-medium text-text-3">
-        {t("search.hadith")} {hits.length > 0 && <span>· {n(hits.length)}</span>}
+        {t("search.hadith")} {hits.length > 0 && <span>({n(hits.length)})</span>}
       </h2>
       {index.isPending && <p className="mt-2 text-[14px] text-text-2">{t("search.hadithLoading")}</p>}
       {index.data && hits.length === 0 && <p className="mt-2 text-[14px] text-text-2">{t("search.hadithNone")}</p>}
@@ -85,7 +91,7 @@ export function HadithSearchResults({ q }: { q: string }) {
             <li key={`${h.book}:${h.number}`} className="border-b border-border last:border-b-0">
               <Link to={`/hadith/${h.book}/${h.number}`} className="press block px-4 py-3 hover:bg-surface-2">
                 <span className="block text-[13px] font-medium text-accent">
-                  {title(h.book)} · {n(h.number)}
+                  {title(h.book)} {n(h.number)}
                 </span>
                 <span className="mt-1 line-clamp-3 block font-naskh text-[16px] leading-[1.9] text-text" lang="ar" dir="rtl">
                   {snippet(h.text, h.norm, nq.split(" ")[0])}

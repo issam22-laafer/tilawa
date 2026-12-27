@@ -6,6 +6,7 @@ import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { useFortyBook, useHadithBook, useHadithSections } from "@/features/hadith/api";
 import { bookAuthor, bookName, sectionTitle } from "@/features/hadith/meta";
+import { hadithLead } from "@/features/hadith/parse";
 import { useHadithSettings } from "@/features/hadith/store";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
@@ -103,8 +104,8 @@ export default function HadithBook() {
             <li key={h.number}>
               <Link to={`/hadith/${key}/${h.number}`} className="group list-row list-row-link">
                 <span className="list-num">{n(h.number)}</span>
-                <span className="min-w-0 flex-1 truncate font-naskh text-[18px] leading-[1.9] text-text" lang="ar" dir="rtl">
-                  {h.text}
+                <span className="line-clamp-2 min-w-0 flex-1 font-naskh text-[18px] leading-[1.9] text-text" lang="ar" dir="rtl">
+                  {hadithLead(h.text)}
                 </span>
               </Link>
             </li>

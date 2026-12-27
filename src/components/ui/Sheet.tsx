@@ -76,6 +76,30 @@ export function useBackCloses(open: boolean, enabled: boolean, close: () => void
   }, [open, enabled]);
 }
 
+/**
+ * Run something once the overlay being closed has given back its history entry (phones): a choice that moves to another
+ * page, or closes a second sheet, would otherwise leave that entry behind as a Back that does nothing.
+ */
+export function afterClose(run: () => void) {
+  // Nothing to give back (computers): the choice is acted on at once.
+  if ((history.state as { sheet?: number } | null)?.sheet == null) {
+    const soon = setTimeout(run, 0);
+    return () => clearTimeout(soon);
+  }
+  const done = () => {
+    clearTimeout(late);
+    removeEventListener("popstate", done);
+    run();
+  };
+  // A slow phone can take longer than that to go back: waits on while a sheet's entry is still there.
+  let late = setTimeout(() => ((history.state as { sheet?: number } | null)?.sheet == null ? done() : (late = setTimeout(done, 600))), 250);
+  addEventListener("popstate", done);
+  return () => {
+    clearTimeout(late);
+    removeEventListener("popstate", done);
+  };
+}
+
 const DESKTOP = {
   side: "md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[400px] md:rounded-none md:border-y-0 md:border-e-0",
   bottom: "md:mx-auto md:max-w-[640px]",

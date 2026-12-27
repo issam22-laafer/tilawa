@@ -17,7 +17,7 @@ import { preferredMoshaf } from "./choose";
 /** Reciter card: initials avatar, name, riwayah, surah count, and a heart for favourites. */
 export function ReciterCard({ r }: { r: LibraryReciter }) {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, sep } = useNumber();
   const favs = useLibrary((s) => s.favoriteReciters);
   const toggleFav = useLibrary((s) => s.toggleFavoriteReciter);
   const playingId = usePlayer((s) => s.playingId);
@@ -39,7 +39,7 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
           <span className="line-clamp-2 block text-[14px] text-text-2">
             {lang === "ar" ? m?.rewaya_ar : m?.rewaya_en}
             {/* Under the name, which then has the whole line. */}
-            <span className="text-text-3"> · {t("listen.surahCount", { count: total, n: n(total) })}</span>
+            <span className="text-text-3">{sep}{t("listen.surahCount", { count: total, n: n(total) })}</span>
           </span>
         </span>
       </Link>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { activeSection } from "@/components/layout/nav";
 import { useTranslation } from "react-i18next";
@@ -9,19 +9,22 @@ import { Toaster } from "@/components/ui/Toast";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
 import { PlayerBar } from "@/features/player/PlayerBar";
 import { usePlayer } from "@/features/player/store";
+import { AskHafs } from "@/features/recite/AskHafs";
 import { checkSaved, useRecite } from "@/features/recite/store";
+import { PageError } from "@/components/ui/PageError";
 import { useUi } from "@/components/ui/uiStore";
 import { InstallPopup, UpdatePrompt } from "@/features/pwa/PwaLines";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
+import { lazyNow, loadAhead } from "@/lib/lazyNow";
 import { useIsMobile } from "@/lib/useIsMobile";
 import MobileShell from "@/components/mobile/MobileShell";
 
 // Overlays load on first open, keeping them out of the initial bundle.
-const CommandPalette = lazy(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
-const CityDialog = lazy(() => import("@/features/prayer/CityDialog").then((m) => ({ default: m.CityDialog })));
-const PlayerSheet = lazy(() => import("@/features/player/PlayerSheet").then((m) => ({ default: m.PlayerSheet })));
-const ReciteBar = lazy(() => import("@/features/recite/ReciteBar").then((m) => ({ default: m.ReciteBar })));
-const ReciterPicker = lazy(() => import("@/features/player/ReciterPicker").then((m) => ({ default: m.ReciterPicker })));
+const CommandPalette = lazyNow(() => import("@/components/CommandPalette").then((m) => ({ default: m.CommandPalette })));
+const CityDialog = lazyNow(() => import("@/features/prayer/CityDialog").then((m) => ({ default: m.CityDialog })));
+const PlayerSheet = lazyNow(() => import("@/features/player/PlayerSheet").then((m) => ({ default: m.PlayerSheet })));
+const ReciteBar = lazyNow(() => import("@/features/recite/ReciteBar").then((m) => ({ default: m.ReciteBar })));
+const ReciterPicker = lazyNow(() => import("@/features/player/ReciterPicker").then((m) => ({ default: m.ReciterPicker })));
 
 /** Mount a lazy overlay once it has been opened at least once (keeps close animations/state). */
 function useOnce(open: boolean) {
@@ -32,19 +35,22 @@ function useOnce(open: boolean) {
   return seen || open;
 }
 
-const prefetchOverlays = () => {
-  void import("@/components/CommandPalette");
-  void import("@/features/prayer/CityDialog");
-  void import("@/features/player/PlayerSheet");
-  void import("@/features/player/ReciterPicker");
-};
+/** One overlay: if its files can't arrive, the page stays; it is tried again on the next page. */
+function Over({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <PageError at={pathname} quiet>
+      <Suspense fallback={null}>{children}</Suspense>
+    </PageError>
+  );
+}
 
 export function Overlays() {
   const openPalette = useUi((s) => s.openPalette);
-  // Fetch overlay chunks once the page is idle so the first Ctrl+K never drops keystrokes.
+  // Every screen and panel, once the first one has settled.
   useEffect(() => {
-    const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
-    ric(prefetchOverlays);
+    const id = setTimeout(loadAhead, 1200);
+    return () => clearTimeout(id);
   }, []);
   // ⌘K / Ctrl+K anywhere.
   useEffect(() => {
@@ -76,11 +82,12 @@ export function Overlays() {
   // unmounted the open player sheet's effects for a moment when the reciter picker first opened over it.
   return (
     <>
-      <Suspense fallback={null}>{palette && <CommandPalette />}</Suspense>
-      <Suspense fallback={null}>{city && <CityDialog />}</Suspense>
-      <Suspense fallback={null}>{sheet && <PlayerSheet />}</Suspense>
-      <Suspense fallback={null}>{picker && <ReciterPicker />}</Suspense>
-      <Suspense fallback={null}>{recite && <ReciteBar />}</Suspense>
+      <Over>{palette && <CommandPalette />}</Over>
+      <Over>{city && <CityDialog />}</Over>
+      <Over>{sheet && <PlayerSheet />}</Over>
+      <Over>{picker && <ReciterPicker />}</Over>
+      <Over>{recite && <ReciteBar />}</Over>
+      <AskHafs />
     </>
   );
 }
@@ -162,7 +169,8 @@ export function Layout() {
 function DesktopLayout() {
   const { t } = useTranslation();
   // The page takes its section's hue (see data-section in index.css).
-  const section = activeSection(useLocation().pathname) ?? undefined;
+  const { pathname } = useLocation();
+  const section = activeSection(pathname) ?? undefined;
   return (
     <div className="ps-[var(--rail-w)]" style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
       <a
@@ -176,9 +184,11 @@ function DesktopLayout() {
       {/* At least a screen tall, so the footer starts below the fold while a page loads its data instead of
           showing at the top and jumping down (the main source of layout shift on desktop). */}
       <main id="main" className="container-page min-h-[100dvh]" tabIndex={-1} data-section={section}>
-        <Suspense fallback={<RouteFallback />}>
-          <Outlet />
-        </Suspense>
+        <PageError at={pathname}>
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
+        </PageError>
       </main>
       <Footer />
       <BottomDock />

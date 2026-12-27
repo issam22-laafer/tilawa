@@ -24,6 +24,13 @@
   font-display: block;
   src: url(/fonts/uthmanic-warsh-v10.woff2) format("woff2");
 }
+/* The sign of a sajdah as the printed mushaf draws it: fetched only for a page that has one. */
+@font-face {
+  font-family: "Quran Signs";
+  font-display: block;
+  src: url(/fonts/uthmanic-warsh-v10.woff2) format("woff2");
+  unicode-range: U+06E9;
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 /* Devices with a real hover pointer (mouse/trackpad). Touch tablets don't get hover-only UI. */
@@ -814,6 +821,12 @@
   body:has([data-recite-bar]) [data-install-popup] {
     display: none !important;
   }
+  /* A message shows above the install offer, never over its buttons. */
+  @media (max-width: 767px) {
+    body:has([data-install-popup]) [data-toaster] {
+      translate: 0 -180px;
+    }
+  }
 
   /*
    * Recitation: the accent tint + a 3px accent bar on the inline-start edge (square on that side); the text
@@ -908,6 +921,25 @@
     font-family: var(--font-quran);
     line-height: 2.1;
     font-feature-settings: "calt", "liga";
+  }
+
+  /* ۞ and ۩ (features/quran/Signs.tsx). */
+  .quran-sign {
+    font-family: "Quran Signs", "Amiri Quran", serif;
+    line-height: 1;
+    color: var(--accent);
+  }
+  /* The mushaf of Warsh has a sign of its own for a hizb. */
+  [data-warsh] .quran-sign {
+    font-family: "KFGQPC Warsh", serif;
+  }
+  /* A pause mark, or the sign of a hizb, never parts from its word at the end of a line. */
+  .quran-text [data-w] {
+    white-space: nowrap;
+  }
+  /* The line over the words a sajdah is for, as in the mushaf of Madinah. */
+  .sajda-line {
+    text-decoration: overline 0.05em;
   }
 
   /* Clear the iPhone home indicator / rounded corners. */
@@ -1228,6 +1260,10 @@ html:not(.is-mobile) {
 .is-mobile body {
   overscroll-behavior-y: none; /* no rubber-band / browser pull-to-refresh under the fixed bars */
 }
+/* Sideways drags on the page belong to the swipe back (MobileShell), so scrolling never waits for it. */
+.is-mobile body {
+  touch-action: pan-y pinch-zoom;
+}
 .is-mobile .container-page {
   --page-pad: 20px;
 }
@@ -1296,6 +1332,11 @@ html:not(.is-mobile) {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+/* A closing panel no longer takes taps: the next one reaches the page under it. */
+.sheet-backdrop[data-state="closed"],
+.sheet-panel[data-state="closed"] {
+  pointer-events: none !important;
 }
 .sheet-backdrop[data-state="open"] {
   animation: fade-in var(--dur-slow) var(--ease-out);

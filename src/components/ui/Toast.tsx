@@ -49,6 +49,7 @@ export function Toaster() {
     <div
       aria-live="polite"
       role="status"
+      data-toaster=""
       className="pointer-events-none fixed inset-x-0 z-[65] flex justify-center px-4"
       style={{ bottom: "calc(var(--dock-h, 0px) + 16px)" }}
     >

@@ -7,7 +7,9 @@ export const queryClient = new QueryClient({
       // otherwise "offlineFirst" pauses the retry and leaves the view loading forever.
       retry: (failures) => navigator.onLine && failures < 2,
       refetchOnWindowFocus: false,
-      gcTime: 1000 * 60 * 60 * 24 * 30,
+      // Not a number of days: browsers hold timers up to 24.8 days, and a longer one fires at once, which dropped
+      // every answer read back from the device before it was used. Their age is limited where they are saved (main.tsx).
+      gcTime: Infinity,
       networkMode: "offlineFirst",
     },
   },

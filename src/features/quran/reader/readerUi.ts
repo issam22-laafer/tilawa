@@ -7,8 +7,12 @@ interface ReaderUi {
   noteKey: string | null;
   imageKey: string | null;
   settingsOpen: boolean;
+  /** The translations alone, from an ayah's "show translation". */
+  translationsOpen: boolean;
   /** Memorization panel (MemoSheet). */
   memoOpen: boolean;
+  /** The ayah it was opened from (as numbered in the text shown), else the one on screen. */
+  memoFrom: number | null;
   /** Ayah key at the top of the viewport — drives last-read, indicator, keyboard shortcuts. */
   visibleKey: string | null;
   /** Ayah action sheet: which ayah, and the element it was opened from (desktop anchoring). */
@@ -24,7 +28,9 @@ export const useReaderUi = create<ReaderUi>()((set) => ({
   noteKey: null,
   imageKey: null,
   settingsOpen: false,
+  translationsOpen: false,
   memoOpen: false,
+  memoFrom: null,
   visibleKey: null,
   sheet: null,
   warshPick: null,

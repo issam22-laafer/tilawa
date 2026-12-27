@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { LINE_HEIGHT, useSettings } from "@/features/settings/store";
 import { openAyahSheet } from "./readerUi";
 import { MemoWord, useMemoReveal, wordHidden } from "./memo";
+import { signsHtml } from "@/features/quran/Signs";
 import { tajweedWords } from "./tajweed";
 import { useLibrary } from "@/features/library/store";
 import { isReciting, useRecite } from "@/features/recite/store";
@@ -221,7 +222,7 @@ export function MushafView({
       for (const v of verses) {
         const html = tajweed[v.verse_key];
         const words = html ? tajweedWords(html) : [];
-        if (words.length && words.length === v.words.filter((w) => w.char_type_name === "word").length) out.set(v.verse_key, words.map((w) => ({ __html: w })));
+        if (words.length && words.length === v.words.filter((w) => w.char_type_name === "word").length) out.set(v.verse_key, words.map((w) => ({ __html: signsHtml(w) })));
       }
     return out;
   }, [tajweed, verses]);

@@ -1,12 +1,17 @@
 import { Fragment, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpenText, Bookmark, Eye, Flag, MoreHorizontal, NotebookPen } from "lucide-react";
+import { BookOpenText, Bookmark, Eye, Flag, MoreHorizontal, NotebookPen, Play, WholeWord } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
+import { useReviewSession } from "@/features/library/reviewSession";
 import { useLibrary } from "@/features/library/store";
+import { playSurah } from "@/features/player/engine";
 import { usePlayer } from "@/features/player/store";
-import { LINE_HEIGHT, useSettings } from "@/features/settings/store";
+import { useSettings } from "@/features/settings/store";
+import { Chip, PartHead, SignChip, usePartTitle, withSigns } from "@/features/quran/Signs";
 import { ayahNumber, useNumber } from "@/lib/format";
-import { WARSH_FONT, warshAt, type WarshAyah } from "@/lib/warsh";
+import { useQuarter } from "@/lib/quarters";
+import { isSajda } from "@/lib/signs";
+import { WARSH_FONT, warshAt, warshHizb, type WarshAyah } from "@/lib/warsh";
 import { ALL, MemoWord, useMemoReveal, warshMemoKey, wordHidden } from "./memo";
 import { GradeRow } from "./MemoGrade";
 import { openAyahSheet, useReaderUi } from "./readerUi";
@@ -46,9 +51,6 @@ export const WarshView = memo(function WarshView({
   hide: boolean;
   translations: SurahTranslation[];
 }) {
-  const fontSize = useSettings((s) => s.quranSize);
-  const lineSpacing = useSettings((s) => s.lineSpacing) ?? "normal";
-  const style = useMemo(() => ({ fontFamily: WARSH_FONT, fontSize, lineHeight: LINE_HEIGHT[lineSpacing] }), [fontSize, lineSpacing]);
   const flash = flashAyah ? warshAt(verses, flashAyah) : null;
   // The ayah recited: by its own number, or (a recording of Hafs over this text) the one that Hafs ayah begins in.
   const ownPlaying = usePlayer((s) => (s.surah === surah && s.status !== "idle" ? s.warshAyah : null));
@@ -59,7 +61,7 @@ export const WarshView = memo(function WarshView({
     return (
       <div>
         {verses.map((v, i) => (
-          <Ayah key={v.ayah} v={v} nextFrom={verses[i + 1]?.from ?? Infinity} surah={surah} flash={v === flash} playing={v === playing} hide={hide} style={style} translations={translations} />
+          <Ayah key={v.ayah} v={v} nextFrom={verses[i + 1]?.from ?? Infinity} surah={surah} flash={v === flash} playing={v === playing} hide={hide} translations={translations} />
         ))}
       </div>
     );
@@ -71,7 +73,7 @@ export const WarshView = memo(function WarshView({
     <div className="mx-auto max-w-[760px] pt-6">
       {[...pages].map(([page, list]) => (
         <Page key={page} page={page}>
-          <p className={`quran-text text-justify text-ink [text-align-last:center] ${hide ? "select-none" : ""}`} style={style} lang="ar" dir="rtl">
+          <p className={`quran-text text-justify text-ink [text-align-last:center] ${hide ? "select-none" : ""}`} style={TEXT} lang="ar" dir="rtl">
             {list.map((v) => (
               <Inline key={v.ayah} v={v} surah={surah} flash={v === flash} playing={v === playing} hide={hide} />
             ))}
@@ -96,15 +98,17 @@ function useHidden({ v, surah, playing, hide }: Pick<ItemProps, "v" | "surah" | 
   const hidden = (i: number) => hide && wordHidden(style, i, recited ? 0 : revealed);
   const any = hide && words.some((_, i) => hidden(i));
   const reveal = (n: number) => useMemoReveal.getState().reveal(key, n);
+  const revealNext = () => reveal(words.findIndex((_, i) => hidden(i)) + 1);
   const onTap =
     any && !recited
       ? (e: React.MouseEvent) => {
           const pos = Number((e.target as HTMLElement).closest<HTMLElement>("[data-w]")?.dataset.w);
-          reveal(pos && hidden(pos - 1) ? pos : words.findIndex((_, i) => hidden(i)) + 1);
+          if (pos && hidden(pos - 1)) reveal(pos);
+          else revealNext();
         }
       : undefined;
   const text = !hide
-    ? v.text
+    ? withSigns(v.text)
     : words.map((w, i) => (
         <Fragment key={i}>
           <span data-w={i + 1}>
@@ -112,7 +116,7 @@ function useHidden({ v, surah, playing, hide }: Pick<ItemProps, "v" | "surah" | 
           </span>{" "}
         </Fragment>
       ));
-  return { any, recited, onTap, reveal, text };
+  return { any, recited, onTap, reveal, revealNext, text };
 }
 
 /** The number, which opens the ayah's actions. In the ayah view "⋯" does that for keyboards and screen readers. */
@@ -178,63 +182,100 @@ function useSavedState(v: WarshAyah, surah: number) {
   };
 }
 
-const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, style, translations }: ItemProps & { nextFrom: number; style: React.CSSProperties; translations: SurahTranslation[] }) {
+/** Is this Hafs ayah in that one of Warsh? */
+function covers(key: string | null, surah: number, v: WarshAyah) {
+  const [s, a] = (key ?? "").split(":").map(Number);
+  return s === surah && a >= v.from && a <= v.to;
+}
+
+/** The size and the spacing come from the list around it (Surah.tsx): changing them redraws no ayah. */
+const TEXT: React.CSSProperties = { fontFamily: WARSH_FONT, fontSize: "var(--ayah-size)", lineHeight: "var(--ayah-line)" };
+
+const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, translations }: ItemProps & { nextFrom: number; translations: SurahTranslation[] }) {
   const { t } = useTranslation();
   const { n } = useNumber();
   const key = `${surah}:${v.from}`;
   const { saved, marked, note } = useSavedState(v, surah);
   const toggle = useLibrary((s) => s.toggleBookmark);
   const selfCheck = useSettings((s) => s.memoSelfCheck);
+  const inSession = useReviewSession((s) => s.queue.some((k) => covers(k, surah, v)));
+  // Graded outside a review session: the next ayah comes up, as in the view of Hafs.
+  const onGraded = () => {
+    if (!inSession) setTimeout(() => document.querySelector(`article[data-warsh="${v.ayah + 1}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 450);
+  };
   const h = useHidden({ v, surah, playing, hide });
+  // The ayah open in the tafsir or in its action sheet: a neutral surface, as in the view of Hafs.
+  const selected = useReaderUi((u) => (u.sheet?.key === key && (u.warshPick == null || u.warshPick === v.ayah)) || covers(u.tafsirKey, surah, v));
   const btn = "inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-2 hover:text-text pointer-coarse:h-11 pointer-coarse:w-11";
   const label = t("reader.ayahActionsN", { n: n(v.ayah) });
+  const part = useQuarter("warsh", `${surah}:${v.ayah}`, warshHizb(surah, v));
+  const partTitle = usePartTitle();
+  // It can begin in the middle of an ayah, where its sign stands: then it is named beside the number.
+  const within = v.text.indexOf("۞") > 0;
+  const saveButton = (
+    <button
+      type="button"
+      className={`${btn} ${saved ? "text-accent" : ""}`}
+      aria-label={t(saved ? "reader.unbookmark" : "reader.bookmark")}
+      title={t(saved ? "reader.unbookmark" : "reader.bookmark")}
+      onClick={() => {
+        toggle(key);
+        toast(t(saved ? "reader.unbookmarked" : "reader.bookmarked"), { action: { label: t("common.undo"), run: () => toggle(key) } });
+      }}
+    >
+      <Bookmark size={saved ? 16 : 18} strokeWidth={1.5} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+    </button>
+  );
   // The Hafs ayahs that end here: one split in two shows its translation once, under its last part.
   const ends = Array.from({ length: v.to - v.from + 1 }, (_, i) => v.from + i).filter((a) => a < nextFrom);
   return (
     <article
       data-key={key}
       data-warsh={v.ayah}
-      className={`ayah relative -mx-3 border-b border-border px-3 pt-3 pb-6 ${playing ? "ayah-playing" : ""} ${flash ? "ayah-flash" : ""}`}
+      className={`ayah group/ayah relative -mx-3 border-b border-border px-3 pt-3 pb-6 ${playing ? "ayah-playing" : selected ? "ayah-selected" : ""} ${flash ? "ayah-flash" : ""}`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={playing ? "true" : undefined}
     >
       <Anchors v={v} surah={surah} />
+      {part && !within && <PartHead part={part} />}
       <div className="mb-1 flex min-h-9 items-center justify-between gap-2 font-ui">
-        <span className="flex items-center gap-2 text-[13px] tabular-nums text-text-3">
+        <span className="flex items-center gap-1 text-[13px] tabular-nums text-text-3">
           <span dir="ltr">
             {n(surah)}:{n(v.ayah)}
           </span>
-          {marked && <Flag size={15} strokeWidth={1.75} fill="currentColor" className="text-accent" aria-label={t("reader.readingMark")} />}
+          {isSajda(v.text) && <SignChip kind="sajda" />}
+          {part && within && <Chip>{partTitle(part)}</Chip>}
+          {marked && <Flag size={15} strokeWidth={1.75} fill="currentColor" className="ms-1 text-accent" aria-label={t("reader.readingMark")} />}
+          {saved && saveButton}
         </span>
         <span className="-me-2 flex items-center text-text-2">
-          {h.any && !h.recited && (
-            <button type="button" onClick={() => h.reveal(ALL)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium hover:bg-surface-2 hover:text-text pointer-coarse:h-11">
-              <Eye size={16} strokeWidth={1.6} aria-hidden="true" />
-              {t("memo.revealAyah")}
+          {/* Computers: on hover and keyboard focus. Phones: "⋯" has these. */}
+          <span className="flex items-center hoverable:opacity-0 hoverable:group-hover/ayah:opacity-100 hoverable:group-focus-within/ayah:opacity-100 pointer-coarse:hidden">
+            <button type="button" className={btn} onClick={() => void playSurah(surah, v.from, { warshAyah: v.ayah })} aria-label={t("reader.playFrom")} title={t("reader.playFrom")}>
+              <Play size={18} strokeWidth={1.5} aria-hidden="true" />
             </button>
+            {!saved && saveButton}
+            <button type="button" className={btn} onClick={() => useReaderUi.getState().set({ tafsirRequest: `${surah}:${v.to}` })} aria-label={t("hero.tafsir")} title={t("hero.tafsir")}>
+              <BookOpenText size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </span>
+          {h.any && !h.recited && (
+            <>
+              <button type="button" onClick={h.revealNext} aria-label={t("memo.revealWord")} title={t("memo.revealWord")} className={`${btn} pointer-coarse:hidden`}>
+                <WholeWord size={18} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => h.reveal(ALL)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium hover:bg-surface-2 hover:text-text pointer-coarse:h-11">
+                <Eye size={16} strokeWidth={1.6} aria-hidden="true" />
+                {t("memo.revealAyah")}
+              </button>
+            </>
           )}
-          <button type="button" className={btn} onClick={() => useReaderUi.getState().set({ tafsirRequest: `${surah}:${v.to}` })} aria-label={t("hero.tafsir")} title={t("hero.tafsir")}>
-            <BookOpenText size={18} strokeWidth={1.5} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={`${btn} ${saved ? "text-accent" : ""}`}
-            aria-pressed={saved}
-            aria-label={t(saved ? "reader.unbookmark" : "reader.bookmark")}
-            title={t(saved ? "reader.unbookmark" : "reader.bookmark")}
-            onClick={() => {
-              toggle(key);
-              toast(t(saved ? "reader.unbookmarked" : "reader.bookmarked"), { action: { label: t("common.undo"), run: () => toggle(key) } });
-            }}
-          >
-            <Bookmark size={18} strokeWidth={1.5} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-          </button>
           <button type="button" className={btn} onClick={(e) => openAyahSheet(key, e.currentTarget, v.ayah)} aria-label={label} title={label}>
             <MoreHorizontal size={18} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </span>
       </div>
-      <p className={`quran-text text-text ${h.onTap ? "cursor-pointer select-none" : ""}`} style={style} lang="ar" dir="rtl" onClick={h.onTap} title={h.onTap ? t("memo.tapHint") : undefined}>
+      <p className={`quran-text text-text ${h.onTap ? "cursor-pointer select-none" : ""}`} style={TEXT} lang="ar" dir="rtl" onClick={h.onTap} title={h.onTap ? t("memo.tapHint") : undefined}>
         {h.text}
         <Marker v={v} surah={surah} />
       </p>
@@ -254,7 +295,7 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, styl
           <span className="line-clamp-2 text-[15px] text-text">{note}</span>
         </button>
       )}
-      {hide && selfCheck && !h.any && <GradeRow verseKey={key} className="mt-4" />}
+      {hide && (selfCheck || inSession) && !h.any && !h.recited && <GradeRow verseKey={key} to={v.to} onGraded={onGraded} className="mt-4" />}
     </article>
   );
 });

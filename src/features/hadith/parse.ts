@@ -34,6 +34,32 @@ export function splitIsnad(text: string): { isnad: string; matn: string } {
   return { isnad: text.slice(0, m.index), matn: text.slice(m.index) };
 }
 
+/** The line breaks some editions carry as "<br>" are not part of the text. */
+export const cleanText = (text: string) => text.replace(/\s*<br\s*\/?>\s*/gi, " ");
+
+const any = (...words: string[]) => `(?:${words.map(fuzzy).join("|")})`;
+/** The steps of an introduction, each only at the start of what is left: "from … (may Allah be pleased with him)", "I heard the Messenger of Allah ﷺ", "he said:". */
+const STEPS = [
+  new RegExp(`^${any("عن")}\\s[^:]{3,110}?${any("رضي الله عنهما", "رضي الله عنهم", "رضي الله عنها", "رضي الله عنه")}(?![\u0621-\u064A])`),
+  new RegExp(`^(?:${any("قال", "سمعت", "عن", "ان")}\\s+)?${any("رسول الله", "النبي")}[^:]{0,12}?${any("صلى الله عليه")}\\s+و${HARAKA}\\s?${any("سلم")}`),
+  new RegExp(`^(?:${any("ايضا")}[،\\s]*)?(?:${any("فيما يرويه عن ربه", "فيما يروي عن ربه", "فيما يحكي عن ربه")}[^:]{0,34}?)?${any("انه قال", "قالت", "قال", "يقول")}\\s*:`),
+  new RegExp(`^${any("قال", "يقول")}\\s+${any("الله")}(?:\\s+${any("تعالى", "تبارك وتعالى", "عز وجل")})?\\s*:`),
+];
+/**
+ * What a hadith is known by, for a line in a list: its words without "from … who said: the Messenger of Allah said:".
+ * The text itself is never touched; when the introduction isn't one of these, the line starts with it.
+ */
+export function hadithLead(text: string): string {
+  const { matn } = splitIsnad(text);
+  let rest = matn;
+  for (let i = 0; i < 6; i++) {
+    const m = STEPS.map((re) => re.exec(rest)).find(Boolean);
+    if (!m || rest.length - m[0].length < 12) break;
+    rest = rest.slice(m[0].length).replace(/^[\s،:.ـ"“«]+/, "");
+  }
+  return rest.trim();
+}
+
 /** A hadith's search-result description: its first quoted words when the text marks them, else its opening; cut at a word. */
 export function hadithSnippet(text: string, max = 155): string {
   const quote = splitQuotes(text).find((p) => p.quote)?.text.replace(/^[«“"]\s*|\s*[»”"][.،؛:]?$/g, "");

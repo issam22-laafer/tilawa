@@ -84,6 +84,7 @@ export default defineConfig(({ mode }) => {
             "**/*.{js,css,html,woff2,png,svg,ico,webmanifest}",
             "data/chapters.json",
             "data/juz.json",
+            "data/quarters.json",
             "data/quran/*.json",
             "data/search/*.json",
             "data/hadith/books.json",

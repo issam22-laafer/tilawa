@@ -4,7 +4,8 @@ import NotFound from "./NotFound";
 import { buttonClass } from "@/components/ui/Button";
 import { BackLink, ListRow, PageHeader, PrevNext, SectionHeader } from "@/components/ui/Page";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
-import { useChapters, useJuzs, useVerse } from "@/lib/api/quran";
+import { juzRead, useJuzParts, useReadingAyah } from "@/features/quran/reading";
+import { useChapters } from "@/lib/api/quran";
 import { useLibrary } from "@/features/library/store";
 import { Badge, ProgressBar } from "@/components/ui/Display";
 import { useNumber } from "@/lib/format";
@@ -15,23 +16,15 @@ export default function Juz() {
   const { n: param } = useParams();
   const { t } = useTranslation();
   const { n, lang } = useNumber();
-  const juzs = useJuzs();
+  const juzs = useJuzParts();
   const chapters = useChapters();
   const progress = useLibrary((x) => x.progress);
   const lastRead = useLibrary((x) => x.readingMark ?? x.lastRead);
   const num = Number(param);
-  const juzData = juzs.data?.find((j) => j.juz_number === num);
-  const firstKey = juzData ? `${Object.keys(juzData.verse_mapping)[0]}:${Object.values(juzData.verse_mapping)[0].split("-")[0]}` : null;
-  const opening = useVerse(firstKey);
+  const segments = juzs.data?.[num - 1] ?? [];
+  const opening = useReadingAyah(segments.length ? `${segments[0].surah}:${segments[0].start}` : null);
   if (!/^\d+$/.test(param ?? "") || num < 1 || num > 30) return <NotFound />;
 
-  const juz = juzs.data?.find((j) => j.juz_number === num);
-  const segments = juz
-    ? Object.entries(juz.verse_mapping).map(([s, range]) => {
-        const [from, to] = range.split("-").map(Number);
-        return { surah: Number(s), from, to: to ?? from };
-      })
-    : [];
   const first = segments[0];
   const last = segments[segments.length - 1];
   const title = t("index.juzName", { n: n(num) });
@@ -39,10 +32,8 @@ export default function Juz() {
     const ch = chapters.data?.[id - 1];
     return ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(id);
   };
-  // Read so far: the furthest ayah per surah, counted inside this juz.
-  const read = segments.reduce((acc, seg) => acc + Math.max(0, Math.min(progress[seg.surah] ?? 0, seg.to) - seg.from + 1), 0);
-  const pct = juz ? (read / juz.verses_count) * 100 : 0;
-  const inside = lastRead && segments.some((seg) => seg.surah === lastRead.surah && lastRead.ayah >= seg.from && lastRead.ayah <= seg.to);
+  const pct = juzRead(segments, progress);
+  const inside = lastRead && segments.some((seg) => seg.surah === lastRead.surah && lastRead.ayah >= seg.start && lastRead.ayah <= seg.end);
 
   return (
     <section className="page mx-auto max-w-[var(--w-grid)]">
@@ -63,7 +54,7 @@ export default function Juz() {
         actions={
           <>
             {first && (
-              <Link to={`/surah/${first.surah}/${first.from}`} className={buttonClass("primary", "md")}>
+              <Link to={`/surah/${first.surah}/${first.start}`} className={buttonClass("primary", "md")}>
                 {t("juz.start")}
               </Link>
             )}
@@ -76,8 +67,8 @@ export default function Juz() {
         }
       />
       {opening.data && (
-        <p className="quran-text mt-2 w-fit text-[26px] leading-[2] text-text" lang="ar" dir="rtl">
-          {opening.data.text_uthmani.split(" ").slice(0, 3).join(" ")} …
+        <p className="quran-text mt-2 w-fit text-[26px] leading-[2] text-text" style={{ fontFamily: opening.data.family }} lang="ar" dir="rtl">
+          {opening.data.text.replace(/^۞\s*/, "").split(" ").slice(0, 3).join(" ")} …
         </p>
       )}
       {pct > 0 && (
@@ -98,20 +89,16 @@ export default function Juz() {
         />
       )}
       <ul className={`mt-2 ${ROWS_GRID}`}>
-        {segments.map((seg) => {
-          const ch = chapters.data?.[seg.surah - 1];
-          const complete = !!ch && seg.from === 1 && seg.to === ch.verses_count;
-          return (
-            <ListRow
-              key={seg.surah}
-              to={`/surah/${seg.surah}/${seg.from}`}
-              num={n(seg.surah)}
-              title={name(seg.surah)}
-              subtitle={t("juz.ayahRange", { from: n(seg.from), to: n(seg.to) })}
-              meta={<Badge tone="neutral">{complete ? t("juz.complete") : t("juz.part")}</Badge>}
-            />
-          );
-        })}
+        {segments.map((seg) => (
+          <ListRow
+            key={seg.surah}
+            to={`/surah/${seg.surah}/${seg.start}`}
+            num={n(seg.surah)}
+            title={name(seg.surah)}
+            subtitle={t("juz.ayahRange", { from: n(seg.from), to: n(seg.to) })}
+            meta={<Badge tone="neutral">{seg.whole ? t("juz.complete") : t("juz.part")}</Badge>}
+          />
+        ))}
       </ul>
 
       <PrevNext

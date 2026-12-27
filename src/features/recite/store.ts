@@ -31,9 +31,11 @@ interface ReciteState extends Progress {
   error: ReciteError | null;
   /** The models are on this device; null until it is known. */
   saved: boolean | null;
+  /** Asked for while reading Warsh: waits for the reader to know that Hafs takes its place meanwhile (AskHafs). */
+  asked: { range: Range; lastWord: number } | null;
 }
 const IDLE = { ...START, status: "off" as const, range: null, goTo: null, lastWord: 0, fraction: 0, quiet: false, error: null };
-export const useRecite = create<ReciteState>()(() => ({ ...IDLE, saved: null }));
+export const useRecite = create<ReciteState>()(() => ({ ...IDLE, saved: null, asked: null }));
 const { getState: get, setState: set } = useRecite;
 
 export const isReciting = (s: ReciteState) => s.status === "listening" || s.status === "finishing";
@@ -142,11 +144,34 @@ let ending: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * Opens tasmee': the introduction the first time, else it listens at once. Call it from a tap. Without ayahs, whatever
- * is recited is recognised and its surah opens.
+ * is recited is recognised and its surah opens. Ayahs are numbered as in Hafs.
  */
 export function open(range: Range | null = null, lastWord = 0) {
+  // The models know the text of Hafs. A reader of Warsh is told, once, before the page changes to it.
+  if (range && useSettings.getState().riwaya === "warsh" && !localStorage.getItem(TOLD)) return set({ asked: { range, lastWord } });
+  start(range, lastWord);
+}
+/** Not told how many words the last ayah has: looked up, and until then nothing ends the recitation. */
+function findLastWord(range: Range) {
+  void loadSurah(range.surah).then(
+    (verses) => get().range === range && set({ lastWord: verses[range.to - 1]?.words.filter((w) => w.char_type_name === "word").length ?? Infinity }),
+    () => {},
+  );
+}
+/** What the reader of Warsh answered. */
+export function answer(yes: boolean) {
+  const { asked } = get();
+  set({ asked: null });
+  if (!yes || !asked) return;
+  localStorage.setItem(TOLD, "1");
+  start(asked.range, asked.lastWord);
+}
+const TOLD = "rahiquna-recite-hafs";
+
+function start(range: Range | null, lastWord: number) {
   cancel();
-  set({ ...IDLE, range, lastWord });
+  set({ ...IDLE, range, lastWord: lastWord || Infinity });
+  if (range && !lastWord) findLastWord(range);
   if (get().saved || tilawa) void begin();
   else set({ status: "intro" });
 }

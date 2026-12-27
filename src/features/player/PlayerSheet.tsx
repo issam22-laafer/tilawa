@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, RotateCcw, RotateCw } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
@@ -55,7 +55,13 @@ export function PlayerSheet() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const clock = useClock();
-  const p = usePlayer();
+  // The position moves four times a second: closed, the sheet doesn't follow it.
+  const seen = useRef<ReturnType<typeof usePlayer.getState>>(undefined);
+  const p = usePlayer((s) => {
+    const last = seen.current;
+    if (!last || s.expanded || last.expanded || s.surah !== last.surah) seen.current = s;
+    return seen.current!;
+  });
   const autoFollow = useSettings((s) => s.autoFollow);
   const memoOn = useSettings((s) => s.hideText);
   const setSettings = useSettings((s) => s.set);

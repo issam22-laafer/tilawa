@@ -15,6 +15,7 @@ import { reviewState, useLibrary, type ReviewState } from "@/features/library/st
 import { useReviewSession } from "@/features/library/reviewSession";
 import { KhatmaPlanner } from "@/features/library/KhatmaPlanner";
 import { khatmaPercent, useKhatma } from "@/features/library/khatma";
+import { useAyahNumbers } from "@/features/quran/reading";
 import { ROWS_GRID } from "@/features/quran/IndexRows";
 import { SavedEmpty, SavedList, collectionLabel, keyOrder, sortSaved, type SavedSort } from "@/features/quran/SavedRows";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
@@ -28,6 +29,7 @@ import { useNumber } from "@/lib/format";
 import { Note } from "@/components/ui/Display";
 import { useHadithBooks } from "@/features/hadith/api";
 import { bookName } from "@/features/hadith/meta";
+import { cleanText, hadithLead } from "@/features/hadith/parse";
 
 /*
  * The Library uses the parts of every other page: PageHeader, an overview of tile cards (as on Adhkar) that
@@ -61,17 +63,17 @@ function SavedHadiths() {
       <h3 id="saved-hadith-h" className="mb-3 flex items-center gap-2 font-semibold text-text">
         <ScrollText size={18} strokeWidth={1.6} className="text-accent" aria-hidden="true" />
         {t("library.savedHadith")}
-        <span className="text-[13px] font-normal text-text-2">· {n(saved.length)}</span>
+        <span className="text-[13px] font-normal text-text-2">({n(saved.length)})</span>
       </h3>
       <ul className="overflow-hidden rounded-[var(--r-lg)] border border-border bg-surface">
         {saved.map((h) => (
           <li key={h.key} className="flex items-start gap-1 border-b border-border last:border-b-0">
             <Link to={`/hadith/${h.book}/${h.number}`} className="min-w-0 flex-1 px-4 py-3 hover:bg-surface-2">
               <span className="block text-[13px] font-medium text-accent">
-                {title(h.book)} · {n(h.number)}
+                {title(h.book)} {n(h.number)}
               </span>
               <span className="mt-1 line-clamp-2 block font-naskh text-[16px] leading-[1.9] text-text" lang="ar" dir="rtl">
-                {h.text}
+                {hadithLead(cleanText(h.text))}
               </span>
             </Link>
             <button type="button" onClick={() => toggle(h)} aria-label={t("hadith.unsave")} className="m-1 grid size-11 shrink-0 place-items-center rounded-full text-text-3 hover:bg-surface-2 hover:text-danger">
@@ -196,6 +198,7 @@ function Saved() {
 function Notes() {
   const { t } = useTranslation();
   const { n, lang, digits } = useNumber();
+  const numbers = useAyahNumbers();
   const name = useSurahName();
   const navigate = useNavigate();
   const notes = useLibrary((s) => s.notes);
@@ -238,7 +241,7 @@ function Notes() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-medium text-text-2">
                     <bdi>
-                      {name(s)} · {n(s)}:{n(a)}
+                      {name(s)}: {n(numbers.at(s, a))}
                     </bdi>
                   </span>
                   <span className="mt-1 line-clamp-2 text-[16px] leading-[1.6] text-text" dir="auto">
@@ -257,7 +260,8 @@ function Notes() {
 
 function History() {
   const { t } = useTranslation();
-  const { n, lang, digits } = useNumber();
+  const { n, lang, digits, sep } = useNumber();
+  const numbers = useAyahNumbers();
   const name = useSurahName();
   const history = useLibrary((s) => s.history);
   const [confirm, setConfirm] = useState(false);
@@ -294,7 +298,9 @@ function History() {
                     <span className="min-w-0 flex-1">
                       <span className="list-title block truncate">{name(h.surah)}</span>
                       <span className="block text-[14px] text-text-2">
-                        {t("quran.ayahN", { n: n(h.ayah) })} · {time.format(h.at)}
+                        {t("quran.ayahN", { n: n(numbers.at(h.surah, h.ayah)) })}
+                        {sep}
+                        {time.format(h.at)}
                       </span>
                     </span>
                   </Link>
@@ -325,6 +331,7 @@ function History() {
 function Review() {
   const { t } = useTranslation();
   const { n, lang, digits } = useNumber();
+  const numbers = useAyahNumbers();
   const name = useSurahName();
   const review = useLibrary((s) => s.review);
   const setReview = useLibrary((s) => s.setReview);
@@ -370,11 +377,11 @@ function Review() {
                   <li key={key} className="relative">
                     {/* One ayah: a session of one, so it is hidden, graded, and you come back here. */}
                     <Link to={`/surah/${s}/${a}`} onClick={() => startSession([key])} className="list-row list-row-link pe-14">
-                      <span className="list-num">{n(a)}</span>
+                      <span className="list-num">{n(numbers.at(s, a))}</span>
                       <span className="min-w-0 flex-1">
                         <span className="list-title block">
                           <bdi>
-                            {name(s)} · {n(s)}:{n(a)}
+                            {name(s)}: {n(numbers.at(s, a))}
                           </bdi>
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-text-3">
@@ -473,7 +480,7 @@ export default function Library() {
     saved: items(lib.bookmarks.length + lib.savedHadith.length),
     notes: items(notes),
     history: t("library.historyCount", { count: lib.history.length, n: n(lib.history.length) }),
-    review: due ? `${n(due)} · ${t("memo.state_due")}` : items(Object.keys(lib.review).length),
+    review: due ? `${n(due)} ${t("memo.state_due")}` : items(Object.keys(lib.review).length),
     khatma: plan ? t("home.khatma", { p: n(khatmaPercent(plan)) }) : t("khatma.start"),
     reciters: items(lib.favoriteReciters.length),
   };

@@ -33,7 +33,7 @@ export function useAdhanPreview() {
 
 function Row({ a, selected, preview, onPick }: { a: Adhan; selected: boolean; preview: ReturnType<typeof useAdhanPreview>; onPick: () => void }) {
   const { t } = useTranslation();
-  const { n, s, lang } = useNumber();
+  const { n, s, lang, sep } = useNumber();
   const online = useOnline();
   const ready = useDownloads((st) => isAdhanReady(a, st.items));
   const active = useDownloads((st) => st.active[adhanItemId(a.id)]);
@@ -52,16 +52,16 @@ function Row({ a, selected, preview, onPick }: { a: Adhan; selected: boolean; pr
         <span className="min-w-0">
           <span className={`block ${selected ? "font-semibold text-accent" : ready || online ? "text-ink" : "text-muted"}`}>{adhanName(a, lang)}</span>
           <span className="block text-[13px] text-muted">
-            {from && <>{from} · </>}
+            {from && <>{from}{sep}</>}
             {s(clock(a.seconds))}
             {a.bundled ? (
-              <span className="text-accent"> · {t("adhan.builtIn")}</span>
+              <span className="text-accent">{sep}{t("adhan.builtIn")}</span>
             ) : ready ? (
-              <span className="text-accent"> · {t("adhan.onDevice")}</span>
+              <span className="text-accent">{sep}{t("adhan.onDevice")}</span>
             ) : (
-              <> · {formatBytes(a.bytes, n)}</>
+              <>{sep}{formatBytes(a.bytes, n)}</>
             )}
-            {selected && !ready && <span className="text-warning"> · {t("adhan.notDownloaded")}</span>}
+            {selected && !ready && <span className="text-warning">{sep}{t("adhan.notDownloaded")}</span>}
           </span>
         </span>
       </button>

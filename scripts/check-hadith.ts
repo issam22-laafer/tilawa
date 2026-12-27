@@ -6,7 +6,7 @@
  *   npm run check:hadith
  */
 import { readFileSync } from "node:fs";
-import { gradeTone, splitIsnad, splitQuotes } from "../src/features/hadith/parse.ts";
+import { cleanText, gradeTone, hadithLead, splitIsnad, splitQuotes } from "../src/features/hadith/parse.ts";
 
 let failed = 0;
 const check = (ok: boolean, what: string) => {
@@ -25,6 +25,10 @@ for (const book of ["nawawi", "qudsi", "dehlawi"]) {
     check(isnad + matn === h.text, `${book} ${h.n}: isnad + matn must equal the text`);
     check(splitQuotes(matn).map((p) => p.text).join("") === matn, `${book} ${h.n}: quote parts must join back to the matn`);
     if (isnad) split++;
+    // The line in the list is the end of the text, word for word, and long enough to say something.
+    const text = cleanText(h.text);
+    const lead = hadithLead(text);
+    check(text.trim().endsWith(lead) && lead.length >= 12, `${book} ${h.n}: the list's line must be the text itself`);
   }
   console.log(`${book}: ${list.length} hadiths, ${split} with a detected isnad`);
 }
@@ -34,6 +38,8 @@ const n1 = JSON.parse(readFileSync(new URL("../public/data/hadith/40/nawawi.json
 const s1 = splitIsnad(n1);
 check(s1.isnad.includes("عُمَرَ بْنِ الْخَطَّابِ") && s1.matn.startsWith("سَمِعْتُ رَسُولَ"), "nawawi 1: isnad ends before سمعت رسول الله");
 check(splitQuotes(s1.matn).some((p) => p.quote && p.text.includes("إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ")), "nawawi 1: the quoted words are found");
+
+check(hadithLead(n1).startsWith("إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ"), "nawawi 1: the list shows the Prophet's words");
 
 // 3. Safe fallbacks.
 check(splitIsnad("إنما الأعمال بالنيات").isnad === "", "no marker → all matn");

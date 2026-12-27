@@ -126,7 +126,7 @@ export default function Tasbih() {
       <ChipRow label={t("tasbih.presets")} className="mt-4 -mx-4 px-4">
         {PRESETS.map((p) => (
           <Chip key={p.id} role="radio" selected={s.preset === p.id} onClick={() => s.choose(p.id)}>
-            <span lang="ar">{p.ar}</span> · {n(p.target)}
+            <span lang="ar">{p.ar}</span> <span className="ms-1 text-[13px] text-text-2">{n(p.target)}</span>
           </Chip>
         ))}
         <Chip role="radio" selected={s.preset === "custom"} onClick={() => setCustomOpen(true)}>

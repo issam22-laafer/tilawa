@@ -84,7 +84,7 @@ function Rows({ items, book, target }: { items: Item[]; book: HadithBook; target
 export default function HadithSection() {
   const { book: key, n: raw } = useParams();
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, sep } = useNumber();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const num = /^\d+$/.test(raw ?? "") ? Number(raw) : NaN;
@@ -148,7 +148,7 @@ export default function HadithSection() {
         subtitle={
           sec && (
             <span className="tabular-nums">
-              {t("hadith.countN", { count: sec.count, n: n(sec.count) })} · <span dir="ltr">{n(sec.first)}–{n(sec.last)}</span>
+              {t("hadith.countN", { count: sec.count, n: n(sec.count) })}{sep}<span dir="ltr">{n(sec.first)}–{n(sec.last)}</span>
             </span>
           )
         }

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { EXTRAS, SECTIONS } from "@/components/layout/nav";
+import { useAyahNumbers } from "@/features/quran/reading";
 import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
@@ -25,10 +26,11 @@ export const textQueryOf = (q: string) => (/[ء-ي]{3,}/.test(q) ? q.trim() : ""
  */
 export function useSearchItems(q: string, textQ: string) {
   const { t } = useTranslation();
-  const { n } = useNumber();
+  const { n, sep } = useNumber();
   const { data: chapters } = useChapters();
   const { data: juzs } = useJuzs();
   const textSearch = useQuranSearch(textQ);
+  const numbers = useAyahNumbers();
 
   const items = useMemo<SearchItem[]>(() => {
     const raw = toLatinDigits(q.trim());
@@ -41,12 +43,12 @@ export function useSearchItems(q: string, textQ: string) {
       const s = Number(ref[1]);
       const a = Number(ref[2]);
       const ch = chapters[s - 1];
-      if (ch && a >= 1 && a <= ch.verses_count)
+      if (ch && a >= 1 && a <= numbers.count(ch.id, ch.verses_count))
         out.push({
           id: `ayah-${s}-${a}`,
           group: "ayah",
           title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }),
-          to: `/surah/${s}/${a}`,
+          to: `/surah/${s}/${numbers.hafs(s, a)}`,
         });
     }
 
@@ -57,8 +59,8 @@ export function useSearchItems(q: string, textQ: string) {
       const want = key(named[1]);
       const ch = want.length >= 3 ? chapters.find((c) => key(c.name_arabic) === want || key(c.name_simple) === want || key(c.name_simple).startsWith(want)) : undefined;
       const a = Number(named[2]);
-      if (ch && a >= 1 && a <= ch.verses_count)
-        out.push({ id: `ayah-${ch.id}-${a}`, group: "ayah", title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }), to: `/surah/${ch.id}/${a}` });
+      if (ch && a >= 1 && a <= numbers.count(ch.id, ch.verses_count))
+        out.push({ id: `ayah-${ch.id}-${a}`, group: "ayah", title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }), to: `/surah/${ch.id}/${numbers.hafs(ch.id, a)}` });
     }
 
     const nq = normalizeArabic(raw);
@@ -72,7 +74,7 @@ export function useSearchItems(q: string, textQ: string) {
         id: `s-${c.id}`,
         group: "surahs",
         title: c.name_arabic,
-        meta: `${n(c.id)} · ${c.name_simple}`,
+        meta: `${n(c.id)}${sep}${c.name_simple}`,
         to: `/surah/${c.id}`,
       });
 
@@ -89,7 +91,7 @@ export function useSearchItems(q: string, textQ: string) {
           id: `t-${m.surah}-${m.ayah}`,
           group: "text",
           title: m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text,
-          meta: `${ch?.name_arabic ?? m.surah} · ${n(m.ayah)}`,
+          meta: `${ch?.name_arabic ?? m.surah}: ${n(numbers.at(m.surah, m.ayah))}`,
           to: `/surah/${m.surah}/${m.ayah}`,
         });
       }
@@ -113,7 +115,7 @@ export function useSearchItems(q: string, textQ: string) {
       if (!nq || normalizeArabic(label).includes(nq)) out.push({ id: `p-${p.to}`, group: "pages", title: label, to: p.to });
     }
     return out;
-  }, [q, chapters, juzs, t, n, textQ, textSearch.data]);
+  }, [q, chapters, juzs, t, n, textQ, textSearch.data, numbers]);
 
   return items;
 }

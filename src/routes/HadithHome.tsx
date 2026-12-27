@@ -14,7 +14,7 @@ import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
 export default function HadithHome() {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, lang, sep } = useNumber();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const books = useHadithBooks();
@@ -92,11 +92,11 @@ export default function HadithHome() {
                   title={<span lang={lang === "ar" ? "ar" : undefined}>{lang === "ar" ? b.ar : bookName(b, lang)}</span>}
                   subtitle={
                     <>
-                      {[bookAuthor(b, lang), t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })].filter(Boolean).join(" · ")}
+                      {[bookAuthor(b, lang), t("hadith.countN", { count: b.hadithCount, n: n(b.hadithCount) })].filter(Boolean).join(sep)}
                       {!b.hasSections && (
                         <>
                           {" · "}
-                          <span data-section="green" className="text-accent">
+                          <span data-section="green" className="whitespace-nowrap text-accent">
                             {t("hadith.offlineBadge")}
                           </span>
                         </>
@@ -105,7 +105,7 @@ export default function HadithHome() {
                   }
                   meta={
                     lang !== "ar" ? (
-                      <span className="font-surah text-[22px] leading-[1.35] text-text @max-[345px]:hidden" lang="ar" dir="rtl">
+                      <span className="font-surah text-[22px] leading-[1.35] text-text @max-[420px]:hidden" lang="ar" dir="rtl">
                         {b.ar}
                       </span>
                     ) : undefined

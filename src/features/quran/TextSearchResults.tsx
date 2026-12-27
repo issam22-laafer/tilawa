@@ -3,26 +3,27 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "react-i18next";
 import { RowsSkeleton } from "@/features/quran/IndexRows";
+import { useAyahNumbers, useReadingAyah } from "@/features/quran/reading";
 import { useChapters, useQuranSearch } from "@/lib/api/quran";
-import { normalizeArabic } from "@/lib/arabic-normalize";
+import { matchedLetters, matchedWords, splitWords } from "@/lib/quran-match";
 import { useNumber } from "@/lib/format";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 
-const VARIANTS: Record<string, string> = { "ٱ": "ا", "أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي" };
-
-/** Wrap the matched part of a harakat-free ayah in accent, matching on normalised letters (same length). */
-function Highlight({ text, q }: { text: string; q: string }) {
-  const fold = (s: string) => [...s].map((c) => VARIANTS[c] ?? c).join("");
-  const needle = fold(normalizeArabic(q));
-  const hay = fold(text);
-  const i = needle ? hay.indexOf(needle) : -1;
-  if (i < 0) return <>{text}</>;
+/** The ayah as the reader reads it (its harakat, font and riwayah), the words searched for marked. */
+function AyahText({ at, plain, q }: { at: string; plain: string; q: string }) {
+  const { data } = useReadingAyah(at);
+  const words = splitWords(data?.text ?? plain);
+  const hit = matchedWords(plain, words, q) ?? matchedLetters(words, q);
   return (
-    <>
-      {text.slice(0, i)}
-      <mark className="rounded-[var(--r-sm)] bg-mark text-text">{text.slice(i, i + needle.length)}</mark>
-      {text.slice(i + needle.length)}
-    </>
+    <p className="quran-text mt-1 text-[22px] leading-[2] text-text" style={{ fontFamily: data?.family }} lang="ar" dir="rtl">
+      {hit ? (
+        <>
+          {words.slice(0, hit[0]).join(" ")} <mark className="rounded-[var(--r-sm)] bg-mark text-text">{words.slice(hit[0], hit[1] + 1).join(" ")}</mark> {words.slice(hit[1] + 1).join(" ")}
+        </>
+      ) : (
+        words.join(" ")
+      )}
+    </p>
   );
 }
 
@@ -30,6 +31,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
 export function TextSearchResults({ q }: { q: string }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
+  const numbers = useAyahNumbers();
   const res = useQuranSearch(q);
   const [shown, setShown] = useState(20);
   const { data: chapters } = useChapters();
@@ -52,12 +54,10 @@ export function TextSearchResults({ q }: { q: string }) {
               <Link to={`/surah/${m.surah}/${m.ayah}`} className="press block px-1 py-4 hover:bg-surface/70" data-first-new={i === shown - 20 && i > 0 ? "" : undefined}>
                 <p className="text-[14px] font-medium text-accent">
                   <bdi>
-                    {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : m.surah} · {n(m.surah)}:{n(m.ayah)}
+                    {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(m.surah)}: {n(numbers.at(m.surah, m.ayah))}
                   </bdi>
                 </p>
-                <p className="quran-text mt-1 text-[22px] leading-[2] text-text" lang="ar" dir="rtl">
-                  <Highlight text={m.text} q={q} />
-                </p>
+                <AyahText at={`${m.surah}:${m.ayah}`} plain={m.text} q={q} />
               </Link>
             </li>
           );

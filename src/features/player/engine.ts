@@ -144,9 +144,9 @@ async function updateMediaSession() {
   if (!surah) return;
   const ch = (await chapters())[surah - 1];
   const lang = i18n.language;
-  const title = lang === "ar" ? `سورة ${ch.name_arabic}` : `Surah ${ch.name_simple}`;
+  const title = `${i18n.t("reader.surah")} ${lang === "ar" ? ch.name_arabic : ch.name_simple}`;
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: ayah ? `${title} · ${ayah}` : title,
+    title: ayah ? `${title} (${ayah})` : title,
     artist: reciterName(getReciter(playingReciterId()), lang),
     album: i18n.t("site.name"),
     artwork: [

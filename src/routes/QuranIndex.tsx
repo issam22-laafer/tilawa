@@ -11,8 +11,9 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { useLibrary } from "@/features/library/store";
 import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
+import { useAyahNumbers, useJuzParts } from "@/features/quran/reading";
 import { SavedRows } from "@/features/quran/SavedRows";
-import { useChapters, useJuzs, type Chapter } from "@/lib/api/quran";
+import { useChapters, type Chapter } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { useDebounced } from "@/lib/useDebounced";
@@ -43,7 +44,8 @@ export default function QuranIndex() {
   // ?tab=juz is accepted as an alias of juzs.
   const tab = ({ juz: "juzs" } as Record<string, string>)[params.get("tab") ?? ""] ?? params.get("tab") ?? "surahs";
   const chapters = useChapters();
-  const juzs = useJuzs();
+  const juzs = useJuzParts();
+  const numbers = useAyahNumbers();
   const progress = useLibrary((s) => s.progress);
   const bookmarks = useLibrary((s) => s.bookmarks);
   const lastRead = useLibrary((s) => s.readingMark ?? s.lastRead);
@@ -75,14 +77,14 @@ export default function QuranIndex() {
     const sorters: Record<Order, (a: Chapter, b: Chapter) => number> = {
       mushaf: (a, b) => a.id - b.id,
       revelation: (a, b) => a.revelation_order - b.revelation_order,
-      length: (a, b) => b.verses_count - a.verses_count,
-      "length-asc": (a, b) => a.verses_count - b.verses_count,
+      length: (a, b) => numbers.count(b.id, b.verses_count) - numbers.count(a.id, a.verses_count),
+      "length-asc": (a, b) => numbers.count(a.id, a.verses_count) - numbers.count(b.id, b.verses_count),
     };
     return (chapters.data ?? [])
       .filter((c) => place === "all" || c.revelation_place === place)
       .filter((c) => matches(c, dq))
       .sort(sorters[order]);
-  }, [chapters.data, dq, place, order]);
+  }, [chapters.data, dq, place, order, numbers]);
 
   const textQuery = dq.trim() && !/^[\d٠-٩]+$/.test(dq.trim()) ? dq.trim() : "";
   const orderLabel = (o: Order) => t(`index.order_${o}`);
@@ -107,7 +109,7 @@ export default function QuranIndex() {
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-semibold text-accent">{t("home.continueShort")}</span>
                 <span className="block truncate font-display text-[20px] font-bold leading-snug text-text group-hover:text-accent">
-                  {t("quran.continueAt", { surah: lang === "ar" ? lastCh.name_arabic : lastCh.name_simple, ayah: n(lastRead.ayah) })}
+                  {t("quran.continueAt", { surah: lang === "ar" ? lastCh.name_arabic : lastCh.name_simple, ayah: n(numbers.at(lastRead.surah, lastRead.ayah)) })}
                 </span>
               </span>
               <Chevron size={20} strokeWidth={1.5} className="shrink-0 text-text-2 group-hover:text-accent" aria-hidden="true" />
@@ -185,6 +187,14 @@ export default function QuranIndex() {
       {tab === "juzs" && (
         <div className="pt-3">
           {(juzs.isPending || chapters.isPending) && <RowsSkeleton count={12} />}
+          {(juzs.isError || chapters.isError) && (
+            <LoadErrorOrOffline
+              onRetry={() => {
+                void juzs.refetch();
+                void chapters.refetch();
+              }}
+            />
+          )}
           {juzs.data && chapters.data && <JuzRows juzs={juzs.data} chapters={chapters.data} progress={progress} />}
         </div>
       )}

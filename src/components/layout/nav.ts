@@ -1,7 +1,9 @@
 import { BookOpen, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
 import { Tasbih } from "@/components/ui/icons";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { create } from "zustand";
+import { below, top } from "@/lib/backstack";
 
 /**
  * The one navigation config. Desktop header, phone tab bar, footer, More page, Ctrl K palette and
@@ -90,30 +92,71 @@ export const isReaderPath = (pathname: string) => pathname.startsWith("/surah/")
 /** A surah that exists: on phones its reading bar takes the tab bar's place. */
 export const hasReadingBar = (pathname: string) => /^\/surah\/([1-9]\d?|10\d|11[0-4])(\/|$)/.test(pathname);
 
-/** Where "back" goes when there is no in-app history (a deep link opened in a fresh tab). */
+/** The screen above this one: where Back goes when it wasn't opened from anywhere in particular. */
 export function parentOf(pathname: string): string {
   if (isReaderPath(pathname)) return "/quran";
   if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
   if (pathname === "/tasbih") return "/adhkar";
-  if (pathname === "/search") return "/";
+  if (pathname === "/search" || isTabRoot(pathname)) return "/";
   if (["/library", "/settings", "/about", "/adhkar"].includes(pathname)) return "/more";
   const m = pathname.match(/^\/hadith\/([^/]+)\/(section\/[^/]+|[^/]+)$/);
   if (m) return `/hadith/${m[1]}`;
   return pathname.replace(/\/[^/]+$/, "") || "/";
 }
 
+const pathOf = (to: string) => to.split("?")[0];
+/** Screens of one kind: from one to the next (another surah, another juz) is not a step to undo. */
+const kindOf = (path: string) => (isReaderPath(path) ? "reading" : path.replace(/^(\/juz|\/adhkar|\/hadith\/[^/]+\/section|\/hadith\/[^/]+)\/[^/]+$/, "$1/:one"));
+/** Whether `path` is somewhere under `root`. */
+const under = (path: string, root: string) => {
+  for (let p = path; p !== "/"; ) if ((p = pathOf(parentOf(p))) === root) return true;
+  return false;
+};
+
 /**
- * The app's one back rule: the previous history entry if it is inside the app, otherwise the
- * screen's parent (replacing the current entry, so Back never leaves the app from a deep link).
+ * Where Back goes from the open screen: up the app, never through every address visited.
+ *  Quran text        the list it was opened from (search, saved, a juz); otherwise the list of surahs
+ *  a sub-screen      the screen it was opened from; its section's own screen if it was reached from the navigation bar
+ *  a main screen     Home
+ * `steps`: that screen is still under this one, so it comes back as it was left.
  */
+export function backTarget(pathname: string): { steps: number } | { to: string } | null {
+  if (pathname === "/") return null;
+  const root = isTabRoot(pathname);
+  const kind = kindOf(pathname);
+  const list = below();
+  let fromBar = !!top()?.tab;
+  for (const [i, e] of list.entries()) {
+    const path = pathOf(e.path);
+    if (root) {
+      if (path === "/") return { steps: i + 1 };
+      continue;
+    }
+    if (fromBar) break;
+    if (kindOf(path) !== kind && !under(path, pathname)) {
+      // Reading always leads back to a list of the Quran, not to Home or whatever shortcut opened it.
+      if (kind === "reading" && isTabRoot(path) && path !== "/quran") break;
+      return { steps: i + 1 };
+    }
+    fromBar = !!e.tab;
+  }
+  return { to: parentOf(pathname) };
+}
+
+/** The one Back of the phone layout, for the arrow in the bar and the swipe from the edge. */
 export function useGoBack() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  return () => {
-    const idx = (history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate(parentOf(pathname), { replace: true });
-  };
+  return useCallback(() => {
+    const { pathname, search } = window.location;
+    const state = history.state as { sheet?: number; usr?: { tafsirPushed?: boolean } | null } | null;
+    // A sheet or a tafsir over the screen closes first.
+    if (state?.sheet != null || state?.usr?.tafsirPushed) return navigate(-1);
+    if (new URLSearchParams(search).has("tafsir")) return navigate(pathname, { replace: true, state: { keepScroll: true } });
+    const target = backTarget(pathname);
+    if (!target) return;
+    if ("steps" in target) navigate(-target.steps);
+    else navigate(target.to, { replace: true, state: { restorePath: true, up: true } });
+  }, [navigate]);
 }
 
 /**

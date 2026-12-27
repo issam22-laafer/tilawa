@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useLibrary } from "@/features/library/store";
 import { daysUntil, dueAt, gradeBase, nextInterval, type Grade } from "@/features/library/review";
-import { gradeAyah } from "@/features/library/reviewSession";
+import { gradeAyah, reviewKey, useReviewSession } from "@/features/library/reviewSession";
 import { useNumber } from "@/lib/format";
 
 const GRADES: Grade[] = ["missed", "hard", "good"];
@@ -17,9 +17,10 @@ export function useWhen() {
  * Self-grading of a revealed ayah. Each answer says when the ayah comes back, and once graded the row says when
  * the next review is (grading again replaces it).
  */
-export function GradeRow({ verseKey, onGraded, className = "" }: { verseKey: string; onGraded?: (g: Grade) => void; className?: string }) {
+export function GradeRow({ verseKey: of, to, onGraded, className = "" }: { verseKey: string; /** Of Warsh: the last Hafs ayah it holds. */ to?: number; onGraded?: (g: Grade) => void; className?: string }) {
   const { t } = useTranslation();
   const when = useWhen();
+  const verseKey = useReviewSession((s) => reviewKey(s, of, to));
   const entry = useLibrary((s) => s.review[verseKey]);
   // Graded today: that grade is shown and can be changed (it replaces, it doesn't stack).
   const justGraded = !!entry && entry.at >= dueAt(0);

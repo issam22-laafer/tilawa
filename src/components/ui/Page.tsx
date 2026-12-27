@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, ChevronLeft, ChevronRight, WifiOff, type LucideIcon } from "lucide-react";
+import { useIsMobile } from "@/lib/useIsMobile";
 import { Button, buttonClass } from "./Button";
 
 const isRtl = () => typeof document !== "undefined" && document.documentElement.dir === "rtl";
@@ -114,6 +115,8 @@ interface PrevNextItem {
 
 /** The one previous/next block at the end of a sequence (surah, juz, hadith chapter, hadith): two equal 64px buttons. */
 export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNextItem | null; next?: PrevNextItem | null }) {
+  // On a phone Back leaves the sequence, it doesn't go through it.
+  const replace = useIsMobile();
   if (!prev && !next) return null;
   const Back = isRtl() ? ChevronRight : ChevronLeft;
   const Fwd = isRtl() ? ChevronLeft : ChevronRight;
@@ -122,7 +125,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
   return (
     <nav className={`ledger mt-10 md:mt-12 ${prev && next ? "grid-cols-2" : "grid-cols-1"}`} aria-label={label}>
       {prev ? (
-        <Link to={prev.to} rel="prev" className={cls}>
+        <Link to={prev.to} replace={replace} rel="prev" className={cls}>
           <Back size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
           <span className="min-w-0">
             <span className="block text-[13px] font-medium text-text-3">{prev.caption}</span>
@@ -131,7 +134,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
         </Link>
       ) : null}
       {next ? (
-        <Link to={next.to} rel="next" className={`${cls} justify-end text-end`}>
+        <Link to={next.to} replace={replace} rel="next" className={`${cls} justify-end text-end`}>
           <span className="min-w-0">
             <span className="block text-[13px] font-medium text-text-3">{next.caption}</span>
             <span className="line-clamp-2 block text-[16px] font-medium leading-snug text-text group-hover:text-accent">{next.title}</span>

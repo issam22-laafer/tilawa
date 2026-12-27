@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronLeft, ChevronRight, Search, Settings } from "lucide-react";
+import { PageError } from "@/components/ui/PageError";
 import { Toaster } from "@/components/ui/Toast";
 import { create } from "zustand";
-import { activeSection, hasReadingBar, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
+import { activeSection, backTarget, hasReadingBar, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { Wordmark } from "@/components/layout/Brand";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
@@ -22,7 +23,7 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 /** Identity of a screen for transitions: the reader is one screen whatever ayah is in the URL. */
 const screenId = (pathname: string) => pathname.match(/^\/surah\/[^/]+/)?.[0] ?? pathname;
 
-/** Last path (with query) visited in each tab this session: a tab tap returns there. */
+/** Each tab's own screen as it was left (its open list is in the query): a tab tap goes back to that, never to a page deep inside. */
 const savedLast = JSON.parse(sessionStorage.getItem("tab-last") || "{}") as Record<string, string>;
 const useTabLast = create<{ last: Record<string, string>; set: (tab: string, path: string) => void }>()((set) => ({
   last: savedLast,
@@ -180,8 +181,8 @@ function useKeyboardOpen() {
 /** Phone tab bar: real links; the highlighted tab comes from the URL alone (tabOf). */
 function TabBar({ hidden }: { hidden: boolean }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const goBack = useGoBack();
+  const { pathname } = useLocation();
   const current = tabOf(pathname);
   const last = useTabLast((s) => s.last);
   // A dot on the prayer tab when an adhan alert is on but notifications are blocked.
@@ -199,23 +200,27 @@ function TabBar({ hidden }: { hidden: boolean }) {
       <ul className="@container grid h-16" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
         {TABS.map((tab) => {
           const active = tab.key === current?.key;
-          // Another tab: back to its last screen, unless that is the screen already open (e.g. Settings
-          // reached from Home's gear), so the tap always does something.
-          const here = pathname + search;
-          const to = !active && last[tab.key] && last[tab.key] !== here ? last[tab.key] : tab.root;
+          const to = last[tab.key] ?? tab.root;
           return (
             <li key={tab.key}>
               <Link
                 to={to}
                 state={{ restorePath: true }}
+                // From one tab to another is not a step to undo: Back goes to Home, then out.
+                replace={isTabRoot(pathname) && pathname !== "/"}
                 data-section={SECTIONS.some((s) => s.key === tab.key) ? tab.key : "neutral"}
                 onClick={(e) => {
                   haptic("light");
-                  if (!active || e.metaKey || e.ctrlKey) return;
-                  // Native behaviour: first tap scrolls to the top, the next one returns to the tab's root.
-                  e.preventDefault();
-                  if (scrollY > 8) scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
-                  else if (pathname !== tab.root) navigate(tab.root);
+                  if (e.metaKey || e.ctrlKey) return;
+                  // Already on that screen: up to its top.
+                  if (pathname === tab.root) {
+                    e.preventDefault();
+                    scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+                  } else if (tab.key === "home" && isTabRoot(pathname) && backTarget(pathname) && "steps" in backTarget(pathname)!) {
+                    // Home is still under this tab: back to it, rather than a second one on top.
+                    e.preventDefault();
+                    goBack();
+                  }
                 }}
                 aria-current={active ? "page" : undefined}
                 tabIndex={hidden ? -1 : undefined}
@@ -318,13 +323,14 @@ function Screen() {
     const el = ref.current;
     if (!el || screenId(from) === screenId(to)) return;
     // Tab bar switches crossfade; any other navigation (even into another tab's URLs) is a push/pop.
-    const tabSwitch = !!(loc.state as { restorePath?: boolean } | null)?.restorePath;
+    const state = loc.state as { restorePath?: boolean; up?: boolean } | null;
+    const tabSwitch = !!state?.restorePath && !state.up;
     if (reduceMotion() || tabSwitch) {
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: tabSwitch ? 140 : 120, easing: "ease-out" });
       return;
     }
     const s = rtl() ? -1 : 1; // inline-end is the left in RTL
-    const push = navType !== "POP";
+    const push = navType !== "POP" && !state?.up;
     el.animate(
       [
         { transform: `translateX(${(push ? s * 28 : -s * 22)}%)`, opacity: 0.5 },
@@ -368,7 +374,6 @@ function Screen() {
         decided = true;
       }
       dx = Math.max(0, d);
-      e.preventDefault();
       el.style.transition = "none";
       el.style.transform = `translateX(${rtl() ? -dx : dx}px)`;
     };
@@ -389,7 +394,7 @@ function Screen() {
       }, 180);
     };
     addEventListener("touchstart", onStart, { passive: true });
-    addEventListener("touchmove", onMove, { passive: false });
+    addEventListener("touchmove", onMove, { passive: true });
     addEventListener("touchend", onEnd);
     addEventListener("touchcancel", onEnd);
     return () => {
@@ -405,9 +410,11 @@ function Screen() {
     <div ref={ref} className="bg-bg" style={{ minHeight: "calc(100dvh - var(--dock-space, 0px) - 16px)", paddingTop: `calc(${APPBAR}px + env(safe-area-inset-top))` }}>
       <OfflineBanner className="-mx-0" />
       <main id="main" className="container-page" tabIndex={-1} data-section={activeSection(loc.pathname) ?? undefined} data-root={loc.pathname === "/" ? "true" : "false"}>
-        <Suspense fallback={<RouteFallback />}>
-          <Outlet />
-        </Suspense>
+        <PageError at={loc.pathname}>
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
+        </PageError>
       </main>
     </div>
   );
@@ -418,14 +425,17 @@ function Screen() {
  * It hides only after a real run downwards (48px in one direction): the browser's own small nudges (scroll
  * anchoring when an ayah above grows as its font loads, a few px) used to read as "down" right after the reader
  * scrolled up, so the bar came back and vanished again. Any run upwards (6px) brings it back.
+ * A page that opens at an ayah scrolls there by itself: until the reader touches it, that is not reading down.
  */
-function useReadingScroll(enabled: boolean) {
+function useReadingScroll(enabled: boolean, pathname: string) {
   const [down, setDown] = useState(false);
   useEffect(() => {
-    if (!enabled) {
-      setDown(false);
-      return;
-    }
+    setDown(false);
+    if (!enabled) return;
+    let touched = false;
+    const onTouch = () => (touched = true);
+    const events = ["pointerdown", "wheel", "keydown"] as const;
+    events.forEach((e) => addEventListener(e, onTouch, { passive: true, capture: true }));
     let last = scrollY;
     let run = 0; // px moved in the current direction (+ down, − up)
     let frame = 0;
@@ -435,7 +445,7 @@ function useReadingScroll(enabled: boolean) {
         const y = scrollY;
         const dy = y - last;
         last = y;
-        if (!dy) return;
+        if (!dy || !touched) return;
         run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
         if (y <= 160 || run <= -6) setDown(false);
         else if (run >= 48) setDown(true);
@@ -445,20 +455,21 @@ function useReadingScroll(enabled: boolean) {
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener("scroll", onScroll);
+      events.forEach((e) => removeEventListener(e, onTouch, { capture: true }));
     };
-  }, [enabled]);
+  }, [enabled, pathname]);
   return down;
 }
 
 export default function MobileShell() {
   const { pathname, search } = useLocation();
   const keyboard = useKeyboardOpen();
-  const readingDown = useReadingScroll(isReaderPath(pathname));
+  const readingDown = useReadingScroll(isReaderPath(pathname), pathname);
   const remember = useTabLast((s) => s.set);
 
   useEffect(() => {
     const tab = tabOf(pathname);
-    if (tab) remember(tab.key, pathname + search);
+    if (tab?.root === pathname) remember(tab.key, pathname + search);
   }, [pathname, search, remember]);
 
   return (

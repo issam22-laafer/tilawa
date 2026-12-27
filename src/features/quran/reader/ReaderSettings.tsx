@@ -101,6 +101,17 @@ export function TranslationPicker() {
   );
 }
 
+/** The translations by themselves, opened from an ayah. */
+export function TranslationsSheet() {
+  const { t } = useTranslation();
+  const open = useReaderUi((u) => u.translationsOpen);
+  return (
+    <Sheet variant="center" open={open} onOpenChange={(o) => useReaderUi.getState().set({ translationsOpen: o })} title={t("settings.translations")}>
+      <TranslationPicker />
+    </Sheet>
+  );
+}
+
 export function ReaderSettings() {
   const { t } = useTranslation();
   const { n } = useNumber();
@@ -114,7 +125,7 @@ export function ReaderSettings() {
   return (
     <Sheet open={open} onOpenChange={(o) => setUi({ settingsOpen: o })} title={t("reader.settings")}>
       {/* What is changed most often comes first: the size, then the layout, then the text itself. */}
-      <Field label={`${t("settings.quranSize")} · ${n(s.quranSize)}`}>
+      <Field label={`${t("settings.quranSize")} (${n(s.quranSize)})`}>
         <div className="flex items-center gap-2">
           <IconButton label={t("common.decrease")} disabled={s.quranSize <= QURAN_SIZE.min} onClick={() => size(-1)} className="bg-surface-2">
             <span className="font-display text-[15px] leading-none" aria-hidden="true">{t("reader.sizeLetter")}</span>

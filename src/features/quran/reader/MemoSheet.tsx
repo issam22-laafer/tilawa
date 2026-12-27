@@ -21,15 +21,16 @@ import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
  * hiding the ayah being recited (tasmee'), repeat range with a pause, and the self-check.
  */
 /** Reading Warsh (`warsh`: its ayahs), `count` and `visibleAyah` are its own numbers. */
-export function MemoSheet({ surah, count, visibleAyah, warsh, lastWord }: { surah: number; count: number; visibleAyah: number; warsh?: WarshAyah[]; lastWord: (ayah: number) => number }) {
+export function MemoSheet({ surah, count, visibleAyah: onScreen, warsh, lastWord }: { surah: number; count: number; visibleAyah: number; warsh?: WarshAyah[]; /** Of an ayah of Hafs. */ lastWord: (ayah: number) => number }) {
   const { t } = useTranslation();
   const open = useReaderUi((u) => u.memoOpen);
   const setUi = useReaderUi((u) => u.set);
+  const visibleAyah = Math.min(useReaderUi((u) => u.memoFrom) ?? onScreen, count);
   const s = useSettings();
   const repeat = usePlayer((p) => p.repeat);
   // Hiding the ayah being recited needs a recording that follows the ayah.
   const timed = usePlayer((p) => followsAyah(readingReciter(surah, p)));
-  const close = () => setUi({ memoOpen: false });
+  const close = () => setUi({ memoOpen: false, memoFrom: null });
 
   const start = () => {
     s.set({ hideText: true });
@@ -42,14 +43,15 @@ export function MemoSheet({ surah, count, visibleAyah, warsh, lastWord }: { sura
   const byVoice = () => {
     const [from, to] = repeat.mode === "range" ? [Math.min(repeat.from, count), Math.min(repeat.to, count)] : [visibleAyah, count];
     s.set({ hideText: true });
-    recite({ surah, from, to }, lastWord(to));
+    const [first, last] = warsh ? [warsh[from - 1].from, warsh[to - 1].to] : [from, to];
+    recite({ surah, from: first, to: last }, lastWord(last));
     close();
   };
 
   return (
     <Sheet
       open={open}
-      onOpenChange={(o) => setUi({ memoOpen: o })}
+      onOpenChange={(o) => (o ? setUi({ memoOpen: true }) : close())}
       title={t("memo.title")}
       // The actions stay in view on phones, below the settings (which scroll).
       footer={
@@ -73,22 +75,16 @@ export function MemoSheet({ surah, count, visibleAyah, warsh, lastWord }: { sura
       }
     >
       <div data-section="adhkar">
-        {warsh ? (
-          <p className="mb-2 rounded-[var(--r-md)] bg-surface-2 px-4 py-3 text-[14px] leading-[1.7] text-text-2">{t("recite.hafsOnly")}</p>
-        ) : (
-          <>
-            <button type="button" onClick={byVoice} className="mb-2 flex w-full items-center gap-3 rounded-[var(--r-lg)] border border-transparent bg-accent-tint px-4 py-3 text-start text-on-tint transition-colors hover:border-accent">
-              <Mic size={22} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-              <span>
-                <span className="block text-[16px] font-medium">{t("recite.title")}</span>
-                <span className="block text-[14px] leading-snug opacity-85">{t("recite.hint")}</span>
-              </span>
-            </button>
-            <div className="border-b border-rule">
-              <SoundsSwitch />
-            </div>
-          </>
-        )}
+        <button type="button" onClick={byVoice} className="mb-2 flex w-full items-center gap-3 rounded-[var(--r-lg)] border border-transparent bg-accent-tint px-4 py-3 text-start text-on-tint transition-colors hover:border-accent">
+          <Mic size={22} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+          <span>
+            <span className="block text-[16px] font-medium">{t("recite.title")}</span>
+            <span className="block text-[14px] leading-snug opacity-85">{t("recite.hint")}</span>
+          </span>
+        </button>
+        <div className="border-b border-rule">
+          <SoundsSwitch />
+        </div>
         <div className="border-b border-rule">
           <Switch checked={s.hideText} onChange={(v) => s.set({ hideText: v })} label={t("memo.on")} hint={t("memo.onHint")} />
         </div>

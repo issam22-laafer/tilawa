@@ -206,7 +206,7 @@ export const HadithCard = memo(function HadithCard({
     <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
       <ScrollText size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
       {link ? (
-        <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="min-w-0 leading-snug hover:text-accent hover:underline">
+        <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="-my-3 min-w-0 py-3 leading-snug hover:text-accent hover:underline">
           {source}
         </Link>
       ) : (

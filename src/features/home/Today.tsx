@@ -12,6 +12,7 @@ import { bundledCategory } from "@/features/adhkar/data";
 import { useTodayCounts } from "@/features/adhkar/store";
 import { useChapters } from "@/lib/api/quran";
 import { toMinutes } from "@/lib/api/prayer";
+import { useAyahNumbers } from "@/features/quran/reading";
 import { useNumber } from "@/lib/format";
 import { ProgressBar } from "@/components/ui/Display";
 
@@ -38,7 +39,7 @@ export function useDayPhase() {
 /** "مواقيت الصلاة": h2 with the date line on the end side, the hairline grid of six times, then secondary buttons. */
 export function PrayerSection() {
   const { t } = useTranslation();
-  const { lang } = useNumber();
+  const { lang, sep } = useNumber();
   const setCityOpen = useUi((s) => s.setCityOpen);
   const geo = useGeoLocate(lang);
   const { place, q, next, nowMin, date } = usePrayerDay();
@@ -54,7 +55,7 @@ export function PrayerSection() {
             {date && (
               <>
                 {" · "}
-                <bdi>{dayLabel}</bdi> · <bdi>{dayHijri}</bdi>
+                <bdi>{dayLabel}</bdi>{sep}<bdi>{dayHijri}</bdi>
               </>
             )}
           </p>
@@ -125,7 +126,10 @@ export function ContinueAdhkarSplit() {
   const slug: "morning" | "evening" | "sleep" = now >= fajr && now < asr ? "morning" : now >= asr && now < isha ? "evening" : "sleep";
   const items = slug === "sleep" ? null : bundledCategory(slug, lang, "").items;
   const done = items ? items.filter((d) => (counts[`${slug}:${d.id}`] ?? 0) >= d.count).length : 0;
-  const reached = lastRead ? (progress[lastRead.surah] ?? lastRead.ayah) : 0;
+  // Numbered as in the riwayah read.
+  const numbers = useAyahNumbers();
+  const count = ch ? numbers.count(ch.id, ch.verses_count) : 1;
+  const reached = lastRead ? numbers.at(lastRead.surah, progress[lastRead.surah] ?? lastRead.ayah) : 0;
 
   // Side by side on phones too (smaller type and buttons), so both fit in one glance.
   const side = "flex min-w-0 flex-col items-start rounded-[var(--r-lg)] bg-accent-tint p-4 md:p-7";
@@ -142,14 +146,15 @@ export function ContinueAdhkarSplit() {
         <p className="mt-1 text-[14px] text-text-2 md:text-[15px]">
           {lastRead && ch ? (
             <>
-              {t("quran.ayahN", { n: n(lastRead.ayah) })} · <bdi>{of(reached, ch.verses_count)}</bdi>
+              {/* "Ayah 142 of 286". */}
+              {t("quran.ayahN", { n: of(numbers.at(lastRead.surah, lastRead.ayah), count) })}
             </>
           ) : (
             t("home.startHint")
           )}
         </p>
         {/* How far into the surah: the one number that matters here, as a bar. */}
-        {lastRead && ch && <ProgressBar className="mt-3 w-full max-w-[220px]" value={(reached / ch.verses_count) * 100} label={of(reached, ch.verses_count)} />}
+        {lastRead && ch && <ProgressBar className="mt-3 w-full max-w-[220px]" value={(reached / count) * 100} label={of(reached, count)} />}
         <Link to={lastRead ? "/continue" : "/surah/1"} className={buttonClass("primary", "md", btn)}>
           {lastRead ? t("home.continue") : t("home.beginFatiha")}
         </Link>

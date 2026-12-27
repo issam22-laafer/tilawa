@@ -6,8 +6,11 @@ import { toast } from "@/components/ui/Toast";
 import type { Verse } from "@/lib/api/quran";
 import { usePlayer } from "@/features/player/store";
 import { useLibrary } from "@/features/library/store";
-import { LINE_HEIGHT, useSettings } from "@/features/settings/store";
+import { useSettings } from "@/features/settings/store";
 import { useNumber, ayahNumber } from "@/lib/format";
+import { PartHead, SignChip, signsHtml } from "@/features/quran/Signs";
+import { useQuarter } from "@/lib/quarters";
+import { isSajda, isSakta, sajdaWords } from "@/lib/signs";
 import { openAyahSheet, useReaderUi } from "./readerUi";
 import { ALL, MemoWord, useMemoReveal, wordHidden } from "./memo";
 import { GradeRow } from "./MemoGrade";
@@ -22,7 +25,6 @@ interface Props {
   surahName: string;
   translations: { name: string; text: string | undefined; rtl: boolean }[];
   fontFamily: string;
-  fontSize: number;
   wordByWord: boolean;
   /** Memorization mode on. */
   hideText: boolean;
@@ -41,7 +43,6 @@ export const AyahBlock = memo(function AyahBlock({
   surah,
   translations,
   fontFamily,
-  fontSize,
   wordByWord,
   hideText: memoOn,
   flash,
@@ -61,10 +62,10 @@ export const AyahBlock = memo(function AyahBlock({
   const note = useLibrary((s) => s.notes[verse.verse_key]);
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
   const style = useSettings((s) => s.memoStyle);
-  const lineSpacing = useSettings((s) => s.lineSpacing) ?? "normal";
   const hideWhileReciting = useSettings((s) => s.memoHideWhileReciting);
   const selfCheck = useSettings((s) => s.memoSelfCheck);
   const words = verse.words.filter((w) => w.char_type_name === "word");
+  const part = useQuarter("hafs", verse.verse_key, verse.hizb_number);
   const ayahLabel = t("reader.ayahActionsN", { n: n(verse.verse_number) });
 
   // Memorization: how many words are revealed (shared with the mushaf and the ayah sheet; ALL = the whole ayah).
@@ -102,7 +103,9 @@ export const AyahBlock = memo(function AyahBlock({
 
   // With word timing, the words already recited take the accent colour.
   const wrong = useMemo(() => markClass(mistakes), [mistakes]);
-  const wordTone = (pos: number) => `${said > 0 && pos <= said ? "text-recite-text" : ""} ${wrong(pos)}`;
+  // The line over the words a sajdah is for.
+  const lined = sajdaWords(key);
+  const wordTone = (pos: number) => `${said > 0 && pos <= said ? "text-recite-text" : ""} ${wrong(pos)} ${lined.includes(pos) ? "sajda-line" : ""}`;
 
   // Tajweed text arrives as HTML with one <span data-w> per word. Where its word split differs from the reader's
   // (2 ayahs write two words as one), the numbers are dropped: no taps there rather than the wrong word's meaning.
@@ -110,21 +113,22 @@ export const AyahBlock = memo(function AyahBlock({
   // word spans (and drop their marks) on every render.
   const tajweed = useMemo(() => {
     if (!tajweedHtml) return null;
-    return { __html: (tajweedHtml.match(/data-w=/g)?.length ?? 0) === words.length ? tajweedHtml : tajweedHtml.replace(/ data-w="\d+"/g, "") };
+    return { __html: signsHtml((tajweedHtml.match(/data-w=/g)?.length ?? 0) === words.length ? tajweedHtml : tajweedHtml.replace(/ data-w="\d+"/g, "")) };
   }, [tajweedHtml, words.length]);
   // Word by word: the same colours, one word at a time (only when the split matches, as above).
   const tajweedPerWord = useMemo(() => {
     const w = tajweedHtml ? tajweedWords(tajweedHtml) : [];
-    return w.length === words.length ? w.map((h) => ({ __html: h })) : null;
+    return w.length === words.length ? w.map((h) => ({ __html: signsHtml(h) })) : null;
   }, [tajweedHtml, words.length]);
   const tajweedRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     tajweedRef.current?.querySelectorAll<HTMLElement>("[data-w]").forEach((el) => {
       const pos = Number(el.dataset.w);
       el.classList.toggle("text-recite-text", said > 0 && pos <= said);
+      el.classList.toggle("sajda-line", lined.includes(pos));
       for (const c of ["recite-mistake", "recite-doubt"]) el.classList.toggle(c, wrong(pos) === c);
     });
-  }, [said, wrong, tajweed, memoOn]);
+  }, [said, wrong, lined, tajweed, memoOn]);
 
   // Tapping the ayah-number marker opens the ayah's actions too, but only "⋯" is exposed to keyboards
   // and screen readers, so each ayah has one accessible control (the number stays readable as text).
@@ -141,6 +145,14 @@ export const AyahBlock = memo(function AyahBlock({
     </span>
   );
 
+  // Beside the number, so they never take a line of their own under the text.
+  const chips = (
+    <>
+      {isSajda(verse.text_uthmani) && <SignChip kind="sajda" />}
+      {isSakta(verse.text_uthmani) && <SignChip kind="sakta" />}
+    </>
+  );
+
   const stop = (fn: () => void) => (e: React.MouseEvent) => {
     e.stopPropagation();
     fn();
@@ -155,6 +167,7 @@ export const AyahBlock = memo(function AyahBlock({
         <span className="text-[13px] tabular-nums text-text-3" dir="ltr">
           {n(surah)}:{n(verse.verse_number)}
         </span>
+        {chips}
         {marked && <Flag size={15} strokeWidth={1.75} fill="currentColor" className="ms-1 text-accent" aria-label={t("reader.readingMark")} />}
         {bookmarked && (
           <button
@@ -235,10 +248,12 @@ export const AyahBlock = memo(function AyahBlock({
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={said >= 0 ? "true" : undefined}
     >
+      {part && <PartHead part={part} />}
       {topRow}
       <div
         className={`quran-text text-text ${anyHidden ? "cursor-pointer select-none" : ""}`}
-        style={{ fontFamily, fontSize, lineHeight: LINE_HEIGHT[lineSpacing] }}
+        // The size and the spacing come from the list around it (Surah.tsx): changing them redraws no ayah.
+        style={{ fontFamily, fontSize: "var(--ayah-size)", lineHeight: "var(--ayah-line)" }}
         lang="ar"
         dir="rtl"
         title={anyHidden && !recitedHidden ? t("memo.tapHint") : undefined}
@@ -263,9 +278,6 @@ export const AyahBlock = memo(function AyahBlock({
           <p>
             <span ref={tajweedRef} dangerouslySetInnerHTML={tajweed} />{" "}
             {marker}
-            {verse.sajdah_number && (
-              <span className="ms-2 inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-accent-tint px-2 align-middle font-ui text-[13px] font-medium text-accent">{t("reader.sajda")}</span>
-            )}
           </p>
         ) : (
           <p>
@@ -277,9 +289,6 @@ export const AyahBlock = memo(function AyahBlock({
               </Fragment>
             ))}
             {marker}
-            {verse.sajdah_number && (
-              <span className="ms-2 inline-flex h-[22px] items-center rounded-[var(--r-sm)] bg-accent-tint px-2 align-middle font-ui text-[13px] font-medium text-accent">{t("reader.sajda")}</span>
-            )}
           </p>
         )}
       </div>

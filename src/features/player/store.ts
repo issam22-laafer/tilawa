@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { CURATED, DEFAULT_RECITER, DEFAULT_WARSH, WARSH, type SurahReciter } from "./reciters";
 
 export interface Repeat {
@@ -53,6 +53,19 @@ export interface PlayerState {
   set: (p: Partial<PlayerState>) => void;
 }
 
+// The position moves several times a second and none of it is kept: only a real change is written to the device.
+let written: string | null = null;
+const onlyChanges = {
+  getItem: (k: string) => (written = localStorage.getItem(k)),
+  setItem: (k: string, v: string) => {
+    if (v !== written) localStorage.setItem(k, (written = v));
+  },
+  removeItem: (k: string) => {
+    written = null;
+    localStorage.removeItem(k);
+  },
+};
+
 export const usePlayer = create<PlayerState>()(
   persist(
     (set) => ({
@@ -81,6 +94,7 @@ export const usePlayer = create<PlayerState>()(
     }),
     {
       name: "rahiquna-player",
+      storage: createJSONStorage(() => onlyChanges),
       version: 1,
       partialize: (s) => ({
         reciterId: s.reciterId,

@@ -24,16 +24,15 @@ export interface AyahRef {
   key: string;
   text: string;
   surahName: string;
-  /** The last ayah of the surah, and its number of words. */
+  /** The last ayah of the surah in Hafs, and its number of words: what reciting aloud goes by. */
   end: { ayah: number; words: number };
   /** First translation shown for this ayah, if any (for "copy with translation"). */
   translation?: string;
   /** Reading Warsh: `ayah` and `text` are its own; the key, and everything saved or linked, stay on the Hafs number. */
   warsh?: WarshAyah;
+  /** A translation can show under it: in the view ayah by ayah. */
+  translatable: boolean;
 }
-
-/** Following the reader by voice knows the Hafs text only, so it is not offered on an ayah of Warsh. */
-const HAFS_ONLY = ["recite"];
 
 interface Action {
   id: string;
@@ -60,7 +59,7 @@ export function useAyahActions(a: AyahRef): Action[] {
 
   const actions: Action[] = [
     { id: "play", label: t("reader.playFrom"), icon: Play, run: () => void playSurah(a.surah, hafs, { warshAyah: a.warsh?.ayah }) },
-    { id: "recite", label: t("recite.fromHere"), icon: Mic, run: () => recite({ surah: a.surah, from: a.ayah, to: a.end.ayah }, a.end.words) },
+    { id: "recite", label: t("recite.fromHere"), icon: Mic, run: () => recite({ surah: a.surah, from: hafs, to: a.end.ayah }, a.end.words) },
     {
       // Memorization from this ayah: mode on, the repeat range starts here, the panel opens.
       id: "memo",
@@ -70,7 +69,7 @@ export function useAyahActions(a: AyahRef): Action[] {
         const repeat = usePlayer.getState().repeat;
         usePlayer.getState().set({ repeat: { ...repeat, from: a.ayah, to: Math.max(a.ayah, repeat.to, a.ayah + 4) } });
         useSettings.getState().set({ hideText: true });
-        ui({ memoOpen: true });
+        ui({ memoOpen: true, memoFrom: a.ayah });
       },
     },
     {
@@ -99,13 +98,23 @@ export function useAyahActions(a: AyahRef): Action[] {
     },
     { id: "tafsir", label: t("hero.tafsir"), icon: BookOpen, run: () => ui({ tafsirRequest: a.warsh ? `${a.surah}:${a.warsh.to}` : a.key }) },
   ];
-  if (!showTranslation) actions.push({ id: "translation", label: t("reader.translationAction"), icon: Languages, run: () => ui({ settingsOpen: true }) });
+  if (!showTranslation && a.translatable)
+    actions.push({
+      id: "translation",
+      label: t("reader.translationAction"),
+      icon: Languages,
+      run: () => {
+        // The one chosen before shows at once; the list is there to choose another.
+        useSettings.getState().set({ showTranslation: true });
+        ui({ translationsOpen: true });
+      },
+    });
   actions.push(
     { id: "share", label: t("reader.share"), icon: Link2, run: () => shareLink(url, `${a.surahName}: ${n(a.ayah)}`, t("hero.copied")) },
     { id: "image", label: t("reader.image"), icon: Image, run: () => ui({ imageKey: a.key }) },
     { id: "note", label: hasNote ? t("reader.editNote") : t("reader.note"), icon: NotebookPen, active: hasNote, run: () => ui({ noteKey: a.key }) },
   );
-  return a.warsh ? actions.filter((x) => !HAFS_ONLY.includes(x.id)) : actions;
+  return actions;
 }
 
 async function shareLink(url: string, title: string, copiedLabel: string) {
@@ -173,7 +182,7 @@ function MemoActions({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; 
           {t("memo.revealAyah")}
         </button>
       )}
-      <GradeRow verseKey={a.key} onGraded={onDone} className="pt-3" />
+      <GradeRow verseKey={a.key} to={a.warsh?.to} onGraded={onDone} className="pt-3" />
     </div>
   );
 }

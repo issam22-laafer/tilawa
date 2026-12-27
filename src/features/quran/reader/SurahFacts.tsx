@@ -1,14 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { useJuzs, type Chapter } from "@/lib/api/quran";
+import { useJuzParts } from "@/features/quran/reading";
+import type { Chapter } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 
 /** The surah in numbers, under its text. The same list is in the page crawlers read (scripts/seo-pages.mjs). */
 export function SurahFacts({ chapter, title }: { chapter: Chapter; title: string }) {
   const { t } = useTranslation();
   const { n } = useNumber();
-  const juzs = useJuzs();
+  const juzs = useJuzParts();
   const range = (a: number, b: number) => (a === b ? n(a) : `${n(a)}–${n(b)}`);
-  const inside = (juzs.data ?? []).filter((j) => j.verse_mapping[chapter.id]).map((j) => j.juz_number);
+  const inside = (juzs.data ?? []).flatMap((parts, i) => (parts.some((p) => p.surah === chapter.id) ? [i + 1] : []));
   const facts: [string, string][] = [
     [t("reader.factType"), t(`index.${chapter.revelation_place}`)],
     [t("reader.factAyahs"), n(chapter.verses_count)],

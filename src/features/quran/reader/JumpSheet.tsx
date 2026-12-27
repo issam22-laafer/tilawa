@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Sheet } from "@/components/ui/Sheet";
+import { Sheet, afterClose } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Controls";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
+import { useIsMobile } from "@/lib/useIsMobile";
 import { pageStartKey } from "@/lib/quran-local";
 import type { WarshAyah } from "@/lib/warsh";
 
 /** "انتقل إلى": surah + ayah, juz, or mushaf page — keyboard friendly. */
-export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][] }) {
+export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** The juz and page on screen. */ at?: { juz: number; page: number }; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][] }) {
   const { t } = useTranslation();
   const { n, lang, s: localize } = useNumber();
   const navigate = useNavigate();
+  const mobile = useIsMobile();
   const { data: chapters } = useChapters();
   const [s, setS] = useState(surah);
   const [a, setA] = useState(String(ayah));
@@ -24,13 +26,18 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: bo
     if (open) {
       setS(surah);
       setA(String(ayah));
+      setJuz(at?.juz ?? 1);
+      setPage(at ? String(at.page) : "");
     }
-  }, [open, surah, ayah]);
+    // Where the reader is when the panel opens, not while it is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const count = warsh?.[s - 1].length ?? chapters?.[s - 1]?.verses_count ?? 1;
   const go = (to: string) => {
+    // On a phone Back leads to the list of surahs, not through every place jumped to.
+    afterClose(() => navigate(to, { replace: mobile }));
     onOpenChange(false);
-    navigate(to);
   };
   // Kept in ASCII digits, shown in the digits chosen; either may be typed.
   const typed = (v: string) => v.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
@@ -52,7 +59,11 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: bo
           <Select<number>
             label={t("jump.surah")}
             value={s}
-            onChange={setS}
+            onChange={(v) => {
+              setS(v);
+              // Another surah: from its beginning.
+              if (v !== s) setA("1");
+            }}
             options={(chapters ?? []).map((c) => ({ value: c.id, label: `${n(c.id)}. ${lang === "ar" ? c.name_arabic : c.name_simple}` }))}
           />
           <input
@@ -100,7 +111,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, warsh }: { open: bo
         >
           <p className="text-[13px] text-muted">{t("jump.page")}</p>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-            <input className={input} inputMode="numeric" aria-label={t("jump.page")} placeholder={`${n(1)}–${n(604)}`} value={shown(page)} onChange={(e) => setPage(typed(e.target.value))} />
+            <input className={input} inputMode="numeric" aria-label={t("jump.page")} placeholder={`${n(1)}–${n(604)}`} value={shown(page)} onFocus={(e) => e.target.select()} onChange={(e) => setPage(typed(e.target.value))} />
             <Button type="submit" className="!h-11">
               {t("jump.go")}
             </Button>

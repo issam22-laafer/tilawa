@@ -6,7 +6,7 @@ import { useChapters, useChapterVerses, type Verse } from "@/lib/api/quran";
 import { RECITE_BYTES } from "@/config/recite";
 import { Button } from "@/components/ui/Button";
 import { Note, ProgressRing } from "@/components/ui/Display";
-import { Sheet } from "@/components/ui/Sheet";
+import { Sheet, afterClose } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
 import { gradeAyah } from "@/features/library/reviewSession";
@@ -36,17 +36,20 @@ export function ReciteBar() {
   const chapter = useChapters().data?.[(surah ?? 1) - 1];
   const name = (chapter && (lang === "ar" ? chapter.name_arabic : chapter.name_simple)) ?? "";
 
+  // Leaving the surah ends it.
+  const was = useRef(pathname);
+  useEffect(() => {
+    if (was.current === pathname) return;
+    was.current = pathname;
+    const { range, goTo } = useRecite.getState();
+    if (range && !goTo && !new RegExp(`^/surah/${range.surah}(/|$)`).test(pathname)) cancel();
+  }, [pathname]);
   // Recognised: its page opens. From one surah to another, Back doesn't go through each.
   useEffect(() => {
     if (!s.goTo) return;
     useRecite.setState({ goTo: null });
     if (pathname.split("/")[2] !== String(surah) || !pathname.startsWith("/surah/")) navigate(s.goTo, { replace: pathname.startsWith("/surah/") });
   }, [s.goTo, navigate, pathname, surah]);
-  // Leaving the surah ends it.
-  useEffect(() => {
-    const { range, goTo } = useRecite.getState();
-    if (range && !goTo && !new RegExp(`^/surah/${range.surah}(/|$)`).test(pathname)) cancel();
-  }, [pathname]);
   useKeepAwake(isReciting(s));
   useFollow(surah);
 
@@ -57,7 +60,7 @@ export function ReciteBar() {
   }, [s.status]);
 
   if (s.status === "off") return null;
-  const at = s.range ? `${name} · ${n(s.cursor?.ayah ?? s.range.from)}` : t("recite.anySurah");
+  const at = s.range ? `${name}: ${n(s.cursor?.ayah ?? s.range.from)}` : t("recite.anySurah");
   const last = s.mistakes.at(-1);
 
   if (s.status === "intro")
@@ -151,7 +154,7 @@ export function ReciteBar() {
               <span className={`flex min-w-0 items-baseline gap-1.5 ${last.sure ? "text-danger" : "text-warning"}`}>
                 <span className="shrink-0">{what(last)}</span>
                 <MistakeWord mistake={last} verses={verses} className="truncate text-[17px] leading-[1.5]" />
-                {found.length > 1 && <span className="shrink-0 text-text-2">· {count}</span>}
+                {found.length > 1 && <span className="shrink-0 text-text-2">({count})</span>}
               </span>
             );
     return bar(
@@ -236,14 +239,13 @@ function Result({ open, onOpenChange, surah, name, verses, again }: { open: bool
                 type="button"
                 className="flex min-h-14 w-full items-center justify-between gap-4 px-2 py-2 text-start hover:bg-surface-2"
                 onClick={() => {
+                  afterClose(() => navigate(`/surah/${surah}/${m.ayah}`, { replace: true }));
                   onOpenChange(false);
-                  // After the sheet has given its place in the history back.
-                  setTimeout(() => navigate(`/surah/${surah}/${m.ayah}`, { replace: true }), 60);
                 }}
               >
                 <span>
                   <span className="block text-[15px] text-text">{what(m)}</span>
-                  <span className="block text-[13px] text-text-2">{`${name} · ${n(m.ayah)}${m.to && m.to > m.ayah ? `–${n(m.to)}` : ""}`}</span>
+                  <span className="block text-[13px] text-text-2">{`${name}: ${n(m.ayah)}${m.to && m.to > m.ayah ? `–${n(m.to)}` : ""}`}</span>
                 </span>
                 <MistakeWord mistake={m} verses={verses} className={`text-end text-[24px] leading-[1.9] ${m.sure ? "text-danger" : "text-warning"}`} />
               </button>

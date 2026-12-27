@@ -15,7 +15,8 @@ import { usePlayer } from "@/features/player/store";
 import { playSurah, toggle } from "@/features/player/engine";
 import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
 import { SavedList, SavedEmpty, sortSaved } from "@/features/quran/SavedRows";
-import { useChapters, useJuzs, useVerse } from "@/lib/api/quran";
+import { useJuzParts } from "@/features/quran/reading";
+import { useChapters, useVerse } from "@/lib/api/quran";
 import { ayahNumber, useNumber } from "@/lib/format";
 import { useIsMobile } from "@/lib/useIsMobile";
 
@@ -135,7 +136,7 @@ export function SurahTabs() {
   const tab = (["surahs", "juzs", "saved"] as const).find((x) => x === params.get("tab")) ?? "surahs";
   const [order, setOrder] = useState<(typeof ORDERS)[number]>("mushaf");
   const chapters = useChapters();
-  const juzs = useJuzs();
+  const juzs = useJuzParts();
   // Phones have the Quran tab one tap away: a short taste here, then "all surahs".
   const rows = useIsMobile() ? 5 : 12;
   const progress = useLibrary((s) => s.progress);

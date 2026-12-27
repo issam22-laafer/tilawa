@@ -85,7 +85,7 @@ export function PlayerBar() {
         <button type="button" data-open className="min-w-0 flex-1 px-1 text-start" onClick={() => set({ expanded: true })} aria-label={`${t("player.expand")}: ${name}`}>
           <span className="block truncate text-[15px] font-medium leading-tight text-text">
             {name}
-            {ayah ? <span className="text-text-2"> · {n(ayah)}</span> : null}
+            {ayah ? <span className="text-text-2"> {n(ayah)}</span> : null}
           </span>
           <span className="block truncate text-[13px] text-text-2">{reciterName(getReciter(reciterId), lang)}</span>
         </button>

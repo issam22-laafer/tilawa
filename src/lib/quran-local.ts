@@ -69,10 +69,11 @@ export async function loadVerse(key: string): Promise<Verse | undefined> {
   return (await loadSurah(s))[a - 1];
 }
 
-/** First ayah key on a mushaf page (khatma "continue"): earliest surah reaching the page, first ayah with a word on it. */
+/** First ayah key on a mushaf page (khatma "continue"): earliest surah reaching the page, first
+ * ayah with a word on it. The list can be a page off for some short surahs, so the ones around it are looked at too. */
 export async function pageStartKey(page: number): Promise<string> {
   const chapters = await loadChapters();
-  for (const c of chapters.filter((x) => x.pages[0] <= page && x.pages[1] >= page)) {
+  for (const c of chapters.filter((x) => x.pages[0] <= page + 1 && x.pages[1] >= page - 1)) {
     const hit = (await loadSurah(c.id)).find((v) => v.words.some((w) => w.page_number === page));
     if (hit) return hit.verse_key;
   }
