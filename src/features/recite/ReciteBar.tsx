@@ -139,7 +139,6 @@ export function ReciteBar() {
       </Button>,
     );
   if (s.status === "listening" || s.status === "finishing") {
-    const count = found.length ? t("recite.mistakes", { count: found.length, n: n(found.length) }) : null;
     const searching = s.place === "searching" && !s.cursor;
     const hint = s.quiet
       ? t("recite.quiet")
@@ -154,7 +153,7 @@ export function ReciteBar() {
               <span className={`flex min-w-0 items-baseline gap-1.5 ${last.sure ? "text-danger" : "text-warning"}`}>
                 <span className="shrink-0">{what(last)}</span>
                 <MistakeWord mistake={last} verses={verses} className="truncate text-[17px] leading-[1.5]" />
-                {found.length > 1 && <span className="shrink-0 text-text-2">({count})</span>}
+                {found.length > 1 && <span className="shrink-0 text-text-2">({n(found.length)})</span>}
               </span>
             );
     return bar(

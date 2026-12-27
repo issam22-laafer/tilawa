@@ -5,6 +5,8 @@ import { dayKey, dueReminders, remindKey } from "./logic";
 import { habitName, useHabits } from "./store";
 
 const KEY = "rahiquna-habits";
+/** Pages that already show what is left of the day, and those of reading, where a late reminder would only cover the text. */
+const QUIET = /^\/($|more|habits|prayer-times\/log|surah|juz|mushaf|continue)/;
 
 /**
  * Habit reminders while the site is open: looked at on each tick of the adhan's clock and when the page is seen again.
@@ -37,7 +39,7 @@ export function useHabitReminders(tick: number, show: (title: string, body: stri
     }
     // Missed while the site was closed or the device slept: one message for all of them.
     const late = list.filter((x) => x.late);
-    if (!late.length || (visible && (location.pathname === "/habits" || location.search.includes("tab=habits")))) return;
+    if (!late.length || (visible && (QUIET.test(location.pathname) || location.search.includes("tab=habits")))) return;
     const text = t("habits.late", { names: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(late.map((x) => habitName(x.habit, t))) });
     if (visible) toast(text, { duration: 10_000, action: { label: t("habits.open"), run: () => open("/habits") } });
     else show(t("habits.title"), text, "/habits");

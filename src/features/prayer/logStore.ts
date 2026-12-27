@@ -3,16 +3,18 @@ import { persist } from "zustand/middleware";
 import { FIVE, type Prayer5 } from "./prayerStore";
 
 /**
- * The prayer log, on this device only: which of the five were prayed each day (keyed DD-MM-YYYY in the place's time
- * zone, like the timings), and the missed prayers still to make up (qada), counted per prayer.
+ * The prayer log, on this device only: which of the five were prayed each day (keyed DD-MM-YYYY, like the
+ * timings), and the missed prayers still to make up (qada), counted per prayer.
  */
 interface PrayerLogState {
   days: Record<string, Prayer5[]>;
   qada: Record<Prayer5, number>;
-  toggle: (date: string, k: Prayer5) => void;
+  /** `day` as YYYY-MM-DD. The habits follow it: use setFard (features/habits/store). */
+  set: (day: string, prayed: Prayer5[]) => void;
   addQada: (k: Prayer5, delta: number) => void;
 }
 
+export const logKey = (day: string) => day.split("-").reverse().join("-");
 const zero = () => Object.fromEntries(FIVE.map((k) => [k, 0])) as Record<Prayer5, number>;
 
 export const usePrayerLog = create<PrayerLogState>()(
@@ -20,12 +22,7 @@ export const usePrayerLog = create<PrayerLogState>()(
     (set) => ({
       days: {},
       qada: zero(),
-      toggle: (date, k) =>
-        set((s) => {
-          const cur = s.days[date] ?? [];
-          const next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
-          return { days: { ...s.days, [date]: next } };
-        }),
+      set: (day, prayed) => set((s) => ({ days: { ...s.days, [logKey(day)]: prayed } })),
       addQada: (k, delta) => set((s) => ({ qada: { ...s.qada, [k]: Math.max(0, (s.qada[k] ?? 0) + delta) } })),
     }),
     { name: "rahiquna-prayer-log", version: 1 },

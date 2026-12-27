@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 const [, , base = "https://www.rahiquna.com", ...only] = process.argv;
 /** The reel has photographs of its own, of a taller window: … capture-quran.mjs <address> reel */
-const listening = only[0]?.startsWith("listen-"), upright = only[0]?.startsWith("reel") || listening, dir = fileURLToPath(new URL(`build/${listening ? "reel-listen" : upright ? "reel" : "quran"}-ar/`, import.meta.url));
+const listening = only[0]?.startsWith("listen-"), fresh = only[0]?.startsWith("new-"), upright = only[0]?.startsWith("reel") || listening || fresh, dir = fileURLToPath(new URL(`build/${fresh ? "reel-new" : listening ? "reel-listen" : upright ? "reel" : "quran"}-ar/`, import.meta.url));
 mkdirSync(dir, { recursive: true });
 const DAY = 86_400_000, now = Date.now();
 const mark = (key, days) => ({ key, at: now - days * DAY, collection: "default" });
@@ -22,7 +22,7 @@ const seedOf = (settings = {}, library = {}) => ({
   "rahiquna-settings": { state: { theme: "light", lang: "ar", ...settings }, version: 1 },
   "rahiquna-player": { state: { reciterId: "qdc-6" }, version: 1 },
 });
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/chromium", args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/chromium", args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required", ...(fresh ? ["--lang=ar"] : [])], ...(fresh ? { env: { ...process.env, LANGUAGE: "ar", LANG: "ar_MA.UTF-8", LC_ALL: "ar_MA.UTF-8" } } : {}) });
 let boxes, urls, seqs;
 const btn = (p, name, exact = false) => p.getByRole("button", { name, exact }).first();
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -480,8 +480,8 @@ Object.assign(GROUPS, {
     await open(p, "/search"); await p.locator("main input").first().fill("الرحمة"); await p.keyboard.press("Enter"); await wait(p, 2500); await still(p); await snap(p, "found", { foundList: p.locator("main ul").first() });
   },
 });
-Object.assign(GROUPS, (await import("./capture-listen.mjs")).default({ visit, open, snap, still, wait, btn, dialog, scroll, watch, sheetTo, around, BIG }));
-const jobs = Object.entries(GROUPS).filter(([k]) => (only.length ? only.includes(k) : !/^(reel|listen-)/.test(k)));
+Object.assign(GROUPS, (await import("./capture-listen.mjs")).default({ visit, open, snap, still, wait, btn, dialog, scroll, watch, sheetTo, around, BIG }), (await import("./capture-new.mjs")).default({ visit, open, snap, still, wait, btn, dialog, scroll, around, dir, record: (name, x) => { seqs[name] = x; urls[name] ??= x.url; }, BIG }));
+const jobs = Object.entries(GROUPS).filter(([k]) => (only.length ? only.includes(k) : !/^(reel|listen-|new-)/.test(k)));
 for (const [name, run] of jobs) {
   [boxes, urls, seqs] = [{}, {}, {}];
   const t0 = Date.now();

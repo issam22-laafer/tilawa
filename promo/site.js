@@ -6,6 +6,7 @@ const DIR = `build/${cut}-${lang}/`;
 const PARTS = ["القرآن", "الاستماع", "الأحاديث", "مواقيت الصلاة", "الأذكار", "مكتبتي"];
 const FILMS = { quran: { part: 0, about: "قسم القرآن الكريم", big: [["بلا حساب", "noaccount"], ["بلا إعلانات", "noads"]], keys: [["Space", 330], ["←", 128], ["→", 128], ["?", 128]], press: [[1500, 1130], [1000, 810]], from: [700, 760] }, reel: { part: 0, about: "قسم القرآن الكريم", big: [["مجّاني", "free"], ["بلا حساب", "noaccount"], ["بلا إعلانات", "noads"]], keys: [], press: [[900, 640], [1500, 1150]], from: [300, 1450] } };
 FILMS["reel-listen"] = { ...FILMS.reel, part: 1, about: "قسم الاستماع" };
+FILMS["reel-new"] = { ...FILMS.reel, about: "التسميع بصوتك، ومتابعة العادات" };
 const ME = FILMS[cut], upright = cut.startsWith("reel");
 /** The frame: its size, the point the camera holds to, the page's size and closeness when all of it is seen, and what of the frame a page close by fills. */
 const G = upright ? { W: 1080, H: 1920, X: 540, Y: 1030, w: 1080, h: 1160, whole: 0.93, middle: 536, top: 470, foot: 1610 } : { W: 1920, H: 1080, X: 960, Y: 470, w: 1440, h: 810, whole: 0.965, middle: 361, top: 60, foot: 900 };

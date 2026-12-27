@@ -1,9 +1,10 @@
 import { BedDouble, BookOpen, BookText, CloudSun, Droplet, Dumbbell, EyeOff, Footprints, GraduationCap, HandCoins, ListChecks, Moon, MoonStar, Phone, Sparkles, Sun, Sunset, UtensilsCrossed, type LucideIcon } from "lucide-react";
-import { Tasbih } from "@/components/ui/icons";
+import { Mosque, Tasbih } from "@/components/ui/icons";
 import type { Habit, PresetKey } from "./logic";
 
 const ICONS: Record<PresetKey, LucideIcon> = {
   salat: ListChecks,
+  rawatib: Mosque,
   quran: BookOpen,
   memorize: EyeOff,
   morning: Sun,

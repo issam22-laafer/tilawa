@@ -205,14 +205,16 @@ export const HadithCard = memo(function HadithCard({
   const sourceLabel = (
     <p id={`${id}-src`} className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-text-2">
       <ScrollText size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
-      {link ? (
-        <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="-my-3 min-w-0 py-3 leading-snug hover:text-accent hover:underline">
-          {source}
-        </Link>
-      ) : (
-        <span className="min-w-0 leading-snug">{source}</span>
-      )}
-      {showArabicNo && <span className="shrink-0 text-[13px] font-normal text-text-3">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+        {link ? (
+          <Link to={hadithPath(h)} aria-label={t("hadith.openN", { n: n(h.number) })} className="-my-3 min-w-0 py-3 leading-snug hover:text-accent hover:underline">
+            {source}
+          </Link>
+        ) : (
+          <span className="min-w-0 leading-snug">{source}</span>
+        )}
+        {showArabicNo && <span className="shrink-0 text-[13px] font-normal text-text-3">{t("hadith.arabicNumber", { n: n(h.arabicNumber!) })}</span>}
+      </span>
     </p>
   );
   const moreButton = (
@@ -239,12 +241,13 @@ export const HadithCard = memo(function HadithCard({
       style={{ scrollMarginTop: "calc(var(--header-h, 0px) + var(--toolbar-h, 0px) + 12px)" }}
     >
       {!hero && (
-        <div className="flex items-center justify-between gap-3">
-          {sourceLabel}
-          <span className="flex items-center gap-1">
+        // Several graders take a line of their own on a phone, or they squeeze the name of the book.
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
+          <span className="min-w-0 flex-1">{sourceLabel}</span>
+          <span className={h.grades.length > 1 ? "max-md:order-last max-md:w-full" : ""}>
             <GradeBadges h={h} book={book} />
-            {moreButton}
           </span>
+          {moreButton}
         </div>
       )}
 

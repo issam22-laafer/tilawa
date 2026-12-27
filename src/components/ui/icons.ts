@@ -1,5 +1,13 @@
 import { createLucideIcon } from "lucide-react";
 
+/** A dome with its crescent, for the sunnah prayers. */
+export const Mosque = createLucideIcon("Mosque", [
+  ["path", { d: "M12 2v3", key: "finial" }],
+  ["path", { d: "M5 13c0-4 4.5-5 7-8 2.5 3 7 4 7 8Z", key: "dome" }],
+  ["path", { d: "M4 21v-8h16v8Z", key: "hall" }],
+  ["path", { d: "M10 21v-3a2 2 0 0 1 4 0v3", key: "door" }],
+]);
+
 /**
  * Rahiquna's own concept icon that Lucide lacks (kit: assets/Icons/tasbih.svg): a string of prayer beads.
  * The kit's other concept icons are Lucide's own (mushaf = BookOpen, listen = Headphones, prayer-time = Clock,

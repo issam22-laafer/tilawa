@@ -1,7 +1,7 @@
 #!/usr/bin/env -S node --experimental-strip-types
 /** Self-check for the habit tracker's rules (src/features/habits/logic.ts). */
 import assert from "node:assert/strict";
-import { EVERY_DAY, PRESETS, best, habitsOn, monthCells, dueReminders, habitsIcs, rate, remindKey, shiftDay, stats, streak, weekday, type Habit } from "../src/features/habits/logic.ts";
+import { EVERY_DAY, PRESETS, best, habitsOn, monthCells, dueReminders, habitsIcs, rate, remindKey, shiftDay, stats, streak, weekday, nafilaDone, praysDhuhr, rawatibFull, rawatibOn, rawatibStreak, stepNafila, withNafila, withRawatib, type Habit } from "../src/features/habits/logic.ts";
 
 const daily: Habit = { id: "a", name: "x", days: EVERY_DAY, time: "20:00", created: "2026-01-01" };
 const twice: Habit = { id: "b", name: "y", days: [1, 4], time: null, created: "2026-01-01" };
@@ -61,3 +61,17 @@ assert.ok(ics.includes("SUMMARY:x\\, z"), "commas escaped");
 
 for (const p of PRESETS) assert.ok(p.days.length && (!p.time || /^\d\d:\d\d$/.test(p.time)), p.key);
 console.log("habits ok");
+
+// The sunnah prayers: twelve rak'ahs a day; on a Friday four after Jumu'ah, or those of Dhuhr. 2026-12-25 is a Friday.
+assert.deepEqual(rawatibOn({}, "2026-12-28", false), { keys: ["fajr", "dhuhrBefore", "dhuhrAfter", "maghrib", "isha"], done: 0, due: 12 });
+assert.deepEqual(rawatibOn({ "2026-12-25": { jumua: 4, duha: 2 } }, "2026-12-25", false), { keys: ["fajr", "jumua", "maghrib", "isha"], done: 4, due: 10 });
+assert.equal(rawatibOn({}, "2026-12-25", true).due, 12, "a Friday without Jumu'ah");
+assert.equal(praysDhuhr({ "2026-12-25": { jumua: 4 } }, "2026-12-25", true), false, "what was ticked that day tells");
+const prayed = ["2026-12-24", "2026-12-25", "2026-12-26"].reduce((l, d) => withRawatib(l, d, true, false), {});
+assert.ok(rawatibFull(prayed, "2026-12-25", true), "a past Friday stays full after the choice changes");
+assert.equal(rawatibStreak(prayed, "2026-12-27", false), 3, "today is not over");
+assert.equal(rawatibStreak(prayed, "2026-12-28", false), 0);
+assert.deepEqual(withRawatib(withNafila(prayed, "2026-12-24", "witr", 3), "2026-12-24", false, false)["2026-12-24"], { witr: 3 }, "the others stay");
+assert.deepEqual(withNafila({ "2026-12-28": { duha: 2 } }, "2026-12-28", "duha", 0), {}, "no empty days");
+assert.ok(nafilaDone({ x: { witr: 1 } }, "x", "night", false) && !nafilaDone({}, "x", "duha", false));
+assert.deepEqual([stepNafila("witr", 0, 1), stepNafila("witr", 1, 1), stepNafila("witr", 1, -1), stepNafila("witr", 11, 1), stepNafila("duha", 2, -1), stepNafila("night", 0, 1)], [1, 3, 0, 11, 0, 2]);

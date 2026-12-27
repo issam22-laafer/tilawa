@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation as useRouterLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, ListChecks, ChevronDown, Compass, LocateFixed, MapPin } from "lucide-react";
+import { DayPrayersCard } from "@/features/habits/DayPrayersCard";
+import { CalendarDays, ChevronDown, Compass, LocateFixed, MapPin } from "lucide-react";
 import { IconBadge } from "@/components/ui/IconBadge";
 import { Button } from "@/components/ui/Button";
 import { ListRow, PageHeader, SectionHeader } from "@/components/ui/Page";
@@ -160,14 +161,8 @@ export default function PrayerTimes() {
                 ) : undefined
               }
             />
-            {/* Phones: the tools as three tiles right under the next prayer, not after the whole day. */}
-            {mobile && (
-              <ul className="chip-grid grid-cols-3 [&_.ledger-cell]:!min-h-[84px]">
-                <TileCard compact to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} />
-                <TileCard compact to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} />
-                <TileCard compact to="/prayer-times/log" icon={ListChecks} section="honey" title={t("log.title")} />
-              </ul>
-            )}
+            {/* Phones: logging today's prayers right under the next one, the tools after the day. */}
+            {mobile && <DayPrayersCard />}
             <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <PrayerDayList
                 timings={timings}
@@ -182,10 +177,18 @@ export default function PrayerTimes() {
                 onToday={offset !== 0 ? () => setOffset(0) : undefined}
               />
             </div>
-            {!mobile && (<ul className="tile-list grid content-start sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 [&>li]:min-w-0">
+            {mobile && (
+              <ul className="chip-grid grid-cols-2 [&_.ledger-cell]:!min-h-[84px]">
+                <TileCard compact to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} />
+                <TileCard compact to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} />
+              </ul>
+            )}
+            {!mobile && (<ul className="tile-list grid content-start sm:grid-cols-2 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 [&>li]:min-w-0">
               <ToolTile to="/prayer-times/calendar" icon={CalendarDays} section="lapis" title={ramadan ? t("prayer.ramadanTable") : t("prayer.monthly")} sub={t("prayer.thisMonth")} />
               <ToolTile to="/prayer-times/qibla" icon={Compass} section="green" title={t("prayer.qibla")} sub={place.name} />
-              <ToolTile to="/prayer-times/log" icon={ListChecks} section="honey" title={t("log.title")} sub={t("log.tileSub")} />
+              <li className="sm:max-lg:col-span-full">
+                <DayPrayersCard />
+              </li>
             </ul>)}
           </div>
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Puts a film together: node promo/make.mjs stills en 3.2 8 … | film en | sound en | join en; the whole tour with FILM=tour before it, its short cut with FILM=short, the site's Quran section with FILM=quran, its upright reel with FILM=reel, the listening section's with FILM=reel-listen. */
+/** Puts a film together: node promo/make.mjs stills en 3.2 8 … | film en | sound en | join en; the whole tour with FILM=tour before it, its short cut with FILM=short, the site's Quran section with FILM=quran, its upright reel with FILM=reel, the listening section's with FILM=reel-listen, that of reciting aloud and the habits with FILM=reel-new. */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

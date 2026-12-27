@@ -70,9 +70,9 @@ function without(lead, a, file) {
 }
 /** The tour, its short cut, the Quran section or its reel, a file for each chapter: node promo/sound.mjs tour|short|quran|reel en [chapter] */
 if (what === "tour" || what === "short" || what === "quran" || what?.startsWith("reel")) {
-  const { SHORT, TOUR, read } = await import("./tour-script.mjs"), { QURAN, REEL, REEL_LISTEN } = await import("./quran-script.mjs");
+  const { SHORT, TOUR, read } = await import("./tour-script.mjs"), { QURAN, REEL, REEL_LISTEN, REEL_NEW } = await import("./quran-script.mjs");
   const only = process.argv[4]?.split(",");
-  const chapters = ({ tour: TOUR, short: SHORT, quran: QURAN, reel: REEL, "reel-listen": REEL_LISTEN })[what][lang].map(read).filter((c) => !only || only.includes(c.id));
+  const chapters = ({ tour: TOUR, short: SHORT, quran: QURAN, reel: REEL, "reel-listen": REEL_LISTEN, "reel-new": REEL_NEW })[what][lang].map(read).filter((c) => !only || only.includes(c.id));
   await Promise.all([0, 1].map(async (lane) => {
     for (const c of chapters.filter((_, i) => i % 2 === lane)) {
       const lead = LEAD[`${what}-${lang}-${c.id}`], file = out(`${what}-${lang}-${c.id}.mp3`);

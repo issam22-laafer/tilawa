@@ -1,7 +1,7 @@
 /** The rules of the habit tracker, without React or storage (scripts/check-habits.ts runs them in Node). */
 
 export type PresetKey =
-  | ("salat" | "quran" | "memorize" | "morning" | "evening" | "istighfar" | "duha" | "night" | "fasting" | "kahf" | "mulk" | "sadaqah")
+  | ("salat" | "rawatib" | "quran" | "memorize" | "morning" | "evening" | "istighfar" | "duha" | "night" | "fasting" | "kahf" | "mulk" | "sadaqah")
   | ("water" | "sport" | "walk" | "book" | "study" | "sleep" | "family");
 
 export interface Habit {
@@ -35,6 +35,7 @@ export interface Preset {
 }
 export const PRESETS: Preset[] = [
   { key: "salat", group: "worship", days: EVERY_DAY, time: "22:00", to: "/prayer-times/log" },
+  { key: "rawatib", group: "worship", days: EVERY_DAY, time: "21:30", to: "/prayer-times/log" },
   { key: "quran", group: "worship", days: EVERY_DAY, time: "20:30", to: "/continue" },
   { key: "morning", group: "worship", days: EVERY_DAY, time: "07:30", to: "/adhkar/morning" },
   { key: "evening", group: "worship", days: EVERY_DAY, time: "17:30", to: "/adhkar/evening" },
@@ -150,6 +151,63 @@ export function stats(habits: Habit[], log: HabitLog, today: string, days: numbe
     }
   }
   return { all, full, columns, byHabit, byWeekday };
+}
+
+/**
+ * The confirmed sunnah prayers of a day (rawatib), in the order of the day: twelve rak'ahs (Tirmidhi 415). On a Friday,
+ * four after Jumu'ah (Muslim 881) take the place of those of Dhuhr.
+ */
+export const RAWATIB = { fajr: 2, dhuhrBefore: 4, dhuhrAfter: 2, jumua: 4, maghrib: 2, isha: 2 } as const;
+export type Ratiba = keyof typeof RAWATIB;
+export type NafilaKey = Ratiba | "duha" | "night" | "witr";
+/** Rak'ahs prayed each day, by prayer. */
+export type NawafilLog = Record<string, Partial<Record<NafilaKey, number>>>;
+
+/** Dhuhr rather than Jumu'ah: any other day, and a Friday of someone who doesn't attend it. What was ticked that day tells, else `usual`. */
+export function praysDhuhr(log: NawafilLog, day: string, usual: boolean): boolean {
+  const d = log[day] ?? {};
+  return weekday(day) !== 5 || (!d.jumua && (usual || !!d.dhuhrBefore || !!d.dhuhrAfter));
+}
+/** The rawatib of a day, with the rak'ahs done and due. */
+export function rawatibOn(log: NawafilLog, day: string, usual: boolean) {
+  const dhuhr = praysDhuhr(log, day, usual);
+  const keys = (Object.keys(RAWATIB) as Ratiba[]).filter((k) => (k === "jumua" ? !dhuhr : dhuhr || !k.startsWith("dhuhr")));
+  const sum = (list: Ratiba[]) => list.reduce((n, k) => n + RAWATIB[k], 0);
+  return { keys, done: sum(keys.filter((k) => log[day]?.[k])), due: sum(keys) };
+}
+export const rawatibFull = (log: NawafilLog, day: string, usual: boolean) => {
+  const { done, due } = rawatibOn(log, day, usual);
+  return done === due;
+};
+/** Full days in a row; today adds once full, and breaks nothing before it is over. */
+export function rawatibStreak(log: NawafilLog, today: string, usual: boolean): number {
+  let n = rawatibFull(log, today, usual) ? 1 : 0;
+  for (let day = shiftDay(today, -1); rawatibFull(log, day, usual); day = shiftDay(day, -1)) n++;
+  return n;
+}
+export const rakahsOn = (log: NawafilLog, day: string) => Object.values(log[day] ?? {}).reduce((n, v) => n + v, 0);
+
+/** The day with one prayer changed; 0 removes it. */
+export function withNafila(log: NawafilLog, day: string, key: NafilaKey, rakahs: number): NawafilLog {
+  const { [day]: { [key]: _, ...others } = {}, ...rest } = log;
+  const now = rakahs > 0 ? { ...others, [key]: rakahs } : others;
+  return Object.keys(now).length ? { ...rest, [day]: now } : rest;
+}
+/** All the rawatib of the day, or none. */
+export const withRawatib = (log: NawafilLog, day: string, on: boolean, usual: boolean) =>
+  rawatibOn(log, day, usual).keys.reduce((l, k) => withNafila(l, day, k, on ? RAWATIB[k] : 0), log);
+
+/** Duha and the night are prayed two by two; witr is an odd number. */
+export const NAFILA_MAX = { duha: 12, night: 40, witr: 11 };
+export function stepNafila(key: keyof typeof NAFILA_MAX, value: number, by: 1 | -1): number {
+  const next = key === "witr" && (value === 0 || (value === 1 && by < 0)) ? value + by : value + 2 * by;
+  return Math.min(NAFILA_MAX[key], Math.max(0, next));
+}
+/** What a voluntary prayer ticks in the habits, and whether it is done that day. */
+export const presetOfNafila = (key: NafilaKey): PresetKey => (key === "duha" ? "duha" : key === "night" || key === "witr" ? "night" : "rawatib");
+export function nafilaDone(log: NawafilLog, day: string, preset: PresetKey, usual: boolean): boolean {
+  const d = log[day] ?? {};
+  return preset === "rawatib" ? rawatibFull(log, day, usual) : preset === "duha" ? !!d.duha : preset === "night" ? !!(d.night || d.witr) : false;
 }
 
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));

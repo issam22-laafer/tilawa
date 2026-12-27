@@ -4,10 +4,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SHORT, TOUR, read } from "./tour-script.mjs";
 import { BEATS, ITEMS, ROOM, SHORT_BEATS, SHORT_ITEMS } from "./tour-beats.mjs";
-import { QURAN, REEL, REEL_LISTEN } from "./quran-script.mjs";
+import { QURAN, REEL, REEL_LISTEN, REEL_NEW } from "./quran-script.mjs";
 import * as quran from "./quran-beats.mjs";
 import * as reel from "./reel-beats.mjs";
 import * as listening from "./reel-listen-beats.mjs";
+import * as fresh from "./reel-new-beats.mjs";
 
 /** When each word is said: the text without its directions, cut at the spaces. */
 function wordTimes({ characters, character_start_times_seconds: from, character_end_times_seconds: to }) {
@@ -47,8 +48,9 @@ const CUTS = {
   quran: { SCRIPT: QURAN, ALL: quran.BEATS, LISTS: {}, ROOM: quran.ROOM, title: 0.9 },
   reel: { SCRIPT: REEL, ALL: reel.BEATS, LISTS: {}, ROOM: reel.ROOM, title: 0.1 },
   "reel-listen": { SCRIPT: REEL_LISTEN, ALL: listening.BEATS, LISTS: {}, ROOM: listening.ROOM, title: 0.1 },
+  "reel-new": { SCRIPT: REEL_NEW, ALL: fresh.BEATS, LISTS: {}, ROOM: fresh.ROOM, title: 0.1 },
 };
-/** `cut` is "tour", "short" (a minute and a half, without the titles between the chapters) or "quran" (the site's Quran section) or an upright "reel" of a minute and a half (of the Quran section, or "reel-listen"). */
+/** `cut` is "tour", "short" (a minute and a half, without the titles between the chapters) or "quran" (the site's Quran section) or an upright "reel" of a minute and a half (of the Quran section, "reel-listen", or "reel-new": what was added). */
 export function timeline(lang, cut = "tour") {
   const upright = cut.startsWith("reel"), short = cut === "short" || upright, site = cut === "quran" || upright, { SCRIPT, ALL, LISTS, ROOM, title } = CUTS[cut];
   const A = {}, pieces = [], captions = [], chapters = [];

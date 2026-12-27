@@ -821,7 +821,10 @@
   body:has([data-recite-bar]) [data-install-popup] {
     display: none !important;
   }
-  /* A message shows above the install offer, never over its buttons. */
+  /* A message shows above the recitation bar, and above the install offer, never over their buttons. */
+  body:has([data-recite-bar]) [data-toaster] {
+    translate: 0 -84px;
+  }
   @media (max-width: 767px) {
     body:has([data-install-popup]) [data-toaster] {
       translate: 0 -180px;
@@ -851,7 +854,8 @@
   }
   /* A word left out or said wrong in tasmee' by voice. */
   .recite-mistake {
-    color: var(--danger);
+    /* Over the colour of a word already recited, so it shows at once. */
+    color: var(--danger) !important;
     background: linear-gradient(var(--danger), var(--danger)) 0 82% / 100% 2px no-repeat;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
