@@ -1,17 +1,59 @@
 import { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Copy, Link2 } from "lucide-react";
+import { Copy, Download, Link2 } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
 import { BackArrow, Fwd } from "@/components/ui/Fwd";
 import { defaultTafsir, useSettings, type TafsirId } from "@/features/settings/store";
-import { TAFSIRS, useTafsir, type Chapter, type Verse } from "@/lib/api/quran";
+import { useTafsir, type Chapter, type Verse } from "@/lib/api/quran";
+import { cancelDownload, formatBytes, useDownloads } from "@/lib/offline";
+import { TAFSIRS, downloadTafsir, tafsirItemId } from "@/lib/tafsir";
+import { useOnline } from "@/lib/useOnline";
+import { ProgressRing } from "@/components/ui/Display";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { WARSH_FONT, warshGroup, type WarshAyah } from "@/lib/warsh";
 import { useReaderUi } from "./readerUi";
+
+/** Keeps the chosen book on the device, to read it without internet. */
+function KeepTafsir({ id, name }: { id: TafsirId; name: string }) {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const online = useOnline();
+  const item = useDownloads((s) => s.items[tafsirItemId(id)]);
+  const active = useDownloads((s) => s.active[tafsirItemId(id)]);
+  const book = TAFSIRS.find((x) => x.id === id);
+  if (!active && (item || !online)) return null;
+  const pct = active?.total ? Math.min(99, Math.round((active.received / active.total) * 100)) : null;
+  return (
+    <div className="mt-1 flex min-h-11 flex-wrap items-center gap-x-3 text-[14px] text-text-2">
+      {active?.status === "running" ? (
+        <>
+          <ProgressRing value={pct ?? 0} size={24} stroke={3} label={t("listen.downloading")} />
+          <span className="flex-1 tabular-nums">
+            {t("listen.downloading")} {pct != null && t("khatma.percent", { n: n(pct) })}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => cancelDownload(tafsirItemId(id))}>
+            {t("common.cancel")}
+          </Button>
+        </>
+      ) : active ? (
+        <>
+          <span className="flex-1 text-error">{t("offline.failed")}</span>
+          <Button size="sm" variant="ghost" disabled={!online} onClick={active.retry}>
+            {t("common.retry")}
+          </Button>
+        </>
+      ) : (
+        <Button size="sm" variant="ghost" className="-ms-3" icon={<Download size={16} strokeWidth={1.5} />} onClick={() => void downloadTafsir(id, name)}>
+          {t("offline.keepTafsir", { size: formatBytes(book?.bytes ?? 0, n) })}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 /**
  * Tafsir drawer, driven by the URL (/surah/:n/:ayah?tafsir=…): Back closes it, links reopen it.
@@ -35,6 +77,16 @@ export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: 
   const hafsNumber = range(from, to);
   const verse = verses[ayah - 1];
   const meta = TAFSIRS.find((x) => x.id === tafsirId);
+  const downloads = useDownloads((s) => s.items);
+  const online = useOnline();
+  const bookName = (x: (typeof TAFSIRS)[number]) => (lang === "ar" ? x.ar : x.en);
+  const kept = TAFSIRS.filter((x) => downloads[tafsirItemId(x.id)]);
+  // Its download just finished: read it from there.
+  const here = kept.some((x) => x.id === tafsirId);
+  const { isError, refetch } = q;
+  useEffect(() => {
+    if (here && isError) void refetch();
+  }, [here, isError, refetch]);
   const rtl = meta?.lang !== "en";
   const name = lang === "ar" ? chapter.name_arabic : chapter.name_simple;
   const dir = document.documentElement.dir;
@@ -117,9 +169,10 @@ export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: 
           label={t("reader.tafsirSourceLabel")}
           value={tafsirId}
           onChange={(v) => setSettings({ tafsirId: v })}
-          options={TAFSIRS.map((x) => ({ value: x.id, label: lang === "ar" ? x.ar : x.en }))}
+          options={TAFSIRS.map((x) => ({ value: x.id, label: kept.includes(x) ? `${bookName(x)} (${t("offline.downloadedBadge")})` : bookName(x) }))}
         />
       </label>
+      {meta && <KeepTafsir id={tafsirId} name={bookName(meta)} />}
 
       {group && (
         <>
@@ -147,19 +200,26 @@ export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: 
             ))}
           </div>
         )}
-        {q.isError && !navigator.onLine && (
-          <p className="text-muted">
-            {t("offline.tafsirMissing")}{" "}
-            {tafsirId === 16 ? (
-              <Link to="/settings/offline" className="link">
-                {t("offline.downloadForOffline")}
-              </Link>
+        {q.isError && !online && (
+          <div className="text-muted">
+            <p>{t("offline.tafsirMissing")}</p>
+            {kept.length > 0 ? (
+              <>
+                <p className="mt-3">{t("offline.readFrom")}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {kept.map((x) => (
+                    <Button key={x.id} size="sm" onClick={() => setSettings({ tafsirId: x.id })}>
+                      {bookName(x)}
+                    </Button>
+                  ))}
+                </div>
+              </>
             ) : (
-              t("offline.tafsirOnline")
+              <p className="mt-1">{t("offline.tafsirOnline")}</p>
             )}
-          </p>
+          </div>
         )}
-        {q.isError && navigator.onLine && (
+        {q.isError && online && (
           <p className="text-error">
             {t("common.loadError")}{" "}
             <Button size="sm" className="ms-2" onClick={() => q.refetch()}>

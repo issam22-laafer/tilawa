@@ -50,7 +50,7 @@ import { usePlayer } from "@/features/player/store";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
 import { useLocation } from "@/features/prayer/locationStore";
 import { methodForCountry, methodName } from "@/lib/prayer/methods";
-import { TAFSIRS } from "@/lib/api/quran";
+import { TAFSIRS } from "@/lib/tafsir";
 import { formatBytes, useDownloads } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 import { APP_SLUG, APP_VERSION } from "@/config/app";

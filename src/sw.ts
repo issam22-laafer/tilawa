@@ -89,6 +89,9 @@ function serveApp() {
   // Location and online prayer checks: never cached (stale coordinates/times would be wrong).
   registerRoute(({ url }) => ["geocoding-api.open-meteo.com", "api.bigdatacloud.net", "api.aladhan.com"].includes(url.hostname), new NetworkOnly());
 
+  // Whole books that the page keeps itself (lib/offline.ts, lib/tafsir.ts): not a second copy here.
+  registerRoute(({ url }) => (url.hostname === "api.quran.com" && url.pathname.includes("/by_chapter/") && url.pathname.includes("/tafsirs/")) || (url.hostname === "api.alquran.cloud" && url.pathname.startsWith("/v1/quran/")), new NetworkOnly());
+
   // Content APIs viewed online stay readable offline.
   const API_HOSTS = new Set(["api.quran.com", "api.alquran.cloud", "www.mp3quran.net", "www.hisnmuslim.com"]);
   registerRoute(

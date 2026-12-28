@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { del as idbDel, get as idbGet, set as idbSet } from "idb-keyval";
+import { delMany as idbDelMany, get as idbGet, keys as idbAll, set as idbSet } from "idb-keyval";
 import { idbStore } from "@/lib/storage";
 
 /**
@@ -11,7 +11,7 @@ import { idbStore } from "@/lib/storage";
 export const AUDIO_CACHE = "rahiquna-audio-v1";
 
 export interface DownloadItem {
-  id: string; // "audio:<reciter>:<surah>" | "text:<edition>" | "adhan:<file>"
+  id: string; // "audio:<reciter>:<surah>" | "text:<edition>" | "tafsir:<id>" | "adhan:<file>"
   kind: "audio" | "text";
   title: string;
   size: number; // bytes stored
@@ -160,32 +160,41 @@ export function downloadAudio(id: string, title: string, urls: string[], extra: 
     .finally(() => controllers.delete(id));
 }
 
-/** Text pack: one request for the whole Quran (alquran.cloud edition), stored in IndexedDB. */
-export function downloadText(edition: string, title: string) {
-  const id = `text:${edition}`;
-  if (controllers.has(id)) return;
+/** Runs a download of texts: its progress, cancel and retry, and the item it leaves. True when it is all there. */
+export function runDownload(id: string, title: string, total: number, retry: () => void, run: (signal: AbortSignal, received: (bytes: number) => void) => Promise<{ size: number; idbKeys: string[] }>): Promise<boolean> {
+  if (controllers.has(id)) return Promise.resolve(false);
   const ctrl = new AbortController();
   controllers.set(id, ctrl);
-  patchActive(id, { title, received: 0, total: 0, status: "running", error: undefined, retry: () => downloadText(edition, title) });
+  patchActive(id, { title, received: 0, total, status: "running", error: undefined, retry });
   void requestPersistence();
-  (async () => {
-    const res = await fetch(`https://api.alquran.cloud/v1/quran/${edition}`, { signal: ctrl.signal });
+  return run(ctrl.signal, (received) => patchActive(id, { received }))
+    .then((done) => {
+      st().set({ items: { ...st().items, [id]: { id, kind: "text", title, urls: [], at: Date.now(), ...done } } });
+      patchActive(id, null);
+      return true;
+    })
+    .catch((e: Error) => {
+      if (ctrl.signal.aborted) patchActive(id, null);
+      else patchActive(id, { status: "error", error: e.message });
+      return false;
+    })
+    .finally(() => controllers.delete(id));
+}
+
+/** Text pack: one request for the whole Quran (alquran.cloud edition), stored in IndexedDB. */
+export function downloadText(edition: string, title: string): Promise<boolean> {
+  return runDownload(`text:${edition}`, title, 0, () => void downloadText(edition, title), async (signal, received) => {
+    const res = await fetch(`https://api.alquran.cloud/v1/quran/${edition}`, { signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = await res.text();
-    patchActive(id, { received: raw.length });
+    received(raw.length);
     const d = JSON.parse(raw) as { data: { surahs: { ayahs: { text: string }[] }[] } };
     const texts = d.data.surahs.flatMap((s) => s.ayahs.map((a) => a.text));
     if (texts.length !== 6236) throw new Error(`incomplete edition (${texts.length})`);
     const key = `text:${edition}`;
     await idbSet(key, texts, idbStore);
-    st().set({ items: { ...st().items, [id]: { id, kind: "text", title, size: raw.length, urls: [], idbKeys: [key], at: Date.now() } } });
-    patchActive(id, null);
-  })()
-    .catch((e: Error) => {
-      if (e.name === "AbortError") patchActive(id, null);
-      else patchActive(id, { status: "error", error: e.message });
-    })
-    .finally(() => controllers.delete(id));
+    return { size: raw.length, idbKeys: [key] };
+  });
 }
 
 /** Downloaded text pack (6236 strings, index = global ayah number − 1) or undefined. */
@@ -202,7 +211,7 @@ export async function removeDownload(id: string) {
   // Keep files still used by another item (e.g. the same surah in a full-mushaf download).
   const stillUsed = new Set(Object.values(st().items).filter((x) => x.id !== id).flatMap((x) => x.urls));
   for (const url of item.urls) if (!stillUsed.has(url)) await cache.delete(url);
-  for (const k of item.idbKeys) await idbDel(k, idbStore);
+  await idbDelMany(item.idbKeys, idbStore);
   const items = { ...st().items };
   delete items[id];
   st().set({ items });
@@ -212,7 +221,9 @@ export async function removeDownload(id: string) {
 export async function removeAllDownloads() {
   for (const c of controllers.values()) c.abort();
   await caches.delete(AUDIO_CACHE);
-  for (const item of Object.values(st().items)) for (const k of item.idbKeys) await idbDel(k, idbStore);
+  // With what is left of tafsirs whose download stopped halfway.
+  const halves = (await idbAll(idbStore)).filter((k) => String(k).startsWith("tafsir:"));
+  await idbDelMany([...Object.values(st().items).flatMap((i) => i.idbKeys), ...halves], idbStore);
   st().set({ items: {}, active: {} });
 }
 

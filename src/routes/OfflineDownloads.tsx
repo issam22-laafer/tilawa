@@ -15,6 +15,7 @@ import {
   storageEstimate,
   useDownloads,
 } from "@/lib/offline";
+import { TAFSIRS, downloadTafsir, tafsirItemId } from "@/lib/tafsir";
 import { getReciter, useDefaultReciterId } from "@/features/player/engine";
 import { downloadAll, fullMushafSize, reciterDownloadable } from "@/features/player/downloads";
 import { reciterName } from "@/features/player/reciters";
@@ -115,7 +116,6 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
 }
 
 const TEXT_PACKS = [
-  { edition: "ar.muyassar", key: "offline.muyassar" },
   { edition: "en.sahih", label: "Saheeh International (English)" },
   { edition: "fr.hamidullah", label: "Muhammad Hamidullah (Français)" },
 ];
@@ -149,6 +149,44 @@ function MoreTranslations() {
           ))}
         </ul>
       </Sheet>
+    </>
+  );
+}
+
+/** Every book of tafsir, one by one or all of them. */
+function TafsirDownloads() {
+  const { t } = useTranslation();
+  const { n, lang } = useNumber();
+  const online = useOnline();
+  const items = useDownloads((s) => s.items);
+  const [all, setAll] = useState(false);
+  const name = (x: (typeof TAFSIRS)[number]) => (lang === "ar" ? x.ar : x.en);
+  const left = TAFSIRS.filter((x) => !items[tafsirItemId(x.id)]);
+  // One after the other; cancelling one, or losing the connection, stops there.
+  const downloadAllBooks = async () => {
+    setAll(true);
+    for (const x of left) if (!(await downloadTafsir(x.id, name(x)))) break;
+    setAll(false);
+  };
+  return (
+    <>
+      <ul className="border-y border-border">
+        {TAFSIRS.map((x) => (
+          <DownloadRow
+            key={x.id}
+            id={tafsirItemId(x.id)}
+            title={name(x)}
+            sub={items[tafsirItemId(x.id)] ? undefined : t("offline.about", { size: formatBytes(x.bytes, n) })}
+            onDownload={() => void downloadTafsir(x.id, name(x))}
+          />
+        ))}
+      </ul>
+      {left.length > 1 && (
+        <Button variant="secondary" className="mt-3" icon={<Download size={18} strokeWidth={1.5} />} disabled={!online || all} onClick={() => void downloadAllBooks()}>
+          {t(left.length === TAFSIRS.length ? "offline.allTafsirs" : "offline.restOfTafsirs", { size: formatBytes(left.reduce((sum, x) => sum + x.bytes, 0), n) })}
+        </Button>
+      )}
+      <Note className="mt-3">{t("offline.tafsirsHint")}</Note>
     </>
   );
 }
@@ -267,19 +305,21 @@ export default function OfflineDownloads() {
         )}
       </div>
 
+      <SectionHeader className="mt-10 md:mt-20" title={t("offline.tafsirs")} />
+      <TafsirDownloads />
+
       <SectionHeader className="mt-10 md:mt-20" title={t("offline.texts")} />
       <ul className="border-y border-border">
         {TEXT_PACKS.map((p) => (
-          <DownloadRow key={p.edition} id={`text:${p.edition}`} title={p.key ? t(p.key) : p.label} onDownload={() => downloadText(p.edition, p.key ? t(p.key) : p.label!)} />
+          <DownloadRow key={p.edition} id={`text:${p.edition}`} title={p.label} onDownload={() => downloadText(p.edition, p.label)} />
         ))}
         {Object.values(items)
-          .filter((i) => i.kind === "text" && !TEXT_PACKS.some((p) => `text:${p.edition}` === i.id))
+          .filter((i) => i.kind === "text" && !TAFSIRS.some((x) => tafsirItemId(x.id) === i.id) && !TEXT_PACKS.some((p) => `text:${p.edition}` === i.id))
           .map((i) => (
             <DownloadRow key={i.id} id={i.id} title={i.title} onDownload={() => {}} />
           ))}
       </ul>
       <MoreTranslations />
-      <Note className="mt-3">{t("offline.textsHint")}</Note>
 
       <SectionHeader className="mt-10 md:mt-20" title={t("offline.audio")} />
       <div className="card p-4 md:p-5 text-[15px]">

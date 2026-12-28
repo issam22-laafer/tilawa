@@ -1,7 +1,8 @@
 import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { loadChapters, loadJuzs, loadSurah, loadVerse, pageStartKey } from "@/lib/quran-local";
 import { getTextPack } from "@/lib/offline";
-import { getJson } from "./http";
+import { downloadedTafsir, tafsirToParagraphs } from "@/lib/tafsir";
+import { HttpError, getJson } from "./http";
 import type { TafsirId } from "@/features/settings/store";
 
 export const QURAN_COM = "https://api.quran.com/api/v4";
@@ -203,45 +204,24 @@ export function useTranslationResources() {
   });
 }
 
-export const TAFSIRS: { id: TafsirId; lang: "ar" | "en"; ar: string; en: string }[] = [
-  { id: 16, lang: "ar", ar: "التفسير الميسر", en: "Al-Muyassar" },
-  { id: 91, lang: "ar", ar: "تفسير السعدي", en: "As-Sa'di" },
-  { id: 14, lang: "ar", ar: "تفسير ابن كثير", en: "Ibn Kathir (Arabic)" },
-  { id: 15, lang: "ar", ar: "تفسير الطبري", en: "At-Tabari" },
-  { id: 90, lang: "ar", ar: "تفسير القرطبي", en: "Al-Qurtubi" },
-  { id: 94, lang: "ar", ar: "تفسير البغوي", en: "Al-Baghawi" },
-  { id: 93, lang: "ar", ar: "التفسير الوسيط", en: "Al-Wasit (Tantawi)" },
-  { id: "jalalayn", lang: "ar", ar: "تفسير الجلالين", en: "Al-Jalalayn" },
-  { id: 169, lang: "en", ar: "ابن كثير (مختصر، بالإنجليزية)", en: "Ibn Kathir (abridged, English)" },
-];
-
-/** Tafsir HTML → plain paragraphs (no markup from the API ever reaches the DOM). */
-export function tafsirToParagraphs(html: string): string[] {
-  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
-  doc.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
-  const blocks = doc.querySelectorAll("p, h1, h2, h3, h4, li, div > div");
-  const parts = blocks.length
-    ? [...blocks].map((b) => b.textContent ?? "")
-    : (doc.body.textContent ?? "").split(/\n+/);
-  return parts.map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
-}
-
 const tafsirQuery = (id: TafsirId, key: string) =>
   queryOptions({
     queryKey: ["tafsir", id, key],
     queryFn: async ({ signal }) => {
+      const saved = await downloadedTafsir(id, key);
+      if (saved) return saved;
       if (id === "jalalayn") {
         const d = await getJson<{ data: { text: string } }>(`${ALQURAN}/ayah/${key}/ar.jalalayn`, signal);
         return tafsirToParagraphs(d.data.text);
       }
-      // Al-Muyassar can be downloaded in full (Settings → Offline); use it when present.
-      if (id === 16) {
-        const pack = await getTextPack("ar.muyassar");
-        const v = pack && (await loadVerse(key));
-        if (pack && v) return tafsirToParagraphs(pack[v.id - 1]);
+      try {
+        const d = await getJson<{ tafsir: { text: string } }>(`${QURAN_COM}/tafsirs/${id}/by_ayah/${key}`, signal);
+        return tafsirToParagraphs(d.tafsir.text);
+      } catch (e) {
+        // The book says nothing of this ayah: that is an answer, not a failure.
+        if (e instanceof HttpError && e.status === 404) return [];
+        throw e;
       }
-      const d = await getJson<{ tafsir: { text: string } }>(`${QURAN_COM}/tafsirs/${id}/by_ayah/${key}`, signal);
-      return tafsirToParagraphs(d.tafsir.text);
     },
     staleTime: FOREVER,
     gcTime: 7 * 24 * 60 * 60 * 1000,
