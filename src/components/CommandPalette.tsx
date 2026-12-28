@@ -22,7 +22,8 @@ type PaletteItem = (SearchItem | { id: string; group: "actions" | "recent"; titl
 const RECENT_KEY = "rahiquna-palette-recent";
 const readRecent = (): { id: string; title: string; to: string }[] => {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    const kept: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(kept) ? kept : [];
   } catch {
     return [];
   }

@@ -52,7 +52,7 @@ const cleanName = (name: string) =>
 /** Arabic list is the source of truth for style and rewaya; the UI language list supplies display names. */
 export function useMp3Reciters(lang: "ar" | "en" | "fr") {
   return useQuery({
-    queryKey: ["mp3quran-reciters", lang],
+    queryKey: ["mp3quran-reciters-2", lang],
     staleTime: WEEK,
     queryFn: async ({ signal }) => {
       const ar = await getJson<{ reciters: RawReciter[] }>(`${BASE}/reciters?language=ar`, signal);
@@ -60,15 +60,20 @@ export function useMp3Reciters(lang: "ar" | "en" | "fr") {
         lang === "ar"
           ? ar
           : await getJson<{ reciters: RawReciter[] }>(`${BASE}/reciters?language=${LOCALE[lang]}`, signal);
+      // In Arabic too, the names in Latin letters: some search by them. Without them the list is no less complete.
+      const latin = lang === "ar" ? await getJson<{ reciters: RawReciter[] }>(`${BASE}/reciters?language=eng`, signal).catch(() => ar) : local;
+      const latinById = new Map(latin.reciters.map((r) => [r.id, r]));
       const localById = new Map(local.reciters.map((r) => [r.id, r]));
       return ar.reciters
         .map<LibraryReciter>((r) => {
           const loc = localById.get(r.id) ?? r;
+          const latinName = cleanName((latinById.get(r.id) ?? loc).name);
           return {
             id: r.id,
             name_ar: toArabic(r.name),
-            name_en: lang === "ar" ? toArabic(r.name) : cleanName(loc.name),
-            letter: (lang === "ar" ? r.letter : cleanName(loc.name)[0]?.toUpperCase()) ?? "",
+            name_en: latinName,
+            // أ, إ and ا are one letter of the alphabet.
+            letter: (lang === "ar" ? r.letter.replace(/[أإآ]/, "ا") : cleanName(loc.name)[0]?.toUpperCase()) ?? "",
             moshaf: r.moshaf.map((m) => {
               const locM = loc.moshaf.find((x) => x.id === m.id) ?? m;
               const [rewaya] = toArabic(m.name).split(" - ");
@@ -78,7 +83,7 @@ export function useMp3Reciters(lang: "ar" | "en" | "fr") {
                 server: m.server.replace(/^http:/, "https:"),
                 surahs: m.surah_list.split(",").map(Number).filter(Boolean),
                 name_ar: toArabic(r.name),
-                name_en: lang === "ar" ? toArabic(r.name) : cleanName(loc.name),
+                name_en: latinName,
                 style: styleOf(m.name),
                 rewaya_ar: rewaya.trim(),
                 rewaya_en: locM.name.split(" - ")[0].replace(/^Rewayat\s*/i, "").trim(),

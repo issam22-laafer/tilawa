@@ -51,10 +51,19 @@ interface LibraryState {
   setReview: (key: string, state: "ok" | "review" | null) => void;
   /** Self-grading in memorization: schedules the ayah in the review queue (Library › Review). */
   grade: (key: string, g: Grade) => void;
-  setLastRead: (r: Omit<LastRead, "at">) => void;
+  /** `reached`: the furthest ayah read in each surah, when a page holds several. */
+  setLastRead: (r: Omit<LastRead, "at">, reached?: Record<number, number>) => void;
   toggleBookmark: (key: string) => void;
+  /** Undo of a removal: back with its own date and place. */
+  putBack: (what: { bookmark: Bookmark } | { hadith: SavedHadith }) => void;
   setBookmarkCollection: (key: string, collection: string) => void;
   addCollection: (name: string) => void;
+  /** The ayahs in it follow. To the name of another one, the two become one. */
+  renameCollection: (from: string, to: string) => void;
+  /** Its ayahs stay saved, under "General". */
+  removeCollection: (name: string) => void;
+  /** Undo of a removal. */
+  restoreCollection: (name: string, was: string[], ayahs: string[]) => void;
   setNote: (key: string, text: string) => void;
   toggleFavoriteReciter: (id: string) => void;
 }
@@ -99,12 +108,12 @@ export const useLibrary = create<LibraryState>()(
           const prev = base && { ...base, prev: undefined };
           return { review: { ...s.review, [key]: { state: g === "good" ? "ok" : "review", at: now, due: dueAt(interval, now), interval, last: g, prev } } };
         }),
-      setLastRead: (r) =>
+      setLastRead: (r, reached = { [r.surah]: r.ayah }) =>
         set((s) => {
           const entry = { ...r, at: Date.now() };
           return {
             lastRead: entry,
-            progress: { ...s.progress, [r.surah]: Math.max(s.progress[r.surah] ?? 0, r.ayah) },
+            progress: { ...s.progress, ...Object.fromEntries(Object.entries(reached).map(([k, a]) => [k, Math.max(s.progress[Number(k)] ?? 0, Math.floor(a))])) },
             history: [entry, ...s.history.filter((h) => h.surah !== r.surah)].slice(0, 30),
           };
         }),
@@ -114,10 +123,31 @@ export const useLibrary = create<LibraryState>()(
             ? s.bookmarks.filter((b) => b.key !== key)
             : [{ key, at: Date.now(), collection: DEFAULT_COLLECTION }, ...s.bookmarks],
         })),
+      putBack: (x) =>
+        set((s) => {
+          const at = <T extends { key: string; at: number }>(list: T[], one: T) => [...list.filter((y) => y.key !== one.key), one].sort((a, b) => b.at - a.at);
+          return "bookmark" in x ? { bookmarks: at(s.bookmarks, x.bookmark) } : { savedHadith: at(s.savedHadith, x.hadith) };
+        }),
       setBookmarkCollection: (key, collection) =>
         set((s) => ({ bookmarks: s.bookmarks.map((b) => (b.key === key ? { ...b, collection } : b)) })),
       addCollection: (name) =>
         set((s) => (s.collections.includes(name) ? s : { collections: [...s.collections, name] })),
+      renameCollection: (from, to) =>
+        set((s) => ({
+          collections: [...new Set(s.collections.map((c) => (c === from ? to : c)))],
+          bookmarks: s.bookmarks.map((b) => (b.collection === from ? { ...b, collection: to } : b)),
+        })),
+      removeCollection: (name) =>
+        set((s) => ({
+          collections: s.collections.filter((c) => c !== name),
+          bookmarks: s.bookmarks.map((b) => (b.collection === name ? { ...b, collection: DEFAULT_COLLECTION } : b)),
+        })),
+      restoreCollection: (name, was, ayahs) =>
+        set((s) => ({
+          // In its place; one made since then stays.
+          collections: [...new Set([...was, ...s.collections])],
+          bookmarks: s.bookmarks.map((b) => (ayahs.includes(b.key) ? { ...b, collection: name } : b)),
+        })),
       setNote: (key, text) =>
         set((s) => {
           const notes = { ...s.notes };

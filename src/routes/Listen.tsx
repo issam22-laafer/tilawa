@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { SegmentedControl } from "@/components/ui/Controls";
 import { useTranslation } from "react-i18next";
-import { SearchX } from "lucide-react";
+import { Play, SearchX } from "lucide-react";
 import { FilterBar, FilterMenu, SortMenu } from "@/components/ui/Filters";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Chip } from "@/components/ui/Chip";
@@ -12,9 +12,12 @@ import { useLibrary } from "@/features/library/store";
 import { useMp3Reciters, useRiwayat, type LibraryReciter } from "@/lib/api/mp3quran";
 import { FollowReciterRow, ReciterCard } from "@/features/player/ReciterCard";
 import { CURATED, reciterName, WARSH } from "@/features/player/reciters";
+import { getReciter, playStopped } from "@/features/player/engine";
+import { usePlayer } from "@/features/player/store";
+import { useChapters } from "@/lib/api/quran";
 import { fameRank } from "@/features/player/fame";
 import { followsAyah } from "@/features/player/follow";
-import { normalizeArabic } from "@/lib/arabic-normalize";
+import { nameMatches } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 
 const STYLES = ["murattal", "mujawwad", "muallim"] as const;
@@ -48,10 +51,9 @@ export default function Listen() {
 
   const name = (r: LibraryReciter) => (lang === "ar" ? r.name_ar : r.name_en);
   const list = useMemo(() => {
-    const nq = normalizeArabic(q).toLowerCase();
     const out = (reciters.data ?? []).filter(
       (r) =>
-        (!nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).toLowerCase().includes(nq)) &&
+        nameMatches(`${r.name_ar} ${r.name_en}`, q) &&
         (!rewaya || r.moshaf.some((m) => m.rewayaId === rewaya)) &&
         (!style || r.moshaf.some((m) => m.style === style)) &&
         (!full || r.moshaf.some((m) => m.surahs.length >= 114)) &&
@@ -61,8 +63,7 @@ export default function Listen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reciters.data, q, rewaya, style, full, sort, letter, lang]);
   const followList = useMemo(() => {
-    const nq = normalizeArabic(q).toLowerCase();
-    const out = [...CURATED, ...WARSH].filter((r) => followsAyah(r) && (!nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).toLowerCase().includes(nq)) && (!style || r.style === style));
+    const out = [...CURATED, ...WARSH].filter((r) => followsAyah(r) && nameMatches(`${r.name_ar} ${r.name_en}`, q) && (!style || r.style === style));
     return sort === "az" ? [...out].sort((a, b) => reciterName(a, lang).localeCompare(reciterName(b, lang), lang)) : out;
   }, [q, style, sort, lang]);
   const favourites = useMemo(() => (reciters.data ?? []).filter((r) => r.moshaf.some((m) => favs.includes(m.id))).slice(0, 8), [reciters.data, favs]);
@@ -99,6 +100,8 @@ export default function Listen() {
       <title>{`${t("nav.listen")} · ${t("listen.titleTail")} · ${t("site.name")}`}</title>
       <meta name="description" content={t("listen.metaDescription")} />
       <PageHeader title={t("nav.listen")} subtitle={reciters.data ? t("listen.reciterCount", { count: reciters.data.length, n: n(reciters.data.length) }) : t("listen.intro")} />
+
+      <CarryOn />
 
       {favourites.length > 0 && (
         <section className="mt-10 md:mt-20" aria-labelledby="fav-h">
@@ -186,5 +189,32 @@ export default function Listen() {
         </div>
       )}
     </section>
+  );
+}
+
+/** After the app was closed: the surah one was listening to, from the ayah reached. */
+function CarryOn() {
+  const { t } = useTranslation();
+  const { n, lang } = useNumber();
+  const idle = usePlayer((s) => s.status === "idle");
+  const at = usePlayer((s) => s.stopped);
+  const { data: chapters } = useChapters();
+  const ch = at && chapters?.[at.surah - 1];
+  if (!idle || !at || !ch) return null;
+  const ayah = at.warshAyah ?? at.ayah;
+  return (
+    <button type="button" onClick={playStopped} className="press card mt-6 flex w-full items-center gap-4 p-4 text-start hover:border-accent">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
+        <Play size={18} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] text-text-2">{t("listen.carryOn")}</span>
+        <span className="block text-[17px] font-semibold text-text">
+          {lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple}
+          {ayah && ayah > 1 ? ` · ${t("quran.ayahN", { n: n(Math.floor(ayah)) })}` : ""}
+        </span>
+        <span className="block truncate text-[14px] text-text-2">{reciterName(getReciter(at.reciterId), lang)}</span>
+      </span>
+    </button>
   );
 }

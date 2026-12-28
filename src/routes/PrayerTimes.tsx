@@ -12,11 +12,10 @@ import { useDayLabel, usePrayerDay } from "@/features/prayer/usePrayerDay";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
 import { CalcSettings } from "@/features/prayer/CalcSettings";
 import { AdhanSettings } from "@/features/prayer/AdhanSettings";
-import { RamadanCard } from "@/features/ramadan/RamadanCard";
+import { RamadanCard, useRamadanDay } from "@/features/ramadan/RamadanCard";
 import { CityLinks } from "@/features/prayer/CityLinks";
 import { NextPrayerCard, PrayerDayList } from "@/features/prayer/PrayerDay";
-import { isRamadan } from "@/features/home/Today";
-import { dateInZone, toMinutes, useCalcParams, useTimings } from "@/lib/api/prayer";
+import { dateInZone, dayMinutes, useCalcParams, useTimings } from "@/lib/api/prayer";
 import { methodName } from "@/lib/prayer/methods";
 import { formatClock, useNumber } from "@/lib/format";
 import { useIsMobile } from "@/lib/useIsMobile";
@@ -100,7 +99,7 @@ export default function PrayerTimes() {
 
   const fmt = (v?: string) => (v ? formatClock(v, clock, digits, lang) : "—");
   const { dayLabel, dayHijri, friday } = useDayLabel(dayDate, offset === 0, place?.countryCode);
-  const ramadan = isRamadan();
+  const ramadan = useRamadanDay() !== null;
 
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
@@ -147,15 +146,13 @@ export default function PrayerTimes() {
           {/* Today at a glance. Phones: hero, the day, tools. Desktop: hero over tools on one side, the day on the other. */}
           <div className="mt-3 grid grid-cols-1 gap-4 md:mt-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-6">
             <NextPrayerCard
-              timings={today}
-              tz={place.timezone}
-              nowMin={nowMin}
+              around={todayQ.data?.around}
               next={next}
               extra={
                 ramadan && today ? (
                   <p className="mt-4 border-t border-[color-mix(in_oklab,var(--accent)_20%,transparent)] pt-3 text-[15px] font-medium text-accent">
                     <bdi>
-                      {toMinutes(today.Fajr) <= nowMin && nowMin < toMinutes(today.Maghrib) ? t("prayer.iftarAt", { time: fmt(today.Maghrib) }) : t("prayer.suhoorAt", { time: fmt(today.Fajr) })}
+                      {dayMinutes(today, "Fajr") <= nowMin && nowMin < dayMinutes(today, "Maghrib") ? t("prayer.iftarAt", { time: fmt(today.Maghrib) }) : t("prayer.suhoorAt", { time: fmt(today.Fajr) })}
                     </bdi>
                   </p>
                 ) : undefined

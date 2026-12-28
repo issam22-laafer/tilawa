@@ -81,16 +81,19 @@ interface HisnItem {
   REPEAT?: string | number;
 }
 
+/** The source's titles have letters in their joined forms, and here and there a vowel before its letter ("دعاء ُلبس"). */
+const cleanTitle = (s: string) => s.trim().replace(/[\uFE70-\uFEFC]/g, (c) => c.normalize("NFKC")).replace(/(^|\s)([\u064B-\u0652]+)\s*([\u0621-\u064A])/g, "$1$3$2");
+
 const hisnLang = (lang: string) => (lang === "en" ? "en" : "ar");
 
 export function useHisnChapters(lang: string) {
   const l = hisnLang(lang);
   return useQuery({
-    queryKey: ["hisn-index", l],
+    queryKey: ["hisn-index", l, 2],
     staleTime: 30 * 24 * 60 * 60 * 1000,
     queryFn: ({ signal }) =>
       getJson<Record<string, HisnChapter[]>>(`https://www.hisnmuslim.com/api/${l}/husn_${l}.json`, signal).then(
-        (d) => Object.values(d)[0] ?? [],
+        (d) => (Object.values(d)[0] ?? []).map((c) => ({ ...c, TITLE: cleanTitle(c.TITLE) })),
       ),
   });
 }
@@ -98,14 +101,14 @@ export function useHisnChapters(lang: string) {
 export function useHisnChapter(id: number | null, lang: string) {
   const l = hisnLang(lang);
   return useQuery({
-    queryKey: ["hisn-chapter", id, l],
+    queryKey: ["hisn-chapter", id, l, 2],
     enabled: id != null,
     staleTime: 30 * 24 * 60 * 60 * 1000,
     queryFn: async ({ signal }) => {
       const d = await getJson<Record<string, HisnItem[]>>(`https://www.hisnmuslim.com/api/${l}/${id}.json`, signal);
       const [title, items] = Object.entries(d)[0] ?? ["", []];
       return {
-        title,
+        title: cleanTitle(title),
         items: items.map<Dhikr>((x) => ({
           id: String(x.ID),
           text: x.ARABIC_TEXT.trim(),

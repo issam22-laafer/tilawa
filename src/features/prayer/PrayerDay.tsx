@@ -3,30 +3,24 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { Button } from "@/components/ui/Button";
 import { useSettings } from "@/features/settings/store";
-import { SIX, toMinutes, type NextPrayer, type TimingsMap } from "@/lib/api/prayer";
+import { SIX, dayMinutes, type Moment, type NextPrayer, type TimingsMap } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
 import { AdhanStateButton } from "./PrayerGrid";
 import { Countdown } from "./Countdown";
 import { useRemaining } from "./usePrayerDay";
 import type { Prayer5 } from "./prayerStore";
 
-const FIVE_KEYS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
-
 /**
  * The hero of the prayer page: the next prayer, its time, a live countdown and how far the current interval has run
  * (from the last prayer to the next). One accent surface, so the eye lands here first.
  */
 export function NextPrayerCard({
-  timings,
-  tz,
-  nowMin,
+  around,
   next,
   date,
   extra,
 }: {
-  timings: TimingsMap | undefined;
-  tz: string;
-  nowMin: number;
+  around: Moment[] | undefined;
   next: NextPrayer | null;
   date?: string;
   extra?: React.ReactNode;
@@ -37,15 +31,7 @@ export function NextPrayerCard({
   const fmt = (v: string) => formatClock(v, clock, digits, lang);
 
   // The interval now running: last of the five before now (yesterday's Isha before Fajr) → the next one.
-  let pct = 0;
-  let prevKey: (typeof FIVE_KEYS)[number] | null = null;
-  if (timings && next) {
-    const passed = FIVE_KEYS.filter((k) => toMinutes(timings[k]) <= nowMin);
-    prevKey = passed.at(-1) ?? "Isha";
-    const from = toMinutes(timings[prevKey]) - (passed.length ? 0 : 1440);
-    const to = nowMin + next.minutesLeft;
-    pct = to > from ? Math.min(100, Math.max(0, ((nowMin - from) / (to - from)) * 100)) : 0;
-  }
+  const pct = next ? Math.min(100, Math.max(0, 100 - (next.minutesLeft * 6_000_000) / (next.at - next.prev.at))) : 0;
 
   return (
     <section aria-labelledby="next-prayer-h" className="flex flex-col rounded-[var(--r-lg)] bg-accent-tint p-5 sm:p-6 md:p-7">
@@ -53,18 +39,18 @@ export function NextPrayerCard({
         <p className="text-[14px] font-medium text-accent">{t("prayer.next")}</p>
         {date && <p className="min-w-0 truncate text-[13px] text-text-2">{date}</p>}
       </div>
-      {timings && next ? (
+      {around && next ? (
         <>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div className="min-w-0">
               <h2 id="next-prayer-h" className="font-display text-[30px] font-bold leading-tight text-accent md:text-[34px]">
                 {t(`prayer.${next.key.toLowerCase()}`)}
               </h2>
-              <bdi className="block font-display text-[52px] font-bold leading-none tabular-nums text-text md:text-[60px]">{fmt(timings[next.key])}</bdi>
+              <bdi className="block font-display text-[52px] font-bold leading-none tabular-nums text-text md:text-[60px]">{fmt(next.time)}</bdi>
             </div>
             <div className="text-end">
               <p className="text-[13px] text-text-2">{t("prayer.remaining")}</p>
-              <Countdown timings={timings} tz={tz} className="font-display text-[26px] font-semibold leading-tight text-text md:text-[30px]" />
+              <Countdown around={around} className="font-display text-[26px] font-semibold leading-tight text-text md:text-[30px]" />
             </div>
           </div>
           <div className="mt-5" aria-hidden="true">
@@ -72,7 +58,7 @@ export function NextPrayerCard({
               <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${pct}%` }} />
             </div>
             <div className="mt-1.5 flex justify-between text-[12px] text-text-2">
-              <span>{prevKey && t(`prayer.${prevKey.toLowerCase()}`)}</span>
+              <span>{t(`prayer.${next.prev.key.toLowerCase()}`)}</span>
               <span>{t(`prayer.${next.key.toLowerCase()}`)}</span>
             </div>
           </div>
@@ -153,9 +139,10 @@ export function PrayerDayList({
 
       <ol>
         {SIX.map((k) => {
-          const time = timings?.[k];
           const isNext = live && next?.key === k;
-          const past = live && !!time && !isNext && (!!next?.tomorrow || toMinutes(time) <= nowMin);
+          // After Isha the next one is tomorrow's Fajr, at its own time.
+          const time = isNext ? next?.time : timings?.[k];
+          const past = live && !!time && !isNext && (!!next?.tomorrow || dayMinutes(timings!, k) <= nowMin);
           const name = k === "Dhuhr" && friday ? t("prayer.jumuah") : t(`prayer.${k.toLowerCase()}`);
           return (
             <li

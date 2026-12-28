@@ -7,16 +7,19 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { del, get, set } from "idb-keyval";
-import { idbStore, migrateIndexedDb, receiveTransfer } from "@/lib/storage";
+import { guardStorage, idbStore, migrateIndexedDb, receiveTransfer } from "@/lib/storage";
 import "@/styles/index.css";
 import { initI18n } from "@/lib/i18n";
 import App from "@/app/App";
+import { PageError } from "@/components/ui/PageError";
+import { followLanguage } from "@/features/prayer/placeNames";
 import { watchScrollFades } from "@/lib/scrollFade";
-import { queryClient } from "@/lib/queryClient";
-
+import { markRestored, queryClient } from "@/lib/queryClient";
 import { listenForInstall } from "@/features/pwa/pwa";
 
+guardStorage();
 watchScrollFades();
+followLanguage();
 
 listenForInstall();
 // Routes render their own <meta name="description">; drop the static fallback used by non-JS crawlers.
@@ -40,6 +43,8 @@ const render = () =>
   <StrictMode>
     <PersistQueryClientProvider
       client={queryClient}
+      onSuccess={markRestored}
+      onError={markRestored}
       persistOptions={{
         persister,
         maxAge: 1000 * 60 * 60 * 24 * 30,
@@ -55,7 +60,9 @@ const render = () =>
     >
       <Tooltip.Provider delayDuration={400}>
         <BrowserRouter>
-          <App />
+          <PageError at="">
+            <App />
+          </PageError>
         </BrowserRouter>
       </Tooltip.Provider>
     </PersistQueryClientProvider>

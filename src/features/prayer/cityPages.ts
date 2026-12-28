@@ -2,7 +2,7 @@ import data from "@/data/prayer/cities.json";
 import type { CalendarDay } from "@/lib/api/prayer";
 import type { Lang } from "@/features/settings/store";
 import { distanceKm } from "@/lib/geo";
-import { computeTimings, ddmmyyyy, type TimingsMap } from "@/lib/prayer/calc";
+import { computeDay, ddmmyyyy, type TimingsMap } from "@/lib/prayer/calc";
 import { methodForCountry, schoolForCountry } from "@/lib/prayer/methods";
 
 /** Cities with a page of their own at /prayer-times/{slug}. scripts/seo-pages.mjs builds the same pages for crawlers. */
@@ -22,8 +22,9 @@ export const pageCity = (slug?: string) => PAGE_CITIES.find((c) => c.slug === sl
 export const pageCityName = (c: PageCity, lang: Lang) => c[lang];
 
 /** A day's times by the city's standard method: a public page shows the same times to everyone, whatever their settings. */
-export function cityTimings(c: PageCity, day: { y: number; m: number; d: number }): TimingsMap {
-  return computeTimings(c.lat, c.lng, c.tz, day, { method: methodForCountry(c.cc), school: schoolForCountry(c.cc), latitudeRule: null, tune: {} });
+export const cityTimings = (c: PageCity, day: { y: number; m: number; d: number }): TimingsMap => cityDay(c, day).timings;
+export function cityDay(c: PageCity, day: { y: number; m: number; d: number }) {
+  return computeDay(c.lat, c.lng, c.tz, day, { method: methodForCountry(c.cc), school: schoolForCountry(c.cc), latitudeRule: null, tune: {} });
 }
 
 export function cityMonth(c: PageCity, y: number, m: number): CalendarDay[] {

@@ -930,7 +930,7 @@ function methodParams(id) {
     }
     case 22: {
       const p = other(18, 0, { ishaInterval: 77 });
-      p.methodAdjustments = { ...p.methodAdjustments, maghrib: 3 };
+      p.methodAdjustments = { ...p.methodAdjustments, dhuhr: 5, maghrib: 3, isha: 3 };
       return p;
     }
     case 23: {
@@ -972,6 +972,8 @@ function praytimesAsr(lat, lng, day, factor) {
   const T = deg(Math.acos((-Math.sin(rad(angle)) - Math.sin(rad(decl)) * Math.sin(rad(lat))) / (Math.cos(rad(decl)) * Math.cos(rad(lat))))) / 15;
   return Date.UTC(day.y, day.m - 1, day.d) + (midDay + T - lng / 15) * 36e5;
 }
+var hijriMonth = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { month: "numeric", timeZone: "UTC" });
+var inRamadan = (day) => parseInt(hijriMonth.format(Date.UTC(day.y, day.m - 1, day.d))) === 9;
 var roundToMinute = (ms) => Math.round(ms / 6e4) * 6e4;
 var MOROCCO = /* @__PURE__ */ new Set(["Africa/Casablanca", "Africa/El_Aaiun"]);
 var moroccoStale;
@@ -985,13 +987,13 @@ function clockIn(tz, d) {
   const get = (t) => parts.find((p) => p.type === t)?.value ?? "00";
   return `${get("hour")}:${get("minute")}`;
 }
-function computeTimings(lat, lng, tz, day, o) {
+function computeDay(lat, lng, tz, day, o) {
   const params = methodParams(o.method);
+  if (o.method === 4 && inRamadan(day)) params.ishaInterval = 120;
   params.madhab = o.school === 1 ? Madhab.Hanafi : Madhab.Shafi;
   if (o.latitudeRule === 1) params.highLatitudeRule = HighLatitudeRule_default.MiddleOfTheNight;
   else if (o.latitudeRule === 2) params.highLatitudeRule = HighLatitudeRule_default.SeventhOfTheNight;
-  else if (o.latitudeRule === 3) params.highLatitudeRule = HighLatitudeRule_default.TwilightAngle;
-  else params.highLatitudeRule = HighLatitudeRule_default.recommended(new Coordinates(lat, lng));
+  else params.highLatitudeRule = HighLatitudeRule_default.TwilightAngle;
   params.adjustments = {
     fajr: o.tune.Fajr ?? 0,
     sunrise: o.tune.Sunrise ?? 0,
@@ -1002,22 +1004,35 @@ function computeTimings(lat, lng, tz, day, o) {
   };
   const date = new Date(day.y, day.m - 1, day.d);
   const coords = new Coordinates(lat, lng);
-  const pt = new PrayerTimes(coords, date, params);
+  let pt = new PrayerTimes(coords, date, params);
+  const polar = [pt.fajr, pt.sunrise, pt.dhuhr, pt.sunset, pt.maghrib, pt.isha].some((d) => Number.isNaN(d.getTime()));
+  if (polar) {
+    params.polarCircleResolution = PolarCircleResolution.AqrabYaum;
+    pt = new PrayerTimes(coords, date, params);
+  }
+  const extra = (o.method === 13 ? params.methodAdjustments.asr : 0) + (o.tune.Asr ?? 0);
+  const praytimes = roundToMinute(praytimesAsr(lat, lng, day, o.school === 1 ? 2 : 1) + extra * 6e4);
+  let asr = polar || Number.isNaN(praytimes) ? pt.asr : new Date(praytimes);
+  if (!(asr > pt.dhuhr && asr < pt.maghrib)) asr = new Date(roundToMinute((pt.dhuhr.getTime() + pt.maghrib.getTime()) / 2));
   const sunnah = new SunnahTimes(pt);
   const night = pt.fajr.getTime() + 864e5 - pt.sunset.getTime();
   const c = (d) => clockIn(tz, d);
-  return {
+  const timings = {
     Imsak: c(new Date(pt.fajr.getTime() - 10 * 6e4)),
     Fajr: c(pt.fajr),
     Sunrise: c(pt.sunrise),
     Dhuhr: c(pt.dhuhr),
-    Asr: c(new Date(roundToMinute(praytimesAsr(lat, lng, day, o.school === 1 ? 2 : 1) + (o.tune.Asr ?? 0) * 6e4))),
+    Asr: c(asr),
     Sunset: c(pt.sunset),
     Maghrib: c(pt.maghrib),
     Isha: c(pt.isha),
     Midnight: c(sunnah.middleOfTheNight),
     Firstthird: c(new Date(pt.sunset.getTime() + night / 3)),
     Lastthird: c(sunnah.lastThirdOfTheNight)
+  };
+  return {
+    timings,
+    at: { Fajr: pt.fajr.getTime(), Sunrise: pt.sunrise.getTime(), Dhuhr: pt.dhuhr.getTime(), Asr: asr.getTime(), Maghrib: pt.maghrib.getTime(), Isha: pt.isha.getTime() }
   };
 }
 function dayInZone(tz, at = /* @__PURE__ */ new Date()) {
@@ -1114,15 +1129,57 @@ var METHOD_NAMES_EN = {
   22: "Comunidade Islâmica de Lisboa",
   23: "Ministry of Awqaf, Jordan"
 };
-var methodName = (id, lang) => (lang === "ar" ? METHOD_NAMES_AR[id] : METHOD_NAMES_EN[id]) ?? String(id);
+var METHOD_NAMES_FR = {
+  0: "Chiite ithna-ashari, institut Leva, Qom",
+  1: "Université des sciences islamiques, Karachi",
+  2: "Société islamique d'Amérique du Nord (ISNA)",
+  3: "Ligue islamique mondiale",
+  4: "Université Umm al-Qura, La Mecque",
+  5: "Autorité générale égyptienne de topographie",
+  7: "Institut de géophysique, université de Téhéran",
+  8: "Région du Golfe",
+  9: "Koweït",
+  11: "Majlis Ugama Islam Singapura, Singapour",
+  13: "Diyanet İşleri Başkanlığı, Turquie",
+  14: "Administration spirituelle des musulmans de Russie",
+  16: "Dubaï",
+  18: "Tunisie",
+  19: "Algérie",
+  21: "Maroc, ministère des Habous et des Affaires islamiques",
+  23: "Ministère des Awqaf, Jordanie"
+};
+var methodName = (id, lang) => (lang === "ar" ? METHOD_NAMES_AR[id] : lang === "fr" && METHOD_NAMES_FR[id] || METHOD_NAMES_EN[id]) ?? String(id);
 
 // src/lib/arabic-normalize.ts
 var HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 function normalizeArabic(input) {
-  return input.replace(HARAKAT, "").replace(/[ٱأإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/^سوره\s*/, "").toLowerCase().replace(/[\s\-'’`]+/g, " ").trim();
+  return input.replace(HARAKAT, "").replace(/[ٱأإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/^سوره\s*/, "").toLowerCase().replace(/[\u00c0-\u024f\u1e00-\u1eff]+/g, (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "")).replace(/[\s\-'’`]+/g, " ").trim();
 }
 
 // src/lib/cities.ts
+var ALSO = {
+  Makkah: "mecca mecque makka",
+  Madinah: "medina medine",
+  Marrakesh: "marrakech",
+  Fes: "fez",
+  Tangier: "tanger",
+  Algiers: "alger",
+  London: "londres",
+  Köln: "cologne",
+  Vienna: "wien vienne",
+  Brussels: "bruxelles",
+  Munich: "munchen",
+  Geneva: "geneve",
+  Riyadh: "riyad ryad",
+  Cairo: "caire kahira",
+  "East Jerusalem": "al quds",
+  Damascus: "damas",
+  Beirut: "beyrouth",
+  Lisbon: "lisbonne lisboa",
+  Copenhagen: "copenhague",
+  Moscow: "moscou",
+  Rome: "roma"
+};
 var parseCities = (d) => d.cities.map(([latin, arabic, cc, lat, lng, t]) => ({
   latin,
   arabic,
@@ -1130,7 +1187,7 @@ var parseCities = (d) => d.cities.map(([latin, arabic, cc, lat, lng, t]) => ({
   lat,
   lng,
   tz: d.tz[t],
-  key: ` ${normalizeArabic(latin)} ${normalizeArabic(arabic)} `
+  key: ` ${normalizeArabic(latin)} ${ALSO[latin] ?? ""} ${normalizeArabic(arabic)} `
 }));
 function searchCities(cities, q, limit = 8) {
   const nq = normalizeArabic(q);
@@ -1164,25 +1221,13 @@ var METHODS = Object.keys(METHOD_NAMES_EN).map(Number);
 var PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 var SHOWN = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
 var methodOf = (o) => o.method === "auto" ? methodForCountry(o.place.cc) : o.method;
-function instant(tz, wall) {
-  const f = new Intl.DateTimeFormat("en-GB", { timeZone: liveZone(tz), year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" });
-  const offset = (ms) => {
-    const p = Object.fromEntries(f.formatToParts(ms).map((x) => [x.type, Number(x.value)]));
-    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - ms;
-  };
-  return wall - offset(wall - offset(wall));
-}
 function timesOn(o, now, plus = 0) {
   const { place } = o;
   const today = dayInZone(place.tz, new Date(now));
   const date = new Date(Date.UTC(today.y, today.m - 1, today.d + plus));
   const day = { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };
-  const t = computeTimings(place.lat, place.lng, place.tz, day, { method: methodOf(o), school: o.school === "auto" ? schoolForCountry(place.cc) : o.school, latitudeRule: null, tune: {} });
-  return SHOWN.map((name) => {
-    const [h, m] = t[name].split(":").map(Number);
-    const late = name === "Isha" && t.Isha < t.Maghrib ? 1 : 0;
-    return { name, clock: t[name], at: instant(place.tz, Date.UTC(day.y, day.m - 1, day.d + late, h, m)) };
-  }).filter((p) => Number.isFinite(p.at));
+  const { timings, at } = computeDay(place.lat, place.lng, place.tz, day, { method: methodOf(o), school: o.school === "auto" ? schoolForCountry(place.cc) : o.school, latitudeRule: null, tune: {} });
+  return SHOWN.map((name) => ({ name, clock: timings[name], at: at[name] })).filter((p) => Number.isFinite(p.at));
 }
 export {
   METHODS,

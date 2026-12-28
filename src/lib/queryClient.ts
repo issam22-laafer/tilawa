@@ -14,3 +14,13 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+/**
+ * Settles once the answers saved on the device are read back (main.tsx). Code that asks the client directly waits for
+ * it: a request made earlier fails offline although its answer is saved, and that failure then replaces the saved copy.
+ */
+export const { promise: restored, resolve: markRestored } = (() => {
+  let resolve!: () => void;
+  const promise = new Promise<void>((r) => (resolve = r));
+  return { promise, resolve };
+})();

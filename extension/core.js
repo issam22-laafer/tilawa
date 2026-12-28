@@ -102,7 +102,7 @@ export async function ensureScheduled() {
 
 const LATE = 30 * MINUTE;
 /** Yesterday to tomorrow: Isha can fall after midnight, and the next prayer may be tomorrow's Fajr. */
-const around = (s, now) => [-1, 0, 1].flatMap((plus) => timesOn(s, now, plus)).filter((p) => p.name !== "Sunrise");
+const around = (s, now) => [-1, 0, 1].flatMap((plus) => timesOn(s, now, plus)).filter((p) => p.name !== "Sunrise").sort((a, b) => a.at - b.at);
 export const nextPrayer = (s, now) => around(s, now).find((p) => p.at > now);
 
 /** When the next prayer alert comes. */

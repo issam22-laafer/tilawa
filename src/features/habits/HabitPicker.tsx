@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -9,6 +9,9 @@ import { habitIcon } from "./icons";
 import { MAX_HABITS, PRESETS, dayKey, type Habit, type PresetKey } from "./logic";
 import { useHabits } from "./store";
 
+/** Chosen, not added yet, when the form of an own habit took the place of the suggestions: they are there on the way back. */
+let waiting: PresetKey[] = [];
+
 /** Suggestions as tiles, as many as one likes at once, or a habit of one's own. The button that adds them stays in sight. */
 export function HabitPicker({ onOwn, onAdded, inSheet = false }: { onOwn: () => void; onAdded: (added: Habit[]) => void; inSheet?: boolean }) {
   const { t } = useTranslation();
@@ -16,7 +19,11 @@ export function HabitPicker({ onOwn, onAdded, inSheet = false }: { onOwn: () => 
   const fmt = useHabitFormat();
   const habits = useHabits((s) => s.habits);
   const save = useHabits((s) => s.save);
-  const [chosen, setChosen] = useState<PresetKey[]>([]);
+  const [picked, setChosen] = useState<PresetKey[]>(waiting);
+  const chosen = picked.filter((k) => !habits.some((h) => h.preset === k));
+  useEffect(() => {
+    waiting = [];
+  }, []);
   const left = PRESETS.filter((p) => !habits.some((h) => h.preset === p.key));
   const room = MAX_HABITS - habits.length - chosen.length;
   const full = () => toast(t("habits.full", { n: n(MAX_HABITS) }));

@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { BellRing, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "react-i18next";
+import { afterClose } from "@/components/ui/Sheet";
 import { toMinutes } from "@/lib/api/prayer";
 import { usePrayerDay } from "./usePrayerDay";
 import { FIVE, usePrayerSettings } from "./prayerStore";
@@ -149,6 +150,11 @@ const NOTIFY = { icon: "/icons/icon-192.png", badge: "/icons/badge-96.png" };
 /** Open an in-app path from outside React (a notification tap): the router follows popstate. */
 function openPath(url: string) {
   if (location.pathname === url) return;
+  // A sheet is open: it closes first and takes its own entry with it, or a later Back would do nothing.
+  if ((history.state as { sheet?: number } | null)?.sheet != null) {
+    afterClose(() => openPath(url));
+    return history.back();
+  }
   history.pushState(null, "", url);
   dispatchEvent(new PopStateEvent("popstate"));
 }

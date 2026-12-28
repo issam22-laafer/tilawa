@@ -58,7 +58,7 @@ export const AyahBlock = memo(function AyahBlock({
   // The ayah open in the tafsir drawer or the action sheet: neutral "selected" surface.
   const selected = useReaderUi((u) => u.tafsirKey === verse.verse_key || u.sheet?.key === verse.verse_key);
   const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
-  const marked = useLibrary((s) => s.readingMark?.surah === surah && s.readingMark.ayah === verse.verse_number);
+  const marked = useLibrary((s) => s.readingMark?.surah === surah && Math.floor(s.readingMark.ayah) === verse.verse_number);
   const note = useLibrary((s) => s.notes[verse.verse_key]);
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
   const style = useSettings((s) => s.memoStyle);

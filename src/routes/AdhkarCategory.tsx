@@ -2,18 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@/components/ui/dropdown";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Maximize2, MoreHorizontal, RotateCcw, Share2, Type, Undo2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Maximize2, MoreHorizontal, RotateCcw, Share2, Type, Undo2, X } from "lucide-react";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { ProgressBar } from "@/components/ui/Display";
-import { Sheet, ConfirmSheet } from "@/components/ui/Sheet";
+import { Sheet, ConfirmSheet, useBackCloses } from "@/components/ui/Sheet";
 import { Slider, Switch } from "@/components/ui/Controls";
 import { MENU, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "@/components/ui/menuStyle";
+import { Chip, ChipRow } from "@/components/ui/Chip";
 import { toast } from "@/components/ui/Toast";
 import NotFound from "./NotFound";
 import { CORE, bundledCategory, useHisnChapter, type Dhikr } from "@/features/adhkar/data";
 import { useAdhkar, useAdhkarDisplay, useTodayCounts } from "@/features/adhkar/store";
+import { useAfterPrayer } from "@/features/adhkar/afterPrayer";
 import { completePreset } from "@/features/habits/store";
 import { useNumber } from "@/lib/format";
 import { useIsMobile } from "@/lib/useIsMobile";
@@ -180,8 +182,9 @@ function FocusMode({ items, slug, counts, onClose }: { items: Dhikr[]; slug: str
   const go = (delta: number) => setI((x) => Math.max(0, Math.min(items.length - 1, x + delta)));
   const countOne = () => {
     if (count >= d.count) return;
-    if (tap() >= d.count && display.autoAdvance && i < items.length - 1) setTimeout(() => go(1), 450);
+    if (tap() >= d.count && display.autoAdvance && i < items.length - 1) setTimeout(() => setI((x) => (x === i ? x + 1 : x)), 450);
   };
+  useBackCloses(true, true, onClose);
   // Keep the screen awake while counting, where the Wake Lock API exists.
   useEffect(() => {
     let lock: { release: () => Promise<void> } | null = null;
@@ -251,6 +254,9 @@ function DisplaySheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
   );
 }
 
+/** The chosen chip in sight: five don't fit a narrow phone. */
+const showChosen = (row: HTMLElement | null) => row?.querySelector('[aria-checked="true"]')?.scrollIntoView({ inline: "nearest", block: "nearest" });
+
 export default function AdhkarCategory() {
   const { slug = "" } = useParams();
   const { t } = useTranslation();
@@ -266,6 +272,10 @@ export default function AdhkarCategory() {
   const hisnId = core?.hisn ?? (slug.startsWith("hisn-") ? Number(slug.slice(5)) : null);
   const hisn = useHisnChapter(hisnId && Number.isFinite(hisnId) ? hisnId : null, lang);
 
+  const after = useAfterPrayer();
+  // What the counts are kept under: the category, or the prayer these are said after.
+  const track = slug === "after-prayer" ? after.trackOf(after.prayer) : slug;
+
   if (!core && hisnId == null) return <NotFound />;
 
   const cat =
@@ -275,14 +285,15 @@ export default function AdhkarCategory() {
         ? { slug, title: core ? t(core.key) : hisn.data.title, items: hisn.data.items, attribution: t("adhkar.hisnSource") }
         : null;
 
-  const done = cat ? cat.items.filter((d) => (counts[`${slug}:${d.id}`] ?? 0) >= d.count).length : 0;
+  const doneOf = (of: string) => (cat ? cat.items.filter((d) => (counts[`${of}:${d.id}`] ?? 0) >= d.count).length : 0);
+  const done = doneOf(track);
   const complete = !!cat && cat.items.length > 0 && done === cat.items.length;
 
   // Finished one: bring the next unfinished dhikr into view (setting "Move to the next dhikr").
   const next = (after: string) => {
     if (!cat || !autoAdvance) return;
     const i = cat.items.findIndex((d) => d.id === after);
-    const target = cat.items.slice(i + 1).find((d) => (useAdhkar.getState().counts[`${slug}:${d.id}`] ?? 0) < d.count);
+    const target = cat.items.slice(i + 1).find((d) => (useAdhkar.getState().counts[`${track}:${d.id}`] ?? 0) < d.count);
     if (!target) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
     setTimeout(() => document.getElementById(`dhikr-${target.id}`)?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }), 350);
@@ -354,6 +365,24 @@ export default function AdhkarCategory() {
         </div>
       )}
 
+      {/* After which prayer: the last one, or another whose adhkar were missed. */}
+      {cat && slug === "after-prayer" && (
+        <div key={after.prayer} ref={showChosen}>
+          <ChipRow label={t("adhkar.whichPrayer")} className="mt-4 -mx-4 px-4">
+            {after.prayers.map((p) => {
+              const said = doneOf(after.trackOf(p)) === cat.items.length;
+              return (
+                <Chip key={p} role="radio" selected={after.prayer === p} onClick={() => after.choose(p)}>
+                  {t(p === "Dhuhr" && new Date().getDay() === 5 ? "prayer.jumuah" : `prayer.${p.toLowerCase()}`)}
+                  {said && <CircleCheck size={16} strokeWidth={1.75} className="text-accent" aria-hidden="true" />}
+                  {said && <span className="sr-only">{t("adhkar.doneToday")}</span>}
+                </Chip>
+              );
+            })}
+          </ChipRow>
+        </div>
+      )}
+
       {!cat && hisn.isPending && (
         <div className="ledger mt-4 grid-cols-1" aria-hidden="true">
           {[0, 1, 2].map((i) => (
@@ -372,7 +401,7 @@ export default function AdhkarCategory() {
           {/* One ruled column: each dhikr is a cell; done ones fold into a single line. */}
           <div className="ledger grid-cols-1">
             {cat.items.map((d) => (
-              <DhikrCard key={d.id} d={d} slug={slug} count={counts[`${slug}:${d.id}`] ?? 0} onDone={() => next(d.id)} />
+              <DhikrCard key={`${track}:${d.id}`} d={d} slug={track} count={counts[`${track}:${d.id}`] ?? 0} onDone={() => next(d.id)} />
             ))}
           </div>
           {complete && (
@@ -393,7 +422,7 @@ export default function AdhkarCategory() {
         </div>
       )}
 
-      {focus && cat && <FocusMode items={cat.items} slug={slug} counts={counts} onClose={() => setFocus(false)} />}
+      {focus && cat && <FocusMode items={cat.items} slug={track} counts={counts} onClose={() => setFocus(false)} />}
       <DisplaySheet open={displayOpen} onOpenChange={setDisplayOpen} />
       <ConfirmSheet
         open={confirmReset}
@@ -402,7 +431,7 @@ export default function AdhkarCategory() {
         title={t("adhkar.resetToday")}
         confirmLabel={t("adhkar.reset")}
         onConfirm={() => {
-          reset(slug);
+          reset(track);
           setConfirmReset(false);
         }}
       >

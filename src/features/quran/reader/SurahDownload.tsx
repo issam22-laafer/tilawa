@@ -7,7 +7,7 @@ import { readingReciter } from "@/features/player/engine";
 import { audioItemId, downloadSurah, reciterDownloadable } from "@/features/player/downloads";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
-import { cancelDownload, removeDownload, useDownloads } from "@/lib/offline";
+import { cancelDownload, removeDownload, useDownloads, progressOf } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 
 /**
@@ -42,7 +42,8 @@ export function SurahDownload({ surah, surahName, labeled = false }: { surah: nu
       </button>
     );
   if (active?.status === "running") {
-    const pct = active.total ? Math.round((active.received / active.total) * 100) : null;
+    const share = progressOf(active);
+    const pct = share === null ? null : Math.round(share * 100);
     return (
       <button type="button" className={`${cls} text-accent tabular-nums`} onClick={() => cancelDownload(id)} aria-label={t("common.cancel")} title={t("common.cancel")}>
         <Loader2 size={16} strokeWidth={1.8} className="motion-safe:animate-spin" aria-hidden="true" />
@@ -56,7 +57,7 @@ export function SurahDownload({ surah, surahName, labeled = false }: { surah: nu
     const ok = await downloadSurah(reciter, surah, `${reciterName(reciter, lang)} — ${surahName}`);
     if (ok) toast(t("listen.downloaded"));
     else if (useDownloads.getState().active[id]?.status === "error")
-      toast(t("listen.downloadFailed"), { action: { label: t("common.retry"), run: () => void start() } });
+      toast(t(useDownloads.getState().active[id]?.error === "space" ? "offline.noSpace" : "listen.downloadFailed"), { action: { label: t("common.retry"), run: () => void start() } });
   };
   if (!labeled)
     return (

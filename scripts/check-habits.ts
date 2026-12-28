@@ -1,7 +1,7 @@
 #!/usr/bin/env -S node --experimental-strip-types
 /** Self-check for the habit tracker's rules (src/features/habits/logic.ts). */
 import assert from "node:assert/strict";
-import { EVERY_DAY, PRESETS, best, habitsOn, monthCells, dueReminders, habitsIcs, rate, remindKey, shiftDay, stats, streak, weekday, nafilaDone, praysDhuhr, rawatibFull, rawatibOn, rawatibStreak, stepNafila, withNafila, withRawatib, type Habit } from "../src/features/habits/logic.ts";
+import { EVERY_DAY, PRESETS, best, habitsOn, monthCells, dueReminders, edited, habitsIcs, rate, remindKey, shiftDay, stats, streak, weekday, nafilaDone, praysDhuhr, rawatibFull, rawatibOn, rawatibStreak, stepNafila, withNafila, withRawatib, type Habit } from "../src/features/habits/logic.ts";
 
 const daily: Habit = { id: "a", name: "x", days: EVERY_DAY, time: "20:00", created: "2026-01-01" };
 const twice: Habit = { id: "b", name: "y", days: [1, 4], time: null, created: "2026-01-01" };
@@ -18,6 +18,16 @@ assert.equal(streak(daily, log, "2026-12-30"), 0, "yesterday was missed");
 assert.equal(streak(twice, log, "2026-12-28"), 3, "Monday, Thursday, Monday");
 assert.equal(streak(twice, log, "2026-12-30"), 3, "a Wednesday changes nothing");
 assert.equal(streak({ ...daily, days: [] }, log, "2026-12-28"), 0, "no days: no endless loop");
+
+// Other weekdays from today on: the past stays as it was lived.
+const monday = "2026-12-28";
+const onlyMondays = edited(daily, { ...daily, days: [1] }, monday);
+assert.deepEqual(onlyMondays.earlier, [{ until: "2026-12-27", days: EVERY_DAY }]);
+assert.equal(streak(onlyMondays, log, monday), 3, "28, 27, 26: the 25th was missed when it was daily");
+assert.deepEqual(edited(onlyMondays, { ...daily, days: [1, 2] }, monday).earlier, onlyMondays.earlier, "twice in one day");
+assert.equal(edited(daily, { ...daily, name: "z" }, monday).earlier, undefined, "another name changes no day");
+assert.equal(edited({ ...daily, created: monday }, { ...daily, days: [1] }, monday).earlier, undefined, "added today");
+assert.equal(edited(onlyMondays, { ...daily, days: [1], name: "z" }, "2027-01-04").earlier?.length, 1, "kept by a later change");
 
 assert.equal(best(daily, { ...log, "2026-12-28": [], "2026-12-25": [] }, "2026-12-30"), 2, "the longest run stays");
 assert.equal(best(twice, log, "2026-12-30"), 3);

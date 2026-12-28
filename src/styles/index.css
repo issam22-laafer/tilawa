@@ -845,6 +845,13 @@
   [dir="rtl"] .ayah-playing {
     box-shadow: inset -2px 0 0 var(--recite);
   }
+  /* The ayah of a review session whose turn it is. */
+  .ayah-asked {
+    background-color: var(--surface-2);
+    border-radius: 4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
   .recite-inline {
     background-color: var(--recite-wash);
     border-radius: 4px;

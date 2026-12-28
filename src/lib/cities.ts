@@ -15,6 +15,31 @@ export interface City {
   key: string; // normalised "latin arabic" for matching
 }
 
+/** Other names the well-known ones go by, as people type them. */
+const ALSO: Record<string, string> = {
+  Makkah: "mecca mecque makka",
+  Madinah: "medina medine",
+  Marrakesh: "marrakech",
+  Fes: "fez",
+  Tangier: "tanger",
+  Algiers: "alger",
+  London: "londres",
+  Köln: "cologne",
+  Vienna: "wien vienne",
+  Brussels: "bruxelles",
+  Munich: "munchen",
+  Geneva: "geneve",
+  Riyadh: "riyad ryad",
+  Cairo: "caire kahira",
+  "East Jerusalem": "al quds",
+  Damascus: "damas",
+  Beirut: "beyrouth",
+  Lisbon: "lisbonne lisboa",
+  Copenhagen: "copenhague",
+  Moscow: "moscou",
+  Rome: "roma",
+};
+
 export interface CityFile {
   tz: string[];
   cities: [string, string, string, number, number, number][];
@@ -27,7 +52,7 @@ export const parseCities = (d: CityFile): City[] =>
     lat,
     lng,
     tz: d.tz[t],
-    key: ` ${normalizeArabic(latin)} ${normalizeArabic(arabic)} `,
+    key: ` ${normalizeArabic(latin)} ${ALSO[latin] ?? ""} ${normalizeArabic(arabic)} `,
   }));
 
 let loading: Promise<City[]> | null = null;

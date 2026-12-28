@@ -12,7 +12,6 @@
  *   40/{book}.json                   full Arabic text of the 40-hadith books (precached)
  *   40/{book}.{eng|fra}.json         their translations (on demand)
  *   daily-pool.json                  ~365 short hadiths from Bukhari, Muslim, Nawawi, Qudsi
- *   search/index-small.json          diacritic-free text of the 40-hadith books
  * and src/data/hadith/sections-ar.json keeps its filled titles and gains empty slots for new sections.
  *
  * The text is never edited. Fails on any validation error and prints the missing Arabic titles.
@@ -132,7 +131,6 @@ const info = await get<Record<string, InfoBook>>("/info");
 const arTitles: Record<string, Record<string, string>> = existsSync(AR_TITLES) ? JSON.parse(readFileSync(AR_TITLES, "utf8")) : {};
 const books = [];
 const dailyCandidates: Record<string, { book: string; number: number; section: number; text: string }[]> = {};
-const searchSmall: { b: string; n: number; t: string }[] = [];
 const missing: Record<string, number[]> = {};
 
 for (const b of BOOKS) {
@@ -151,6 +149,8 @@ for (const b of BOOKS) {
   // Sections. Hadiths whose reference is {book: 0} have no kitab in the source; like the API's own
   // section files, they live in section 0 (after its in-range hadiths, e.g. Muslim's introduction).
   const sections = [];
+  // The source names the book of oaths and vows after the one that follows it, whose hadiths it has no text for.
+  if (b.key === "nasai") ib.metadata.sections[35] = "The Book of Oaths and Vows";
   for (const [k, en] of Object.entries(ib.metadata.sections)) {
     const n = Number(k);
     const list = bySection.get(n) ?? [];
@@ -206,7 +206,6 @@ for (const b of BOOKS) {
         `40/${b.key}.json`,
         ed.hadiths.map((h) => ({ n: h.hadithnumber, an: h.arabicnumber, text: h.text })),
       );
-      for (const h of ed.hadiths) searchSmall.push({ b: b.key, n: h.hadithnumber, t: normalizeArabic(h.text) });
       for (const lang of ["eng", "fra"]) {
         try {
           const tr = await get<Edition>(`/editions/${lang}-${b.key}`);
@@ -261,7 +260,6 @@ if (errors.length) {
 
 write("books.json", books);
 write("daily-pool.json", pool);
-write("search/index-small.json", searchSmall);
 mkdirSync(dirname(AR_TITLES), { recursive: true });
 writeFileSync(AR_TITLES, JSON.stringify(arTitles, null, 2) + "\n");
 

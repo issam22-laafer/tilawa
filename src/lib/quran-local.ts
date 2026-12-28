@@ -66,7 +66,7 @@ export async function loadSurah(surah: number): Promise<Verse[]> {
 
 export async function loadVerse(key: string): Promise<Verse | undefined> {
   const [s, a] = key.split(":").map(Number);
-  return (await loadSurah(s))[a - 1];
+  return (await loadSurah(s))[Math.floor(a) - 1]; // a place of Warsh can be within an ayah
 }
 
 /** First ayah key on a mushaf page (khatma "continue"): earliest surah reaching the page, first

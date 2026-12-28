@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "@/components/ui/Controls";
+import { NumberField } from "@/components/ui/NumberField";
 import { useNumber } from "@/lib/format";
 import { setRepeat } from "./engine";
 import { usePlayer } from "./store";
 
-const numberInput = "input w-20 px-2 text-center tabular-nums";
 const rowLabel = "text-[14px] text-muted";
 const row = "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
 
@@ -45,41 +45,17 @@ export function RepeatControls({ count }: { count: number }) {
               <>
                 <label className="flex items-center gap-2">
                   {t("player.from")}
-                  <input
-                    type="number"
-                    min={1}
-                    max={count}
-                    value={p.repeat.from}
-                    className={numberInput}
-                    onChange={(e) => {
-                      const from = Math.max(1, Math.min(count, Number(e.target.value) || 1));
-                      setRepeat({ ...p.repeat, from, to: Math.max(from, p.repeat.to) });
-                    }}
-                  />
+                  <NumberField min={1} max={count} value={p.repeat.from} onChange={(from) => setRepeat({ ...p.repeat, from, to: Math.max(from, p.repeat.to) })} />
                 </label>
                 <label className="flex items-center gap-2">
                   {t("player.to")}
-                  <input
-                    type="number"
-                    min={p.repeat.from}
-                    max={count}
-                    value={p.repeat.to}
-                    className={numberInput}
-                    onChange={(e) => setRepeat({ ...p.repeat, to: Math.max(p.repeat.from, Math.min(count, Number(e.target.value) || 1)) })}
-                  />
+                  <NumberField min={p.repeat.from} max={count} value={p.repeat.to} onChange={(to) => setRepeat({ ...p.repeat, to })} />
                 </label>
               </>
             )}
             <label className="flex items-center gap-2">
               {t("player.times")}
-              <input
-                type="number"
-                min={2}
-                max={50}
-                value={p.repeat.times}
-                className={numberInput}
-                onChange={(e) => setRepeat({ ...p.repeat, times: Math.max(2, Math.min(50, Number(e.target.value) || 2)) })}
-              />
+              <NumberField min={2} max={50} value={p.repeat.times} onChange={(times) => setRepeat({ ...p.repeat, times })} />
             </label>
           </div>
           <div className={`mt-3 ${row}`}>

@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import sectionsAr from "@/data/hadith/sections-ar.json";
+import sectionsFr from "@/data/hadith/sections-fr.json";
 import type { Grade, HadithBook, HadithSection } from "./api";
 
 /**
@@ -8,17 +9,18 @@ import type { Grade, HadithBook, HadithSection } from "./api";
  */
 
 const AR_TITLES = sectionsAr as Record<string, Record<string, string>>;
+const FR_TITLES = sectionsFr as Record<string, Record<string, string>>;
 
 export const bookName = (b: HadithBook, lang: string) => (lang === "ar" ? b.ar : lang === "fr" ? b.fr : b.en);
 export const bookAuthor = (b: HadithBook, lang: string) => (lang === "ar" ? b.authorAr : b.authorEn);
 
 /**
- * Kitab title: Arabic UI uses the reviewed local list (src/data/hadith/sections-ar.json) and falls back
- * to "الكتاب n" — titles are never machine-translated. en/fr show the API's English names.
+ * Kitab title: in Arabic as the books' own tables of contents have it (src/data/hadith/sections-ar.json; from Arabic
+ * Wikisource, and Wikipedia for the end of the Muwatta), in French translated (sections-fr.json), in English the API's.
  */
 export function sectionTitle(book: string, s: Pick<HadithSection, "n" | "en">, lang: string, n: (x: number) => string, t: TFunction) {
   if (lang === "ar") return AR_TITLES[book]?.[s.n]?.trim() || t("hadith.sectionN", { n: n(s.n) });
-  return s.en || t("hadith.sectionN", { n: n(s.n) });
+  return (lang === "fr" && FR_TITLES[book]?.[s.n]) || s.en || t("hadith.sectionN", { n: n(s.n) });
 }
 
 /** Common grade terms in Arabic (exact matches only); anything else is shown as the data has it. */

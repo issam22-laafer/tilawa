@@ -23,7 +23,7 @@ export default function ImageDialog({ chapter, verses, warsh, oneToOne = false }
   const selectedTr = useSettings((s) => s.translations);
   const digits = digitPref === "latn" ? "latn" : "arab";
   const [withTr, setWithTr] = useState(false);
-  const ayah = key ? Number(key.split(":")[1]) : 0;
+  const ayah = key ? Math.floor(Number(key.split(":")[1])) : 0;
   const verse = verses[ayah - 1];
   const trId = selectedTr[0] ?? (lang === "fr" ? 31 : 20);
 
@@ -31,7 +31,7 @@ export default function ImageDialog({ chapter, verses, warsh, oneToOne = false }
     queryKey: ["verse-translation", key, trId],
     enabled: withTr && !!key,
     queryFn: () =>
-      getJson<{ translations: { text: string }[] }>(`${QURAN_COM}/translations/${trId}/by_ayah/${key}`).then((d) => cleanTranslation(d.translations[0]?.text ?? "")),
+      getJson<{ translations: { text: string }[] }>(`${QURAN_COM}/translations/${trId}/by_ayah/${chapter.id}:${ayah}`).then((d) => cleanTranslation(d.translations[0]?.text ?? "")),
     staleTime: Infinity,
   });
 

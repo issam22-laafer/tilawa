@@ -6,20 +6,25 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Controls";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
+import { toast } from "@/components/ui/Toast";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { pageStartKey } from "@/lib/quran-local";
-import type { WarshAyah } from "@/lib/warsh";
+import { loadQuarters } from "@/lib/quarters";
+import { loadWarsh, type WarshAyah } from "@/lib/warsh";
+import { useSettings } from "@/features/settings/store";
 
-/** "انتقل إلى": surah + ayah, juz, or mushaf page — keyboard friendly. */
-export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** The juz and page on screen. */ at?: { juz: number; page: number }; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][] }) {
+/** "انتقل إلى": surah + ayah, juz, hizb, or mushaf page — keyboard friendly. */
+export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** The juz and page on screen. */ at?: { juz: number; page: number; hizb?: number }; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][] }) {
   const { t } = useTranslation();
   const { n, lang, s: localize } = useNumber();
   const navigate = useNavigate();
   const mobile = useIsMobile();
   const { data: chapters } = useChapters();
+  const riwaya = useSettings((x) => x.riwaya);
   const [s, setS] = useState(surah);
   const [a, setA] = useState(String(ayah));
   const [juz, setJuz] = useState(1);
+  const [hizb, setHizb] = useState(1);
   const [page, setPage] = useState("");
 
   useEffect(() => {
@@ -27,6 +32,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
       setS(surah);
       setA(String(ayah));
       setJuz(at?.juz ?? 1);
+      setHizb(at?.hizb ?? (at ? at.juz * 2 - 1 : 1));
       setPage(at ? String(at.page) : "");
     }
     // Where the reader is when the panel opens, not while it is open.
@@ -40,6 +46,12 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
     onOpenChange(false);
   };
   // Kept in ASCII digits, shown in the digits chosen; either may be typed.
+  const toHizb = async () => {
+    const [quarters, text] = await Promise.all([loadQuarters(), riwaya === "warsh" ? loadWarsh() : null]);
+    const first = Object.entries(quarters[riwaya]).find(([, eighth]) => eighth === (hizb - 1) * 8)![0];
+    const [su, own] = first.split(":").map(Number);
+    go(`/surah/${su}/${text ? text.surahs[su - 1][own - 1].at : own}`);
+  };
   const typed = (v: string) => v.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
   const shown = (v: string) => (v ? localize(v) : "");
   const input = "input w-full text-[16px] tabular-nums";
@@ -51,7 +63,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
         onSubmit={(e) => {
           e.preventDefault();
           const ay = Math.min(count, Math.max(1, Number(a) || 1));
-          go(`/surah/${s}/${warsh?.[s - 1][ay - 1].from ?? ay}`);
+          go(`/surah/${s}/${warsh?.[s - 1][ay - 1].at ?? ay}`);
         }}
       >
         <p className="text-[13px] text-muted">{t("jump.surahAyah")}</p>
@@ -82,7 +94,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
         </Button>
       </form>
 
-      {/* A juz, a page: one line each, its button at the end. */}
+      {/* A juz, a hizb, a page: one line each, its button at the end. */}
       <div className="mt-6 grid gap-5 border-t border-rule pt-5 sm:grid-cols-2">
         <form
           className="space-y-2"
@@ -103,9 +115,24 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
           className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
+            void toHizb().catch(() => toast(t("common.loadError")));
+          }}
+        >
+          <p className="text-[13px] text-muted">{t("jump.hizb")}</p>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <Select<number> label={t("jump.hizb")} value={hizb} onChange={setHizb} options={Array.from({ length: 60 }, (_, i) => ({ value: i + 1, label: t("mushaf.hizb", { n: n(i + 1) }) }))} />
+            <Button type="submit" className="!h-11">
+              {t("jump.go")}
+            </Button>
+          </div>
+        </form>
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
             const p = Math.min(604, Math.max(1, Number(page) || 1));
             const w = warsh?.findIndex((list) => list[list.length - 1].page >= p) ?? -1;
-            if (warsh && w >= 0) return go(`/surah/${w + 1}/${warsh[w].find((v) => v.page >= p)!.from}`);
+            if (warsh && w >= 0) return go(`/surah/${w + 1}/${warsh[w].find((v) => v.page >= p)!.at}`);
             void pageStartKey(p).then((key) => go(`/surah/${key.replace(":", "/")}`));
           }}
         >

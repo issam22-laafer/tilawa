@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { BookOpen, Check, Moon } from "lucide-react";
 import { usePrayerDay, useRemaining } from "@/features/prayer/usePrayerDay";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
-import { toMinutes } from "@/lib/api/prayer";
+import { dayMinutes } from "@/lib/api/prayer";
 import { useSettings } from "@/features/settings/store";
 import { formatClock, useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
@@ -71,11 +71,11 @@ export function RamadanCard({ className = "" }: { className?: string }) {
 
   let line: string | null = null;
   if (timings) {
-    const fajr = toMinutes(timings.Fajr);
-    const maghrib = toMinutes(timings.Maghrib);
+    const fajr = dayMinutes(timings, "Fajr");
+    const maghrib = dayMinutes(timings, "Maghrib");
     if (nowMin < fajr) line = `${t("ramadan.suhoorEnds")} ${remaining(fajr - nowMin)}`;
     else if (nowMin < maghrib) line = `${t("ramadan.iftar")} ${remaining(maghrib - nowMin)}`;
-    else line = t("prayer.suhoorAt", { time: formatClock(timings.Fajr, clock, digits, lang) });
+    else line = t("prayer.suhoorAt", { time: formatClock(q.data!.around.find((x) => x.day === 1)!.time, clock, digits, lang) });
   }
   const tick = (kind: "taraweeh" | "juz") => {
     haptic("light");
@@ -112,7 +112,7 @@ export function RamadanCard({ className = "" }: { className?: string }) {
       </ul>
 
       {/* The month: one dot a night, filled for Taraweeh, ringed for the juz. */}
-      <div className="mt-4" aria-label={t("ramadan.month", { t: n(year?.taraweeh.length ?? 0), j: n(year?.juz.length ?? 0) })} role="img">
+      <div className="mt-4" aria-label={t("ramadan.month", { all: n(30), t: n(year?.taraweeh.length ?? 0), j: n(year?.juz.length ?? 0) })} role="img">
         <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5">
           {Array.from({ length: 30 }, (_, i) => {
             const d = i + 1;

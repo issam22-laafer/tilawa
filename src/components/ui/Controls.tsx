@@ -1,6 +1,6 @@
 import * as RSlider from "@radix-ui/react-slider";
 import * as Popover from "@radix-ui/react-popover";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Minus, Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeArabic } from "@/lib/arabic-normalize";
@@ -368,7 +368,7 @@ export function Select<T extends string | number>({
             (canSearch ? searchRef.current : listRef.current)?.focus();
           }}
           className={LISTBOX}
-          style={{ width: "var(--radix-popover-trigger-width)" }}
+          style={{ width: "calc(var(--radix-popover-trigger-width) / var(--ui-zoom, 1))" }}
         >
           {canSearch && (
             <div className="relative mb-1 shrink-0">
@@ -603,5 +603,24 @@ export function RadioList<T extends string | number>({
         );
       })}
     </ul>
+  );
+}
+
+/** A labelled text input, with a line of help or what is wrong with it. */
+export function TextField({ label, support, error, inputClass = "", ...rest }: { label: ReactNode; support?: ReactNode; error?: ReactNode; inputClass?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  const note = error || support;
+  return (
+    <div>
+      <label htmlFor={id} className="block text-[14px] font-medium text-text-2">
+        {label}
+      </label>
+      <input id={id} className={`input mt-2 w-full text-[16px] ${inputClass}`} aria-invalid={error ? true : undefined} aria-describedby={note ? `${id}-note` : undefined} {...rest} />
+      {note && (
+        <p id={`${id}-note`} role={error ? "alert" : undefined} className={`mt-2 text-[13px] ${error ? "text-danger" : "text-text-2"}`}>
+          {note}
+        </p>
+      )}
+    </div>
   );
 }

@@ -89,7 +89,7 @@ export function PlayerBar() {
           </span>
           <span className="block truncate text-[13px] text-text-2">{reciterName(getReciter(reciterId), lang)}</span>
         </button>
-        <IconButton label={t("player.nextAyah")} onClick={() => void nextAyah()}>
+        <IconButton label={t(ayah ? "player.nextAyah" : "player.nextSurah")} onClick={() => void nextAyah()}>
           {rtl ? <SkipBack {...ICON} /> : <SkipForward {...ICON} />}
         </IconButton>
         <IconButton label={t("player.close")} onClick={stop}>

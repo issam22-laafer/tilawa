@@ -14,6 +14,7 @@ interface PrayerLogState {
   addQada: (k: Prayer5, delta: number) => void;
 }
 
+/** YYYY-MM-DD to DD-MM-YYYY, and back. */
 export const logKey = (day: string) => day.split("-").reverse().join("-");
 const zero = () => Object.fromEntries(FIVE.map((k) => [k, 0])) as Record<Prayer5, number>;
 

@@ -18,9 +18,9 @@ export function useAyahNumbers() {
   return useMemo(
     () => ({
       /** The number shown for a Hafs ayah. */
-      at: (surah: number, ayah: number) => (surahs ? warshAt(surahs[surah - 1], ayah).ayah : ayah),
+      at: (surah: number, ayah: number) => (surahs ? warshAt(surahs[surah - 1], ayah).ayah : Math.floor(ayah)),
       /** The Hafs ayah (for links) of a number the reader typed. */
-      hafs: (surah: number, shown: number) => (surahs ? (surahs[surah - 1][shown - 1]?.from ?? shown) : shown),
+      hafs: (surah: number, shown: number) => (surahs ? (surahs[surah - 1][shown - 1]?.at ?? shown) : shown),
       /** How many ayahs a surah has (`hafs`: as Hafs counts them). */
       count: (surah: number, hafs: number) => surahs?.[surah - 1].length ?? hafs,
     }),

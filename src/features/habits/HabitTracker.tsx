@@ -73,10 +73,20 @@ export function HabitTracker() {
     if (typeof Notification !== "undefined" && Notification.permission === "denied") toast(t("adhan.notificationsBlocked"), { duration: 8000 });
   };
   const remove = (h: Habit) => {
-    const before = useHabits.getState();
+    const { habits: was, log: ticks, remove: drop } = useHabits.getState();
+    const days = Object.keys(ticks).filter((d) => ticks[d].includes(h.id));
     setOpen(false);
-    before.remove(h.id);
-    toast(t("habits.deleted", { name: habitName(h, t) }), { action: { label: t("common.undo"), run: () => useHabits.setState({ habits: before.habits, log: before.log }) } });
+    drop(h.id);
+    // Only this habit comes back, where it was: what was ticked since stays.
+    const undo = () =>
+      useHabits.setState((s) => {
+        const at = was.indexOf(h);
+        const next = s.habits.findIndex((x) => was.findIndex((y) => y.id === x.id) > at);
+        const log = { ...s.log };
+        for (const d of days) log[d] = [...(log[d] ?? []), h.id];
+        return { habits: next < 0 ? [...s.habits, h] : [...s.habits.slice(0, next), h, ...s.habits.slice(next)], log };
+      });
+    toast(t("habits.deleted", { name: habitName(h, t) }), { action: { label: t("common.undo"), run: undo } });
   };
   const own = () => show({ kind: "form", draft: { days: EVERY_DAY, time: "20:00" } });
   const shown = view.kind === "details" ? habits.find((h) => h.id === view.id) : undefined;

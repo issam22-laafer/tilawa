@@ -1,3 +1,4 @@
+import { currentKey, useReviewSession } from "@/features/library/reviewSession";
 import { Fragment, memo, useMemo } from "react";
 import { Bookmark, Flag, NotebookPen } from "lucide-react";
 import type { Verse, Word } from "@/lib/api/quran";
@@ -57,6 +58,8 @@ const Page = memo(function Page({
 }) {
   const { n } = useNumber();
   const { t } = useTranslation();
+  // The ayah of a review session whose turn it is.
+  const asked = useReviewSession(currentKey);
   // Re-render only the page that contains the ayah being recited.
   const playing = usePlayer((s) =>
     s.surah === surah && s.status !== "idle" && s.ayah && s.ayah >= chunk.firstAyah && s.ayah <= chunk.lastAyah
@@ -141,7 +144,7 @@ const Page = memo(function Page({
           // One element per ayah, so the playing ayah's gold wash is a single band (rounded per line).
           return (
             <Fragment key={ayah}>
-              <span className={`${isPlaying ? "recite-inline" : ""} ${flashKey === verse.verse_key ? "ayah-flash" : ""}`}>
+              <span className={`${isPlaying ? "recite-inline" : asked === key ? "ayah-asked" : ""} ${flashKey === verse.verse_key ? "ayah-flash" : ""}`}>
                 {words.map((word) =>
                   word.char_type_name === "end" ? (
                     <button

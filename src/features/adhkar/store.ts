@@ -1,8 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export const localDay = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+import { localDay, useToday } from "@/lib/useToday";
+import { TASBIH } from "./tasbih";
+export { localDay };
 
 interface AdhkarState {
   day: string;
@@ -40,11 +41,28 @@ export const useAdhkar = create<AdhkarState>()(
   ),
 );
 
-/** Today's counts (stale days read as empty without waiting for a write). */
+/** Today's counts (stale days read as empty without waiting for a write, on a page left open past midnight too). */
+const NONE: Record<string, number> = {};
 export function useTodayCounts() {
   const day = useAdhkar((s) => s.day);
   const counts = useAdhkar((s) => s.counts);
-  return day === localDay() ? counts : {};
+  return day === useToday() ? counts : NONE;
+}
+
+/** The tasbih after more taps (WidgetData.tasbih does the same): in the after-prayer set, a full count leads to the next phrase. */
+export function tapped(s: Pick<TasbihState, "preset" | "count" | "saved" | "autoAdvance" | "noTarget">, taps: number) {
+  let at = TASBIH.findIndex((p) => p.id === s.preset);
+  let { count } = s;
+  const saved = { ...s.saved };
+  for (let i = 0; i < taps; i++) {
+    if (s.autoAdvance && !s.noTarget && at >= 0 && at < 2 && count >= TASBIH[at].target) {
+      saved[TASBIH[at].id] = count;
+      count = 0;
+      saved[TASBIH[++at].id] = 0;
+    }
+    count++;
+  }
+  return { preset: TASBIH[at]?.id ?? s.preset, count, saved };
 }
 
 interface TasbihState {
@@ -82,7 +100,7 @@ export const useTasbih = create<TasbihState>()(
       tap: () =>
         set((s) => {
           const d = localDay();
-          return { count: s.count + 1, history: { ...s.history, [d]: (s.history[d] ?? 0) + 1 } };
+          return { ...tapped(s, 1), history: { ...s.history, [d]: (s.history[d] ?? 0) + 1 } };
         }),
       undo: () =>
         set((s) => {

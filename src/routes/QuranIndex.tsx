@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, TextSearch } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, TextSearch } from "lucide-react";
 import { FilterBar, SortMenu } from "@/components/ui/Filters";
 import * as Tabs from "@radix-ui/react-tabs";
 import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
@@ -15,6 +15,7 @@ import { useAyahNumbers, useJuzParts } from "@/features/quran/reading";
 import { SavedRows } from "@/features/quran/SavedRows";
 import { useChapters, type Chapter } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
+import { useSearchItems } from "@/features/search/useSearchItems";
 import { useNumber } from "@/lib/format";
 import { useDebounced } from "@/lib/useDebounced";
 
@@ -86,7 +87,10 @@ export default function QuranIndex() {
       .sort(sorters[order]);
   }, [chapters.data, dq, place, order, numbers]);
 
-  const textQuery = dq.trim() && !/^[\d٠-٩]+$/.test(dq.trim()) ? dq.trim() : "";
+  // "2:255" or "البقرة 255": that ayah, before the list.
+  const found = useSearchItems(dq, "").find((x) => x.group === "ayah");
+
+  const textQuery = !found && dq.trim() && !/^[\d٠-٩]+$/.test(dq.trim()) ? dq.trim() : "";
   const orderLabel = (o: Order) => t(`index.order_${o}`);
   const filtered = place !== "all" || order !== "mushaf";
   const lastCh = lastRead ? chapters.data?.[lastRead.surah - 1] : undefined;
@@ -136,7 +140,7 @@ export default function QuranIndex() {
           </Tabs.Root>
         }
         search={{ value: q, onChange: setQ, label: t("quran.searchSurah"), onFocus: () => tab !== "surahs" && setParam("tab", null), onRecite: () => {} }}
-        summary={tab === "surahs" && chapters.data && (filtered || dq) ? { text: t("quran.surahCount", { count: list.length, n: n(list.length) }), onReset: reset } : null}
+        summary={tab === "surahs" && chapters.data && !found && (filtered || dq) ? { text: t("quran.surahCount", { count: list.length, n: n(list.length) }), onReset: reset } : null}
       >
         {tab === "surahs" && (
           <>
@@ -159,7 +163,13 @@ export default function QuranIndex() {
         <div className="pt-3">
           {chapters.isPending && <RowsSkeleton count={12} />}
           {chapters.isError && <LoadErrorOrOffline onRetry={() => chapters.refetch()} />}
-          {chapters.data && list.length === 0 && (
+          {found && (
+            <Link to={found.to} className="press mb-3 flex min-h-14 items-center gap-4 rounded-[var(--r-lg)] bg-accent-tint px-4 text-[17px] font-medium text-on-tint">
+              <BookOpen size={20} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1">{found.title}</span>
+            </Link>
+          )}
+          {chapters.data && list.length === 0 && !found && (
             <div className="py-10 text-center">
               <p className="text-text">{t("quran.noMatch", { q: dq })}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">

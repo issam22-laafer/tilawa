@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { TFunction } from "i18next";
 import { logKey, usePrayerLog } from "@/features/prayer/logStore";
 import { FIVE, type Prayer5 } from "@/features/prayer/prayerStore";
-import { dayKey, dueReminders, nafilaDone, presetOfNafila, remindKey, withNafila, withRawatib, type Habit, type HabitLog, type NafilaKey, type NawafilLog, type PresetKey } from "./logic";
+import { dayKey, dueReminders, edited, nafilaDone, presetOfNafila, remindKey, withNafila, withRawatib, type Habit, type HabitLog, type NafilaKey, type NawafilLog, type PresetKey } from "./logic";
 
 /** The habit tracker, on this device only. Part of the backup, like every "rahiquna-" store. */
 interface HabitsState {
@@ -60,8 +59,9 @@ export const useHabits = create<HabitsState>()(
       nawafil: {},
       fridayDhuhr: false,
       reminded: [],
-      save: (h) =>
+      save: (draft) =>
         set((s) => {
+          const h = edited(s.habits.find((x) => x.id === draft.id), draft, dayKey(new Date()));
           // A time that has already passed today is meant for the next days.
           const passed = dueReminders([h], {}, [], new Date()).map(() => remindKey(h, dayKey(new Date())));
           return {
@@ -110,22 +110,14 @@ export function setFard(day: string, prayed: Prayer5[]) {
 export const habitName = (h: Pick<Habit, "name" | "preset">, t: TFunction) => h.name || (h.preset ? t(`habits.preset_${h.preset}`) : "");
 
 /** Something the app sees being finished (the morning adhkar, the day's wird) ticks its habit too. */
-export function completePreset(key: PresetKey) {
+export function completePreset(key: PresetKey, day = dayKey(new Date())) {
   const { habits, markDone } = useHabits.getState();
-  for (const h of habits) if (h.preset === key) markDone(dayKey(new Date()), h.id);
+  for (const h of habits) if (h.preset === key) markDone(day, h.id);
+}
+/** The same, taken back. */
+export function uncompletePreset(key: PresetKey, day = dayKey(new Date())) {
+  const { habits, log, toggle } = useHabits.getState();
+  for (const h of habits) if (h.preset === key && log[day]?.includes(h.id)) toggle(day, h.id);
 }
 
-/** Today's date, still right on a page left open past midnight. */
-export function useToday() {
-  const [day, setDay] = useState(() => dayKey(new Date()));
-  useEffect(() => {
-    const check = () => setDay(dayKey(new Date()));
-    const timer = setInterval(check, 30_000);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, []);
-  return day;
-}
+export { useToday } from "@/lib/useToday";

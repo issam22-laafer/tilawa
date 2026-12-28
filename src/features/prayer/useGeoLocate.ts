@@ -34,6 +34,8 @@ export function useGeoLocate(lang: string) {
           try {
             info = await getJson<BdcResponse>(
               `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=${lang}`,
+              // A slow answer isn't worth the wait: the list of the app names the place too.
+              AbortSignal.timeout(5000),
             );
           } catch {
             /* fall through to the bundled list */

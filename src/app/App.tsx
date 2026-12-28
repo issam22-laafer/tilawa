@@ -137,6 +137,8 @@ function useScrollMemory() {
     handled.current = `${key}${hash}`;
     if (already) {
       /* same entry re-run: only re-attach the listener */
+    } else if (/^\/surah\//.test(pathname) && (navType === "POP" || restorePath)) {
+      /* the reader goes back to the ayah that was on screen (Surah.tsx), not to a number of pixels: its ayahs are measured as they come near */
     } else if ((navType === "POP" || restorePath) && !isInitial) {
       const y = Number(sessionStorage.getItem(navType === "POP" ? `scroll:${key}` : pathKey) || 0);
       let tries = 0;
@@ -178,7 +180,7 @@ function useBrandHousekeeping() {
     const result = sessionStorage.getItem(TRANSFER_RESULT);
     if (!result) return;
     sessionStorage.removeItem(TRANSFER_RESULT);
-    toast(result === "ok" ? t("brand.transferOk") : t("brand.transferFailed"), { duration: 6000 });
+    toast(result === "imported" ? t("settings.imported") : result === "ok" ? t("brand.transferOk") : t("brand.transferFailed"), { duration: 6000 });
   }, [t]);
 }
 

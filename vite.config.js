@@ -92,7 +92,6 @@ export default defineConfig(({ mode }) => {
             "data/hadith/40/nawawi.json",
             "data/hadith/40/qudsi.json",
             "data/hadith/40/dehlawi.json",
-            "data/hadith/search/index-small.json",
             "data/hadith/*/sections.json",
             "audio/adhan-1.mp3",
           ],

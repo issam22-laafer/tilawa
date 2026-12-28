@@ -133,7 +133,7 @@ export function FilterMenu<T extends string | number>({
 function RadioMenu<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string; count?: number }[]; onChange: (v: T) => void }) {
   return (
     <Menu.Portal>
-      <Menu.Content align="start" sideOffset={6} collisionPadding={12} className={`${MENU} max-h-[min(360px,var(--radix-dropdown-menu-content-available-height))] overflow-y-auto`}>
+      <Menu.Content align="start" sideOffset={6} collisionPadding={12} className={`${MENU} max-h-[min(360px,calc(var(--radix-dropdown-menu-content-available-height)/var(--ui-zoom,1)))] overflow-y-auto`}>
         <Menu.RadioGroup value={String(value)} onValueChange={(v) => onChange(options.find((o) => String(o.value) === v)!.value)}>
           {options.map((o) => (
             <Menu.RadioItem key={String(o.value)} value={String(o.value)} className={MENU_ITEM}>

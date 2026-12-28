@@ -144,8 +144,12 @@ async function main() {
         if (i > 0 && w.page_number !== apiWords[i - 1].page_number) pb.push([i, w.page_number]);
       });
       if (pb.length) rec.pb = pb;
-      if (!same) {
-        rec.w = apiWords.map((w) => w.text_uthmani);
+      // Only how the ayah is divided is taken from the word list, never its spelling: two of its words are wrong (11:13, 80:25).
+      if (!same && derived.length !== apiWords.length) {
+        const tokens = u.split(/\s+/);
+        let at = 0;
+        rec.w = apiWords.map((w) => tokens.slice(at, (at += w.text_uthmani.replace(/\u200f/g, "").trim().split(/\s+/).length)).join(" "));
+        if (rec.w.join(" ") !== tokens.join(" ")) fail(`${v.verse_key}: its words don't add up to its text`);
         explicitWords++;
       }
       return rec;

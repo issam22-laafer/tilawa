@@ -13,7 +13,7 @@ import { useLocation, type Place } from "./locationStore";
 import { Sheet } from "@/components/ui/Sheet";
 
 /** Shown before typing; matched against the bundled list by Latin name (largest match wins). */
-const POPULAR = ["Mecca", "Medina", "Cairo", "Casablanca", "Rabat", "Riyadh", "Dubai", "Istanbul", "Algiers", "Tunis", "Amman", "Jakarta", "London", "Paris"];
+const POPULAR = ["Makkah", "Madinah", "Cairo", "Casablanca", "Rabat", "Riyadh", "Dubai", "Istanbul", "Algiers", "Tunis", "Amman", "Jakarta", "London", "Paris"];
 
 /** Same city from two sources (or twice in one): rounded coordinates + name. */
 const dedupeKey = (p: Place) => `${p.name.toLowerCase()}|${p.lat.toFixed(1)},${p.lng.toFixed(1)}`;
@@ -93,7 +93,7 @@ export function CityDialog() {
         detail: [r.admin1, r.country].filter(Boolean).join("، "),
       }));
     const seen = new Set<string>();
-    return [...local, ...extra]
+    return [...local, ...(remote.isPlaceholderData ? [] : extra)]
       .filter((r) => {
         const k = dedupeKey(r.place);
         if (seen.has(k)) return false;
@@ -101,7 +101,7 @@ export function CityDialog() {
         return true;
       })
       .slice(0, 10);
-  }, [dq, cities, remote.data, lang]);
+  }, [dq, cities, remote.data, remote.isPlaceholderData, lang]);
 
   function choose(p: Place) {
     setPlace({ ...p, source: "manual" });
@@ -177,6 +177,8 @@ export function CityDialog() {
                 document.getElementById(`city-${i}`)?.scrollIntoView({ block: "nearest" });
               } else if (e.key === "Enter" && list[activeIdx]) {
                 e.preventDefault();
+                // Typed faster than the list follows: what is shown isn't what was asked for.
+                if (q !== dq) return;
                 choose(list[activeIdx].place);
               }
             }}

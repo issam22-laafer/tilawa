@@ -6,7 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { IconButton } from "@/components/ui/IconButton";
 import { useLibrary } from "@/features/library/store";
 import { useMp3Reciters } from "@/lib/api/mp3quran";
-import { normalizeArabic } from "@/lib/arabic-normalize";
+import { nameMatches, normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { usePlayer } from "./store";
 import { setReciter, useDefaultReciterId } from "./engine";
@@ -103,7 +103,7 @@ export function ReciterPicker() {
   const mp3 = useMp3Reciters(lang);
   const nq = normalizeArabic(q);
 
-  const match = (r: Reciter) => !nq || normalizeArabic(`${r.name_ar} ${r.name_en}`).includes(nq);
+  const match = (r: Reciter) => nameMatches(`${r.name_ar} ${r.name_en}`, q);
 
   // Library reciters, de-duplicated against the curated list by name + style + rewaya. When one reciter has
   // several recordings of the same kind, keep the most complete one (not whichever the catalogue lists first),
@@ -133,7 +133,7 @@ export function ReciterPicker() {
   const all = [...house, ...Object.values(extra), ...more];
   const favorites = (favIds.map((id) => all.find((r) => r.id === id)).filter(Boolean) as Reciter[]).filter((r) => isWarsh(r) === warsh && (!followOnly || followsAyah(r)));
   const featured = house.filter((r) => r.featured);
-  const curatedList = house.filter(match);
+  const curatedList = house.filter((r) => match(r) && (!followOnly || followsAyah(r)));
   const moreList = followOnly ? [] : (nq || showMore ? more : []).filter(match).slice(0, nq ? 60 : 120);
 
   return (
@@ -188,6 +188,7 @@ export function ReciterPicker() {
           <Row key={r.id} r={r} active={r.id === current} onPick={() => pick(r)} />
         ))}
       </ul>
+      {nq && !curatedList.length && !moreList.length && !(mp3.isPending && !followOnly) && <p className="mt-6 text-center text-[14px] text-text-2">{t("palette.noResults")}</p>}
     </Sheet>
   );
 }

@@ -27,7 +27,9 @@ export const useReviewSession = create<ReviewSession>()(
       tick: 0,
       start: (keys) => {
         useMemoReveal.getState().reset();
-        useSettings.getState().set({ hideText: true });
+        const s = useSettings.getState();
+        // Hidden for the session only, unless the reader had it so.
+        s.set({ hideText: true, hiddenForReview: s.hideText ? s.hiddenForReview : true });
         set({ queue: keys, done: {}, tick: 0 });
       },
       // Not now: to the end of the queue.
@@ -36,11 +38,21 @@ export const useReviewSession = create<ReviewSession>()(
           const cur = currentKey(s);
           return cur ? { queue: [...s.queue.filter((k) => k !== cur), cur] } : s;
         }),
-      end: () => set({ queue: [], done: {}, tick: 0 }),
+      end: () => {
+        set({ queue: [], done: {}, tick: 0 });
+        showAgain();
+      },
     }),
     { name: "rahiquna-review-session", storage: createJSONStorage(() => sessionStorage), partialize: (s) => ({ queue: s.queue, done: s.done }) },
   ),
 );
+
+function showAgain() {
+  const s = useSettings.getState();
+  if (s.hiddenForReview) s.set({ hideText: false, hiddenForReview: false });
+}
+// The app was closed during a session, which is gone with it.
+if (!useReviewSession.getState().queue.length) showAgain();
 
 /** The ayah being reviewed: the first in the queue not graded yet (null once all are). */
 export const currentKey = (s: Pick<ReviewSession, "queue" | "done">) => s.queue.find((k) => !s.done[k]) ?? null;

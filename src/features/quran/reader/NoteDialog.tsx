@@ -19,12 +19,21 @@ export function NoteDialog({ surahName, numberOf }: { surahName: string; /** The
   useEffect(() => setText(existing ?? ""), [key, existing]);
 
   const close = () => setUi({ noteKey: null });
-  const ayah = key ? (numberOf?.(key) ?? Number(key.split(":")[1])) : 0;
+  const ayah = key ? (numberOf?.(key) ?? Math.floor(Number(key.split(":")[1]))) : 0;
+  // Closed by Back or a tap outside: what was written is kept, not lost.
+  const leave = () => {
+    if (key && text.trim() && text !== (existing ?? "")) {
+      const before = existing ?? "";
+      setNote(key, text);
+      toast(t("reader.noteSaved"), { action: { label: t("common.undo"), run: () => setNote(key, before) } });
+    }
+    close();
+  };
 
   return (
     <Sheet
       open={!!key}
-      onOpenChange={(o) => !o && close()}
+      onOpenChange={(o) => !o && leave()}
       variant="center"
       title={`${t("reader.note")} · ${surahName} ${n(ayah)}`}
       footer={

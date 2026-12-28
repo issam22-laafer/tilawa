@@ -28,6 +28,8 @@ interface SettingsState {
   tajweed: boolean;
   /** Memorization mode (وضع الحفظ): ayahs hidden until tapped. */
   hideText: boolean;
+  /** Turned on by a review session, which turns it off again. */
+  hiddenForReview: boolean;
   /** How hidden ayahs look: all words, all but the first word, first letters only, or blurred. */
   memoStyle: "all" | "firstWord" | "firstLetters" | "blur";
   /** Keep the ayah being recited hidden and reveal it once it has been recited (tasmee'). */
@@ -67,6 +69,7 @@ export const READER_DEFAULTS = {
   wordByWord: false,
   tajweed: false,
   hideText: false,
+  hiddenForReview: false,
   autoScrollSpeed: 0,
   wordTap: typeof window !== "undefined" ? matchMedia("(pointer: fine)").matches : true,
   playStart: "ask" as "ask" | "visible" | "start",

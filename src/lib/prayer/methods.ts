@@ -95,5 +95,26 @@ export const METHOD_NAMES_EN: Record<number, string> = {
   23: "Ministry of Awqaf, Jordan",
 };
 
+/** Where the French name differs from the English one. */
+const METHOD_NAMES_FR: Record<number, string> = {
+  0: "Chiite ithna-ashari, institut Leva, Qom",
+  1: "Université des sciences islamiques, Karachi",
+  2: "Société islamique d'Amérique du Nord (ISNA)",
+  3: "Ligue islamique mondiale",
+  4: "Université Umm al-Qura, La Mecque",
+  5: "Autorité générale égyptienne de topographie",
+  7: "Institut de géophysique, université de Téhéran",
+  8: "Région du Golfe",
+  9: "Koweït",
+  11: "Majlis Ugama Islam Singapura, Singapour",
+  13: "Diyanet İşleri Başkanlığı, Turquie",
+  14: "Administration spirituelle des musulmans de Russie",
+  16: "Dubaï",
+  18: "Tunisie",
+  19: "Algérie",
+  21: "Maroc, ministère des Habous et des Affaires islamiques",
+  23: "Ministère des Awqaf, Jordanie",
+};
+
 export const methodName = (id: number, lang: string) =>
-  (lang === "ar" ? METHOD_NAMES_AR[id] : METHOD_NAMES_EN[id]) ?? String(id);
+  (lang === "ar" ? METHOD_NAMES_AR[id] : (lang === "fr" && METHOD_NAMES_FR[id]) || METHOD_NAMES_EN[id]) ?? String(id);

@@ -1,26 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, RotateCcw, Undo2, Vibrate, VibrateOff, Volume2, VolumeX } from "lucide-react";
-import { Stepper, Switch } from "@/components/ui/Controls";
+import { Stepper, Switch, TextField } from "@/components/ui/Controls";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
-import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
+import { ConfirmSheet } from "@/components/ui/Sheet";
 import { addDays } from "@/features/library/khatma";
 import { localDay, useTasbih } from "@/features/adhkar/store";
 import { useSettings } from "@/features/settings/store";
 import { useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
+import { TASBIH as PRESETS } from "@/features/adhkar/tasbih";
 import { BackLink, PageHeader, SectionHeader } from "@/components/ui/Page";
-
-/** Presets: the first three are the after-prayer sequence (33 · 33 · 34). */
-const PRESETS = [
-  { id: "subhanallah", ar: "سبحان الله", target: 33 },
-  { id: "alhamdulillah", ar: "الحمد لله", target: 33 },
-  { id: "allahuakbar", ar: "الله أكبر", target: 34 },
-  { id: "tahlil", ar: "لا إله إلا الله", target: 100 },
-  { id: "astaghfirullah", ar: "أستغفر الله", target: 100 },
-  { id: "salawat", ar: "اللهم صلِّ على محمد ﷺ", target: 100 },
-];
 
 let audio: AudioContext | null = null;
 /** A soft, short click (Web Audio, no file). */
@@ -47,6 +38,7 @@ export default function Tasbih() {
   const haptics = useSettings((x) => x.haptics);
   const setSettings = useSettings((x) => x.set);
   const [customOpen, setCustomOpen] = useState(false);
+  const [draft, setDraft] = useState({ label: "", target: 100 });
   const [confirmReset, setConfirmReset] = useState(false);
   const preset = PRESETS.find((p) => p.id === s.preset);
   const label = preset ? preset.ar : s.customLabel || t("tasbih.custom");
@@ -58,19 +50,22 @@ export default function Tasbih() {
   const [announce, setAnnounce] = useState("");
 
   const tap = useCallback(() => {
+    useTasbih.getState().tap(); // past a full count, it is already for the next phrase
     const st = useTasbih.getState();
-    st.tap();
     if (st.sound) click();
-    const now = st.count + 1;
-    haptic(target && now === target ? "success" : "light");
-    if (target && now === target && st.autoAdvance && inSet && setIdx < 2) {
-      window.clearTimeout(advanceTimer.current);
+    const i = PRESETS.findIndex((p) => p.id === st.preset);
+    const goal = st.noTarget ? 0 : (PRESETS[i]?.target ?? st.customTarget);
+    haptic(goal && st.count === goal ? "success" : "light");
+    window.clearTimeout(advanceTimer.current);
+    if (goal && st.count === goal && st.autoAdvance && i >= 0 && i < 2)
       advanceTimer.current = window.setTimeout(() => {
-        useTasbih.getState().choose(PRESETS[setIdx + 1].id, true);
-        setAnnounce(t("tasbih.nowSaying", { label: PRESETS[setIdx + 1].ar }));
+        const s = useTasbih.getState();
+        // Undone, or another phrase chosen, in the meantime.
+        if (s.preset !== PRESETS[i].id || s.count !== goal) return;
+        s.choose(PRESETS[i + 1].id, true);
+        setAnnounce(t("tasbih.nowSaying", { label: PRESETS[i + 1].ar }));
       }, 900);
-    }
-  }, [target, inSet, setIdx, t]);
+  }, [t]);
   useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
 
   const askReset = () => (s.count > 10 ? setConfirmReset(true) : s.reset());
@@ -129,7 +124,7 @@ export default function Tasbih() {
             <span lang="ar">{p.ar}</span> <span className="ms-1 text-[13px] text-text-2">{n(p.target)}</span>
           </Chip>
         ))}
-        <Chip role="radio" selected={s.preset === "custom"} onClick={() => setCustomOpen(true)}>
+        <Chip role="radio" selected={s.preset === "custom"} onClick={() => (setDraft({ label: s.customLabel, target: s.customTarget }), setCustomOpen(true))}>
           <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
           {s.customLabel && s.preset === "custom" ? s.customLabel : t("tasbih.custom")}
         </Chip>
@@ -223,32 +218,24 @@ export default function Tasbih() {
         })}
       </ol>}
 
-      <Sheet
+      <ConfirmSheet
+        form
         open={customOpen}
         onOpenChange={setCustomOpen}
-        variant="center"
         title={t("tasbih.custom")}
-        footer={
-          <div className="flex justify-end">
-            <Button
-              variant="primary"
-              onClick={() => {
-                s.choose("custom", true);
-                setCustomOpen(false);
-              }}
-            >
-              {t("common.save")}
-            </Button>
-          </div>
-        }
+        confirmLabel={t("common.save")}
+        onConfirm={() => {
+          const label = draft.label.trim();
+          // Another phrase starts from zero; the same one keeps its count.
+          s.choose("custom", label !== s.customLabel);
+          s.set({ customLabel: label, customTarget: draft.target });
+          setCustomOpen(false);
+        }}
       >
-        <label className="block text-[14px] font-medium text-text-2" htmlFor="custom-dhikr">
-          {t("tasbih.customLabel")}
-        </label>
-        <input id="custom-dhikr" data-autofocus dir="auto" className="input mt-2 w-full" value={s.customLabel} onChange={(e) => s.set({ customLabel: e.target.value })} />
+        <TextField label={t("tasbih.customLabel")} data-autofocus dir="auto" value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
         <p className="mt-4 mb-2 text-[14px] font-medium text-text-2">{t("tasbih.target")}</p>
-        <Stepper label={t("tasbih.target")} value={s.customTarget} min={1} max={1000} onChange={(v) => s.set({ customTarget: v })} format={n} />
-      </Sheet>
+        <Stepper label={t("tasbih.target")} value={draft.target} min={1} max={1000} onChange={(target) => setDraft({ ...draft, target })} format={n} />
+      </ConfirmSheet>
       <ConfirmSheet
         open={confirmReset}
         onOpenChange={setConfirmReset}

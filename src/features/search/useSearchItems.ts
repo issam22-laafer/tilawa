@@ -15,10 +15,21 @@ export interface SearchItem {
   to: string;
 }
 
+/** A surah's name as one may type it: with or without its article ("Ash-Shams", "shams"), in one word or two. */
+const nameKeys = (x: string) => {
+  const words = normalizeArabic(x).replace(/'/g, "");
+  const bare = words.replace(/^(?:a[a-z]{1,2} |al(?=[a-z]{3})|ال ?)/, "");
+  return [words, bare].map((w) => w.replace(/ /g, "")).filter((w, i, all) => w && all.indexOf(w) === i);
+};
+const isNamed = (c: { name_arabic: string; name_simple: string }, typed: string) => {
+  const want = nameKeys(typed);
+  return [c.name_arabic, c.name_simple].some((name) => nameKeys(name).some((k) => want.includes(k)));
+};
+
 const toLatinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 
 /** Ayah text search only for real Arabic words (not numbers or references). */
-export const textQueryOf = (q: string) => (/[ء-ي]{3,}/.test(q) ? q.trim() : "");
+export const textQueryOf = (q: string) => (/[ء-ي]{3,}/.test(normalizeArabic(q)) ? q.trim() : "");
 
 /**
  * Results shared by the Ctrl K palette and the /search page: an ayah reference, surahs, a juz,
@@ -26,7 +37,7 @@ export const textQueryOf = (q: string) => (/[ء-ي]{3,}/.test(q) ? q.trim() : ""
  */
 export function useSearchItems(q: string, textQ: string) {
   const { t } = useTranslation();
-  const { n, sep } = useNumber();
+  const { n, sep, lang } = useNumber();
   const { data: chapters } = useChapters();
   const { data: juzs } = useJuzs();
   const textSearch = useQuranSearch(textQ);
@@ -47,7 +58,7 @@ export function useSearchItems(q: string, textQ: string) {
         out.push({
           id: `ayah-${s}-${a}`,
           group: "ayah",
-          title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }),
+          title: t("palette.goAyah", { surah: lang === "ar" ? ch.name_arabic : ch.name_simple, ayah: n(a) }),
           to: `/surah/${s}/${numbers.hafs(s, a)}`,
         });
     }
@@ -55,19 +66,18 @@ export function useSearchItems(q: string, textQ: string) {
     // "البقرة 255", "baqarah 255", "Al-Baqarah 255": a surah name then an ayah number.
     const named = !ref && raw.match(/^(.+?)\s+(\d{1,3})$/);
     if (named) {
-      const key = (x: string) => normalizeArabic(x).toLowerCase().replace(/^(ال|al[\s-]?|an[\s-]|ar[\s-]|as[\s-]|at[\s-])/, "").replace(/[\s'-]/g, "");
-      const want = key(named[1]);
-      const ch = want.length >= 3 ? chapters.find((c) => key(c.name_arabic) === want || key(c.name_simple) === want || key(c.name_simple).startsWith(want)) : undefined;
+      const want = nameKeys(named[1]).at(-1) ?? "";
+      const ch = chapters.find((c) => isNamed(c, named[1])) ?? (want.length >= 3 ? chapters.find((c) => nameKeys(c.name_simple).some((k) => k.startsWith(want))) : undefined);
       const a = Number(named[2]);
       if (ch && a >= 1 && a <= numbers.count(ch.id, ch.verses_count))
-        out.push({ id: `ayah-${ch.id}-${a}`, group: "ayah", title: t("palette.goAyah", { surah: ch.name_arabic, ayah: n(a) }), to: `/surah/${ch.id}/${numbers.hafs(ch.id, a)}` });
+        out.push({ id: `ayah-${ch.id}-${a}`, group: "ayah", title: t("palette.goAyah", { surah: lang === "ar" ? ch.name_arabic : ch.name_simple, ayah: n(a) }), to: `/surah/${ch.id}/${numbers.hafs(ch.id, a)}` });
     }
 
     const nq = normalizeArabic(raw);
     const surahs = chapters.filter((c) => {
       if (!nq) return true;
       if (/^\d+$/.test(nq)) return String(c.id) === nq;
-      return normalizeArabic(c.name_arabic).includes(nq) || normalizeArabic(c.name_simple).includes(nq);
+      return normalizeArabic(c.name_arabic).includes(nq) || normalizeArabic(c.name_simple).includes(nq) || isNamed(c, raw);
     });
     for (const c of surahs.slice(0, nq ? 20 : 8))
       out.push({
@@ -115,7 +125,7 @@ export function useSearchItems(q: string, textQ: string) {
       if (!nq || normalizeArabic(label).includes(nq)) out.push({ id: `p-${p.to}`, group: "pages", title: label, to: p.to });
     }
     return out;
-  }, [q, chapters, juzs, t, n, textQ, textSearch.data, numbers]);
+  }, [q, chapters, juzs, t, n, textQ, textSearch.data, numbers, lang]);
 
   return items;
 }

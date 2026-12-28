@@ -1,29 +1,37 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@/components/ui/dropdown";
-import { BookOpen, Check, CircleDashed, MoreHorizontal, X } from "lucide-react";
-import { RadioList, SegmentedControl, Stepper } from "@/components/ui/Controls";
+import { BookOpen, Check, CircleDashed, MoreHorizontal, X, CalendarDays } from "lucide-react";
+import { RadioList, SegmentedControl, Stepper, TextField } from "@/components/ui/Controls";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { CardLabel, ProgressRing } from "@/components/ui/Display";
 import { ConfirmSheet } from "@/components/ui/Sheet";
-import { MENU, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
+import { MENU, MENU_ITEM, MENU_ITEM_DANGER } from "@/components/ui/menuStyle";
 import { localDay } from "@/features/adhkar/store";
 import { useLibrary } from "@/features/library/store";
 import { TOTAL_PAGES, usePageStart } from "@/lib/api/quran";
-import { useNumber } from "@/lib/format";
+import { dateLang, useNumber } from "@/lib/format";
 import { addDays, khatmaPercent, todayWird, useKhatma } from "./khatma";
 
 const dayMs = 86_400_000;
 const parse = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
 const between = (a: string, b: string) => Math.round((parse(b) - parse(a)) / dayMs);
 
+const isAfter = (d: string, today: string) => /^\d{4}-\d\d-\d\d$/.test(d) && parse(d) > parse(today);
+/** "Thursday 31 December", with its year when it is another one. */
+function useFullDate() {
+  const { lang, digits } = useNumber();
+  return (d: string) =>
+    new Intl.DateTimeFormat(dateLang(lang), { weekday: "long", day: "numeric", month: "long", year: d.slice(0, 4) === localDay().slice(0, 4) ? undefined : "numeric", timeZone: "UTC", numberingSystem: digits }).format(new Date(`${d}T00:00:00Z`));
+}
+
 /** Setup form: plan by number of days, end date or daily amount; start from the beginning or where you stopped. */
 function Setup() {
   const { t } = useTranslation();
-  const { n, lang, digits } = useNumber();
+  const { n } = useNumber();
   const start = useKhatma((s) => s.start);
   const lastPage = useLibrary((s) => s.lastRead?.page);
   const today = localDay();
@@ -35,11 +43,11 @@ function Setup() {
   const [dateError, setDateError] = useState("");
   const fromPage = from === "stopped" && lastPage ? lastPage : 1;
   const remaining = TOTAL_PAGES - fromPage + 1;
-  const total = by === "days" ? days : by === "date" ? Math.max(1, between(today, date) + 1) : Math.ceil(remaining / perDay);
+  const total = by === "days" ? days : by === "date" ? (isAfter(date, today) ? between(today, date) + 1 : 1) : Math.ceil(remaining / perDay);
   const target = addDays(today, total - 1);
   const pages = Math.ceil(remaining / total);
-  const fmt = (d: string) => new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC", numberingSystem: digits }).format(new Date(`${d}T00:00:00Z`));
-  const validDate = (v: string) => (v && parse(v) > parse(today) ? "" : t("khatma.dateError"));
+  const fmt = useFullDate();
+  const validDate = (v: string) => (isAfter(v, today) ? "" : t("khatma.dateError"));
 
   return (
     <div className="max-w-[560px]">
@@ -135,12 +143,48 @@ function Setup() {
   );
 }
 
+/** Another end date for the plan under way: what is left is spread over the new days. */
+function MoveDate({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const fmt = useFullDate();
+  const { plan, move } = useKhatma();
+  const today = localDay();
+  const [date, setDate] = useState(() => (plan && isAfter(plan.target, today) ? plan.target : addDays(today, 7)));
+  if (!plan) return null;
+  const valid = isAfter(date, today);
+  const w = valid ? todayWird({ ...plan, target: date }) : null;
+  return (
+    <ConfirmSheet
+      open
+      form
+      onOpenChange={(o) => !o && onClose()}
+      title={t("khatma.move")}
+      confirmLabel={t("common.save")}
+      disabled={!valid}
+      onConfirm={() => {
+        move(date);
+        onClose();
+      }}
+    >
+      <TextField type="date" label={t("khatma.endDate")} min={addDays(today, 1)} value={date} error={valid ? "" : t("khatma.dateError")} onChange={(e) => setDate(e.target.value)} />
+      {w && <p className="mt-3 text-[14px] text-text-2">{t("khatma.preview", { pages: t("khatma.perDay", { count: w.perDay, n: n(w.perDay) }), date: fmt(date) })}</p>}
+    </ConfirmSheet>
+  );
+}
+
 export function KhatmaPlanner() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const navigate = useNavigate();
   const k = useKhatma();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [moving, setMoving] = useState(false);
+  // Today in the middle of the days, however long the plan.
+  const showToday = useCallback((el: HTMLLIElement | null) => {
+    const list = el?.parentElement;
+    if (list) list.scrollLeft += el.getBoundingClientRect().left + el.offsetWidth / 2 - (list.getBoundingClientRect().left + list.offsetWidth / 2);
+  }, []);
   const w = k.plan ? todayWird(k.plan) : null;
   const start = usePageStart(w ? w.from : null);
 
@@ -151,7 +195,10 @@ export function KhatmaPlanner() {
   const today = localDay();
   const totalDays = between(plan.start, plan.target) + 1;
   const dayN = Math.min(totalDays, between(plan.start, today) + 1);
-  const strip = Array.from({ length: totalDays }, (_, i) => addDays(plan.start, i));
+  // Past its end date, the days go on until today; those marked are all there.
+  const lastDone = Object.keys(plan.done).sort().at(-1) ?? plan.start;
+  const shownDays = Math.max(totalDays, between(plan.start, finished ? lastDone : today) + 1);
+  const strip = Array.from({ length: shownDays }, (_, i) => addDays(plan.start, i));
   const weekday = (d: string) => new Intl.DateTimeFormat(lang, { weekday: "narrow", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
   const STATE_ICON = { done: Check, missed: X, today: CircleDashed, upcoming: null } as const;
 
@@ -175,6 +222,12 @@ export function KhatmaPlanner() {
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Content align="end" sideOffset={4} className={MENU}>
+              {!finished && (
+                <Menu.Item className={MENU_ITEM} onSelect={() => setMoving(true)}>
+                  <CalendarDays size={20} strokeWidth={1.5} aria-hidden="true" />
+                  {t("khatma.move")}
+                </Menu.Item>
+              )}
               <Menu.Item className={MENU_ITEM_DANGER} onSelect={() => setConfirmCancel(true)}>
                 <X size={20} strokeWidth={1.5} aria-hidden="true" />
                 {t("khatma.cancel")}
@@ -216,12 +269,17 @@ export function KhatmaPlanner() {
                 </Button>
               )}
               {w.doneToday ? (
-                <Button variant="ghost" onClick={k.undoToday}>
+                <Button variant="ghost" onClick={() => k.undoToday()}>
                   {t("khatma.undo")}
                 </Button>
               ) : (
-                <Button variant="tonal" onClick={k.markToday}>
+                <Button variant="tonal" onClick={() => k.markToday()}>
                   {t("khatma.markDone")}
+                </Button>
+              )}
+              {w.late && (
+                <Button variant="ghost" onClick={() => setMoving(true)}>
+                  {t("khatma.move")}
                 </Button>
               )}
             </div>
@@ -237,6 +295,7 @@ export function KhatmaPlanner() {
           return (
             <li
               key={d}
+              ref={d === today ? showToday : undefined}
               title={t(`khatma.state_${state}`)}
               className={`flex w-10 shrink-0 flex-col items-center gap-1 rounded-[var(--r-sm)] py-1.5 text-[13px] ${state === "today" ? "bg-accent-tint text-accent" : "text-text-3"}`}
             >
@@ -250,9 +309,10 @@ export function KhatmaPlanner() {
         })}
       </ol>
 
-      <ConfirmSheet open={confirmCancel} onOpenChange={setConfirmCancel} title={t("khatma.cancel")} confirmLabel={t("khatma.cancel")} danger onConfirm={() => (k.cancel(), setConfirmCancel(false))}>
+      <ConfirmSheet open={confirmCancel} onOpenChange={setConfirmCancel} title={t("khatma.cancel")} confirmLabel={t("khatma.cancel")} cancelLabel={t("khatma.keep")} danger onConfirm={() => (k.cancel(), setConfirmCancel(false))}>
         {t("khatma.cancelConfirm")}
       </ConfirmSheet>
+      {moving && <MoveDate onClose={() => setMoving(false)} />}
     </div>
   );
 }

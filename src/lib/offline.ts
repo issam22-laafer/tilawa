@@ -24,6 +24,8 @@ export interface ActiveDownload {
   title: string;
   received: number;
   total: number; // 0 when unknown
+  /** Part done (0 to 1) of a download of many files. */
+  share?: number;
   status: "running" | "error";
   error?: string;
   retry: () => void;
@@ -55,6 +57,26 @@ export const useDownloads = create<DownloadsState>()(
 );
 
 const controllers = new Map<string, AbortController>();
+/** Files fetched for downloads that are not complete. */
+const halves = new Map<string, string[]>();
+async function dropHalf(id: string) {
+  const urls = halves.get(id) ?? [];
+  halves.delete(id);
+  await dropFiles(id, urls);
+}
+/** Deletes files, but for those another item uses (e.g. the same surah in a full-mushaf download). */
+async function dropFiles(id: string, urls: string[]) {
+  if (!urls.length) return;
+  const cache = await caches.open(AUDIO_CACHE);
+  const used = new Set(Object.values(st().items).filter((x) => x.id !== id).flatMap((x) => x.urls));
+  for (const url of urls) if (!used.has(url)) await cache.delete(url);
+}
+/** A download that could not even begin: shown as failed, with "retry". */
+export function downloadFailed(id: string, title: string, retry: () => void) {
+  patchActive(id, { title, received: 0, total: 0, status: "error", retry });
+}
+/** How far a download is, 0 to 1; null while that isn't known. */
+export const progressOf = (a?: ActiveDownload) => (!a ? null : a.share ?? (a.total ? Math.min(0.99, a.received / a.total) : null));
 const st = () => useDownloads.getState();
 function patchActive(id: string, p: Partial<ActiveDownload> | null) {
   const active = { ...st().active };
@@ -125,7 +147,11 @@ export function downloadAudio(id: string, title: string, urls: string[], extra: 
   return (async () => {
     const cache = await caches.open(AUDIO_CACHE);
     let received = 0;
+    // One file per ayah: their sizes aren't known ahead, so the progress is by files.
+    let done = 0;
+    const byFiles = urls.length > 1 && !expectedTotal;
     for (const url of urls) {
+      if (byFiles) patchActive(id, { share: done++ / urls.length });
       const hit = await cache.match(url);
       if (hit) {
         received += Number(hit.headers.get("content-length")) || 0;
@@ -133,6 +159,10 @@ export function downloadAudio(id: string, title: string, urls: string[], extra: 
       }
       const res = await fetch(url, { mode: "cors", signal: ctrl.signal });
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      // The sign-in page of a public Wi-Fi answers to every address.
+      if (/^(text|application\/(json|xhtml))/.test(res.headers.get("content-type") ?? "")) throw new Error("not a recording");
+      if (!byFiles && !expectedTotal) patchActive(id, { total: Number(res.headers.get("content-length")) || 0 });
+      halves.set(id, [...(halves.get(id) ?? []), url]);
       const reader = res.body.getReader();
       const chunks: Uint8Array[] = [];
       for (;;) {
@@ -149,12 +179,14 @@ export function downloadAudio(id: string, title: string, urls: string[], extra: 
     for (const [k, v] of extra) await idbSet(k, v, idbStore);
     const items = { ...st().items, [id]: { id, kind: "audio" as const, title, size: received, urls, idbKeys: extra.map(([k]) => k), at: Date.now() } };
     st().set({ items });
+    halves.delete(id);
     patchActive(id, null);
     return true;
   })()
-    .catch((e: Error) => {
-      if (e.name === "AbortError") patchActive(id, null);
-      else patchActive(id, { status: "error", error: e.message });
+    .catch(async (e: Error) => {
+      // Cancelled: nothing of it stays. Failed: what came stays, so a new try goes on from there.
+      if (e.name === "AbortError") await dropHalf(id).finally(() => patchActive(id, null));
+      else patchActive(id, { status: "error", error: e.name === "QuotaExceededError" ? "space" : e.message });
       return false;
     })
     .finally(() => controllers.delete(id));
@@ -206,11 +238,11 @@ export function cancelDownload(id: string) {
 
 export async function removeDownload(id: string) {
   const item = st().items[id];
-  if (!item) return patchActive(id, null);
-  const cache = await caches.open(AUDIO_CACHE);
-  // Keep files still used by another item (e.g. the same surah in a full-mushaf download).
-  const stillUsed = new Set(Object.values(st().items).filter((x) => x.id !== id).flatMap((x) => x.urls));
-  for (const url of item.urls) if (!stillUsed.has(url)) await cache.delete(url);
+  if (!item) {
+    await dropHalf(id);
+    return patchActive(id, null);
+  }
+  await dropFiles(id, item.urls);
   await idbDelMany(item.idbKeys, idbStore);
   const items = { ...st().items };
   delete items[id];
@@ -220,10 +252,11 @@ export async function removeDownload(id: string) {
 /** Deletes downloads only — never bookmarks, notes or settings. */
 export async function removeAllDownloads() {
   for (const c of controllers.values()) c.abort();
+  halves.clear();
   await caches.delete(AUDIO_CACHE);
   // With what is left of tafsirs whose download stopped halfway.
-  const halves = (await idbAll(idbStore)).filter((k) => String(k).startsWith("tafsir:"));
-  await idbDelMany([...Object.values(st().items).flatMap((i) => i.idbKeys), ...halves], idbStore);
+  const parts = (await idbAll(idbStore)).filter((k) => String(k).startsWith("tafsir:"));
+  await idbDelMany([...Object.values(st().items).flatMap((i) => i.idbKeys), ...parts], idbStore);
   st().set({ items: {}, active: {} });
 }
 

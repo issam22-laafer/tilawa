@@ -11,6 +11,8 @@ export interface Habit {
   name?: string;
   /** Weekdays it is for, 0 = Sunday. */
   days: number[];
+  /** The weekdays it was for before they were changed, oldest first, each with the last day it was so: the past keeps its own. */
+  earlier?: { until: string; days: number[] }[];
   /** "HH:MM" on the device's clock, or null without a reminder. */
   time: string | null;
   /** YYYY-MM-DD */
@@ -64,7 +66,18 @@ const utc = (day: string) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(
 export const shiftDay = (day: string, by: number) => new Date(utc(day) + by * 86_400_000).toISOString().slice(0, 10);
 export const weekday = (day: string) => new Date(utc(day)).getUTCDay();
 
-export const isDue = (h: Habit, day: string) => h.days.includes(weekday(day));
+export const isDue = (h: Habit, day: string) => (h.earlier?.find((e) => day <= e.until)?.days ?? h.days).includes(weekday(day));
+/** The habit after a change made today: other weekdays count from today on. */
+export function edited(was: Habit | undefined, h: Habit, today: string): Habit {
+  if (!was) return h;
+  const { earlier: _, ...rest } = h;
+  const until = shiftDay(today, -1);
+  const same = [...was.days].sort().join() === [...h.days].sort().join();
+  // Added today, or changed for the second time today: nothing of what it was has been lived.
+  const skip = same || until < was.created || was.earlier?.at(-1)?.until === until;
+  const earlier = skip ? was.earlier : [...(was.earlier ?? []), { until, days: was.days }];
+  return earlier?.length ? { ...rest, earlier } : rest;
+}
 export const isDone = (log: HabitLog, day: string, id: string) => !!log[day]?.includes(id);
 
 /** Times in a row it was done on its days. Today counts once done, and breaks nothing before the day is over. */

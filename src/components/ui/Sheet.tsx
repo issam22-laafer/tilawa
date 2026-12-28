@@ -100,6 +100,24 @@ export function afterClose(run: () => void) {
   };
 }
 
+/** Closed: the focus goes back to what opened it (a menu's item is gone by then: to the menu's button), so a screen reader goes on from there. */
+function useFocusBack() {
+  const from = useRef<HTMLElement | null>(null);
+  return {
+    remember: () => {
+      const el = document.activeElement as HTMLElement | null;
+      const menu = el?.closest("[role=menu]")?.getAttribute("aria-labelledby");
+      from.current = menu ? document.getElementById(menu) : el;
+    },
+    onCloseAutoFocus: (e: Event) => {
+      e.preventDefault();
+      const el = from.current;
+      const now = document.activeElement;
+      if (el?.isConnected && el !== document.body && (!now || now === document.body || (e.currentTarget as HTMLElement).contains(now))) el.focus({ preventScroll: true });
+    },
+  };
+}
+
 const DESKTOP = {
   side: "md:inset-y-0 md:bottom-auto md:start-auto md:end-0 md:h-full md:max-h-none md:w-[400px] md:rounded-none md:border-y-0 md:border-e-0",
   bottom: "md:mx-auto md:max-w-[640px]",
@@ -111,6 +129,7 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
   const phone = useMediaQuery("(max-width: 767px)");
   useBackCloses(open, phone && backCloses, () => onOpenChange(false));
   const panel = useRef<HTMLDivElement>(null);
+  const focus = useFocusBack();
   const drag = useRef<{ y: number; dy: number } | null>(null);
 
   // Swipe down on the handle/header to close (phones).
@@ -146,8 +165,10 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
           onEscapeKeyDown={keepOpenWhileClearing}
           onInteractOutside={(e) => !blocking && e.preventDefault()}
           // Focus a marked field, else the sheet itself — never the close button (its tooltip would pop open).
+          onCloseAutoFocus={focus.onCloseAutoFocus}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
+            focus.remember();
             const el = e.currentTarget as HTMLElement;
             // Phones: not a search field, whose keyboard would cover the list it filters.
             (el.querySelector<HTMLElement>(phone ? "[data-autofocus]:not([type=search])" : "[data-autofocus]") ?? el).focus();
@@ -186,26 +207,47 @@ export function ConfirmSheet({
   title,
   children,
   confirmLabel,
+  cancelLabel,
   onConfirm,
   danger,
+  form,
+  disabled,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   title: ReactNode;
   children: ReactNode;
   confirmLabel: ReactNode;
+  /** When "Cancel" would read as the action itself. */
+  cancelLabel?: ReactNode;
   onConfirm: () => void;
   danger?: boolean;
+  /** It asks for something to be filled in: Enter confirms. */
+  form?: boolean;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={onOpenChange} variant="center" title={title}>
-      <div className="leading-[1.7] text-text-2">{children}</div>
+      {form ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!disabled) onConfirm();
+          }}
+        >
+          {children}
+          {/* Enter confirms with several fields too. */}
+          <button type="submit" hidden />
+        </form>
+      ) : (
+        <div className="leading-[1.7] text-text-2">{children}</div>
+      )}
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <Button variant="secondary" data-autofocus onClick={() => onOpenChange(false)}>
-          {t("common.cancel")}
+        <Button variant="secondary" data-autofocus={form ? undefined : true} onClick={() => onOpenChange(false)}>
+          {cancelLabel ?? t("common.cancel")}
         </Button>
-        <Button variant={danger ? "danger-fill" : "primary"} onClick={onConfirm}>
+        <Button variant={danger ? "danger-fill" : "primary"} disabled={disabled} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

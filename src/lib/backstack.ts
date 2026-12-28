@@ -7,10 +7,12 @@ export interface Entry {
   path: string; // with its query
   /** Reached from the navigation bar: what is under it belongs to another section. */
   tab?: boolean;
+  /** Opened for itself from the screen under it (the ayah of the day): Back returns there, not to its section. */
+  here?: boolean;
 }
 
 const KEY = "back-stack";
-type State = { pos?: number; usr?: { restorePath?: boolean } | null } | null;
+type State = { pos?: number; usr?: { restorePath?: boolean; here?: boolean } | null } | null;
 const read = (): Entry[] => {
   try {
     return JSON.parse(sessionStorage.getItem(KEY) ?? "[]");
@@ -24,7 +26,7 @@ let entries = (history.state as State)?.pos == null ? [] : read();
 
 const record = (state: State) => {
   entries = entries.slice(0, pos + 1);
-  entries[pos] = { path: location.pathname + location.search, tab: !!state?.usr?.restorePath || undefined };
+  entries[pos] = { path: location.pathname + location.search, tab: !!state?.usr?.restorePath || undefined, here: state?.usr?.here || undefined };
   sessionStorage.setItem(KEY, JSON.stringify(entries));
 };
 const push = history.pushState.bind(history);
@@ -37,7 +39,9 @@ history.pushState = (state, title, url) => {
 history.replaceState = (state, title, url) => {
   // Replacing the top of the stack keeps what the browser still has ahead of it, which nothing here goes to.
   replace({ ...state, pos }, title, url);
+  const here = entries[pos]?.here;
   record(state as State);
+  if (here) entries[pos].here = true; // the reader rewrites its address as one reads
 };
 window.addEventListener("popstate", () => (pos = (history.state as State)?.pos ?? pos), true);
 if (!entries[pos]) history.replaceState(history.state, "");

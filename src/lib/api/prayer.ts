@@ -1,19 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import { methodForCountry, schoolForCountry } from "@/lib/prayer/methods";
-import { computeTimings, liveZone } from "@/lib/prayer/calc";
+import { computeDay, computeTimings, liveZone } from "@/lib/prayer/calc";
 import type { Place } from "@/features/prayer/locationStore";
 import { usePrayerSettings } from "@/features/prayer/prayerStore";
 
 export type PrayerKey = "Fajr" | "Sunrise" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
 export const SIX: PrayerKey[] = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+const FIVE = SIX.filter((k) => k !== "Sunrise");
 
 export type TimingsMap = Record<
   PrayerKey | "Imsak" | "Midnight" | "Firstthird" | "Lastthird" | "Sunset",
   string
 >;
 
+/** One prayer with its instant; `day`: -1 yesterday's, 0 today's, 1 tomorrow's. */
+export interface Moment {
+  key: PrayerKey;
+  day: number;
+  at: number;
+  time: string;
+}
+
 export interface Timings {
   timings: TimingsMap;
+  /** The five prayers of yesterday, today and tomorrow, in order. */
+  around: Moment[];
   date: { gregorian: { date: string } };
   meta: { timezone: string; method: { id: number; name: string } };
 }
@@ -45,6 +56,21 @@ export function toMinutes(hhmm: string): number {
   return h * 60 + m;
 }
 
+/** A time of the day in minutes, past 24 h for a Maghrib or an Isha that comes after midnight (far north in summer). */
+export function dayMinutes(timings: TimingsMap, k: PrayerKey): number {
+  const m = toMinutes(timings[k]);
+  return (k === "Maghrib" || k === "Isha") && m < toMinutes(timings.Dhuhr) ? m + 1440 : m;
+}
+
+/** The five prayers of a day and of those on both sides of it. */
+export function momentsAround(day: { y: number; m: number; d: number }, compute: (day: { y: number; m: number; d: number }) => ReturnType<typeof computeDay>): Moment[] {
+  return [-1, 0, 1].flatMap((i) => {
+    const u = new Date(Date.UTC(day.y, day.m - 1, day.d + i));
+    const x = compute({ y: u.getUTCFullYear(), m: u.getUTCMonth() + 1, d: u.getUTCDate() });
+    return FIVE.map((key) => ({ key, day: i, at: x.at[key], time: x.timings[key] }));
+  });
+}
+
 /** Effective calculation parameters: the user's overrides, else defaults for the place's country. */
 export function useCalcParams(place: Place | null) {
   const s = usePrayerSettings();
@@ -68,16 +94,16 @@ export function useTimings(place: Place | null, date: string | null) {
     queryKey: ["timings-local", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, date],
     enabled: !!place && !!date,
     networkMode: "always",
-    queryFn: (): Timings => ({
-      timings: computeTimings(place!.lat, place!.lng, place!.timezone, parseDay(date!), {
-        method: c.method,
-        school: c.school,
-        latitudeRule: c.latitudeRule,
-        tune: c.tuneMap,
-      }),
-      date: { gregorian: { date: date! } },
-      meta: { timezone: place!.timezone, method: { id: c.method, name: String(c.method) } },
-    }),
+    queryFn: (): Timings => {
+      const compute = (day: { y: number; m: number; d: number }) =>
+        computeDay(place!.lat, place!.lng, place!.timezone, day, { method: c.method, school: c.school, latitudeRule: c.latitudeRule, tune: c.tuneMap });
+      return {
+        timings: compute(parseDay(date!)).timings,
+        around: momentsAround(parseDay(date!), compute),
+        date: { gregorian: { date: date! } },
+        meta: { timezone: place!.timezone, method: { id: c.method, name: String(c.method) } },
+      };
+    },
     staleTime: Infinity,
   });
 }
@@ -117,18 +143,20 @@ export function useCalendar(place: Place | null, year: number, month: number) {
 
 export interface NextPrayer {
   key: PrayerKey;
+  /** Its own time, which after Isha is tomorrow's Fajr. */
+  time: string;
+  at: number;
   minutesLeft: number;
   tomorrow: boolean;
+  /** The one before it. */
+  prev: Moment;
 }
 
-/** Next of the five prayers (sunrise is not a prayer). After Isha → tomorrow's Fajr (approximated by today's). */
-export function nextPrayer(timings: TimingsMap, nowMin: number): NextPrayer {
-  const five: PrayerKey[] = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-  for (const k of five) {
-    const t = toMinutes(timings[k]);
-    if (t > nowMin) return { key: k, minutesLeft: t - nowMin, tomorrow: false };
-  }
-  return { key: "Fajr", minutesLeft: toMinutes(timings.Fajr) + 1440 - nowMin, tomorrow: true };
+/** Next of the five prayers (sunrise is not a prayer): tomorrow's Fajr after Isha, or yesterday's Isha still to come after midnight. */
+export function nextPrayer(around: Moment[], now = Date.now()): NextPrayer {
+  const i = Math.max(1, around.findIndex((x) => x.at > now));
+  const { key, time, at, day } = around[i];
+  return { key, time, at, minutesLeft: Math.max(0, (at - now) / 60_000), tomorrow: day === 1, prev: around[i - 1] };
 }
 
 /** Umm al-Qura Hijri date for a DD-MM-YYYY day, shifted by the user's ±days adjustment. */

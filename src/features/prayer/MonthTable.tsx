@@ -15,7 +15,7 @@ export function MonthTable({ days, rows, today }: { days: CalendarDay[] | undefi
       {/* Phones: the Hijri day alone (its months are in the heading) so all six times fit without sideways scrolling. */}
       <table className="w-full table-fixed border-collapse text-[13px] tabular-nums sm:table-auto sm:text-[14px] @max-[320px]:[&_th]:text-[10.5px] @max-[320px]:text-[11.5px]">
         <thead>
-          <tr className="border-b border-border-strong text-start text-[13px] text-text-2 sm:text-[13px] [&>th]:sticky [&>th]:top-[var(--header-h,0px)] [&>th]:z-10 [&>th]:bg-surface">
+          <tr className="border-b border-border-strong text-start text-[13px] text-text-2 sm:text-[13px] [&>th]:sticky [&>th]:top-[calc(var(--header-h,0px)+var(--month-h,0px))] [&>th]:z-10 [&>th]:bg-surface">
             <th className="w-[2.3rem] py-2.5 ps-1.5 text-start font-medium sm:w-auto sm:ps-4">{t("prayer.day")}</th>
             <th className="w-[1.7rem] py-2.5 text-start font-medium sm:w-auto">
               <span className="sm:hidden" aria-label={t("prayer.hijri")}>{t("prayer.hijriShort")}</span>

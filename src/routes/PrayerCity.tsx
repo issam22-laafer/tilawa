@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/Button";
 import { BackLink, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { toast } from "@/components/ui/Toast";
 import { CityGrid } from "@/features/prayer/CityLinks";
-import { cityMonth, cityTimings, cityYear, nearbyCities, pageCity, pageCityName, type PageCity } from "@/features/prayer/cityPages";
+import { cityDay, cityMonth, cityTimings, cityYear, nearbyCities, pageCity, pageCityName, type PageCity } from "@/features/prayer/cityPages";
 import { useLocation } from "@/features/prayer/locationStore";
 import { MonthTable } from "@/features/prayer/MonthTable";
 import { NextPrayerCard, PrayerDayList } from "@/features/prayer/PrayerDay";
 import { useDayLabel } from "@/features/prayer/usePrayerDay";
 import { useSettings } from "@/features/settings/store";
-import { dateInZone, minutesInZone, nextPrayer, SIX } from "@/lib/api/prayer";
+import { dateInZone, minutesInZone, momentsAround, nextPrayer, SIX } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
 import { distanceKm, MAKKAH, qiblaBearing } from "@/lib/geo";
 import { methodForCountry, methodName } from "@/lib/prayer/methods";
@@ -44,13 +44,13 @@ function CityPage({ city }: { city: PageCity }) {
   const today = dateInZone(city.tz, now);
   const shown = dateInZone(city.tz, new Date(now.getTime() + offset * 86_400_000));
   const { y, m } = parse(today);
-  const timings = useMemo(() => cityTimings(city, parse(today)), [city, today]);
   const shownTimings = useMemo(() => cityTimings(city, parse(shown)), [city, shown]);
   const month = useMemo(() => cityMonth(city, y, m), [city, y, m]);
   const year = useMemo(() => cityYear(city, y, m), [city, y, m]);
   const near = useMemo(() => nearbyCities(city), [city]);
   const nowMin = minutesInZone(city.tz, now);
-  const next = nextPrayer(timings, nowMin);
+  const around = useMemo(() => momentsAround(parse(today), (day) => cityDay(city, day)), [city, today]);
+  const next = nextPrayer(around, now.getTime());
   const { dayLabel, dayHijri, friday } = useDayLabel(shown, offset === 0, "MA");
 
   // Yours when it is the nearest listed city (a place found by GPS is never exactly on the city's own point).
@@ -95,7 +95,7 @@ function CityPage({ city }: { city: PageCity }) {
       </div>
 
       <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-6">
-        <NextPrayerCard timings={timings} tz={city.tz} nowMin={nowMin} next={next} />
+        <NextPrayerCard around={around} next={next} />
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <PrayerDayList
             timings={shownTimings}

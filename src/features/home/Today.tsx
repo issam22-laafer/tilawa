@@ -11,28 +11,19 @@ import { useLibrary } from "@/features/library/store";
 import { bundledCategory } from "@/features/adhkar/data";
 import { useTodayCounts } from "@/features/adhkar/store";
 import { useChapters } from "@/lib/api/quran";
-import { toMinutes } from "@/lib/api/prayer";
+import { dayMinutes } from "@/lib/api/prayer";
 import { useAyahNumbers } from "@/features/quran/reading";
 import { useNumber } from "@/lib/format";
 import { ProgressBar } from "@/components/ui/Display";
 
 const FIVE = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
 
-/** Is today in Ramadan (Umm al-Qura)? */
-export function isRamadan(d = new Date()) {
-  try {
-    return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric" }).format(d) === "9";
-  } catch {
-    return false;
-  }
-}
-
 /** Where the day stands, from the prayer times (or the clock when there is no city yet). */
 export function useDayPhase() {
   const { q, nowMin, place } = usePrayerDay(60_000);
   const timings = q.data?.timings;
   const now = place ? nowMin : new Date().getHours() * 60 + new Date().getMinutes();
-  const at = (k: (typeof FIVE)[number], fallback: number) => (timings ? toMinutes(timings[k]) : fallback);
+  const at = (k: (typeof FIVE)[number], fallback: number) => (timings ? dayMinutes(timings, k) : fallback);
   return { now, fajr: at("Fajr", 5 * 60), dhuhr: at("Dhuhr", 12 * 60 + 30), asr: at("Asr", 15 * 60 + 30), maghrib: at("Maghrib", 18 * 60 + 30), isha: at("Isha", 20 * 60), timings };
 }
 

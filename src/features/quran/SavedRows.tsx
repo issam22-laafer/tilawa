@@ -5,7 +5,7 @@ import * as Menu from "@/components/ui/dropdown";
 import { Bookmark, Check, FolderInput, MoreHorizontal, StickyNote, Trash2 } from "lucide-react";
 import { DEFAULT_COLLECTION, useLibrary, type Bookmark as BM } from "@/features/library/store";
 import { useChapters } from "@/lib/api/quran";
-import { useNumber } from "@/lib/format";
+import { dateLang, useNumber } from "@/lib/format";
 import { EmptyState } from "@/components/ui/Page";
 import { Badge } from "@/components/ui/Display";
 import { FilterBar, SortMenu } from "@/components/ui/Filters";
@@ -38,11 +38,11 @@ function SavedRow({ b }: { b: BM }) {
   const note = lib.notes[b.key];
   const [s, a] = b.key.split(":").map(Number);
   const ch = chapters?.[s - 1];
-  const date = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", numberingSystem: digits }).format(b.at);
+  const date = new Intl.DateTimeFormat(dateLang(lang), { day: "numeric", month: "short", numberingSystem: digits }).format(b.at);
   const label = (c: string) => collectionLabel(c, t("library.general"));
   const remove = () => {
     lib.toggleBookmark(b.key);
-    toast(t("library.removed"), { action: { label: t("common.undo"), run: () => (lib.toggleBookmark(b.key), lib.setBookmarkCollection(b.key, b.collection)) } });
+    toast(t("library.removed"), { action: { label: t("common.undo"), run: () => lib.putBack({ bookmark: b }) } });
   };
   return (
     <li className="relative">

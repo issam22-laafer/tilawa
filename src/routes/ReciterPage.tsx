@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import * as Menu from "@/components/ui/dropdown";
 import { Avatar, ProgressRing } from "@/components/ui/Display";
 import { Button } from "@/components/ui/Button";
@@ -23,10 +23,11 @@ import { useReadWith } from "@/features/player/useReadWith";
 import { preferredMoshaf } from "@/features/player/choose";
 import { useMp3Reciters } from "@/lib/api/mp3quran";
 import { useChapters } from "@/lib/api/quran";
-import { cancelDownload, formatBytes, remoteSize, removeDownload, useDownloads } from "@/lib/offline";
-import { audioItemId, downloadAll, downloadSurah } from "@/features/player/downloads";
+import { cancelDownload, formatBytes, remoteSize, removeDownload, useDownloads, progressOf } from "@/lib/offline";
+import { audioItemId, downloadSurah, downloadWhole, useWhole } from "@/features/player/downloads";
 import { useNumber } from "@/lib/format";
 import { BackLink } from "@/components/ui/Page";
+import { WholeDownload } from "./OfflineDownloads";
 import { ConfirmSheet } from "@/components/ui/Sheet";
 import { AppBarActions } from "@/components/mobile/AppBarActions";
 import { useIsMobile } from "@/lib/useIsMobile";
@@ -49,7 +50,7 @@ export default function ReciterPage() {
   /** The size of the whole recording, while asking before downloading it all. */
   const [askAll, setAskAll] = useState<string | null>(null);
   const mobile = useIsMobile();
-  const stopAll = useRef(false);
+  const whole = useWhole((s) => s.id);
   const downloads = useDownloads((s) => s.items);
   const active = useDownloads((s) => s.active);
   const favs = useLibrary((s) => s.favoriteReciters);
@@ -101,9 +102,8 @@ export default function ReciterPage() {
   async function startAll() {
     setAskAll(null);
     ensure(m);
-    stopAll.current = false;
     toast(t("offline.downloadStarted"));
-    await downloadAll(m, (s) => `${name} — ${titleOf(s)}`, () => stopAll.current);
+    await downloadWhole(m, name, (s) => `${name} — ${titleOf(s)}`);
   }
   async function share() {
     const url = location.href;
@@ -182,6 +182,7 @@ export default function ReciterPage() {
             </>
           )}
         </div>
+        {whole && <div className="w-full"><WholeDownload /></div>}
       </header>
       <AppBarActions>
         <IconButton label={fav ? t("player.unfavorite") : t("player.favorite")} aria-pressed={fav} onClick={favourite}>
@@ -215,7 +216,7 @@ export default function ReciterPage() {
           const itemId = audioItemId(m.id, s);
           const dl = downloads[itemId];
           const act = active[itemId];
-          const pr = act?.status === "running" ? (act.total ? act.received / act.total : 0) : null;
+          const pr = act?.status === "running" ? (progressOf(act) ?? 0) : null;
           const failed = act?.status === "error";
           return (
             <li key={s} className={`@container list-row !gap-2 !pe-2 ${isCurrent ? "!bg-accent-tint" : ""}`}>
@@ -269,7 +270,7 @@ export default function ReciterPage() {
               )}
               <IconButton
                 label={t("listen.addToQueue")}
-                className="max-sm:hidden"
+                className="@max-[300px]:hidden"
                 onClick={() => {
                   ensure(m);
                   enqueue({ surah: s, reciterId: m.id });

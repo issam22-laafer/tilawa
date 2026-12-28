@@ -42,7 +42,7 @@ import { RiwayaToggle } from "@/features/quran/reader/RiwayaToggle";
 import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
 import { toast } from "@/components/ui/Toast";
 import { QURAN_SIZE, useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
-import { clearAllData, exportBackup, importBackup } from "@/features/settings/backup";
+import { clearAllData, exportBackup, openBackup, restoreBackup, type ReadBackup } from "@/features/settings/backup";
 import { TranslationPicker } from "@/features/quran/reader/ReaderSettings";
 import { getReciter, useDefaultReciterId } from "@/features/player/engine";
 import { reciterName } from "@/features/player/reciters";
@@ -52,7 +52,8 @@ import { useLocation } from "@/features/prayer/locationStore";
 import { methodForCountry, methodName } from "@/lib/prayer/methods";
 import { TAFSIRS } from "@/lib/tafsir";
 import { formatBytes, useDownloads } from "@/lib/offline";
-import { useNumber } from "@/lib/format";
+import { dateLang, useNumber } from "@/lib/format";
+import { TRANSFER_RESULT } from "@/lib/storage";
 import { APP_SLUG, APP_VERSION } from "@/config/app";
 import { useUi } from "@/components/ui/uiStore";
 import { setSpeed } from "@/features/player/engine";
@@ -124,7 +125,7 @@ function useGroupOnScreen(chips: RefObject<HTMLElement | null>) {
 /** Grouped rows on phones; a sticky group menu on the start side on desktop. Every row shows its current value. */
 export default function Settings() {
   const { t } = useTranslation();
-  const { n, lang, s: digitsOf } = useNumber();
+  const { n, lang, digits, s: digitsOf } = useNumber();
   const s = useSettings();
   const reciterId = useDefaultReciterId();
   const autoContinue = usePlayer((p) => p.autoContinue);
@@ -136,6 +137,7 @@ export default function Settings() {
   const setCityOpen = useUi((u) => u.setCityOpen);
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [incoming, setIncoming] = useState<ReadBackup | null>(null);
   const chipsRef = useRef<HTMLElement>(null);
   const here = useGroupOnScreen(chipsRef);
   const [translationsOpen, setTranslationsOpen] = useState(false);
@@ -362,9 +364,7 @@ export default function Settings() {
               const f = e.target.files?.[0];
               if (!f) return;
               try {
-                importBackup(await f.text());
-                toast(t("settings.imported"));
-                setTimeout(() => location.reload(), 600);
+                setIncoming(openBackup(await f.text()));
               } catch {
                 toast(t("settings.importFailed"));
               }
@@ -391,6 +391,21 @@ export default function Settings() {
       <Sheet variant="center" open={translationsOpen} onOpenChange={setTranslationsOpen} title={t("settings.translations")}>
         <TranslationPicker />
       </Sheet>
+
+      <ConfirmSheet
+        open={!!incoming}
+        onOpenChange={(o) => !o && setIncoming(null)}
+        title={t("settings.import")}
+        confirmLabel={t("settings.importYes")}
+        onConfirm={() => {
+          sessionStorage.setItem(TRANSFER_RESULT, "imported");
+          restoreBackup(incoming!);
+          location.reload();
+        }}
+      >
+        {incoming?.at && <p className="mb-2">{t("settings.importFrom", { date: new Intl.DateTimeFormat(dateLang(lang), { day: "numeric", month: "long", year: "numeric", numberingSystem: digits }).format(new Date(incoming.at)) })}</p>}
+        {t("settings.importConfirm")}
+      </ConfirmSheet>
 
       <ConfirmSheet
         open={confirmClear}

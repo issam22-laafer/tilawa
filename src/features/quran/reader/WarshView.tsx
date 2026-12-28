@@ -2,7 +2,7 @@ import { Fragment, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BookOpenText, Bookmark, Eye, Flag, MoreHorizontal, NotebookPen, Play, WholeWord } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
-import { useReviewSession } from "@/features/library/reviewSession";
+import { currentKey, useReviewSession } from "@/features/library/reviewSession";
 import { useLibrary } from "@/features/library/store";
 import { playSurah } from "@/features/player/engine";
 import { usePlayer } from "@/features/player/store";
@@ -11,7 +11,7 @@ import { Chip, PartHead, SignChip, usePartTitle, withSigns } from "@/features/qu
 import { ayahNumber, useNumber } from "@/lib/format";
 import { useQuarter } from "@/lib/quarters";
 import { isSajda } from "@/lib/signs";
-import { WARSH_FONT, warshAt, warshHizb, type WarshAyah } from "@/lib/warsh";
+import { WARSH_FONT, isAt, warshAt, warshHizb, type WarshAyah } from "@/lib/warsh";
 import { ALL, MemoWord, useMemoReveal, warshMemoKey, wordHidden } from "./memo";
 import { GradeRow } from "./MemoGrade";
 import { openAyahSheet, useReaderUi } from "./readerUi";
@@ -32,7 +32,7 @@ interface ItemProps {
 }
 
 /**
- * The surah in the riwayah of Warsh: ayah by ayah or continuous. `data-key` carries the Hafs number, so the reader's
+ * The surah in the riwayah of Warsh: ayah by ayah or continuous. `data-key` carries its place by the Hafs numbers, so the reader's
  * links, last place, keys, bookmarks and tafsir work as they do for Hafs; `data-warsh` is its own number, for the
  * recitation to follow. "⋯" or the number opens the ayah's actions.
  */
@@ -158,11 +158,19 @@ function Page({ page, children }: { page: number; children: React.ReactNode }) {
   );
 }
 
+/** Is it the turn of this ayah in the review session? */
+const useAsked = (v: WarshAyah, surah: number) =>
+  useReviewSession((s) => {
+    const [cs, ca] = (currentKey(s) ?? "").split(":").map(Number);
+    return cs === surah && isAt(v, ca);
+  });
+
 const Inline = memo(function Inline({ v, surah, flash, playing, hide }: ItemProps) {
+  const asked = useAsked(v, surah);
   const h = useHidden({ v, surah, playing, hide });
   const { saved, marked, note } = useSavedState(v, surah);
   return (
-    <span data-key={`${surah}:${v.from}`} data-warsh={v.ayah} onClick={h.onTap} className={`${playing ? "recite-inline" : ""} ${flash ? "ayah-flash" : ""} ${h.onTap ? "cursor-pointer" : ""}`}>
+    <span data-key={`${surah}:${v.at}`} data-warsh={v.ayah} onClick={h.onTap} className={`${playing ? "recite-inline" : asked ? "ayah-asked" : ""} ${flash ? "ayah-flash" : ""} ${h.onTap ? "cursor-pointer" : ""}`}>
       <Anchors v={v} surah={surah} />
       {h.text}
       <Marker v={v} surah={surah} button />
@@ -174,10 +182,10 @@ const Inline = memo(function Inline({ v, surah, flash, playing, hide }: ItemProp
 });
 
 function useSavedState(v: WarshAyah, surah: number) {
-  const key = `${surah}:${v.from}`;
+  const key = `${surah}:${v.at}`;
   return {
     saved: useLibrary((s) => s.bookmarks.some((b) => b.key === key)),
-    marked: useLibrary((s) => s.readingMark?.surah === surah && s.readingMark.ayah >= v.from && s.readingMark.ayah <= v.to),
+    marked: useLibrary((s) => s.readingMark?.surah === surah && isAt(v, s.readingMark.ayah)),
     note: useLibrary((s) => s.notes[key]?.text),
   };
 }
@@ -194,7 +202,7 @@ const TEXT: React.CSSProperties = { fontFamily: WARSH_FONT, fontSize: "var(--aya
 const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, translations }: ItemProps & { nextFrom: number; translations: SurahTranslation[] }) {
   const { t } = useTranslation();
   const { n } = useNumber();
-  const key = `${surah}:${v.from}`;
+  const key = `${surah}:${v.at}`;
   const { saved, marked, note } = useSavedState(v, surah);
   const toggle = useLibrary((s) => s.toggleBookmark);
   const selfCheck = useSettings((s) => s.memoSelfCheck);
@@ -206,6 +214,7 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, tran
   const h = useHidden({ v, surah, playing, hide });
   // The ayah open in the tafsir or in its action sheet: a neutral surface, as in the view of Hafs.
   const selected = useReaderUi((u) => (u.sheet?.key === key && (u.warshPick == null || u.warshPick === v.ayah)) || covers(u.tafsirKey, surah, v));
+  const underReview = useAsked(v, surah);
   const btn = "inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-2 hover:text-text pointer-coarse:h-11 pointer-coarse:w-11";
   const label = t("reader.ayahActionsN", { n: n(v.ayah) });
   const part = useQuarter("warsh", `${surah}:${v.ayah}`, warshHizb(surah, v));
@@ -232,7 +241,7 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, tran
     <article
       data-key={key}
       data-warsh={v.ayah}
-      className={`ayah group/ayah relative -mx-3 border-b border-border px-3 pt-3 pb-6 ${playing ? "ayah-playing" : selected ? "ayah-selected" : ""} ${flash ? "ayah-flash" : ""}`}
+      className={`ayah group/ayah relative -mx-3 border-b border-border px-3 pt-3 pb-6 ${playing ? "ayah-playing" : selected || underReview ? "ayah-selected" : ""} ${flash ? "ayah-flash" : ""}`}
       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 180px" }}
       aria-current={playing ? "true" : undefined}
     >
@@ -295,7 +304,7 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, tran
           <span className="line-clamp-2 text-[15px] text-text">{note}</span>
         </button>
       )}
-      {hide && (selfCheck || inSession) && !h.any && !h.recited && <GradeRow verseKey={key} to={v.to} onGraded={onGraded} className="mt-4" />}
+      {hide && (selfCheck || inSession) && !h.any && !h.recited && <GradeRow verseKey={`${surah}:${v.from}`} to={v.to} onGraded={onGraded} className="mt-4" />}
     </article>
   );
 });

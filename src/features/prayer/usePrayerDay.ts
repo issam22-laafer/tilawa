@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dateInZone, hijriDate, minutesInZone, nextPrayer, useTimings } from "@/lib/api/prayer";
 import { useNumber } from "@/lib/format";
@@ -26,7 +27,15 @@ export function usePrayerDay(tickMs = 20_000) {
   const date = place ? dateInZone(place.timezone, now) : null;
   const q = useTimings(place, date);
   const nowMin = place ? minutesInZone(place.timezone, now) : 0;
-  const next = q.data ? nextPrayer(q.data.timings, nowMin) : null;
+  const next = q.data ? nextPrayer(q.data.around, now.getTime()) : null;
+  // The moment a prayer begins, not at the tick after it.
+  const [, begun] = useState(0);
+  const left = next ? next.at - now.getTime() : Infinity;
+  useEffect(() => {
+    if (left > tickMs) return;
+    const id = setTimeout(() => begun((x) => x + 1), left + 30);
+    return () => clearTimeout(id);
+  });
 
   let dates: { greg: string; hijri: string } | null = null;
   if (date) {

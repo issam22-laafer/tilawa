@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "@/features/prayer/locationStore";
 import { LocationPrompt } from "@/features/home/PrayerRow";
@@ -27,6 +27,15 @@ export default function PrayerCalendar() {
   const q = useCalendar(place, ym.y, ym.m);
   const mobile = useIsMobile();
   const thisMonth = ym.y === ty && ym.m === tm;
+  // The month's name stays in sight above the table, whose own heading sticks right under it.
+  const head = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = head.current;
+    if (!el) return;
+    const o = new ResizeObserver(() => el.parentElement?.style.setProperty("--month-h", `${el.offsetHeight}px`));
+    o.observe(el);
+    return () => o.disconnect();
+  }, [place]);
   // Open on today's row.
   useEffect(() => {
     if (q.data && thisMonth) requestAnimationFrame(() => document.querySelector('tr[aria-current="date"]')?.scrollIntoView({ block: "center" }));
@@ -126,10 +135,9 @@ export default function PrayerCalendar() {
 
       {!place && <LocationPrompt />}
 
+      {/* The month, always visible (the title moves into the app bar on phones), with previous / next. */}
       {place && (
-        <>
-        {/* The month, always visible (the title moves into the app bar on phones), with previous / next. */}
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 md:mt-4">
+        <div ref={head} className="sticky top-[var(--header-h,0px)] z-20 -mx-1 mt-1 flex flex-wrap items-center justify-between gap-3 bg-bg px-1 py-1 md:mt-3 print:static">
           <div className="flex items-center gap-1 max-md:w-full max-md:justify-between">
             <IconButton label={t("prayer.prevMonth")} onClick={() => shift(-1)} className="print:hidden">
               <PrevIcon size={20} strokeWidth={1.5} />
@@ -157,7 +165,6 @@ export default function PrayerCalendar() {
             </div>
           )}
         </div>
-        </>
       )}
 
       {place && q.isError && (

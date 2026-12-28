@@ -1,6 +1,6 @@
 import { forwardRef, startTransition, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
-import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import * as Dropdown from "@/components/ui/dropdown";
@@ -23,11 +23,12 @@ import { useTajweed } from "@/features/quran/reader/tajweed";
 import { useNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { lazyNow } from "@/lib/lazyNow";
+import { useKeepAwake } from "@/lib/useKeepAwake";
 import { useStable } from "@/lib/useStable";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { AyahBlock } from "@/features/quran/reader/AyahBlock";
 import { WarshView, copyWarsh } from "@/features/quran/reader/WarshView";
-import { WARSH_FONT, useWarsh, warshAt, warshGroup, type WarshAyah } from "@/lib/warsh";
+import { WARSH_FONT, isAt, useWarsh, warshAt, warshGroup, type WarshAyah } from "@/lib/warsh";
 import { MushafView } from "@/features/quran/reader/MushafView";
 import { WordPopover, type WordTarget } from "@/features/quran/reader/WordPopover";
 import { ReviewBar } from "@/features/quran/reader/ReviewBar";
@@ -51,10 +52,16 @@ function recitedEl(surah: number) {
   return (warshAyah && document.querySelector<HTMLElement>(`[data-warsh="${warshAyah}"]`)) || document.querySelector<HTMLElement>(`[data-key="${surah}:${ayah}"]`);
 }
 /** The ayah of Warsh whose sheet was opened, when it holds this Hafs ayah; else the one in which it begins. */
-function warshPicked(surah: WarshAyah[], hafsAyah: number) {
+function warshPicked(surah: WarshAyah[], place: number) {
   const p = surah[(useReaderUi.getState().warshPick ?? 0) - 1];
-  return p && p.from <= hafsAyah && p.to >= hafsAyah ? p : warshAt(surah, hafsAyah);
+  return p && isAt(p, place) ? p : warshAt(surah, place);
 }
+/** The place a key names (one of Warsh can be within an ayah of Hafs: 255.1), and the ayah of Hafs it is in. */
+const placeOf = (key: string | null | undefined) => Number(key?.split(":")[1] ?? 1);
+const ayahOf = (key: string | null | undefined) => Math.floor(placeOf(key));
+
+/** Where the reader was, for each entry of the history and each address: the ayah at the top and how far down it stood. */
+const seen = new Map<string, { key: string; top: number }>();
 const ImageDialog = lazyNow(() => import("@/features/image/ImageDialog"));
 
 export default function SurahRoute() {
@@ -62,7 +69,7 @@ export default function SurahRoute() {
   const { data: chapters } = useChapters();
   const surah = Number(id);
   if (!/^\d+$/.test(id ?? "") || surah < 1 || surah > 114) return <NotFound />;
-  const target = ayah && /^\d+$/.test(ayah) ? Number(ayah) : null;
+  const target = ayah && /^\d+(\.1)?$/.test(ayah) ? Number(ayah) : null;
   // Out-of-range ayah → the surah itself, with a note.
   const count = chapters?.[surah - 1]?.verses_count;
   if (target != null && count && (target < 1 || target > count)) return <InvalidAyah surah={surah} />;
@@ -109,6 +116,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const chapter = chapters.data?.[surah - 1];
   const versesQuery = useChapterVerses(surah);
   const s = useSettings();
+  const mode = s.readerMode;
   // Word meanings are an online extra: fetched only once word-by-word is on or a word is tapped.
   const [wantMeanings, setWantMeanings] = useState(false);
   const meanings = useWordMeanings(surah, wantMeanings || s.wordByWord);
@@ -193,6 +201,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   // Progressive rendering: first screenful now (or up to a deep-linked ayah), the rest in idle chunks.
   const total = verses.data?.length ?? 0;
   const [limit, setLimit] = useState(() => Math.max(30, (target ?? 0) + 10));
+  const limitRef = useRef(limit);
+  limitRef.current = limit;
+  useKeepAwake(autoScrolling);
+  const allShown = !total || limit >= total;
+  const allShownRef = useRef(allShown);
+  allShownRef.current = allShown;
   useEffect(() => {
     if (!total || limit >= total) return;
     const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 60));
@@ -283,8 +297,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   }, [surah]);
 
   // Phone app bar subtitle: the juz and page of the ayah at the top of the screen.
-  const topAyah = Number(ui.visibleKey?.split(":")[1] ?? 1);
-  const top = verses.data?.[topAyah - 1];
+  const topAyah = placeOf(ui.visibleKey);
+  const top = verses.data?.[Math.floor(topAyah) - 1];
   const topWarsh = warsh && warshAt(warsh, topAyah);
   const topPlace = topWarsh ? { juz: topWarsh.juz, page: topWarsh.page } : top && { juz: top.juz_number, page: top.page_number };
   const topLabel = topPlace ? t("reader.juzPage", { juz: n(topPlace.juz), page: n(topPlace.page) }) : "";
@@ -303,20 +317,46 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   }, [slot]);
 
   const pinnedKey = useRef<string | null>(null);
-  // From one riwayah to the other, at the same ayah.
-  const wasWarsh = useRef(asWarsh);
+  // Bring the reader to the right ayah: the one in the link (highlighted for 2 s) or, on the way back and when the text
+  // changes under them (the other view, the other riwayah), the one that was on screen, just where it was.
+  const came = useNavigationType();
+  const keyNow = location.key;
+  const pathNow = `path:/surah/${surah}`;
+  /** The history entry whose place is found: until then nothing on screen is "where the reader was". */
+  const landed = useRef<string | null>(null);
+  const last = useRef<{ key: string; surah: number; tafsir: boolean } | null>(null);
+  const flashed = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    landed.current = null;
+  }, [surah, mode, asWarsh, keyNow]);
   useEffect(() => {
-    if (wasWarsh.current === asWarsh) return;
-    wasWarsh.current = asWarsh;
-    const a = Number(useReaderUi.getState().visibleKey?.split(":")[1] ?? 1);
-    if (a > 1 && !params.has("tafsir")) navigate(`/surah/${surah}/${a}`, { replace: true, state: location.state });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asWarsh]);
-  // Deep link: bring the ayah fully into view under the toolbar and highlight it for 2 s.
-  useEffect(() => {
-    if (!verses.data || !target || target > verses.data.length || (asWarsh && !warsh)) return;
-    const key = `${surah}:${target}`;
-    const find = () => document.querySelector<HTMLElement>(`[data-key="${key}"]`);
+    if (!verses.data || (target && target >= verses.data.length + 1) || (asWarsh && !warsh)) return;
+    const before = last.current;
+    const inTafsir = params.has("tafsir");
+    last.current = { key: keyNow, surah, tafsir: inTafsir };
+    // The tafsir closed: the page under it hasn't moved, and stays.
+    if (came === "POP" && before && before.key !== keyNow && before.surah === surah && (before.tafsir || inTafsir)) {
+      const here = seen.get(before.key);
+      if (here) seen.set(keyNow, here);
+      landed.current = keyNow;
+      return;
+    }
+    const tabBack = !!(location.state as { restorePath?: boolean } | null)?.restorePath;
+    const kept = seen.get(keyNow) ?? (tabBack ? seen.get(pathNow) : undefined);
+    const key = kept?.key ?? (target ? `${surah}:${target}` : null);
+    if (!key) {
+      landed.current = keyNow;
+      return;
+    }
+    const find = () => {
+      const exact = document.querySelector<HTMLElement>(`[data-key="${key}"]`);
+      if (exact) return exact;
+      // Named in the other riwayah: the ayah it is in there.
+      const place = warsh ? warshAt(warsh, placeOf(key)).at : ayahOf(key);
+      return document.querySelector<HTMLElement>(`[data-key="${surah}:${place}"]`);
+    };
+    const bring = (el: HTMLElement) => (kept ? scrollBy(0, el.getBoundingClientRect().top - kept.top) : el.scrollIntoView({ block: "start" }));
+    if (ayahOf(key) + 10 > limitRef.current) setLimit(ayahOf(key) + 10);
     let cancelled = false;
     let ro: ResizeObserver | undefined;
     let settle: ReturnType<typeof setTimeout> | undefined;
@@ -327,30 +367,36 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       pinnedKey.current = null;
     };
     const events = ["wheel", "touchstart", "keydown", "mousedown"] as const;
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (cancelled) return;
-        const el = find();
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        // Everything fixed or sticky above the text: the phone app bar (--header-h) and the reading toolbar.
-        const css = getComputedStyle(document.documentElement);
-        const top = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0);
-        setFlashKey(key);
-        // Already fully visible (e.g. tafsir next/prev) → don't move the page.
-        if (!(r.top < top + 8 || r.bottom > innerHeight - 80)) return;
-        el.scrollIntoView({ block: "start" });
-        // Until the reader takes over, this ayah is the one "at the top" (in the continuous view it can start
-        // mid-line, after the end of the previous ayah).
-        pinnedKey.current = key;
-        // Keep it pinned while the page settles: the Quran font and the rest of the ayahs arrive after this
-        // jump and grow the text above, which pushed the ayah thousands of pixels down (wrong ayah on open).
-        ro = new ResizeObserver(() => find()?.scrollIntoView({ block: "start" }));
-        ro.observe(document.body);
-        events.forEach((e) => addEventListener(e, release, { passive: true, once: true }));
-        settle = setTimeout(release, 2500);
-      }),
-    );
+    // The pages of the mushaf view are set a moment after the surah is there: wait for the one with this ayah.
+    let tries = 0;
+    const land = () => {
+      if (cancelled) return;
+      const el = find();
+      if (!el) return void (tries++ < 100 && setTimeout(land, 50));
+      const r = el.getBoundingClientRect();
+      // Everything fixed or sticky above the text: the phone app bar (--header-h) and the reading toolbar.
+      const css = getComputedStyle(document.documentElement);
+      const top = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0);
+      if (!kept && flashed.current !== keyNow) setFlashKey(el.dataset.key ?? key);
+      flashed.current = keyNow;
+      landed.current = keyNow;
+      // Already fully visible (e.g. tafsir next/prev) → don't move the page.
+      if (!kept && !(r.top < top + 8 || r.bottom > innerHeight - 80)) return;
+      bring(el);
+      // Until the reader takes over, this ayah is the one "at the top" (in the continuous view it can start
+      // mid-line, after the end of the previous ayah).
+      pinnedKey.current = el.dataset.key ?? key;
+      // Keep it pinned while the page settles: the Quran font and the rest of the ayahs arrive after this
+      // jump and grow the text above, which pushed the ayah thousands of pixels down (wrong ayah on open).
+      ro = new ResizeObserver(() => {
+        const at = find();
+        if (at) bring(at);
+      });
+      ro.observe(document.body);
+      events.forEach((e) => addEventListener(e, release, { passive: true, once: true }));
+      settle = setTimeout(release, 2500);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(land));
     const id = setTimeout(() => setFlashKey(null), 2200);
     return () => {
       cancelled = true;
@@ -359,14 +405,23 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       clearTimeout(id);
       events.forEach((e) => removeEventListener(e, release));
     };
-  }, [verses.data, target, surah, s.readerMode, asWarsh, warsh]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verses.data, target, surah, mode, asWarsh, warsh, keyNow]);
 
   // Track the ayah at the top of the viewport (indicator, last-read, progress line) and reading-focus chrome.
   useEffect(() => {
     if (!verses.data) return;
     let raf = 0;
     let saveTimer: ReturnType<typeof setTimeout>;
-    const onScroll = () => {
+    let endTimer: ReturnType<typeof setTimeout> | undefined;
+    const save = (whole: boolean) => {
+      const key = useReaderUi.getState().visibleKey ?? `${surah}:1`;
+      const v = verses.data![ayahOf(key) - 1];
+      if (v) setLastRead({ surah, ayah: placeOf(key), juz: v.juz_number, page: v.page_number }, { [surah]: whole ? verses.data!.length : placeOf(key) });
+    };
+    let moved = false;
+    const onScroll = (e?: Event) => {
+      moved ||= !!e;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const h = document.documentElement;
@@ -375,6 +430,10 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         // Just below the sticky bars (site header on desktop + reading toolbar), where J/K and links put an ayah.
         const css = getComputedStyle(h);
         const probe = (Number.parseFloat(css.getPropertyValue("--header-h")) || 0) + (Number.parseFloat(css.getPropertyValue("--toolbar-h")) || 0) + 24;
+        // The end of its last ayah has been on screen for a moment: the surah is read, though a line above is "at the top".
+        const end = allShownRef.current && landed.current === keyNow && [...document.querySelectorAll(`[data-key="${surah}:${verses.data!.length}"], [data-warsh="${warsh?.length}"]`)].at(-1)?.getBoundingClientRect().bottom;
+        if (end && end > probe && end < innerHeight - 40) endTimer ??= setTimeout(() => save(true), moved ? 2000 : 8000);
+        else endTimer = void clearTimeout(endTimer);
         let key: string | undefined = pinnedKey.current ?? undefined;
         if (!key)
           for (const x of [0.5, 0.3, 0.7]) {
@@ -391,14 +450,14 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
               break;
             }
           }
+        if (key && landed.current === keyNow) {
+          const top = document.querySelector(`[data-key="${key}"]`)?.getBoundingClientRect().top;
+          if (top != null) for (const k of [keyNow, pathNow]) seen.set(k, { key, top });
+        }
         if (!key || key === useReaderUi.getState().visibleKey) return;
         useReaderUi.getState().set({ visibleKey: key });
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => {
-          const a = Number(key!.split(":")[1]);
-          const v = verses.data![a - 1];
-          if (v) setLastRead({ surah, ayah: a, juz: v.juz_number, page: v.page_number });
-        }, 1200);
+        saveTimer = setTimeout(() => save(false), 1200);
       });
     };
     onScroll();
@@ -406,9 +465,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     return () => {
       window.removeEventListener("scroll", onScroll);
       clearTimeout(saveTimer);
+      clearTimeout(endTimer);
       cancelAnimationFrame(raf);
     };
-  }, [verses.data, surah, setLastRead, s.readerMode, warsh]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verses.data, surah, setLastRead, mode, warsh, keyNow]);
 
   /* ---------- Follow the recitation (pauses 5 s after a manual scroll) ---------- */
   useEffect(() => {
@@ -502,9 +563,6 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   }, [followPaused, isThisPlaying, surah]);
 
   // Auto-scroll for reading without audio: a steady pace until the end of the surah.
-  const allShown = !total || limit >= total;
-  const allShownRef = useRef(allShown);
-  allShownRef.current = allShown;
   useEffect(() => {
     if (!autoScrolling || !s.autoScrollSpeed) return;
     // The speeds are set for the default text size (32px): larger text moves faster, so the pace in lines holds.
@@ -562,7 +620,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     if (isThisPlaying) return toggle();
     // A whole-surah recording can only start at the beginning: no question to ask.
     if (!followsAyah(readingReciter(surah))) return void playSurah(surah, 1);
-    const va = Number(useReaderUi.getState().visibleKey?.split(":")[1] ?? 1);
+    const va = placeOf(useReaderUi.getState().visibleKey);
     const pref = useSettings.getState().playStart;
     if (va <= (warsh?.[0].to ?? 1) || pref === "visible") return void playSurah(surah, va);
     if (pref === "start") return void playSurah(surah, 1);
@@ -578,10 +636,10 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
 
   const copyAyah = useCallback(
     async (key: string) => {
-      const v = verses.data?.[Number(key.split(":")[1]) - 1];
+      const v = verses.data?.[ayahOf(key) - 1];
       if (!v) return;
       if (warsh) {
-        const w = warshAt(warsh, v.verse_number);
+        const w = warshAt(warsh, placeOf(key));
         await copyWarsh(w, name, n(w.ayah), t("reader.riwayaOf_warsh"));
       } else await navigator.clipboard.writeText(`${v.text_uthmani} [${name}: ${n(v.verse_number)}]`);
       toast(t("reader.copiedAyah"));
@@ -596,7 +654,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       if (e.metaKey || e.ctrlKey || e.altKey || ["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
       if (document.querySelector('[role=dialog][aria-modal="true"]')) return;
       const vk = useReaderUi.getState().visibleKey ?? `${surah}:1`;
-      const va = Number(vk.split(":")[1]);
+      const va = placeOf(vk);
       const nextKey = dir === "rtl" ? "ArrowLeft" : "ArrowRight";
       const prevKey = dir === "rtl" ? "ArrowRight" : "ArrowLeft";
       // A held key repeats: only moving between ayahs should; bookmark, tafsir, copy… act once per press.
@@ -605,7 +663,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       const pl = usePlayer.getState();
       const cur = pl.surah === surah && pl.status !== "idle" && pl.ayah ? `${surah}:${pl.ayah}` : vk;
       // An ayah of Warsh can hold several of Hafs: on to the one after it.
-      const step = (by: 1 | -1) => (!warsh ? va + by : ((by > 0 ? warsh.find((v) => v.from > va) : warsh.filter((v) => v.from < va).at(-1))?.from ?? 0));
+      const step = (by: 1 | -1) => (!warsh ? va + by : (warsh[warsh.indexOf(warshAt(warsh, va)) + by]?.at ?? 0));
       if (e.key === nextKey || e.key === "j") scrollToAyah(step(1));
       else if (e.key === prevKey || e.key === "k") scrollToAyah(step(-1));
       else if (e.key === " " && !(e.target as HTMLElement)?.closest("button,a")) {
@@ -643,7 +701,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const wordsIn = useCallback((a: number) => verses.data?.[a - 1]?.words.filter((w) => w.char_type_name === "word").length ?? 0, [verses.data]);
   const resolveAyah = useCallback(
     (key: string): AyahRef | null => {
-      const i = Number(key.split(":")[1]) - 1;
+      const i = ayahOf(key) - 1;
       const v = verses.data?.[i];
       if (!v) return null;
       const last = verses.data!.length;
@@ -672,12 +730,12 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       </div>
     );
 
-  const visibleVerse = ui.visibleKey && verses.data ? verses.data[Number(ui.visibleKey.split(":")[1]) - 1] : verses.data?.[0];
+  const visibleVerse = ui.visibleKey && verses.data ? verses.data[ayahOf(ui.visibleKey) - 1] : verses.data?.[0];
   const prev = surah > 1 ? chapters.data?.[surah - 2] : null;
   const next = surah < 114 ? chapters.data?.[surah] : null;
   const chName = (c: { name_arabic: string; name_simple: string }) => (lang === "ar" ? c.name_arabic : c.name_simple);
   const tafsirOpen = !!ui.tafsirKey;
-  const imageWarsh = warsh && ui.imageKey ? warshPicked(warsh, Number(ui.imageKey.split(":")[1])) : undefined;
+  const imageWarsh = warsh && ui.imageKey ? warshPicked(warsh, placeOf(ui.imageKey)) : undefined;
   const playing = isThisPlaying && playerStatus === "playing";
   const pushedTafsir = (location.state as { tafsirPushed?: boolean } | null)?.tafsirPushed;
 
@@ -744,7 +802,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     </Popover.Root>
   );
 
-  const visibleWarsh = warsh && visibleVerse && warshAt(warsh, visibleVerse.verse_number);
+  const visibleWarsh = warsh && visibleVerse && warshAt(warsh, placeOf(ui.visibleKey));
   const place = visibleWarsh ?? (visibleVerse && { juz: visibleVerse.juz_number, page: visibleVerse.page_number });
   const jumpLabel = place ? t("reader.juzPage", { juz: n(place.juz), page: n(place.page) }) : t("jump.title");
   // The surah as this text counts it.
@@ -1012,7 +1070,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             surahName={name}
           />
           <AyahSheet resolve={resolveAyah} />
-          <NoteDialog surahName={name} numberOf={warsh && ((key) => warshPicked(warsh, Number(key.split(":")[1])).ayah)} />
+          <NoteDialog surahName={name} numberOf={warsh && ((key) => warshPicked(warsh, placeOf(key)).ayah)} />
           <ReaderSettings />
           <TranslationsSheet />
           <MemoSheet surah={surah} count={warsh?.length ?? chapter.verses_count} visibleAyah={visibleWarsh?.ayah ?? visibleVerse?.verse_number ?? 1} warsh={warsh} lastWord={wordsIn} />

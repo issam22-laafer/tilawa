@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { useQuery } from "@tanstack/react-query";
@@ -13,11 +13,12 @@ import {
   removeAllDownloads,
   removeDownload,
   storageEstimate,
+  progressOf,
   useDownloads,
 } from "@/lib/offline";
 import { TAFSIRS, downloadTafsir, tafsirItemId } from "@/lib/tafsir";
 import { getReciter, useDefaultReciterId } from "@/features/player/engine";
-import { downloadAll, fullMushafSize, reciterDownloadable } from "@/features/player/downloads";
+import { downloadWhole, fullMushafSize, reciterDownloadable, stopWhole, useWhole } from "@/features/player/downloads";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
 import { useChapters } from "@/lib/api/quran";
@@ -57,6 +58,27 @@ function AudioMovedNote() {
   );
 }
 
+/** The whole recitation on its way: how many surahs are here, and the way to stop it. */
+export function WholeDownload() {
+  const { t } = useTranslation();
+  const { n } = useNumber();
+  const { name, done, total } = useWhole();
+  return (
+    <div className="mt-3 flex items-center gap-4 rounded-[var(--r-lg)] bg-surface-2 py-2 ps-4 pe-2">
+      <ProgressRing value={(done / Math.max(1, total)) * 100} size={32} stroke={4} label={t("listen.downloading")} />
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-[15px] font-medium text-text">{name}</span>
+        <span className="block text-[14px] tabular-nums text-text-2" aria-live="polite">
+          {t("offline.surahsDone", { n: n(done), total: n(total) })}
+        </span>
+      </span>
+      <Button variant="ghost" onClick={stopWhole}>
+        {t("offline.stopAll")}
+      </Button>
+    </div>
+  );
+}
+
 /** One row: name · size/status · download / cancel / retry / delete. */
 export function DownloadRow({ id, title, sub, onDownload }: { id: string; title: ReactNode; sub?: ReactNode; onDownload: () => void }) {
   const { t } = useTranslation();
@@ -64,7 +86,8 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
   const online = useOnline();
   const item = useDownloads((s) => s.items[id]);
   const active = useDownloads((s) => s.active[id]);
-  const pct = active?.total ? Math.min(99, Math.round((active.received / active.total) * 100)) : null;
+  const share = progressOf(active);
+  const pct = share === null ? null : Math.round(share * 100);
 
   return (
     <li className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-2 last:border-b-0">
@@ -251,7 +274,7 @@ export default function OfflineDownloads() {
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [confirmAll, setConfirmAll] = useState<{ size: number | null } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const stopAll = useRef(false);
+  const whole = useWhole();
   const active = useDownloads((s) => s.active);
   const reciteSaved = useRecite((s) => s.saved);
 
@@ -329,7 +352,9 @@ export default function OfflineDownloads() {
             {t("player.changeReciter")}
           </Button>
         </div>
-        {downloadable ? (
+        {whole.id ? (
+          <WholeDownload />
+        ) : downloadable ? (
           <Button
             className="mt-3"
             disabled={!online}
@@ -376,8 +401,7 @@ export default function OfflineDownloads() {
         confirmLabel={t("listen.download")}
         onConfirm={() => {
           setConfirmAll(null);
-          stopAll.current = false;
-          void downloadAll(reciter, surahTitle, () => stopAll.current || !navigator.onLine);
+          void downloadWhole(reciter, reciterName(reciter, lang), surahTitle);
         }}
       >
         {t("offline.mushafWarning", {
@@ -393,7 +417,7 @@ export default function OfflineDownloads() {
         confirmLabel={t("settings.clearYes")}
         danger
         onConfirm={async () => {
-          stopAll.current = true;
+          stopWhole();
           await Promise.all([removeAllDownloads(), removeModels()]);
           setConfirmClear(false);
         }}

@@ -1,9 +1,10 @@
 import { get as idbGet } from "idb-keyval";
+import { create } from "zustand";
 import { idbStore } from "@/lib/storage";
 import { getJson } from "@/lib/api/http";
 import { QURAN_COM } from "@/lib/api/quran";
 import { loadChapters } from "@/lib/quran-local";
-import { canDownloadAudio, downloadAudio, isDownloaded, useDownloads } from "@/lib/offline";
+import { cancelDownload, canDownloadAudio, downloadAudio, downloadFailed, isDownloaded, useDownloads } from "@/lib/offline";
 import { ayahFileUrl, surahFileUrl, type Reciter } from "./reciters";
 import { fetchReadTimings, readKey } from "@/lib/api/mp3quran";
 
@@ -41,7 +42,13 @@ export function reciterDownloadable(r: Reciter): boolean {
 }
 
 export async function downloadSurah(r: Reciter, surah: number, title: string): Promise<boolean> {
-  const plan = await planSurah(r, surah);
+  let plan: Plan | null;
+  try {
+    plan = await planSurah(r, surah);
+  } catch {
+    downloadFailed(audioItemId(r.id, surah), title, () => void downloadSurah(r, surah, title));
+    return false;
+  }
   if (!plan) return false;
   return downloadAudio(audioItemId(r.id, surah), title, plan.urls, plan.extra);
 }
@@ -55,16 +62,43 @@ export async function fullMushafSize(r: Reciter): Promise<number | null> {
   return null;
 }
 
-/** Queue every surah, one after another (each one is its own deletable item). */
-export async function downloadAll(r: Reciter, titleFor: (surah: number) => string, shouldStop: () => boolean) {
-  const surahs = r.engine === "surah" ? r.surahs : Array.from({ length: 114 }, (_, i) => i + 1);
-  for (const s of surahs) {
-    if (shouldStop()) break;
-    if (isDownloaded(audioItemId(r.id, s))) continue;
-    const ok = await downloadSurah(r, s, titleFor(s));
-    if (!ok && useDownloads.getState().active[audioItemId(r.id, s)]?.status === "error") break;
-  }
+/** The whole recitation being downloaded: one at a time, for the entire app, so any page can show it and stop it. */
+export const useWhole = create<{ id: string | null; name: string; done: number; total: number }>(() => ({ id: null, name: "", done: 0, total: 0 }));
+let current: string | null = null;
+
+export function stopWhole() {
+  useWhole.setState({ id: null });
+  if (current) cancelDownload(current);
 }
+
+/** Download every surah, one after another (each one is its own deletable item). Ends at the first that fails or is cancelled. */
+export async function downloadWhole(r: Reciter, name: string, titleFor: (surah: number) => string) {
+  stopWhole();
+  const surahs = r.engine === "surah" ? r.surahs : Array.from({ length: 114 }, (_, i) => i + 1);
+  const left = surahs.filter((s) => !isDownloaded(audioItemId(r.id, s)));
+  const mine = { id: r.id, name, done: surahs.length - left.length, total: surahs.length };
+  useWhole.setState(mine);
+  const running = () => useWhole.getState().name === name && useWhole.getState().id === r.id;
+  for (const s of left) {
+    if (!running()) return;
+    current = audioItemId(r.id, s);
+    // Asked for by itself a moment ago: wait for it rather than skip it.
+    const ok = useDownloads.getState().active[current]?.status === "running" ? await settled(current) : await downloadSurah(r, s, titleFor(s));
+    if (!running()) return;
+    if (!ok) break;
+    useWhole.setState((x) => ({ done: x.done + 1 }));
+  }
+  current = null;
+  useWhole.setState({ id: null });
+}
+const settled = (id: string) =>
+  new Promise<boolean>((done) => {
+    const off = useDownloads.subscribe((s) => {
+      if (s.active[id]?.status === "running") return;
+      off();
+      done(!!s.items[id]);
+    });
+  });
 
 /** Timestamps saved with a download (offline ayah highlighting). */
 export const savedTimestamps = <T>(qdcId: number | string, surah: number) => idbGet<T>(timestampsKey(qdcId, surah), idbStore);

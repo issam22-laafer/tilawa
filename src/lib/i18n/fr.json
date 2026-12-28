@@ -290,7 +290,12 @@
     "copy": "Copier",
     "copied": "Copié",
     "dismiss": "Compris",
-    "close": "Fermer"
+    "close": "Fermer",
+    "storageFull": "Le site n’a plus d’espace : la dernière modification n’est pas enregistrée. Supprimez des téléchargements ou des notes."
+  },
+  "crash": {
+    "title": "Cette page a rencontré un problème",
+    "body": "Vos données sont conservées sur cet appareil. Réessayez, ou revenez à l’accueil."
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -412,6 +417,7 @@
     "testSent": "Notification de test envoyée. Si elle n’apparaît pas, autorisez les notifications du navigateur dans les réglages de l’appareil."
   },
   "adhkar": {
+    "whichPrayer": "Après quelle prière",
     "morning": "Adhkar du matin",
     "evening": "Adhkar du soir",
     "afterPrayer": "Après la prière",
@@ -477,6 +483,11 @@
     "tooLong": "Ce hadith est trop long pour tenir entier dans une image."
   },
   "khatma": {
+    "lateHint": "C’était le {{date}} · pages restantes : {{n}}",
+    "late": "La date de fin est passée",
+    "again": "Commencer une nouvelle khatma",
+    "keep": "La garder",
+    "move": "Changer la date de fin",
     "intro": "Choisissez la durée de votre khatma : les {{n}} pages du mushaf seront réparties sur les jours, avec le wird de chaque jour.",
     "target": "Durée",
     "customDate": "Choisir une date",
@@ -513,7 +524,7 @@
     "fromStopped": "Là où je me suis arrêté",
     "pagesPerDay": "pages par jour",
     "planBy": "Planifier par",
-    "preview": "Environ {{n}} pages par jour · se termine le {{date}}",
+    "preview": "{{pages}} · se termine le {{date}}",
     "startFrom": "Commencer",
     "startReading": "Commencer la lecture",
     "strip": "Jours du plan",
@@ -523,6 +534,14 @@
     "state_upcoming": "À venir"
   },
   "library": {
+    "nameTaken": "Une collection porte déjà ce nom",
+    "collectionRemovedKept": "Collection supprimée. Ses versets sont dans Général",
+    "collectionRemoved": "Collection supprimée",
+    "collectionActions": "Options de la collection",
+    "removeCollection": "Supprimer la collection",
+    "renameCollection": "Renommer la collection",
+    "savedHadiths": "Hadiths",
+    "savedAyahs": "Versets",
     "saved": "Enregistrés",
     "notes": "Notes",
     "history": "Historique",
@@ -569,10 +588,10 @@
     "itemCount_one": "{{n}} élément",
     "itemCount_other": "{{n}} éléments",
     "historyCount_one": "{{n}} sourate lue",
-    "historyCount_other": "{{n}} sourates lues",
-    "savedHadith": "Hadiths enregistrés"
+    "historyCount_other": "{{n}} sourates lues"
   },
   "listen": {
+    "carryOn": "Continuer l’écoute",
     "intro": "Bibliothèque de récitateurs de mp3quran, en plusieurs riwayat.",
     "rewaya": "Riwaya",
     "allRiwayat": "Toutes les riwayat",
@@ -871,6 +890,9 @@
     "nextShort": "Suivant"
   },
   "settings": {
+    "importConfirm": "Les favoris, les notes et les positions de lecture s’ajoutent à ceux de cet appareil. Les réglages, habitudes, adhkar et suivi des prières de la sauvegarde remplacent ceux d’ici.",
+    "importFrom": "Sauvegarde du {{date}}",
+    "importYes": "Importer",
     "general": "Général",
     "theme": "Thème",
     "light": "Clair",
@@ -893,7 +915,7 @@
     "dataHint": "Exportez une sauvegarde de vos versets enregistrés, notes, réglages et plan de khatma, puis importez-la sur un autre appareil.",
     "export": "Exporter une sauvegarde",
     "import": "Importer une sauvegarde",
-    "imported": "Importé — rechargement…",
+    "imported": "Sauvegarde restaurée",
     "importFailed": "Ce fichier n'est pas une sauvegarde valide.",
     "clear": "Effacer toutes les données",
     "clearConfirm": "Tout ce qui est enregistré sur cet appareil sera supprimé : versets, notes, réglages, khatma et téléchargements. Action irréversible.",
@@ -948,7 +970,7 @@
     "free": "Sans objectif",
     "noTarget": "Sans objectif (comptage libre)",
     "nowSaying": "Maintenant : {{label}}",
-    "resetConfirm": "Réinitialiser le compteur ? {{n}} comptes reviendront à zéro.",
+    "resetConfirm": "Réinitialiser le compteur ? Le compte ({{n}}) reviendra à zéro.",
     "sound": "Son",
     "today": "Aujourd’hui",
     "undo": "Annuler le dernier",
@@ -971,6 +993,9 @@
     "popupBody": "Le Coran, les adhkar et les horaires de prière sur votre écran d’accueil, même hors ligne."
   },
   "offline": {
+    "surahsDone": "{{n}} sourates sur {{total}} téléchargées",
+    "stopAll": "Arrêter",
+    "noSpace": "Espace insuffisant. Supprimez des téléchargements, puis réessayez.",
     "readFrom": "Tafsirs présents sur votre appareil :",
     "keepTafsir": "Télécharger pour lire hors ligne ({{size}})",
     "tafsirsHint": "Le livre entier est téléchargé une seule fois. Vous pouvez ensuite lire le tafsir de chaque verset sans internet.",
@@ -1081,6 +1106,7 @@
     "ok": "D'accord"
   },
   "jump": {
+    "hizb": "Hizb",
     "title": "Aller à",
     "surahAyah": "Sourate et verset",
     "surah": "Sourate",
@@ -1201,10 +1227,12 @@
     "tip2": "Essayez moins de mots, ou une référence comme 2:255.",
     "hadith": "Hadiths",
     "hadithNone": "Aucun résultat dans les hadiths sélectionnés.",
-    "hadithScope": "Recherche dans les recueils de quarante hadiths et 365 hadiths choisis des neuf livres, hors ligne (texte arabe).",
+    "hadithScope": "Recherche dans les recueils de quarante hadiths et 365 hadiths choisis, la plupart d’al-Bukhari et Muslim, hors ligne (texte arabe).",
     "hadithLoading": "Chargement…"
   },
   "memo": {
+    "rate": "Évaluer",
+    "show": "Afficher",
     "title": "Mode mémorisation",
     "chip": "Mémorisation",
     "exit": "Quitter la mémorisation",
@@ -1355,7 +1383,7 @@
     "juzDone": "J’ai lu le juz du jour",
     "taraweeh": "Tarawih ce soir",
     "taraweehDone": "J’ai prié les tarawih ce soir",
-    "month": "Tarawih {{t}} sur 30 · juz {{j}} sur 30"
+    "month": "Tarawih {{t}} sur {{all}} · juz {{j}} sur {{all}}"
   },
   "mushaf": {
     "hizb": "Hizb {{n}}",

@@ -1,3 +1,4 @@
+import { useLocation } from "@/features/prayer/locationStore";
 import { resolveDigits, useSettings, type Digits, type Lang } from "@/features/settings/store";
 
 const nfCache = new Map<string, Intl.NumberFormat>();
@@ -20,6 +21,18 @@ export function localizeDigits(s: string, digits: Digits): string {
 
 /** Ayah numbers inside the Quran text ornament: always Arabic-Indic (mushaf convention), whatever the UI setting. */
 export const ayahNumber = (v: number) => formatNumber(v, "arab", "ar");
+
+/** The language of dates: month names in Arabic follow the country (دجنبر in Morocco, ديسمبر in Egypt), the same on every page. */
+export const dateLang = (lang: string, country = useLocation.getState().current?.countryCode) => (lang === "ar" && country ? `ar-${country}` : lang);
+
+/** "سورة البقرة", "Surah Al-Baqarah", "Sourate Al-Baqarah". */
+export const surahTitle = (name: string, lang: string) => `${lang === "ar" ? "سورة" : lang === "fr" ? "Sourate" : "Surah"} ${name}`;
+
+/** Letters so large (the app's text size, times the phone's) that a phone's app bar has room for a surah's name alone. */
+export function useLargeText() {
+  const scale = useSettings((s) => s.uiScale) || 1;
+  return scale * (Number(document.documentElement.style.getPropertyValue("--fs-phone")) || 1) > 1.1;
+}
 
 export function useNumber() {
   const lang = useSettings((s) => s.lang);

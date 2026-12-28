@@ -5,9 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getJson } from "@/lib/api/http";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
-import { useHadithBooks } from "./api";
+import { plainText, useHadithBooks } from "./api";
 import { bookName } from "./meta";
-import { cleanText } from "./parse";
 
 interface Entry {
   book: string;
@@ -18,8 +17,10 @@ interface Entry {
   text: string;
 }
 
+const FORTIES = ["nawawi", "qudsi", "dehlawi"];
+
 /**
- * Hadith search that works offline: the three forty-hadith books in full (their prebuilt index) and the curated pool
+ * Hadith search that works offline: the three forty-hadith books in full and the curated pool
  * of 365 hadiths from every book (the hadith-of-the-day pool), both small files on our own origin.
  */
 function useHadithIndex(enabled: boolean) {
@@ -29,22 +30,20 @@ function useHadithIndex(enabled: boolean) {
     staleTime: Infinity,
     gcTime: Infinity,
     queryFn: async ({ signal }) => {
-      const [small, pool] = await Promise.all([
-        getJson<{ b: string; n: number; t: string }[]>("/data/hadith/search/index-small.json", signal),
+      const [pool, ...forties] = await Promise.all([
         getJson<{ book: string; number: number; text: string }[]>("/data/hadith/daily-pool.json", signal),
+        ...FORTIES.map((b) => getJson<{ n: number; text: string }[]>(`/data/hadith/40/${b}.json`, signal)),
       ]);
       const seen = new Set<string>();
       const out: Entry[] = [];
-      for (const h of pool) {
-        seen.add(`${h.book}:${h.number}`);
-        const text = cleanText(h.text);
-        out.push({ book: h.book, number: h.number, norm: normalizeArabic(text), text });
-      }
-      for (const h of small) {
-        if (seen.has(`${h.b}:${h.n}`)) continue;
-        const text = cleanText(h.t);
-        out.push({ book: h.b, number: h.n, norm: normalizeArabic(text), text });
-      }
+      const add = (book: string, number: number, raw: string) => {
+        if (seen.has(`${book}:${number}`)) return;
+        seen.add(`${book}:${number}`);
+        const text = plainText(raw);
+        out.push({ book, number, norm: normalizeArabic(text), text });
+      };
+      for (const h of pool) add(h.book, h.number, h.text);
+      forties.forEach((list, i) => list.forEach((h) => add(FORTIES[i], h.n, h.text)));
       return out;
     },
   });

@@ -13,6 +13,7 @@ import { gradeAyah } from "@/features/library/reviewSession";
 import { formatBytes } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 import { useOnline } from "@/lib/useOnline";
+import { useKeepAwake } from "@/lib/useKeepAwake";
 import { SoundsSwitch } from "./SoundsSwitch";
 import { inOrder, type Mistake } from "./logic";
 import { begin, cancel, download, finish, isReciting, level, useRecite } from "./store";
@@ -292,30 +293,6 @@ function Meter() {
       <Mic size={19} strokeWidth={1.75} className="relative text-accent" />
     </span>
   );
-}
-
-/** The screen stays on: nobody touches it while reciting from memory. */
-function useKeepAwake(on: boolean) {
-  useEffect(() => {
-    if (!on || !("wakeLock" in navigator)) return;
-    let lock: { release: () => Promise<void> } | undefined;
-    let over = false;
-    const ask = () => {
-      if (document.visibilityState === "visible")
-        navigator.wakeLock
-          .request("screen")
-          .then((l) => (over ? void l.release() : (lock = l)))
-          .catch(() => {});
-    };
-    ask();
-    // The system takes it back whenever the page is hidden.
-    document.addEventListener("visibilitychange", ask);
-    return () => {
-      over = true;
-      document.removeEventListener("visibilitychange", ask);
-      void lock?.release().catch(() => {});
-    };
-  }, [on]);
 }
 
 /** Keeps the word being said in the upper part of the screen, unless the reader has just scrolled by hand. */

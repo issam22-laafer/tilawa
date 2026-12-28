@@ -12,7 +12,7 @@ import { playSurah } from "@/features/player/engine";
 
 export const ROWS_GRID = "tile-list grid gap-3 md:grid-cols-2 lg:grid-cols-3 [&>li]:min-w-0";
 
-/** Row overflow (desktop on hover/focus, phones by long-press): Play, Memorize, Open tafsir. */
+/** Row overflow (desktop on hover/focus, phones by long-press: the button is not seen there, but the menu opens from its place): Play, Memorize, Open tafsir. */
 function SurahMenu({ id, open, onOpenChange }: { id: number; open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();

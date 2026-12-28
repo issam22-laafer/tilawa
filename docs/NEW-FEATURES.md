@@ -124,7 +124,7 @@ Everything stays on the device, like the rest of Rahiquna: there are no accounts
   - the three forty-hadith books in full;
   - the 365 selected hadiths from the nine books (the hadith-of-the-day pool).
 
-  Both are small files already in the app. The prebuilt index `public/data/hadith/search/index-small.json` existed but had never been used.
+  Both are small files already in the app.
 - **Limits:** the large books (Bukhari, Muslim…) are not searched in full. That would mean downloading their complete texts, several MB each. The result list says what is searched.
 - **Code:** `src/features/hadith/HadithSearch.tsx`, used in `src/routes/Search.tsx`.
 

@@ -116,7 +116,8 @@ const under = (path: string, root: string) => {
 
 /**
  * Where Back goes from the open screen: up the app, never through every address visited.
- *  Quran text        the list it was opened from (search, saved, a juz); otherwise the list of surahs
+ *  Quran text        the list it was opened from (search, saved, a juz), or Home for the ayah of the day; otherwise the
+ *                    list of surahs
  *  a sub-screen      the screen it was opened from; its section's own screen if it was reached from the navigation bar
  *  a main screen     Home
  * `steps`: that screen is still under this one, so it comes back as it was left.
@@ -127,6 +128,7 @@ export function backTarget(pathname: string): { steps: number } | { to: string }
   const kind = kindOf(pathname);
   const list = below();
   let fromBar = !!top()?.tab;
+  let here = !!top()?.here;
   for (const [i, e] of list.entries()) {
     const path = pathOf(e.path);
     if (root) {
@@ -136,10 +138,11 @@ export function backTarget(pathname: string): { steps: number } | { to: string }
     if (fromBar) break;
     if (kindOf(path) !== kind && !under(path, pathname)) {
       // Reading always leads back to a list of the Quran, not to Home or whatever shortcut opened it.
-      if (kind === "reading" && isTabRoot(path) && path !== "/quran") break;
+      if (kind === "reading" && !here && isTabRoot(path) && path !== "/quran") break;
       return { steps: i + 1 };
     }
     fromBar = !!e.tab;
+    here = !!e.here;
   }
   return { to: parentOf(pathname) };
 }

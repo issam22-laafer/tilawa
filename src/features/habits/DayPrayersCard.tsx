@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
 import { IconBadge } from "@/components/ui/IconBadge";
-import { usePrayerLog } from "@/features/prayer/logStore";
+import { logKey, usePrayerLog } from "@/features/prayer/logStore";
 import { FIVE } from "@/features/prayer/prayerStore";
 import { usePrayerDay } from "@/features/prayer/usePrayerDay";
-import { toMinutes } from "@/lib/api/prayer";
+import { dayMinutes } from "@/lib/api/prayer";
 import { useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { rawatibOn } from "./logic";
@@ -17,8 +17,10 @@ export function DayPrayersCard({ className = "" }: { className?: string }) {
   const { lang, progress, sep } = useNumber();
   const { nawafil, fridayDhuhr } = useHabits();
   const days = usePrayerLog((s) => s.days);
-  const { q, nowMin } = usePrayerDay(30_000);
-  const today = useToday();
+  const { q, nowMin, date } = usePrayerDay(30_000);
+  const phoneDay = useToday();
+  // The day of the chosen city, as its times: the phone may be in another time zone.
+  const today = date ? logKey(date) : phoneDay;
   const fard = fardOf(days, today);
   const sunnah = rawatibOn(nawafil, today, fridayDhuhr);
   const Chevron = lang === "ar" ? ChevronLeft : ChevronRight;
@@ -38,7 +40,7 @@ export function DayPrayersCard({ className = "" }: { className?: string }) {
         {FIVE.map((k) => {
           const on = fard.includes(k);
           const name = t(k === "Dhuhr" && sunnah.keys.includes("jumua") ? "prayer.jumuah" : `prayer.${k.toLowerCase()}`);
-          const ahead = !!q.data && toMinutes(q.data.timings[k]) > nowMin;
+          const ahead = !!q.data && dayMinutes(q.data.timings, k) > nowMin;
           return (
             <button
               key={k}

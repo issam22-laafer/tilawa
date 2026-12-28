@@ -31,6 +31,8 @@ export interface PlayerState {
   speed: number;
   volume: number;
   autoContinue: boolean;
+  /** Where the listener stopped, to carry on from after the app was closed; null once a recitation came to its end. */
+  stopped: { surah: number; reciterId: string; ayah: number | null; warshAyah: number | null; seconds: number; continuous: boolean } | null;
   // session
   /** The reciter of what is loaded (a Listen recording, or a fallback for a surah the default lacks); null when idle. */
   playingId: string | null;
@@ -75,6 +77,7 @@ export const usePlayer = create<PlayerState>()(
       speed: 1,
       volume: 1,
       autoContinue: true,
+      stopped: null,
       playingId: null,
       continuous: false,
       status: "idle",
@@ -103,6 +106,7 @@ export const usePlayer = create<PlayerState>()(
         speed: s.speed,
         volume: s.volume,
         autoContinue: s.autoContinue,
+        stopped: s.stopped,
         // Remember range, count and pause for next time, but always start with repeat off.
         repeat: { ...s.repeat, mode: "off" as const },
       }),
@@ -112,6 +116,8 @@ export const usePlayer = create<PlayerState>()(
         const p = { ...current, ...(persisted as Partial<PlayerState>) };
         if (![...CURATED, ...WARSH].some((r) => r.id === p.reciterId) && !p.extraReciters?.[p.reciterId]) p.reciterId = DEFAULT_RECITER;
         if (!WARSH.some((r) => r.id === p.warshReciterId) && !p.extraReciters?.[p.warshReciterId]) p.warshReciterId = DEFAULT_WARSH;
+        const last = p.stopped?.reciterId;
+        if (last && ![...CURATED, ...WARSH].some((r) => r.id === last) && !p.extraReciters?.[last]) p.stopped = null;
         return p;
       },
     },

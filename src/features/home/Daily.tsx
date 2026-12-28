@@ -1,3 +1,4 @@
+import { useToday } from "@/lib/useToday";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -34,7 +35,8 @@ export function HeroAyah() {
   const { t } = useTranslation();
   const { lang } = useNumber();
   const navigate = useNavigate();
-  const [key] = useState(ayahOfTheDay);
+  useToday();
+  const key = ayahOfTheDay();
   const [s, a] = key.split(":").map(Number);
   const verse = useVerse(key);
   const { data: chapters } = useChapters();
@@ -76,7 +78,7 @@ export function HeroAyah() {
           </p>
         )}
       </div>
-      <Link to={`/surah/${s}/${a}`} className="link !my-0 inline-flex min-h-11 items-center !py-0 text-[15px] md:hidden">
+      <Link to={`/surah/${s}/${a}`} state={{ here: true }} className="link !my-0 inline-flex min-h-11 items-center !py-0 text-[15px] md:hidden">
         {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
       </Link>
       {/* Phones: the surah link sits above, and the four actions share one line, in any language. */}
@@ -84,7 +86,7 @@ export function HeroAyah() {
         {(
           [
             [playing ? Pause : Play, playing ? t("hero.pause") : t("hero.listen"), () => (loaded ? toggle() : void playSurah(s, a))],
-            [BookOpenText, t("hero.tafsir"), () => navigate(`/surah/${s}/${a}?tafsir=1`)],
+            [BookOpenText, t("hero.tafsir"), () => navigate(`/surah/${s}/${a}?tafsir=1`, { state: { here: true } })],
             [Copy, t("common.copy"), copy],
             [Share2, t("hero.share"), share],
           ] as const
@@ -96,13 +98,13 @@ export function HeroAyah() {
         ))}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 max-md:hidden">
-        <Link to={`/surah/${s}/${a}`} className="link me-3 text-[15px]">
+        <Link to={`/surah/${s}/${a}`} state={{ here: true }} className="link me-3 text-[15px]">
           {ch ? (lang === "ar" ? `سورة ${ch.name_arabic}` : ch.name_simple) : " "}
         </Link>
         <Button variant="ghost" size="sm" icon={playing ? <Pause /> : <Play />} disabled={!verse.data} onClick={() => (loaded ? toggle() : void playSurah(s, a))}>
           {playing ? t("hero.pause") : t("hero.listen")}
         </Button>
-        <Button variant="ghost" size="sm" icon={<BookOpenText />} onClick={() => navigate(`/surah/${s}/${a}?tafsir=1`)}>
+        <Button variant="ghost" size="sm" icon={<BookOpenText />} onClick={() => navigate(`/surah/${s}/${a}?tafsir=1`, { state: { here: true } })}>
           {t("hero.tafsir")}
         </Button>
         <Button variant="ghost" size="sm" icon={<Copy />} disabled={!verse.data} onClick={copy}>

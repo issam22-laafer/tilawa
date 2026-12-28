@@ -1,3 +1,4 @@
+import { surahTitle } from "@/lib/format";
 import { queryClient } from "@/lib/queryClient";
 import { getJson } from "@/lib/api/http";
 import { QURAN_COM, type Chapter } from "@/lib/api/quran";
@@ -42,15 +43,26 @@ let pendingSeekMs: number | null = null;
 let rafId = 0;
 let sleepTimer: ReturnType<typeof setTimeout> | undefined;
 let loadToken = 0;
-let gapTimer: ReturnType<typeof setTimeout> | undefined;
+/** A recording on its way: whether it is to play once it is here (Pause or Play pressed meanwhile). */
+let coming: { play: boolean } | null = null;
 
+/* The silence between two repeats counts as playing: Pause keeps it waiting, Play ends it. */
+let gapTimer: ReturnType<typeof setTimeout> | undefined;
+let gapJump: (() => void) | null = null;
+function dropGap() {
+  clearTimeout(gapTimer);
+  const jump = gapJump;
+  gapJump = null;
+  return jump;
+}
 /** Run the jump back for a repeat, after the optional pause between repeats (silence, then go on). */
 function afterGap(jump: () => void) {
   const gap = get().repeat.gap ?? 0;
-  clearTimeout(gapTimer);
+  dropGap();
   if (!gap) return jump();
+  gapJump = jump;
   audio.pause();
-  gapTimer = setTimeout(jump, gap * 1000);
+  gapTimer = setTimeout(() => dropGap()?.(), gap * 1000);
 }
 
 const get = usePlayer.getState;
@@ -144,7 +156,7 @@ async function updateMediaSession() {
   if (!surah) return;
   const ch = (await chapters())[surah - 1];
   const lang = i18n.language;
-  const title = `${i18n.t("reader.surah")} ${lang === "ar" ? ch.name_arabic : ch.name_simple}`;
+  const title = surahTitle(lang === "ar" ? ch.name_arabic : ch.name_simple, lang);
   navigator.mediaSession.metadata = new MediaMetadata({
     title: ayah ? `${title} (${ayah})` : title,
     artist: reciterName(getReciter(playingReciterId()), lang),
@@ -166,8 +178,8 @@ function setupMediaSession() {
       /* unsupported action */
     }
   };
-  h("play", () => void audio.play());
-  h("pause", () => audio.pause());
+  h("play", play);
+  h("pause", pause);
   h("previoustrack", () => void prevAyah());
   h("nexttrack", () => void nextAyah());
   h("seekbackward", () => seek(audio.currentTime - 10));
@@ -185,12 +197,19 @@ if (audio) {
   });
   audio.addEventListener("playing", () => set({ status: "playing" }));
   audio.addEventListener("pause", () => {
+    // Quiet between two repeats, or closed.
+    if (gapJump || !get().surah) return cancelAnimationFrame(rafId);
     set({ status: audio.ended ? get().status : "paused" });
     stopLoop();
   });
   audio.addEventListener("waiting", () => set({ status: "loading" }));
   audio.addEventListener("durationchange", () => set({ duration: isFinite(audio.duration) ? audio.duration : 0 }));
-  audio.addEventListener("timeupdate", () => set({ position: audio.currentTime }));
+  audio.addEventListener("timeupdate", () => {
+    set({ position: audio.currentTime });
+    keepPlace();
+    // With the screen off there are no frames to follow the ayahs with.
+    if (document.hidden) trackSegments();
+  });
   audio.addEventListener("loadedmetadata", () => {
     if (pendingSeekMs != null) {
       audio.currentTime = pendingSeekMs / 1000;
@@ -214,6 +233,23 @@ if (audio) {
     if (retry && s.surah) void playSurah(s.surah, s.ayah ?? 1, { warshAyah: s.warshAyah, reciterId: playingReciterId(s), continuous: s.continuous });
   });
   setupMediaSession();
+}
+
+/** Remembers where the listener is: at each ayah, or every ten seconds of a recording that has no timings. */
+function keepPlace() {
+  const s = get();
+  if (!s.surah || pendingSeekMs != null || !audio.currentTime) return;
+  const reciterId = playingReciterId(s);
+  const seconds = s.ayah ? 0 : Math.floor(audio.currentTime / 10) * 10;
+  const was = s.stopped;
+  if (was && was.surah === s.surah && was.reciterId === reciterId && was.ayah === s.ayah && was.warshAyah === s.warshAyah && was.seconds === seconds) return;
+  set({ stopped: { surah: s.surah, reciterId, ayah: s.ayah, warshAyah: s.warshAyah, seconds, continuous: s.continuous } });
+}
+
+/** Carries on from where the listener stopped, with the same reciter. */
+export function playStopped() {
+  const p = get().stopped;
+  if (p) void playSurah(p.surah, p.ayah ?? 1, { reciterId: p.reciterId, warshAyah: p.warshAyah, continuous: p.continuous, seconds: p.seconds });
 }
 
 /* ---------------- Ayah/word tracking + repeat for timed recordings ---------------- */
@@ -240,7 +276,7 @@ function stopLoop() {
 }
 
 function trackSegments() {
-  if (!timestamps) return;
+  if (!timestamps || gapJump) return;
   // Until the seek to the chosen ayah lands, currentTime is 0 and would read as ayah 1.
   if (pendingSeekMs != null || audio.readyState < 1) return;
   const ms = audio.currentTime * 1000;
@@ -295,8 +331,11 @@ export async function playSurah(
   surah: number,
   fromAyah = 1,
   /** `warshAyah`: which ayah of Warsh, where `fromAyah` (always a Hafs number) stands for two. */
-  opts: { reciterId?: string; autoplay?: boolean; continuous?: boolean; warshAyah?: number | null } = {},
+  opts: { reciterId?: string; autoplay?: boolean; continuous?: boolean; warshAyah?: number | null; /** For a recording without timings. */ seconds?: number } = {},
 ) {
+  // A place in Warsh can be within an ayah of Hafs (255.1).
+  const place = fromAyah;
+  fromAyah = Math.floor(fromAyah);
   const requested = opts.reciterId ? getReciter(opts.reciterId) : null;
   const reciter = requested ?? readingReciter(surah);
   const reciterId = opts.reciterId ?? reciter.id;
@@ -319,7 +358,13 @@ export async function playSurah(
   if (!followsAyah(reciter) && fromAyah > 1) toast(i18n.t("player.fromStartOnly"));
 
   const token = ++loadToken;
-  clearTimeout(gapTimer);
+  dropGap();
+  // What was playing ends here, not when the next one has arrived: it would go on under the other's name.
+  if (audio.src) {
+    audio.removeAttribute("src");
+    audio.load();
+  }
+  const mine = (coming = { play: opts.autoplay !== false });
   const { repeat } = get();
   set({
     surah,
@@ -328,7 +373,7 @@ export async function playSurah(
     word: null,
     playingId: reciterId,
     continuous: opts.continuous ?? false,
-    status: "loading",
+    status: mine.play ? "loading" : "paused",
     position: 0,
     duration: 0,
     repeatLeft: repeat.mode === "off" ? 0 : repeat.times,
@@ -356,20 +401,24 @@ export async function playSurah(
       if (timed) {
         timestamps = timed.timestamps;
         places = timed.ayahs;
-        const i = (opts.warshAyah ?? warshAt(places, fromAyah).ayah) - 1;
+        const i = (opts.warshAyah ?? warshAt(places, place).ayah) - 1;
         set(at(i));
         pendingSeekMs = i > 0 ? timestamps[i].timestamp_from : null;
       } else if (followsAyah(reciter)) set({ ayah: null });
+      if (!timed && opts.seconds) pendingSeekMs = opts.seconds * 1000;
     }
     audio.src = src;
     audio.preload = "auto";
     audio.playbackRate = get().speed;
     audio.volume = get().volume;
     void updateMediaSession();
-    if (opts.autoplay !== false) await audio.play();
+    coming = null;
+    if (mine.play) await audio.play();
     if (reciter.engine === "ayah") void preloadNextAyah();
   } catch (e) {
     if ((e as Error).name === "AbortError" || token !== loadToken) return;
+    coming = null;
+    failedOffline = !navigator.onLine;
     set({ status: "error" });
     toast(i18n.t("player.loadError"));
   }
@@ -387,11 +436,16 @@ async function playAyahFile(ayah: number) {
   const { surah } = get();
   const r = getReciter(playingReciterId());
   if (!surah || r.engine !== "ayah") return;
+  const token = ++loadToken;
+  const mine = (coming = { play: true });
   set({ ayah, word: null });
-  audio.src = ayahFileUrl(r, surah, ayah, await globalAyah(surah, ayah));
+  const src = ayahFileUrl(r, surah, ayah, await globalAyah(surah, ayah));
+  if (token !== loadToken) return;
+  coming = null;
+  audio.src = src;
   audio.playbackRate = get().speed;
   void updateMediaSession();
-  await audio.play().catch(() => {});
+  if (mine.play) await audio.play().catch(() => {});
   void preloadNextAyah();
 }
 
@@ -412,9 +466,12 @@ async function onEnded() {
     if (repeat.mode === "ayah") set({ repeatLeft: repeat.times });
     if (ayah < (await versesCount(surah))) return void playAyahFile(ayah + 1);
   }
-  if (repeat.mode === "range" && repeatLeft > 1 && timestamps?.[repeat.from - 1]) {
+  // The last ayah of a timed recording: its file may end a little before the time written for it.
+  const last = own();
+  const start = repeat.mode === "ayah" ? last : repeat.mode === "range" && last === repeat.to ? repeat.from : null;
+  if (start && repeatLeft > 1 && timestamps?.[start - 1]) {
     set({ repeatLeft: repeatLeft - 1 });
-    const from = timestamps[repeat.from - 1].timestamp_from / 1000;
+    const from = timestamps[start - 1].timestamp_from / 1000;
     return afterGap(() => {
       audio.currentTime = from;
       void audio.play();
@@ -423,7 +480,13 @@ async function onEnded() {
   await onSurahEnd();
 }
 
+/** A range is of one surah: going on to another ends it. */
+function leaveRange() {
+  if (get().repeat.mode === "range") set({ repeat: { ...get().repeat, mode: "off" }, repeatLeft: 0 });
+}
+
 async function onSurahEnd() {
+  leaveRange();
   const s = get();
   // Offline: don't drop the player into a surah that isn't downloaded; stay on the finished one.
   const canPlay = (reciterId: string, surah: number) => navigator.onLine || playableOffline(reciterId, surah);
@@ -443,13 +506,24 @@ async function onSurahEnd() {
     if (n && canPlay(id, n)) return void playSurah(n, 1, { reciterId: id, continuous: s.continuous });
     if (n) toast(i18n.t("player.needsInternet"));
   }
-  set({ status: "paused" });
+  set({ status: "paused", stopped: null });
 }
 
 /* ---------------- Controls ---------------- */
 
 export function toggle() {
-  clearTimeout(gapTimer); // the user's own play/pause wins over a pending repeat
+  const { status } = get();
+  if (coming ? coming.play : gapJump ? status === "playing" : !audio.paused) pause();
+  else play();
+}
+
+export function play() {
+  if (coming) {
+    coming.play = true;
+    return set({ status: "loading" });
+  }
+  const jump = dropGap();
+  if (jump) return jump();
   // Nothing loaded, or the last load failed (offline, host down): Play loads it again from the same ayah rather
   // than retrying a broken source.
   if (!audio.src || audio.error || get().status === "error") {
@@ -457,17 +531,20 @@ export function toggle() {
     if (s.surah) void playSurah(s.surah, s.ayah ?? 1, { warshAyah: s.warshAyah, reciterId: playingReciterId(s), continuous: s.continuous });
     return;
   }
-  if (audio.paused) void audio.play();
-  else audio.pause();
+  void audio.play().catch(() => {});
 }
 
 export function pause() {
-  clearTimeout(gapTimer);
-  audio.pause();
+  if (coming) coming.play = false;
+  // Between two repeats: Play goes on with the next one.
+  else if (gapJump) clearTimeout(gapTimer);
+  else return audio.pause();
+  set({ status: "paused" });
 }
 
 export function seek(seconds: number) {
   if (!audio.src) return;
+  if (dropGap()) void audio.play().catch(() => {});
   audio.currentTime = Math.max(0, Math.min(seconds, audio.duration || seconds));
 }
 
@@ -478,9 +555,13 @@ export async function goToAyah(ayah: number) {
   const r = getReciter(playingReciterId());
   const count = timestamps?.length ?? (await versesCount(surah));
   if (ayah < 1 || ayah > count) return;
+  dropGap();
+  const { repeat } = get();
+  if (repeat.mode === "ayah") set({ repeatLeft: repeat.times });
   if (timestamps) {
     audio.currentTime = timestamps[ayah - 1].timestamp_from / 1000;
     set(at(ayah - 1));
+    void updateMediaSession();
     if (audio.paused) void audio.play();
   } else if (r.engine === "ayah") void playAyahFile(ayah);
 }
@@ -489,15 +570,15 @@ export async function nextAyah() {
   const { surah } = get();
   const ayah = own();
   if (!surah) return;
-  // Nothing to follow (no timings): a step in time.
-  if (!ayah) return seek(audio.currentTime + 10);
+  // Nothing to follow (no timings): the surah after, or before.
+  if (!ayah) return nextSurah();
   if (ayah >= (timestamps?.length ?? (await versesCount(surah)))) return nextSurah();
   return goToAyah(ayah + 1);
 }
 
 export async function prevAyah() {
   const ayah = own();
-  if (!ayah) return seek(audio.currentTime - 10);
+  if (!ayah) return prevSurah();
   return goToAyah(Math.max(1, ayah - 1));
 }
 
@@ -507,7 +588,9 @@ function stepSurah(dir: 1 | -1) {
   if (!s.surah) return;
   const id = playingReciterId(s);
   const n = adjacentSurah(getReciter(id), s.surah, dir);
-  if (n) void playSurah(n, 1, { reciterId: id, continuous: s.continuous });
+  if (!n) return;
+  leaveRange();
+  void playSurah(n, 1, { reciterId: id, continuous: s.continuous });
 }
 
 export const nextSurah = () => stepSurah(1);
@@ -537,11 +620,12 @@ export function setReciter(id: string, reciter?: Reciter) {
   if (!s.surah || s.status === "idle" || playingReciterId(s) === id || !(followsDefault || s.expanded)) return;
   // The new reciter lacks this surah: keep the current one rather than stop.
   if (!hasSurah(next, s.surah)) return toast(i18n.t("player.missingSurah"));
-  void playSurah(s.surah, followsAyah(next) ? (s.ayah ?? 1) : 1, { warshAyah: isWarsh(next) ? s.warshAyah : null, reciterId: id, autoplay: s.status === "playing", continuous: s.continuous });
+  void playSurah(s.surah, followsAyah(next) ? (s.ayah ?? 1) : 1, { warshAyah: isWarsh(next) ? s.warshAyah : null, reciterId: id, autoplay: coming ? coming.play : s.status === "playing" || s.status === "loading", continuous: s.continuous });
 }
 
 export function setRepeat(repeat: ReturnType<typeof get>["repeat"]) {
   set({ repeat, repeatLeft: repeat.mode === "off" ? 0 : repeat.times });
+  if (repeat.mode === "off") dropGap()?.();
   if (repeat.mode === "range") {
     const ayah = own();
     if (ayah && (ayah < repeat.from || ayah > repeat.to)) void goToAyah(repeat.from);
@@ -554,7 +638,7 @@ export function setSleep(mode: "off" | "surah" | number) {
   const until = Date.now() + mode * 60_000;
   set({ sleep: { mode: "time", until, minutes: mode } });
   sleepTimer = setTimeout(() => {
-    audio.pause();
+    pause();
     set({ sleep: { mode: "off" } });
   }, mode * 60_000);
 }
@@ -566,6 +650,8 @@ export function enqueue(item: QueueItem) {
 
 export function stop() {
   loadToken++;
+  dropGap();
+  coming = null;
   audio.pause();
   audio.removeAttribute("src");
   audio.load();

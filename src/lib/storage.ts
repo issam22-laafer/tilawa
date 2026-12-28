@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { createStore, entries, setMany } from "idb-keyval";
 import { BRAND, LEGACY } from "@/config/brand";
 import { parseBackup, type Backup } from "./backupFormat";
@@ -68,10 +69,30 @@ export async function migrateIndexedDb() {
 /** The backup file and the hand-off payload: same shape, from either brand. */
 export const readBackup = (v: unknown): Backup => parseBackup(v, [BRAND.storagePrefix, ...LEGACY.apps]);
 
+/**
+ * When the phone gives no more room, writing throws: a tap would then break off half-way. The change stays on screen
+ * and the reader is told, once in a while, that it is not kept.
+ */
+export function guardStorage() {
+  const write = Storage.prototype.setItem;
+  let told = 0;
+  Storage.prototype.setItem = function (key, value) {
+    try {
+      write.call(this, key, value);
+    } catch (e) {
+      if (this !== localStorage) return; // where a page was scrolled to, and the like
+      console.warn(e);
+      if (Date.now() - told < 60_000) return;
+      told = Date.now();
+      void import("@/components/ui/Toast").then(({ toast }) => toast(i18n.t("common.storageFull"), { duration: 8000 }));
+    }
+  };
+}
+
 type Persisted = { state?: Record<string, unknown>; version?: number };
 type Stamped = { at?: number };
 
-const parse = (v: unknown): Persisted | null => {
+export const parseStore = (v: unknown): Persisted | null => {
   try {
     return (typeof v === "string" ? JSON.parse(v) : v) as Persisted;
   } catch {
@@ -81,7 +102,7 @@ const parse = (v: unknown): Persisted | null => {
 const newer = <T extends Stamped>(a: T | undefined, b: T | undefined) => ((b?.at ?? 0) > (a?.at ?? 0) ? b : a);
 
 /** Library: union of bookmarks, notes, history, collections and favourites; furthest progress; newest last-read. */
-function mergeLibrary(cur: Record<string, unknown>, inc: Record<string, unknown>) {
+export function mergeLibrary(cur: Record<string, unknown>, inc: Record<string, unknown>) {
   const byKey = <T extends Stamped>(a: T[] = [], b: T[] = [], key: (x: T) => string) => {
     const m = new Map<string, T>();
     for (const x of [...a, ...b]) m.set(key(x), newer(m.get(key(x)), x)!);
@@ -105,6 +126,7 @@ function mergeLibrary(cur: Record<string, unknown>, inc: Record<string, unknown>
     readingMark: newer(cur.readingMark as Stamped | undefined, inc.readingMark as Stamped | undefined) ?? null,
     collections: union(cur.collections, inc.collections),
     favoriteReciters: union(cur.favoriteReciters, inc.favoriteReciters),
+    savedHadith: byKey(cur.savedHadith as B[], inc.savedHadith as B[], (h) => h.key),
     review: { ...(inc.review as object), ...(cur.review as object) },
   };
 }
@@ -120,7 +142,7 @@ export function mergeInto(data: Record<string, unknown>): number {
     const to = mapKey(k);
     if (!to || to === `${PREFIX}pwa`) continue;
     if (to === `${PREFIX}downloads`) {
-      const items = (parse(v)?.state?.items ?? {}) as Record<string, { kind?: string }>;
+      const items = (parseStore(v)?.state?.items ?? {}) as Record<string, { kind?: string }>;
       if (Object.values(items).some((i) => i.kind !== "text")) localStorage.setItem(AUDIO_NOTE, "1");
       continue;
     }
@@ -130,8 +152,8 @@ export function mergeInto(data: Record<string, unknown>): number {
       localStorage.setItem(to, raw);
       n++;
     } else if (to === `${PREFIX}library`) {
-      const cur = parse(existing);
-      const inc = parse(v);
+      const cur = parseStore(existing);
+      const inc = parseStore(v);
       if (cur?.state && inc?.state) {
         localStorage.setItem(to, JSON.stringify({ ...cur, state: mergeLibrary(cur.state, inc.state) }));
         n++;

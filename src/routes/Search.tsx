@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Clock, X } from "lucide-react";
 import { SearchField } from "@/components/ui/SearchField";
@@ -14,7 +14,8 @@ import { useNumber } from "@/lib/format";
 const RECENT_KEY = "rahiquna-search-recent";
 const readRecent = (): string[] => {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    const kept: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(kept) ? kept : [];
   } catch {
     return [];
   }
@@ -28,6 +29,8 @@ export default function Search() {
   const urlQ = params.get("q") ?? "";
   // Come from the hadith page (?in=hadith): its results are first, and it stays so while typing.
   const hadithFirst = params.get("in") === "hadith";
+  // Written by this page as one types: not to be read back into the field, which may be further on by then.
+  const typed = { state: { typed: true } };
   const query = (words: string) => ({ ...(hadithFirst ? { in: "hadith" } : {}), ...(words ? { q: words } : {}) }) as Record<string, string>;
   const { s: digitsOf } = useNumber();
   // Text shared from another app (manifest share_target) may come as the title only, or carry a link: keep the words.
@@ -47,17 +50,22 @@ export default function Search() {
 
   // Typing → ?q= (replace); Back/links → the field.
   useEffect(() => {
-    if (dq !== urlQ) setParams(query(dq), { replace: true });
+    if (dq !== urlQ) setParams(query(dq), { replace: true, ...typed });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dq]);
+  const { key, state } = useLocation();
+  const came = useNavigationType();
   useEffect(() => {
-    setQ((cur) => (cur === urlQ ? cur : urlQ));
-  }, [urlQ]);
+    if (came === "POP" || !(state as { typed?: boolean } | null)?.typed) setQ(urlQ);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   // Remember finished searches (up to 8).
   useEffect(() => {
     if (!dq.trim() || dq.trim().length < 2) return;
     const timer = setTimeout(() => {
-      const next = [dq.trim(), ...readRecent().filter((x) => x !== dq.trim())].slice(0, 8);
+      const words = dq.trim().slice(0, 80);
+      // The same search typed further takes the place of its beginning.
+      const next = [words, ...readRecent().filter((x) => !words.startsWith(x))].slice(0, 8);
       localStorage.setItem(RECENT_KEY, JSON.stringify(next));
       setRecent(next);
     }, 1500);

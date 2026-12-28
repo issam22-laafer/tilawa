@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/Button";
 import { ICON, IconButton } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toast";
 import { requestNotifications } from "@/features/prayer/AdhanSettings";
-import { fullDaysStreak, usePrayerLog } from "@/features/prayer/logStore";
+import { fullDaysStreak, logKey, usePrayerLog } from "@/features/prayer/logStore";
 import { FIVE, type Prayer5 } from "@/features/prayer/prayerStore";
 import { usePrayerDay } from "@/features/prayer/usePrayerDay";
 import { useSettings } from "@/features/settings/store";
-import { toMinutes } from "@/lib/api/prayer";
+import { dayMinutes } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { useHabitFormat } from "./format";
@@ -40,10 +40,12 @@ export function DayPrayers() {
   const { n, lang, digits, progress, sep } = useNumber();
   const fmt = useHabitFormat();
   const clock = useSettings((s) => s.clock);
-  const { q, nowMin } = usePrayerDay(30_000);
+  const { q, nowMin, date } = usePrayerDay(30_000);
   const { habits, nawafil, fridayDhuhr, save, setNafila, setFriday } = useHabits();
   const days = usePrayerLog((s) => s.days);
-  const today = useToday();
+  const phoneDay = useToday();
+  // The day of the chosen city, as its times: the phone may be in another time zone.
+  const today = date ? logKey(date) : phoneDay;
   const [picked, setPicked] = useState<string | null>(null);
   const day = picked && picked > shiftDay(today, -WEEK_DAYS) ? picked : today;
   const timings = day === today ? q.data?.timings : undefined;
@@ -120,7 +122,7 @@ export function DayPrayers() {
                 const friday = k === "Dhuhr" && jumua;
                 const name = t(friday ? "prayer.jumuah" : `prayer.${k.toLowerCase()}`);
                 const around = friday ? { after: "jumua" as const } : AROUND[k];
-                const ahead = !!timings && toMinutes(timings[k]) > nowMin;
+                const ahead = !!timings && dayMinutes(timings, k) > nowMin;
                 return (
                   <li key={k} className={`${COLUMNS} border-b border-border ps-4 pe-1 last:border-b-0`}>
                     <span className="min-w-0">

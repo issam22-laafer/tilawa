@@ -4,7 +4,7 @@ import { Bell, BellOff, Volume2 } from "lucide-react";
 import { MENU, MENU_ITEM } from "@/components/ui/menuStyle";
 import { toast } from "@/components/ui/Toast";
 import { useSettings } from "@/features/settings/store";
-import { SIX, toMinutes, type NextPrayer, type TimingsMap } from "@/lib/api/prayer";
+import { SIX, dayMinutes, type NextPrayer, type TimingsMap } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
 import { adhanMode, usePrayerSettings, type AdhanMode, type Prayer5 } from "./prayerStore";
 import { useRemaining } from "./usePrayerDay";
@@ -103,9 +103,10 @@ export function PrayerGrid({
   return (
     <ol className="grid grid-cols-3 gap-2 md:grid-cols-6">
       {SIX.map((k) => {
-        const time = timings?.[k];
         const isNext = live && next?.key === k;
-        const past = live && !!time && !isNext && (!!next?.tomorrow || toMinutes(time) <= nowMin);
+        // After Isha the next one is tomorrow's Fajr, at its own time.
+        const time = isNext ? next?.time : timings?.[k];
+        const past = live && !!time && !isNext && (!!next?.tomorrow || dayMinutes(timings!, k) <= nowMin);
         const tone = isNext ? "text-accent" : past ? "text-text-2" : "text-text";
         return (
           <li

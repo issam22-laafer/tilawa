@@ -26,13 +26,18 @@ export function buildIcs(
     const ymd = `${day.date.y}${pad(day.date.m)}${pad(day.date.d)}`;
     for (const k of FIVE) {
       const [h, m] = day.timings[k].split(":").map(Number);
-      const end = h * 60 + m + 15;
+      // A Maghrib or Isha after midnight belongs to the next date.
+      const start = h * 60 + m + ((k === "Maghrib" || k === "Isha") && h < 12 ? 1440 : 0);
+      const at = (min: number) => {
+        const u = new Date(Date.UTC(day.date.y, day.date.m - 1, day.date.d, 0, min));
+        return `${u.getUTCFullYear()}${pad(u.getUTCMonth() + 1)}${pad(u.getUTCDate())}T${pad(u.getUTCHours())}${pad(u.getUTCMinutes())}00`;
+      };
       lines.push(
         "BEGIN:VEVENT",
         `UID:${ymd}-${k}@${BRAND.domain}`,
         `DTSTAMP:${stamp}`,
-        `DTSTART;TZID=${opts.tz}:${ymd}T${pad(h)}${pad(m)}00`,
-        `DTEND;TZID=${opts.tz}:${ymd}T${pad(Math.floor(end / 60) % 24)}${pad(end % 60)}00`,
+        `DTSTART;TZID=${opts.tz}:${at(start)}`,
+        `DTEND;TZID=${opts.tz}:${at(start + 15)}`,
         `SUMMARY:${esc(opts.names[k])}`,
         `LOCATION:${esc(opts.place)}`,
         "TRANSP:TRANSPARENT",
