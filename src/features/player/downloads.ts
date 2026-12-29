@@ -4,8 +4,10 @@ import { idbStore } from "@/lib/storage";
 import { getJson } from "@/lib/api/http";
 import { QURAN_COM } from "@/lib/api/quran";
 import { loadChapters } from "@/lib/quran-local";
-import { cancelDownload, canDownloadAudio, downloadAudio, downloadFailed, isDownloaded, useDownloads } from "@/lib/offline";
-import { ayahFileUrl, surahFileUrl, type Reciter } from "./reciters";
+import { cancelDownload, canDownloadAudio, downloadAudio, downloadFailed, isDownloaded, remoteSize, useDownloads, watchStop } from "@/lib/offline";
+import i18n from "@/lib/i18n";
+import { toast } from "@/components/ui/Toast";
+import { ayahFileUrl, surahFileUrl, WARSH, type Reciter } from "./reciters";
 import { fetchReadTimings, readKey } from "@/lib/api/mp3quran";
 
 /** What to fetch so one surah of one reciter plays offline. */
@@ -42,19 +44,35 @@ export function reciterDownloadable(r: Reciter): boolean {
 }
 
 export async function downloadSurah(r: Reciter, surah: number, title: string): Promise<boolean> {
+  // The library lists the recordings of Warsh too, but without what it takes to follow them.
+  r = WARSH.find((x) => x.id === r.id) ?? r;
+  const stopped = watchStop(audioItemId(r.id, surah));
   let plan: Plan | null;
   try {
     plan = await planSurah(r, surah);
   } catch {
+    if (stopped()) return false;
     downloadFailed(audioItemId(r.id, surah), title, () => void downloadSurah(r, surah, title));
     return false;
   }
-  if (!plan) return false;
+  if (!plan || stopped()) return false;
   return downloadAudio(audioItemId(r.id, surah), title, plan.urls, plan.extra);
 }
 
-/** Total bytes for the whole mushaf, before asking the user to confirm (null = unknown). */
+/** What is still to come of the whole mushaf, in bytes, before asking the user to confirm (null = unknown). */
 export async function fullMushafSize(r: Reciter): Promise<number | null> {
+  if (r.engine === "surah") {
+    const left = r.surahs.filter((s) => !isDownloaded(audioItemId(r.id, s)));
+    let i = 0;
+    const sizes: number[] = [];
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      while (i < left.length) {
+        const size = await remoteSize(surahFileUrl(r, left[i++]));
+        if (size) sizes.push(size);
+      }
+    }));
+    return sizes.length > left.length / 2 ? (sizes.reduce((a, b) => a + b, 0) * left.length) / sizes.length : null;
+  }
   if (r.engine === "segments") {
     const d = await getJson<{ audio_files: { file_size: number }[] }>(`${QURAN_COM}/chapter_recitations/${r.qdcId}`);
     return d.audio_files.reduce((a, f) => a + (f.file_size || 0), 0);
@@ -85,7 +103,12 @@ export async function downloadWhole(r: Reciter, name: string, titleFor: (surah: 
     // Asked for by itself a moment ago: wait for it rather than skip it.
     const ok = useDownloads.getState().active[current]?.status === "running" ? await settled(current) : await downloadSurah(r, s, titleFor(s));
     if (!running()) return;
-    if (!ok) break;
+    if (!ok) {
+      const failed = useDownloads.getState().active[current];
+      if (failed?.status === "error")
+        toast(i18n.t(failed.error === "space" ? "offline.noSpace" : "listen.downloadFailed"), { action: { label: i18n.t("common.retry"), run: () => void downloadWhole(r, name, titleFor) } });
+      break;
+    }
     useWhole.setState((x) => ({ done: x.done + 1 }));
   }
   current = null;

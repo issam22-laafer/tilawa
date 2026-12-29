@@ -28,12 +28,15 @@ import { useReaderUi } from "@/features/quran/reader/readerUi";
 import { getReciter, setReciter, useDefaultReciterId } from "@/features/player/engine";
 import { reciterName } from "@/features/player/reciters";
 import { ReciterCard } from "@/features/player/ReciterCard";
-import { useMp3Reciters } from "@/lib/api/mp3quran";
+import { useReciterLibrary } from "@/lib/api/mp3quran";
 import { useChapters } from "@/lib/api/quran";
-import { normalizeArabic } from "@/lib/arabic-normalize";
+import { useQuery } from "@tanstack/react-query";
+import { loadCleanText } from "@/lib/quran-local";
+import { copiedAyah, letterBones, normalizeArabic } from "@/lib/arabic-normalize";
+import { useMore } from "@/components/ui/useMore";
 import { dateLang, formatClock, useNumber } from "@/lib/format";
 import { Note } from "@/components/ui/Display";
-import { useHadithBooks } from "@/features/hadith/api";
+import { plainText, useHadithBooks } from "@/features/hadith/api";
 import { bookName } from "@/features/hadith/meta";
 import { cleanText, hadithLead } from "@/features/hadith/parse";
 
@@ -60,6 +63,23 @@ function useHadithTitle() {
     return b ? bookName(b, lang) : key;
   };
 }
+
+/** What each ayah is searched by: its surah in both alphabets, its number and its words. */
+function useAyahWords(enabled: boolean) {
+  const { data: chapters } = useChapters();
+  const numbers = useAyahNumbers();
+  const { data: texts } = useQuery({ queryKey: ["clean-text"], queryFn: loadCleanText, enabled, staleTime: Infinity, networkMode: "always" });
+  const first = useMemo(() => chapters?.reduce<number[]>((all, c) => [...all, all.at(-1)! + c.verses_count], [0]) ?? [], [chapters]);
+  return (key: string) => {
+    const [s, a] = key.split(":").map(Number);
+    const c = chapters?.[s - 1];
+    const shown = numbers.at(s, a);
+    return { ref: `${s}:${shown} ${c?.name_arabic} ${shown} ${c?.name_simple} ${shown}`, text: texts?.[first[s - 1] + Math.floor(a) - 1] ?? "" };
+  };
+}
+
+/** "all" is a name one may give to a collection; this can't be typed. */
+const ALL = "\n";
 
 /** Saved hadiths, newest first: book · number, the start of the text, and a remove button. */
 function SavedHadiths({ items }: { items: SavedHadith[] }) {
@@ -102,10 +122,9 @@ function Saved() {
   const { t } = useTranslation();
   const { n, sep } = useNumber();
   const lib = useLibrary();
-  const name = useSurahName();
   const hadithTitle = useHadithTitle();
   const [params, setParams] = useSearchParams();
-  const [chosen, setCollection] = useState("all");
+  const [chosen, setCollection] = useState(ALL);
   const [sort, setSort] = useState<SavedSort>("newest");
   const [q, setQ] = useState("");
   // The name being written: of a new collection, or of the one chosen.
@@ -114,17 +133,24 @@ function Saved() {
   const [error, setError] = useState("");
   const label = (c: string) => collectionLabel(c, t("library.general"));
   // One that was removed (or came back with another name) is no choice any more.
-  const collection = lib.collections.includes(chosen) ? chosen : "all";
-  const own = collection !== "all" && collection !== DEFAULT_COLLECTION;
-  const nq = normalizeArabic(q).toLowerCase().trim();
+  const collection = lib.collections.includes(chosen) ? chosen : ALL;
+  const own = collection !== ALL && collection !== DEFAULT_COLLECTION;
+  const latin = q.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\s*:\s*/g, ":");
+  const nq = normalizeArabic(latin).toLowerCase().trim();
+  const bones = copiedAyah(q);
+  const words = useAyahWords(!!nq);
   const has = (text: string) => normalizeArabic(text).toLowerCase().includes(nq);
   const list = sortSaved(
     lib.bookmarks
-      .filter((b) => collection === "all" || b.collection === collection)
-      .filter((b) => !nq || b.key.includes(nq) || has(name(Number(b.key.split(":")[0]))) || has(lib.notes[b.key]?.text ?? "")),
+      .filter((b) => collection === ALL || b.collection === collection)
+      .filter((b) => {
+        if (!nq) return true;
+        const { ref, text } = words(b.key);
+        return has(ref) || has(text) || has(lib.notes[b.key]?.text ?? "") || (!!bones && letterBones(text).includes(bones));
+      }),
     sort,
   );
-  const hadiths = lib.savedHadith.filter((h) => !nq || has(h.text) || has(`${hadithTitle(h.book)} ${h.number}`));
+  const hadiths = lib.savedHadith.filter((h) => !nq || has(plainText(h.text)) || has(`${hadithTitle(h.book)} ${h.number}`));
   const both = lib.bookmarks.length > 0 && lib.savedHadith.length > 0;
   const show = both ? (params.get("show") === "hadith" ? "hadith" : "ayah") : lib.savedHadith.length ? "hadith" : "ayah";
 
@@ -137,7 +163,7 @@ function Saved() {
     const v = newName.trim();
     if (!v) return setError(t("library.nameRequired"));
     if (v.length > 40) return setError(t("library.nameTooLong"));
-    if (v !== (naming === "rename" ? collection : "") && lib.collections.some((c) => label(c) === v)) return setError(t("library.nameTaken"));
+    if (v !== (naming === "rename" ? collection : "") && (v === DEFAULT_COLLECTION || lib.collections.some((c) => label(c) === v))) return setError(t("library.nameTaken"));
     if (naming === "rename") lib.renameCollection(collection, v);
     else lib.addCollection(v);
     setCollection(v);
@@ -159,7 +185,7 @@ function Saved() {
   };
   const reset = () => {
     setQ("");
-    setCollection("all");
+    setCollection(ALL);
     setSort("newest");
   };
 
@@ -184,9 +210,9 @@ function Saved() {
         }
         search={{ value: q, onChange: setQ, label: t("library.searchSaved") }}
         summary={
-          q || (ayahs && (collection !== "all" || sort !== "newest"))
+          q || (ayahs && (collection !== ALL || sort !== "newest"))
             ? {
-                text: [t("library.itemCount", { count, n: n(count) }), ayahs && collection !== "all" ? label(collection) : null].filter(Boolean).join(sep),
+                text: [t("library.itemCount", { count, n: n(count) }), ayahs && collection !== ALL ? label(collection) : null].filter(Boolean).join(sep),
                 onReset: reset,
                 action: ayahs && own && <CollectionMenu onRename={() => openNaming("rename")} onRemove={removeCollection} />,
               }
@@ -195,7 +221,7 @@ function Saved() {
       >
         {ayahs && (
           <>
-            <SegmentedControl label={t("library.collections")} value={collection} onChange={setCollection} options={[{ value: "all", label: t("quran.all") }, ...lib.collections.map((c) => ({ value: c, label: label(c) }))]} />
+            <SegmentedControl label={t("library.collections")} value={collection} onChange={setCollection} options={[{ value: ALL, label: t("quran.all") }, ...lib.collections.map((c) => ({ value: c, label: label(c) }))]} />
             <ChipAction onClick={() => openNaming("new")}>{t("library.newCollection")}</ChipAction>
             <SortMenu
               label={t("quran.sort")}
@@ -209,7 +235,7 @@ function Saved() {
           </>
         )}
       </FilterBar>
-      <div className="mt-4">{!count ? <p className="py-10 text-center text-text-2">{t("palette.noResults")}</p> : ayahs ? <SavedList items={list} /> : <SavedHadiths items={hadiths} />}</div>
+      <div className="mt-4">{!count ? <p className="py-10 text-center text-text-2">{t("palette.noResults")}</p> : ayahs ? <SavedList items={list} view={`${collection} ${sort} ${nq}`} /> : <SavedHadiths items={hadiths} />}</div>
 
       <ConfirmSheet form open={!!naming} onOpenChange={(o) => !o && setNaming(null)} title={t(naming === "rename" ? "library.renameCollection" : "library.newCollection")} confirmLabel={t("common.save")} onConfirm={keep}>
         <TextField
@@ -405,10 +431,12 @@ function Review() {
   const due = entries.filter((e) => e.state === "due").sort((a, b) => keyOrder(a.key) - keyOrder(b.key));
   const shown = entries.filter((e) => filter === "all" || e.state === filter).sort((a, b) => keyOrder(a.key) - keyOrder(b.key));
   const fmt = new Intl.DateTimeFormat(dateLang(lang), { day: "numeric", month: "short", numberingSystem: digits });
+  const { count: visible, more } = useMore(shown.length, filter);
   const bySurah = new Map<number, typeof shown>();
-  for (const e of shown) {
+  for (const e of shown.slice(0, visible)) {
     const s = Number(e.key.split(":")[0]);
-    bySurah.set(s, [...(bySurah.get(s) ?? []), e]);
+    if (bySurah.has(s)) bySurah.get(s)!.push(e);
+    else bySurah.set(s, [e]);
   }
 
   if (!entries.length) return <EmptyState icon={RotateCcw} title={t("memo.reviewEmpty")} text={t("memo.reviewEmptyHint")} action={{ to: "/continue?memo=1", label: t("memo.openMemo") }} />;
@@ -474,6 +502,7 @@ function Review() {
             </ul>
           </section>
         ))}
+        {more}
       </div>
     </>
   );
@@ -485,7 +514,7 @@ function Reciters() {
   const { lang } = useNumber();
   const favs = useLibrary((s) => s.favoriteReciters);
   const current = useDefaultReciterId();
-  const library = useMp3Reciters(lang);
+  const library = useReciterLibrary(lang);
   if (!favs.length) return <EmptyState icon={Headphones} title={t("library.noRecitersTitle")} text={t("library.noReciters")} action={{ to: "/listen", label: t("library.browseReciters") }} />;
   // Library reciters (mp3quran) get the Listen card; curated ones a tile with "Use".
   const known = new Map((library.data ?? []).flatMap((r) => r.moshaf.map((m) => [m.id, r] as const)));

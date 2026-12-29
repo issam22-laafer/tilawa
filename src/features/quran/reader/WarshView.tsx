@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { BookOpenText, Bookmark, Eye, Flag, MoreHorizontal, NotebookPen, Play, WholeWord } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 import { currentKey, useReviewSession } from "@/features/library/reviewSession";
+import { bookmarkAt, noteAt } from "@/features/library/savedAt";
 import { useLibrary } from "@/features/library/store";
 import { playSurah } from "@/features/player/engine";
 import { usePlayer } from "@/features/player/store";
@@ -182,11 +183,13 @@ const Inline = memo(function Inline({ v, surah, flash, playing, hide }: ItemProp
 });
 
 function useSavedState(v: WarshAyah, surah: number) {
-  const key = `${surah}:${v.at}`;
+  const at = { surah, ayah: v.ayah, warsh: v };
+  const noteKey = useLibrary((s) => noteAt(s, at));
   return {
-    saved: useLibrary((s) => s.bookmarks.some((b) => b.key === key)),
+    saved: useLibrary((s) => bookmarkAt(s, at)),
+    noteKey,
     marked: useLibrary((s) => s.readingMark?.surah === surah && isAt(v, s.readingMark.ayah)),
-    note: useLibrary((s) => s.notes[key]?.text),
+    note: useLibrary((s) => (noteKey ? s.notes[noteKey]?.text : undefined)),
   };
 }
 
@@ -203,7 +206,7 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, tran
   const { t } = useTranslation();
   const { n } = useNumber();
   const key = `${surah}:${v.at}`;
-  const { saved, marked, note } = useSavedState(v, surah);
+  const { saved, marked, note, noteKey } = useSavedState(v, surah);
   const toggle = useLibrary((s) => s.toggleBookmark);
   const selfCheck = useSettings((s) => s.memoSelfCheck);
   const inSession = useReviewSession((s) => s.queue.some((k) => covers(k, surah, v)));
@@ -228,8 +231,8 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, tran
       aria-label={t(saved ? "reader.unbookmark" : "reader.bookmark")}
       title={t(saved ? "reader.unbookmark" : "reader.bookmark")}
       onClick={() => {
-        toggle(key);
-        toast(t(saved ? "reader.unbookmarked" : "reader.bookmarked"), { action: { label: t("common.undo"), run: () => toggle(key) } });
+        toggle(saved?.key ?? key);
+        toast(t(saved ? "reader.unbookmarked" : "reader.bookmarked"), { action: { label: t("common.undo"), run: () => (saved ? useLibrary.getState().putBack({ bookmark: saved }) : toggle(key)) } });
       }}
     >
       <Bookmark size={saved ? 16 : 18} strokeWidth={1.5} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
@@ -300,7 +303,7 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, tran
         );
       })}
       {note && (
-        <button type="button" onClick={() => useReaderUi.getState().set({ noteKey: key, warshPick: v.ayah })} className="mt-3 block w-full rounded-[var(--r-md)] bg-accent-tint px-3 py-2 text-start font-ui" aria-label={t("reader.editNote")} dir="auto">
+        <button type="button" onClick={() => useReaderUi.getState().set({ noteKey: noteKey!, warshPick: v.ayah })} className="mt-3 block w-full rounded-[var(--r-md)] bg-accent-tint px-3 py-2 text-start font-ui" aria-label={t("reader.editNote")} dir="auto">
           <span className="line-clamp-2 text-[15px] text-text">{note}</span>
         </button>
       )}

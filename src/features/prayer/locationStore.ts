@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { useSettings } from "@/features/settings/store";
+import { countryCode, countryName } from "@/lib/cities";
 
 export interface Place {
   name: string;
@@ -22,6 +24,12 @@ interface LocationState {
 
 const samePlace = (a: Place, b: Place) => Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lng - b.lng) < 0.01;
 
+/** A place saved before the country of its city was changed (countryCode in cities.ts). */
+const inItsCountry = (p: Place): Place => {
+  const cc = p.countryCode && countryCode(p.countryCode);
+  return !cc || cc === p.countryCode ? p : { ...p, countryCode: cc, country: countryName(cc, useSettings.getState().lang) };
+};
+
 export const useLocation = create<LocationState>()(
   persist(
     (set) => ({
@@ -35,6 +43,14 @@ export const useLocation = create<LocationState>()(
           recent: [p, ...s.recent.filter((r) => !samePlace(r, p))].slice(0, 5),
         })),
     }),
-    { name: "rahiquna-location", version: 1, partialize: (s) => ({ current: s.current, recent: s.recent }) },
+    {
+      name: "rahiquna-location",
+      version: 3,
+      migrate: (saved) => {
+        const { current = null, recent = [] } = (saved ?? {}) as Partial<LocationState>;
+        return { current: current && inItsCountry(current), recent: recent.map(inItsCountry) } as LocationState;
+      },
+      partialize: (s) => ({ current: s.current, recent: s.recent }),
+    },
   ),
 );

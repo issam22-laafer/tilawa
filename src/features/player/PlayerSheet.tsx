@@ -192,7 +192,7 @@ export function PlayerSheet() {
           />
         </div>
 
-        {timed && <RepeatControls count={count} />}
+        {timed && p.surah && <RepeatControls surah={p.surah} count={count} />}
 
         <div className="border-b border-border py-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

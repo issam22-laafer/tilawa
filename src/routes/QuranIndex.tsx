@@ -51,7 +51,12 @@ export default function QuranIndex() {
   const bookmarks = useLibrary((s) => s.bookmarks);
   const lastRead = useLibrary((s) => s.readingMark ?? s.lastRead);
   const { n, lang } = useNumber();
-  const [q, setQ] = useState(params.get("q") ?? "");
+  const [q, type] = useState(params.get("q") ?? "");
+  // In the address, so that Back from a surah finds the same list.
+  const setQ = (v: string) => {
+    type(v);
+    setParam("q", v || null);
+  };
   const dq = useDebounced(q, 150);
   // Filters live in the URL (?type=meccan|medinan, ?order=revelation|length|length-asc): they survive Back and can be shared.
   const place = ({ meccan: "makkah", medinan: "madinah" } as Record<string, "makkah" | "madinah" | undefined>)[params.get("type") ?? ""] ?? "all";
@@ -60,7 +65,7 @@ export default function QuranIndex() {
     const p = new URLSearchParams(params);
     if (value) p.set(key, value);
     else p.delete(key);
-    setParams(p, { replace: true });
+    setParams(p, { replace: true, state: { keepScroll: true } });
   };
   const setPlace = (v: "all" | "makkah" | "madinah") => setParam("type", v === "all" ? null : v === "makkah" ? "meccan" : "medinan");
   const setOrder = (v: Order) => setParam("order", v === "mushaf" ? null : v);
@@ -68,8 +73,9 @@ export default function QuranIndex() {
     const p = new URLSearchParams(params);
     p.delete("type");
     p.delete("order");
+    p.delete("q");
     setParams(p, { replace: true });
-    setQ("");
+    type("");
   };
 
   const saved = useMemo(() => new Set(bookmarks.map((b) => Number(b.key.split(":")[0]))), [bookmarks]);
@@ -87,8 +93,8 @@ export default function QuranIndex() {
       .sort(sorters[order]);
   }, [chapters.data, dq, place, order, numbers]);
 
-  // "2:255" or "البقرة 255": that ayah, before the list.
-  const found = useSearchItems(dq, "").find((x) => x.group === "ayah");
+  // "2:255", "البقرة 255" or "جزء 3": that place, before the list.
+  const found = useSearchItems(dq, "").find((x) => x.group === "ayah" || (x.group === "juzs" && !/^[\d٠-٩]+$/.test(dq.trim())));
 
   const textQuery = !found && dq.trim() && !/^[\d٠-٩]+$/.test(dq.trim()) ? dq.trim() : "";
   const orderLabel = (o: Order) => t(`index.order_${o}`);

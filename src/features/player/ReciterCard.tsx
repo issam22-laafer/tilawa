@@ -15,7 +15,7 @@ import { useStyleLabel } from "./ReciterPicker";
 import { preferredMoshaf } from "./choose";
 
 /** Reciter card: initials avatar, name, riwayah, surah count, and a heart for favourites. */
-export function ReciterCard({ r }: { r: LibraryReciter }) {
+export function ReciterCard({ r, only }: { r: LibraryReciter; /** The recordings the filters ask for. */ only?: (m: LibraryReciter["moshaf"][number]) => boolean }) {
   const { t } = useTranslation();
   const { n, lang, sep } = useNumber();
   const favs = useLibrary((s) => s.favoriteReciters);
@@ -23,14 +23,15 @@ export function ReciterCard({ r }: { r: LibraryReciter }) {
   const playingId = usePlayer((s) => s.playingId);
   const defaultId = useDefaultReciterId();
   // The same recording the reciter's page opens on, so the card and the page agree.
-  const m = r.moshaf[preferredMoshaf(r.moshaf, [playingId, defaultId, ...favs])];
+  const asked = only ? r.moshaf.filter(only) : r.moshaf;
+  const m = asked[preferredMoshaf(asked, [playingId, defaultId, ...favs])];
   const fav = r.moshaf.some((x) => favs.includes(x.id));
   const name = lang === "ar" ? r.name_ar : r.name_en;
-  const total = Math.max(...r.moshaf.map((x) => x.surahs.length));
+  const total = m?.surahs.length ?? 0;
   // A hairline row: the name in ink, the riwayah in muted under it, the surah count on the end side, a heart.
   return (
     <li className="@container relative">
-      <Link to={`/listen/${r.id}`} className="list-row list-row-link pe-12">
+      <Link to={`/listen/${r.id}${only && m ? `?m=${m.id}` : ""}`} className="list-row list-row-link pe-12">
         <span className="shrink-0 @max-[280px]:hidden">
           <Avatar name={name} size={40} />
         </span>

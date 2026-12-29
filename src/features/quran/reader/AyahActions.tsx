@@ -6,6 +6,7 @@ import { Bookmark, BookOpen, ChevronDown, Copy, Eye, EyeOff, Flag, Image, Langua
 import { Sheet } from "@/components/ui/Sheet";
 import { toast } from "@/components/ui/Toast";
 import { useLibrary } from "@/features/library/store";
+import { bookmarkAt, noteAt } from "@/features/library/savedAt";
 import { playSurah } from "@/features/player/engine";
 import { usePlayer } from "@/features/player/store";
 import { useSettings } from "@/features/settings/store";
@@ -47,8 +48,10 @@ interface Action {
 export function useAyahActions(a: AyahRef): Action[] {
   const { t } = useTranslation();
   const { n } = useNumber();
-  const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === a.key));
-  const hasNote = useLibrary((s) => !!s.notes[a.key]);
+  const at = { surah: a.surah, ayah: a.ayah, warsh: a.warsh };
+  const bookmarked = useLibrary((s) => !!bookmarkAt(s, at));
+  const noteKey = useLibrary((s) => noteAt(s, at));
+  const hasNote = !!noteKey;
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
   const hafs = a.warsh?.from ?? a.ayah;
   const marked = useLibrary((s) => s.readingMark?.surah === a.surah && (a.warsh ? isAt(a.warsh, s.readingMark.ayah) : Math.floor(s.readingMark.ayah) === hafs));
@@ -68,7 +71,7 @@ export function useAyahActions(a: AyahRef): Action[] {
       icon: EyeOff,
       run: () => {
         const repeat = usePlayer.getState().repeat;
-        usePlayer.getState().set({ repeat: { ...repeat, from: a.ayah, to: Math.max(a.ayah, repeat.to, a.ayah + 4) } });
+        usePlayer.getState().set({ repeat: { ...repeat, surah: a.surah, from: a.ayah, to: Math.max(repeat.surah === a.surah ? repeat.to : 0, a.ayah + 4) } });
         useSettings.getState().set({ hideText: true });
         ui({ memoOpen: true, memoFrom: a.ayah });
       },
@@ -79,9 +82,11 @@ export function useAyahActions(a: AyahRef): Action[] {
       icon: Bookmark,
       active: bookmarked,
       run: () => {
-        toggleBookmark(a.key);
+        const was = bookmarkAt(useLibrary.getState(), at);
+        const { putBack } = useLibrary.getState();
+        toggleBookmark(was?.key ?? a.key);
         // Saved → offer the list; removed → offer undo.
-        if (bookmarked) toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(a.key) } });
+        if (was) toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => putBack({ bookmark: was }) } });
         else toast(t("reader.bookmarked"), { action: { label: t("reader.viewSaved"), run: () => navigate("/library?tab=saved") } });
       },
     },
@@ -113,7 +118,7 @@ export function useAyahActions(a: AyahRef): Action[] {
   actions.push(
     { id: "share", label: t("reader.share"), icon: Link2, run: () => shareLink(url, `${a.surahName}: ${n(a.ayah)}`, t("hero.copied")) },
     { id: "image", label: t("reader.image"), icon: Image, run: () => ui({ imageKey: a.key }) },
-    { id: "note", label: hasNote ? t("reader.editNote") : t("reader.note"), icon: NotebookPen, active: hasNote, run: () => ui({ noteKey: a.key }) },
+    { id: "note", label: hasNote ? t("reader.editNote") : t("reader.note"), icon: NotebookPen, active: hasNote, run: () => ui({ noteKey: noteKey ?? a.key }) },
   );
   return actions;
 }

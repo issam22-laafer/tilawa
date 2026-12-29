@@ -21,17 +21,28 @@ const fuzzy = (s: string) =>
   [...s]
     .map((c) => (c === " " ? "\\s+" : c === "ا" ? `[اأإآٱ]${HARAKA}` : c === "ه" ? `[هة]${HARAKA}` : `${c}${HARAKA}`))
     .join("");
-const MARKERS = new RegExp(["قال رسول الله", "عن النبي", "ان رسول الله", "ان النبي", "عن رسول الله", "سمعت رسول الله", "قال النبي"].map(fuzzy).join("|"));
+const MARKERS = new RegExp(["قال رسول الله", "عن النبي", "ان رسول الله", "ان النبي", "عن رسول الله", "سمعت رسول الله", "قال النبي"].map(fuzzy).join("|"), "g");
+
+const bare = (s: string) => s.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
+/** The words a marker may begin with, as whole words: "كان رسول الله" holds "ان رسول الله", and so does "زمان رسول الله", which begins nothing. */
+const OPENING = /^(?:[وف]?(?:قال|عن|[اأإ]ن|كان|سمعت|لعن|لاعن)|أكان|أ?ل?سمعت|[لب]أن|أعن|فكأن)$/;
+/** What is only in the hadith itself: quoted words, or a mention of the Prophet that isn't in the name of a narrator ("the wife of the Prophet"). */
+const TOLD = /["«“]|(?<!(?:زوج|زوجة|اصحاب|صاحب|مولى|خادم|حب)\s+)(?:النبي|رسول الله|نبي الله)\s+صلى الله/;
+const LETTERS_BEFORE = /[\u0621-\u065F\u0670\u0671]*$/;
 
 /**
  * Split at the first marker of the Prophet's words so the chain can be shown muted. Nothing is removed:
- * isnad + matn === text. No marker (or one at the very start) → the whole text is the matn.
+ * isnad + matn === text, and no word is divided. No marker (or one at the very start) → the whole text is the matn.
  */
 export function splitIsnad(text: string): { isnad: string; matn: string } {
-  const m = MARKERS.exec(text);
-  // Unsure parse (no marker, one at the very start, or a "chain" that is most of the text) → all matn.
-  if (!m || m.index < 12 || m.index > text.length * 0.8) return { isnad: "", matn: text };
-  return { isnad: text.slice(0, m.index), matn: text.slice(m.index) };
+  for (const m of text.matchAll(MARKERS)) {
+    const at = m.index - LETTERS_BEFORE.exec(text.slice(0, m.index))![0].length;
+    if (!OPENING.test(bare(/^\S+/.exec(text.slice(at))![0]))) continue;
+    // Unsure parse (one at the very start, or a "chain" that is most of the text or tells of the hadith already) → all matn.
+    if (at < 12 || at > text.length * 0.8 || TOLD.test(bare(text.slice(0, at)).replace(/[أإآٱ]/g, "ا"))) break;
+    return { isnad: text.slice(0, at), matn: text.slice(at) };
+  }
+  return { isnad: "", matn: text };
 }
 
 /** The line breaks some editions carry as "<br>" are not part of the text. */

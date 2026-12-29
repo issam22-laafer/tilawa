@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { delMany as idbDelMany, get as idbGet, keys as idbAll, set as idbSet } from "idb-keyval";
 import { idbStore } from "@/lib/storage";
 
@@ -37,10 +37,23 @@ interface DownloadsState {
   set: (p: Partial<Pick<DownloadsState, "items" | "active">>) => void;
 }
 
+/** Only the finished items are kept, so a download on its way writes nothing. */
+let written: unknown;
+const keep = createJSONStorage<Pick<DownloadsState, "items">>(() => localStorage)!;
+const onlyItems: typeof keep = {
+  ...keep,
+  setItem: (name, value) => {
+    if (value.state.items === written) return;
+    written = value.state.items;
+    return keep.setItem(name, value);
+  },
+};
+
 export const useDownloads = create<DownloadsState>()(
   persist((set) => ({ items: {}, active: {}, set: (p) => set(p) }), {
     name: "rahiquna-downloads",
     version: 2,
+    storage: onlyItems,
     partialize: (s) => ({ items: s.items }),
     // v1 stored one entry per audio URL.
     migrate: (state, version) => {
@@ -56,6 +69,7 @@ export const useDownloads = create<DownloadsState>()(
   }),
 );
 
+const reason = (e: Error) => (e.name === "QuotaExceededError" ? "space" : e.message);
 const controllers = new Map<string, AbortController>();
 /** Files fetched for downloads that are not complete. */
 const halves = new Map<string, string[]>();
@@ -84,6 +98,23 @@ function patchActive(id: string, p: Partial<ActiveDownload> | null) {
   else active[id] = { ...active[id], ...p } as ActiveDownload;
   st().set({ active });
 }
+/** The bytes that came, a few times a second: each piece on its own would redraw the page hundreds of times. */
+const told = new Map<string, number>();
+function patchReceived(id: string, received: number) {
+  const now = performance.now();
+  if (now - (told.get(id) ?? -1000) < 250) return;
+  told.set(id, now);
+  patchActive(id, { received });
+}
+
+const stops = new Map<string, number>();
+let allStops = 0;
+/** For a download still being prepared: tells later whether it was cancelled meanwhile. */
+export function watchStop(id: string) {
+  const one = stops.get(id);
+  const all = allStops;
+  return () => stops.get(id) !== one || allStops !== all;
+}
 
 /** Ask the browser not to evict our storage (after install or the first download). */
 export async function requestPersistence() {
@@ -111,18 +142,6 @@ export async function remoteSize(url: string): Promise<number | null> {
   } catch {
     return null;
   }
-}
-
-/** Sum of remote sizes with limited parallelism (for "download all" confirmations). */
-export async function totalSize(urls: string[], parallel = 8): Promise<number> {
-  let total = 0;
-  let i = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(parallel, urls.length) }, async () => {
-      while (i < urls.length) total += (await remoteSize(urls[i++])) ?? 0;
-    }),
-  );
-  return total;
 }
 
 /** Only hosts that send CORS headers can be cached as full, range-servable responses. */
@@ -170,7 +189,7 @@ export function downloadAudio(id: string, title: string, urls: string[], extra: 
         if (done) break;
         chunks.push(value);
         received += value.length;
-        patchActive(id, { received });
+        patchReceived(id, received);
       }
       const blob = new Blob(chunks as BlobPart[], { type: res.headers.get("content-type") ?? "audio/mpeg" });
       // Store a full 200 response; the service worker answers Range requests from it.
@@ -186,7 +205,7 @@ export function downloadAudio(id: string, title: string, urls: string[], extra: 
     .catch(async (e: Error) => {
       // Cancelled: nothing of it stays. Failed: what came stays, so a new try goes on from there.
       if (e.name === "AbortError") await dropHalf(id).finally(() => patchActive(id, null));
-      else patchActive(id, { status: "error", error: e.name === "QuotaExceededError" ? "space" : e.message });
+      else patchActive(id, { status: "error", error: reason(e) });
       return false;
     })
     .finally(() => controllers.delete(id));
@@ -199,7 +218,7 @@ export function runDownload(id: string, title: string, total: number, retry: () 
   controllers.set(id, ctrl);
   patchActive(id, { title, received: 0, total, status: "running", error: undefined, retry });
   void requestPersistence();
-  return run(ctrl.signal, (received) => patchActive(id, { received }))
+  return run(ctrl.signal, (received) => patchReceived(id, received))
     .then((done) => {
       st().set({ items: { ...st().items, [id]: { id, kind: "text", title, urls: [], at: Date.now(), ...done } } });
       patchActive(id, null);
@@ -207,7 +226,7 @@ export function runDownload(id: string, title: string, total: number, retry: () 
     })
     .catch((e: Error) => {
       if (ctrl.signal.aborted) patchActive(id, null);
-      else patchActive(id, { status: "error", error: e.message });
+      else patchActive(id, { status: "error", error: reason(e) });
       return false;
     })
     .finally(() => controllers.delete(id));
@@ -233,6 +252,7 @@ export function downloadText(edition: string, title: string): Promise<boolean> {
 export const getTextPack = (edition: string) => idbGet<string[]>(`text:${edition}`, idbStore);
 
 export function cancelDownload(id: string) {
+  stops.set(id, (stops.get(id) ?? 0) + 1);
   controllers.get(id)?.abort();
 }
 
@@ -251,6 +271,7 @@ export async function removeDownload(id: string) {
 
 /** Deletes downloads only — never bookmarks, notes or settings. */
 export async function removeAllDownloads() {
+  allStops++;
   for (const c of controllers.values()) c.abort();
   halves.clear();
   await caches.delete(AUDIO_CACHE);
@@ -258,6 +279,16 @@ export async function removeAllDownloads() {
   const parts = (await idbAll(idbStore)).filter((k) => String(k).startsWith("tafsir:"));
   await idbDelMany([...Object.values(st().items).flatMap((i) => i.idbKeys), ...parts], idbStore);
   st().set({ items: {}, active: {} });
+}
+
+/** When the app starts: files of downloads that were cut off by closing it, which no list shows. */
+export async function dropLeftovers() {
+  if (typeof caches === "undefined" || !(await caches.has(AUDIO_CACHE))) return;
+  const cache = await caches.open(AUDIO_CACHE);
+  const files = await cache.keys();
+  if (controllers.size) return;
+  const used = new Set(Object.values(st().items).flatMap((i) => i.urls.map((url) => new URL(url, location.origin).href)));
+  for (const { url } of files) if (!used.has(url)) await cache.delete(url);
 }
 
 export const isDownloaded = (id: string) => !!useDownloads.getState().items[id];

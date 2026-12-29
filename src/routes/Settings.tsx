@@ -398,8 +398,9 @@ export default function Settings() {
         title={t("settings.import")}
         confirmLabel={t("settings.importYes")}
         onConfirm={() => {
+          setIncoming(null);
+          if (!restoreBackup(incoming!)) return toast(t("settings.importNoRoom"), { duration: 8000 });
           sessionStorage.setItem(TRANSFER_RESULT, "imported");
-          restoreBackup(incoming!);
           location.reload();
         }}
       >

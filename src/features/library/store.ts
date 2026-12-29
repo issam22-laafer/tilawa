@@ -31,7 +31,7 @@ export interface Note {
   at: number;
 }
 
-interface LibraryState {
+export interface LibraryState {
   lastRead: LastRead | null;
   /** The place the reader marked by hand («ضع علامة القراءة هنا»); "continue reading" goes here when set. */
   readingMark: LastRead | null;
@@ -70,7 +70,20 @@ interface LibraryState {
 
 export const DEFAULT_COLLECTION = "default";
 
+/** The start of a hadith, up to the end of a word. */
+const opening = (text: string, max = 600) => (text.length <= max ? text : text.slice(0, text.lastIndexOf(" ", max)));
+
 export { nextInterval, reviewState, type Grade, type ReviewEntry, type ReviewState } from "./review";
+
+/** Ayahs of Warsh graded in the mushaf were kept as "2:255.1", which no review could find: under their Hafs ayah now. */
+function wholeAyahs(review: Record<string, ReviewEntry>) {
+  const out: Record<string, ReviewEntry> = {};
+  for (const [k, v] of Object.entries(review)) {
+    const key = k.replace(/\.\d+$/, "");
+    if (!out[key] || v.at > out[key].at) out[key] = v;
+  }
+  return out;
+}
 
 export const useLibrary = create<LibraryState>()(
   persist(
@@ -90,7 +103,7 @@ export const useLibrary = create<LibraryState>()(
           const key = `${h.book}:${h.number}`;
           return s.savedHadith.some((x) => x.key === key)
             ? { savedHadith: s.savedHadith.filter((x) => x.key !== key) }
-            : { savedHadith: [{ key, book: h.book, number: h.number, text: h.text.slice(0, 400), at: Date.now() }, ...s.savedHadith] };
+            : { savedHadith: [{ key, book: h.book, number: h.number, text: opening(h.text), at: Date.now() }, ...s.savedHadith] };
         }),
       review: {},
       setReview: (key, state) =>
@@ -164,12 +177,13 @@ export const useLibrary = create<LibraryState>()(
     }),
     {
       name: "rahiquna-library",
-      version: 2,
+      version: 3,
       migrate: (state) => {
         const s = state as Partial<LibraryState>;
         return {
           ...s,
           bookmarks: (s.bookmarks ?? []).map((b) => ({ ...b, collection: b.collection ?? DEFAULT_COLLECTION })),
+          review: wholeAyahs(s.review ?? {}),
         } as LibraryState;
       },
     },

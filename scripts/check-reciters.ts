@@ -27,7 +27,8 @@ const hafsPartial = { ...base, id: "hp", surahs: [1, 2] };
 const hafsFull = { ...base, id: "hf", surahs: all };
 const hafsMujawwadFull = { ...base, id: "hm", style: "mujawwad" as const, surahs: all };
 
-assert.ok(compareMoshaf(hafsPartial, warshFull) < 0, "Hafs before another riwayah, even partial");
+assert.ok(compareMoshaf({ ...hafsPartial, surahs: all.slice(0, 60) }, warshFull) < 0, "Hafs before another riwayah, even partial");
+assert.ok(compareMoshaf(warshFull, hafsPartial) < 0, "but not two surahs of it before a complete recording");
 assert.ok(compareMoshaf(hafsFull, hafsPartial) < 0, "complete before partial");
 assert.ok(compareMoshaf(hafsFull, hafsMujawwadFull) < 0, "murattal before mujawwad");
 assert.equal(compareMoshaf(hafsFull, { ...hafsFull, id: "copy" }), 0);

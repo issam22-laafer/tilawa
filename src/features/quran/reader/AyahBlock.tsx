@@ -16,6 +16,7 @@ import { ALL, MemoWord, useMemoReveal, wordHidden } from "./memo";
 import { GradeRow } from "./MemoGrade";
 import { tajweedWords } from "./tajweed";
 import { currentKey, useReviewSession } from "@/features/library/reviewSession";
+import { bookmarkAt, noteAt } from "@/features/library/savedAt";
 import { isReciting, useMistakeWords, useRecite, useRecitedWord } from "@/features/recite/store";
 import { markClass } from "@/features/recite/logic";
 
@@ -57,9 +58,10 @@ export const AyahBlock = memo(function AyahBlock({
   const reciting = useRecite(isReciting);
   // The ayah open in the tafsir drawer or the action sheet: neutral "selected" surface.
   const selected = useReaderUi((u) => u.tafsirKey === verse.verse_key || u.sheet?.key === verse.verse_key);
-  const bookmarked = useLibrary((s) => s.bookmarks.some((b) => b.key === verse.verse_key));
+  const bookmarked = useLibrary((s) => bookmarkAt(s, { surah, ayah: verse.verse_number }));
   const marked = useLibrary((s) => s.readingMark?.surah === surah && Math.floor(s.readingMark.ayah) === verse.verse_number);
-  const note = useLibrary((s) => s.notes[verse.verse_key]);
+  const noteKey = useLibrary((s) => noteAt(s, { surah, ayah: verse.verse_number }));
+  const note = useLibrary((s) => (noteKey ? s.notes[noteKey] : undefined));
   const toggleBookmark = useLibrary((s) => s.toggleBookmark);
   const style = useSettings((s) => s.memoStyle);
   const hideWhileReciting = useSettings((s) => s.memoHideWhileReciting);
@@ -173,8 +175,8 @@ export const AyahBlock = memo(function AyahBlock({
           <button
             type="button"
             onClick={stop(() => {
-              toggleBookmark(verse.verse_key);
-              toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => toggleBookmark(verse.verse_key) } });
+              toggleBookmark(bookmarked.key);
+              toast(t("reader.unbookmarked"), { action: { label: t("common.undo"), run: () => useLibrary.getState().putBack({ bookmark: bookmarked }) } });
             })}
             aria-label={t("reader.unbookmark")}
             title={t("reader.unbookmark")}
@@ -306,7 +308,7 @@ export const AyahBlock = memo(function AyahBlock({
       {note && (
         <button
           type="button"
-          onClick={stop(() => useReaderUi.getState().set({ noteKey: verse.verse_key }))}
+          onClick={stop(() => useReaderUi.getState().set({ noteKey: noteKey! }))}
           className="mt-3 block w-full rounded-[var(--r-md)] bg-accent-tint px-3 py-2 text-start font-ui"
           aria-label={t("reader.editNote")}
           dir="auto"

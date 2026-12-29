@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/Display";
 import { FilterBar, SortMenu } from "@/components/ui/Filters";
 import { MENU, MENU_ITEM, MENU_ITEM_DANGER, MENU_SEPARATOR } from "@/components/ui/menuStyle";
 import { toast } from "@/components/ui/Toast";
+import { useMore } from "@/components/ui/useMore";
 import { ROWS_GRID } from "./IndexRows";
 import { useReadingAyah } from "./reading";
 import { withSigns } from "./Signs";
@@ -52,7 +53,7 @@ function SavedRow({ b }: { b: BM }) {
             <bdi>
               {ch ? (lang === "ar" ? ch.name_arabic : ch.name_simple) : n(s)}: {n(verse.data?.ayah ?? a)}
             </bdi>
-            {b.collection !== DEFAULT_COLLECTION && <Badge tone="neutral">{label(b.collection)}</Badge>}
+            {b.collection !== DEFAULT_COLLECTION && <Badge tone="neutral" className="max-w-full !shrink"><span className="truncate">{label(b.collection)}</span></Badge>}
             {note && <StickyNote size={14} strokeWidth={1.5} className="text-text-3" aria-label={t("reader.note")} />}
           </span>
           <span className="mt-1 block font-quran text-[20px] leading-[1.9] text-text" style={{ fontFamily: verse.data?.family }} lang="ar" dir="rtl">
@@ -105,13 +106,17 @@ function SavedRow({ b }: { b: BM }) {
 }
 
 /** The saved-ayah list (row cards), shared by the Quran index and the Library. */
-export function SavedList({ items }: { items: BM[] }) {
+export function SavedList({ items, view = "" }: { items: BM[]; /** Which list it is: another one starts from its beginning. */ view?: string }) {
+  const { count, more } = useMore(items.length, view);
   return (
-    <ul className={ROWS_GRID}>
-      {items.map((b) => (
-        <SavedRow key={b.key} b={b} />
-      ))}
-    </ul>
+    <>
+      <ul className={ROWS_GRID}>
+        {items.slice(0, count).map((b) => (
+          <SavedRow key={b.key} b={b} />
+        ))}
+      </ul>
+      {more}
+    </>
   );
 }
 

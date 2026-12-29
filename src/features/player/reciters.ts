@@ -109,6 +109,21 @@ export const WARSH: SurahReciter[] = [
   warsh(265, 301, "ahmad-deeban/r7", "أحمد ديبان", "Ahmad Deeban"),
 ];
 
+/** Surahs whose timings belong to another file than the one played: it is heard, but not followed. */
+export const MISTIMED: Record<string, number[]> = {
+  "qdc-2": [2],
+  "qdc-3": [3, 4, 5, 28, 29],
+  "qdc-5": [10, 16],
+  "qdc-7": [82],
+  "qdc-97": [50, 92],
+  "qdc-161": [10, 13, 14],
+  "mp3q-118-120": [40],
+  "mp3q-27-27": [94, 95, 96],
+};
+
+/** Surahs whose timings run slow against the file (they go on past its end), and by how much to shorten them. */
+export const SLOW_TIMINGS: Record<string, Record<number, number>> = { "qdc-4": { 10: 0.9975, 17: 0.9973, 59: 0.9973 }, "qdc-161": { 72: 0.9926 } };
+
 export const DEFAULT_RECITER = "qdc-7";
 export const DEFAULT_WARSH = WARSH[0].id;
 

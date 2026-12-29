@@ -155,7 +155,9 @@ function openPath(url: string) {
     afterClose(() => openPath(url));
     return history.back();
   }
-  history.pushState(null, "", url);
+  // A key of its own, as the router gives: without one it took the place on the page kept for the last page opened so.
+  const at = (history.state as { idx?: number } | null)?.idx ?? 0;
+  history.pushState({ usr: null, key: Math.random().toString(36).slice(2, 10), idx: at + 1 }, "", url);
   dispatchEvent(new PopStateEvent("popstate"));
 }
 

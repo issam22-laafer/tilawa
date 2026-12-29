@@ -1,4 +1,7 @@
+import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { usePlayer } from "@/features/player/store";
+import { useDownloads } from "@/lib/offline";
 import { getJson } from "./http";
 import type { Style, SurahReciter } from "@/features/player/reciters";
 
@@ -96,6 +99,34 @@ export function useMp3Reciters(lang: "ar" | "en" | "fr") {
         .sort((a, b) => (lang === "ar" ? a.name_ar.localeCompare(b.name_ar, "ar") : a.name_en.localeCompare(b.name_en)));
     },
   });
+}
+
+/**
+ * The same, and without the internet, where the list was never saved, the reciters something was downloaded from: each
+ * recording that was played or downloaded is kept with the player (extraReciters).
+ */
+export function useReciterLibrary(lang: "ar" | "en" | "fr") {
+  const q = useMp3Reciters(lang);
+  const known = usePlayer((s) => s.extraReciters);
+  const downloads = useDownloads((s) => s.items);
+  // Names kept from an older version, or from the app in another language, follow the list.
+  useEffect(() => {
+    const fresh = q.data?.flatMap((r) => r.moshaf).filter((m) => known[m.id] && (known[m.id].name_en !== m.name_en || known[m.id].name_ar !== m.name_ar || known[m.id].server !== m.server));
+    if (fresh?.length) usePlayer.getState().set({ extraReciters: { ...known, ...Object.fromEntries(fresh.map((m) => [m.id, m])) } });
+  }, [q.data, known]);
+  const kept = useMemo(() => {
+    if (q.data || !q.isError) return [];
+    const here = new Set(Object.keys(downloads).map((id) => id.split(":")[1]));
+    const all = new Map<number, LibraryReciter>();
+    for (const m of Object.values(known) as LibraryReciter["moshaf"]) {
+      const id = Number(m.id.split("-")[1]);
+      if (!here.has(m.id) || !id) continue;
+      const r = all.get(id) ?? { id, name_ar: m.name_ar, name_en: m.name_en, letter: "", moshaf: [] };
+      all.set(id, { ...r, moshaf: [...r.moshaf, { ...m, moshafName: m.moshafName ?? m.rewaya_ar }] });
+    }
+    return [...all.values()];
+  }, [q.data, q.isError, known, downloads]);
+  return { ...q, data: q.data ?? (kept.length ? kept : undefined) };
 }
 
 export function useRiwayat(lang: "ar" | "en" | "fr") {

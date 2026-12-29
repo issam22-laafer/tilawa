@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { normalizeArabic } from "@/lib/arabic-normalize";
+import { copiedAyah, letterBones, normalizeArabic } from "@/lib/arabic-normalize";
 
 /**
  * Offline Quran search over the bundled quran-simple-clean text (precached by the service worker).
@@ -44,6 +44,8 @@ self.onmessage = async (e: MessageEvent<{ id: number; q: string; limit: number }
       if (t.includes(nq)) phrase.push(i);
       else if (terms.length > 1 && terms.every((w) => t.includes(w))) loose.push(i);
     });
+    const copied = !phrase.length && copiedAyah(q);
+    if (copied) texts.forEach((t, i) => letterBones(t).includes(copied) && !loose.includes(i) && phrase.push(i));
     const all = [...phrase, ...loose];
     self.postMessage({
       id,

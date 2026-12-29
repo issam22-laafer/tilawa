@@ -16,7 +16,7 @@ declare const self: ServiceWorkerGlobalScope;
  *  navigations           → index.html (deep links like /surah/36/12 open offline)
  *  rahiquna-data-v1    CacheFirst  other /data files fetched on demand (cities list)
  *  rahiquna-api-v1     SWR         tafsir, translations, word meanings, recitation timings, reciter/adhkar catalogues
- *  NetworkOnly                    Open-Meteo, BigDataCloud, Aladhan (the UI shows an offline fallback)
+ *  NetworkOnly                    Open-Meteo, Aladhan (the UI shows an offline fallback)
  *  rahiquna-audio-v1   CacheFirst  downloaded audio only, with range support so seeking works offline
  *  rahiquna-hadith-v1  CacheFirst  hadith-api files on jsDelivr (pinned @1, never change); LRU of 300 entries
  *  rahiquna-recite-v1   (page)     tasmee' by voice: its models, kept by the page itself (features/recite)
@@ -87,7 +87,7 @@ function serveApp() {
   );
 
   // Location and online prayer checks: never cached (stale coordinates/times would be wrong).
-  registerRoute(({ url }) => ["geocoding-api.open-meteo.com", "api.bigdatacloud.net", "api.aladhan.com"].includes(url.hostname), new NetworkOnly());
+  registerRoute(({ url }) => ["geocoding-api.open-meteo.com", "api.aladhan.com"].includes(url.hostname), new NetworkOnly());
 
   // Whole books that the page keeps itself (lib/offline.ts, lib/tafsir.ts): not a second copy here.
   registerRoute(({ url }) => (url.hostname === "api.quran.com" && url.pathname.includes("/by_chapter/") && url.pathname.includes("/tafsirs/")) || (url.hostname === "api.alquran.cloud" && url.pathname.startsWith("/v1/quran/")), new NetworkOnly());

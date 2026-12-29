@@ -139,6 +139,7 @@ function DhikrCard({ d, slug, count, onDone }: { d: Dhikr; slug: string; count: 
       <p className="measure font-naskh leading-[2] text-text" style={{ fontSize: display.size }} lang="ar" dir="rtl">
         {d.text}
       </p>
+      {showTr && d.translation && lang !== "en" && <p className="mt-3 -mb-2 text-[13px] text-text-3">{t("adhkar.inEnglish")}</p>}
       {showTr && d.translation && (
         <p className="mt-3 max-w-[68ch] text-[15px] leading-[1.65] text-text-2" dir="ltr" lang="en">
           {d.translation}
@@ -212,8 +213,8 @@ function FocusMode({ items, slug, counts, onClose }: { items: Dhikr[]; slug: str
           {t("adhkar.exit")}
         </Button>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6">
-        <p className="max-w-[680px] text-center font-naskh leading-[2] text-text" style={{ fontSize: Math.max(display.size, 24) }} lang="ar" dir="rtl">
+      <div key={d.id} className="flex min-h-0 flex-1 justify-center overflow-y-auto px-6">
+        <p className="my-auto py-2 max-w-[680px] text-center font-naskh leading-[2] text-text" style={{ fontSize: Math.max(display.size, 24) }} lang="ar" dir="rtl">
           {d.text}
         </p>
       </div>
@@ -245,7 +246,7 @@ function DisplaySheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
       </p>
       <Slider label={t("settings.textSize")} value={d.size} min={18} max={36} step={2} onChange={(v) => d.set({ size: v })} dir={lang === "ar" ? "rtl" : "ltr"} />
       <div className="mt-2 divide-y divide-border">
-        <Switch label={t("adhkar.showTranslation")} checked={d.translation ?? lang !== "ar"} onChange={(v) => d.set({ translation: v })} />
+        <Switch label={t("adhkar.showTranslation")} hint={lang === "en" ? undefined : t("adhkar.translationIn")} checked={d.translation ?? lang !== "ar"} onChange={(v) => d.set({ translation: v })} />
         <Switch label={t("adhkar.showVirtue")} checked={d.virtue} onChange={(v) => d.set({ virtue: v })} />
         <Switch label={t("adhkar.showSource")} checked={d.source} onChange={(v) => d.set({ source: v })} />
         <Switch label={t("adhkar.autoAdvance")} checked={d.autoAdvance} onChange={(v) => d.set({ autoAdvance: v })} />
@@ -435,7 +436,7 @@ export default function AdhkarCategory() {
           setConfirmReset(false);
         }}
       >
-        {t("adhkar.resetConfirm", { title: cat?.title ?? "" })}
+        {t("adhkar.resetConfirm", { title: slug === "after-prayer" ? `${cat?.title ?? ""} (${t(`prayer.${after.prayer.toLowerCase()}`)})` : (cat?.title ?? "") })}
       </ConfirmSheet>
     </section>
   );

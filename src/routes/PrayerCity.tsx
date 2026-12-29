@@ -11,7 +11,7 @@ import { cityDay, cityMonth, cityTimings, cityYear, nearbyCities, pageCity, page
 import { useLocation } from "@/features/prayer/locationStore";
 import { MonthTable } from "@/features/prayer/MonthTable";
 import { NextPrayerCard, PrayerDayList } from "@/features/prayer/PrayerDay";
-import { useDayLabel } from "@/features/prayer/usePrayerDay";
+import { shiftDate, useDayLabel } from "@/features/prayer/usePrayerDay";
 import { useSettings } from "@/features/settings/store";
 import { dateInZone, minutesInZone, momentsAround, nextPrayer, SIX } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
@@ -42,7 +42,7 @@ function CityPage({ city }: { city: PageCity }) {
   const name = pageCityName(city, lang);
   const now = new Date();
   const today = dateInZone(city.tz, now);
-  const shown = dateInZone(city.tz, new Date(now.getTime() + offset * 86_400_000));
+  const shown = shiftDate(today, offset);
   const { y, m } = parse(today);
   const shownTimings = useMemo(() => cityTimings(city, parse(shown)), [city, shown]);
   const month = useMemo(() => cityMonth(city, y, m), [city, y, m]);
@@ -154,7 +154,10 @@ function CityPage({ city }: { city: PageCity }) {
                 <th scope="row" className="py-2.5 ps-3 text-start font-normal sm:ps-4">{monthName(r.y, r.m, lang === "ar" ? "long" : "short")}</th>
                 {SIX.map((k) => (
                   <td key={k} className="px-0.5 py-2.5 sm:px-0">
-                    <bdi>{formatClock(r.timings[k], clock, digits, lang)}</bdi>
+                    <bdi className="whitespace-nowrap">
+                      {formatClock(r.timings[k], clock, digits, lang).split(" ")[0]}
+                      {clock === "12h" && <span className="max-sm:hidden">{` ${formatClock(r.timings[k], clock, digits, lang).split(" ")[1]}`}</span>}
+                    </bdi>
                   </td>
                 ))}
               </tr>

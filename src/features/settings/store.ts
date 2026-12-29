@@ -115,7 +115,15 @@ export const useSettings = create<SettingsState>()(
       setLang: (lang) => set({ lang }),
       setDigits: (digits) => set({ digits }),
     }),
-    { name: "rahiquna-settings", version: 1 },
+    {
+      name: "rahiquna-settings",
+      version: 2,
+      // 2: a review hides the words only while it lasts; one begun in an older version had left them hidden.
+      migrate: (saved, version) => {
+        const s = saved as SettingsState;
+        return version < 2 && s.hiddenForReview === undefined ? { ...s, hideText: false } : s;
+      },
+    },
   ),
 );
 

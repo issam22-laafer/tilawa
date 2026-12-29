@@ -46,6 +46,14 @@ check(splitIsnad("إنما الأعمال بالنيات").isnad === "", "no mar
 check(splitIsnad("قال رسول الله صلى الله عليه وسلم: الدين النصيحة").isnad === "", "marker at the start → all matn");
 const longChain = `${"حدثنا فلان عن فلان ".repeat(20)}قال رسول الله: نعم`;
 check(splitIsnad(longChain).isnad === "", "a 'chain' that is most of the text → unsure → all matn");
+const cut = (text: string) => splitIsnad(text).matn.split(" ").slice(0, 2).join(" ");
+const chain = "حدثنا عبدان، قال أخبرنا عبد الله، عن ابن عباس، قال ";
+const rest = "الله صلى الله عليه وسلم أجود الناس وكان أجود ما يكون في رمضان";
+check(cut(`${chain}كَانَ رَسُولُ ${rest}`) === "كَانَ رَسُولُ", "a marker inside كان → the whole word goes with the text");
+check(cut(`${chain}لَعَنَ النَّبِيُّ صلى الله عليه وسلم آكل الربا وموكله وكاتبه`) === "لَعَنَ النَّبِيُّ", "a marker inside لعن");
+check(splitIsnad(`${chain}كنا نتوضأ في زمان رسول ${rest}`).isnad === "", "a marker inside زمان begins nothing → all matn");
+check(splitIsnad(`${chain}جاء رجل إلى النبي صلى الله عليه وسلم يسأله فقال رسول ${rest}`).isnad === "", "the story has begun already → all matn");
+check(cut(`حدثنا قتيبة، عن عائشة، زوج النبي صلى الله عليه وسلم أن رسول ${rest}`) === "أن رسول", "the wife of the Prophet is part of the chain");
 check(splitQuotes('قال: "الدين النصيحة" ثم قال: "لمن').every((p) => !p.quote), "unpaired straight quotes → no quote");
 check(splitQuotes("قال «الدين النصيحة لله ولرسوله»").filter((p) => p.quote).length === 1, "guillemets are a quote");
 check(splitQuotes('سمى "الحج" كذلك').every((p) => !p.quote), "a one-word quote is a term, not speech");

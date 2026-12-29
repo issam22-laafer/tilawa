@@ -46,9 +46,16 @@ function nawafilAfter(s: HabitsState, day: string, id: string, on: boolean): Naw
   if (preset === "night") return withNafila(withNafila(s.nawafil, day, "night", 0), day, "witr", 0);
   return s.nawafil;
 }
+/** What a tap replaced, for as long as the app is open: the same tap taken back brings it back. */
+const fardBefore = new Map<string, Prayer5[]>();
+const jumuaBefore = new Map<string, Partial<Record<NafilaKey, number>>>();
 /** The habit "the five prayers" and the prayer log are one: ticking it logs them all. */
 const fardAfter = (s: HabitsState, day: string, id: string, on: boolean) => {
-  if (s.habits.some((h) => h.id === id && h.preset === "salat")) usePrayerLog.getState().set(day, on ? [...FIVE] : []);
+  if (!s.habits.some((h) => h.id === id && h.preset === "salat")) return;
+  const { days, set } = usePrayerLog.getState();
+  if (on) fardBefore.set(day, days[logKey(day)] ?? []);
+  set(day, on ? [...FIVE] : (fardBefore.get(day) ?? []));
+  if (!on) fardBefore.delete(day);
 };
 
 export const useHabits = create<HabitsState>()(
@@ -88,7 +95,11 @@ export const useHabits = create<HabitsState>()(
         }),
       setFriday: (day, fridayDhuhr) =>
         set((s) => {
-          const nawafil = (fridayDhuhr ? (["jumua"] as const) : (["dhuhrBefore", "dhuhrAfter"] as const)).reduce((l, k) => withNafila(l, day, k, 0), s.nawafil);
+          const gone = fridayDhuhr ? (["jumua"] as const) : (["dhuhrBefore", "dhuhrAfter"] as const);
+          const back = jumuaBefore.get(`${day} ${fridayDhuhr}`) ?? {};
+          jumuaBefore.set(`${day} ${!fridayDhuhr}`, Object.fromEntries(gone.map((k) => [k, s.nawafil[day]?.[k] ?? 0])));
+          const cleared = gone.reduce((l, k) => withNafila(l, day, k, 0), s.nawafil);
+          const nawafil = (Object.entries(back) as [NafilaKey, number][]).reduce((l, [k, v]) => withNafila(l, day, k, v), cleared);
           return { nawafil, fridayDhuhr, log: follow({ ...s, nawafil, fridayDhuhr }, day, "rawatib") };
         }),
     }),

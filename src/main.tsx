@@ -4,10 +4,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { del, get, set } from "idb-keyval";
-import { guardStorage, idbStore, migrateIndexedDb, receiveTransfer } from "@/lib/storage";
+import { guardStorage, migrateIndexedDb, receiveTransfer } from "@/lib/storage";
+import { savedAnswers } from "@/lib/persist";
 import "@/styles/index.css";
 import { initI18n } from "@/lib/i18n";
 import App from "@/app/App";
@@ -31,12 +30,13 @@ const LOCAL_OR_CHEAP = new Set(["chapters", "juzs", "chapter-verses", "verse", "
 // Bundled hadith files (precached): books, kitab lists, daily pool, 40-hadith books.
 const LOCAL_HADITH = new Set(["books", "sections", "daily", "forty"]);
 
+/** Made of the site's own files, which an update may correct. The last ones are of older versions, and no longer read. */
+const OWN_FILES = new Set(["calendar-day", "clean-text", "warsh", "quarters", "hadith-search-index", "tajweed-colours", "timings-local", "mp3quran-reciters"]);
+
+const wanted = (key: readonly unknown[]) => !LOCAL_OR_CHEAP.has(key[0] as string) && !OWN_FILES.has(key[0] as string) && !(key[0] === "hadith" && LOCAL_HADITH.has(key[1] as string));
+
 // Query cache lives in IndexedDB so repeat visits are instant and work offline.
-const persister = createAsyncStoragePersister({
-  storage: { getItem: (k) => get(k, idbStore), setItem: (k, v) => set(k, v, idbStore), removeItem: (k) => del(k, idbStore) },
-  key: "rahiquna-query-cache",
-  throttleTime: 2000,
-});
+const persister = savedAnswers(wanted);
 
 const render = () =>
   createRoot(document.getElementById("root")!).render(
@@ -52,9 +52,7 @@ const render = () =>
         // Search results and geocoding are cheap to refetch; keep the persisted cache for Quran data.
         dehydrateOptions: {
           shouldDehydrateQuery: (q) =>
-            q.state.status === "success" &&
-            !LOCAL_OR_CHEAP.has(q.queryKey[0] as string) &&
-            !(q.queryKey[0] === "hadith" && LOCAL_HADITH.has(q.queryKey[1] as string)),
+            q.state.status === "success" && wanted(q.queryKey),
         },
       }}
     >

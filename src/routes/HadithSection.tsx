@@ -193,7 +193,7 @@ export default function HadithSection() {
           ))}
         </div>
       )}
-      {q.isError && <LoadErrorOrOffline onRetry={() => q.refetch()} offlineKey="hadith.offlineSection" />}
+      {(q.isError || sections.isError) && <LoadErrorOrOffline onRetry={() => (sections.isError ? sections.refetch() : q.refetch())} offlineKey="hadith.offlineSection" />}
       {book && q.data && <Rows items={items} book={book} target={target} />}
 
       {sec && q.data && (

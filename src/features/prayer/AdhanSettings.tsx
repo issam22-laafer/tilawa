@@ -5,7 +5,7 @@ import { useNumber } from "@/lib/format";
 import { FIVE, adhanMode, usePrayerSettings } from "./prayerStore";
 import { useLocation } from "./locationStore";
 import { useCalcParams } from "@/lib/api/prayer";
-import { computeTimings, dayInZone } from "@/lib/prayer/calc";
+import { computeDay, dayInZone } from "@/lib/prayer/calc";
 import { buildIcs, downloadFile } from "@/lib/prayer/ics";
 import { APP_SLUG } from "@/config/app";
 import { Button } from "@/components/ui/Button";
@@ -38,18 +38,17 @@ export function useIcsExport() {
       };
       return {
         date,
-        timings: computeTimings(place.lat, place.lng, place.timezone, date, {
+        at: computeDay(place.lat, place.lng, place.timezone, date, {
           method: c.method,
           school: c.school,
           latitudeRule: c.latitudeRule,
           tune: c.tuneMap,
-        }),
+        }).at,
       };
     });
     downloadFile(
       `${APP_SLUG}-prayer-times-30d.ics`,
       buildIcs(days, {
-        tz: place.timezone,
         place: place.name,
         names,
         alarmMinutes: before,

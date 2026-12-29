@@ -18,7 +18,6 @@ const SOURCES = [
   { name: "GeoNames (CC BY 4.0)", url: "https://www.geonames.org", key: "about.srcCities" },
   { name: "Wikidata (CC0)", url: "https://www.wikidata.org", key: "about.srcWikidata" },
   { name: "Open-Meteo", url: "https://open-meteo.com", key: "about.srcGeo" },
-  { name: "BigDataCloud", url: "https://www.bigdatacloud.com", key: "about.srcReverse" },
   { name: "Hisn al-Muslim (hisnmuslim.com)", url: "https://www.hisnmuslim.com", key: "about.srcHisn" },
   { name: "Seen Arabic — Adhkar DB (MIT)", url: "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB", key: "about.srcAdhkar" },
   { name: "Tilawa (MIT)", url: "https://tilawa.dev", key: "about.srcTilawa" },

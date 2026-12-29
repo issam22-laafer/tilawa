@@ -60,6 +60,12 @@ export function usePrayerDay(tickMs = 20_000) {
   return { place, q, nowMin, next, dates, date };
 }
 
+/** A DD-MM-YYYY day, some days later. By the calendar: a day on which the clocks change has 23 or 25 hours. */
+export function shiftDate(date: string, by: number): string {
+  const [d, m, y] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + by)).toISOString().slice(0, 10).split("-").reverse().join("-");
+}
+
 /** A DD-MM-YYYY day in words ("Today · Monday 21 December"), its Hijri date, and whether it is a Friday. */
 export function useDayLabel(date: string | null, isToday: boolean, countryCode?: string) {
   const { t } = useTranslation();

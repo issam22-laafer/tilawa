@@ -5,7 +5,7 @@ import { Star } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { IconButton } from "@/components/ui/IconButton";
 import { useLibrary } from "@/features/library/store";
-import { useMp3Reciters } from "@/lib/api/mp3quran";
+import { useReciterLibrary } from "@/lib/api/mp3quran";
 import { nameMatches, normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { usePlayer } from "./store";
@@ -39,7 +39,8 @@ const SHORT: Record<string, [string, string]> = {
 };
 
 const firstLast = (name: string) => {
-  const parts = normalizeArabic(name).split(" ").filter(Boolean);
+  // "عبد الباسط" and "عبدالباسط" are one name.
+  const parts = normalizeArabic(name).replace(/(^| )عبد /g, "$1عبد").split(" ").filter(Boolean);
   return `${parts[0]}|${parts[parts.length - 1]}`;
 };
 
@@ -100,7 +101,7 @@ export function ReciterPicker() {
   const [showMore, setShowMore] = useState(false);
   // Only reciters the reader can follow along with (timed or per-ayah recordings).
   const [followOnly, setFollowOnly] = useState(false);
-  const mp3 = useMp3Reciters(lang);
+  const mp3 = useReciterLibrary(lang);
   const nq = normalizeArabic(q);
 
   const match = (r: Reciter) => nameMatches(`${r.name_ar} ${r.name_en}`, q);

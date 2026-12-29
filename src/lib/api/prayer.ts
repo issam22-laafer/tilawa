@@ -118,7 +118,7 @@ export interface CalendarDay {
 export function useCalendar(place: Place | null, year: number, month: number) {
   const c = useCalcParams(place);
   return useQuery({
-    queryKey: ["calendar-local", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, year, month],
+    queryKey: ["calendar-day", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, year, month],
     enabled: !!place,
     networkMode: "always",
     queryFn: (): CalendarDay[] => {

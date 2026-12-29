@@ -11,10 +11,10 @@ function dayIndex(len: number, d = new Date()) {
 
 /** Of the forty hadiths and the qudsi ones, only those their text says are in al-Bukhari or Muslim; the others in the pool are from those two. */
 const inTheTwoSahihs = (h: PoolHadith) => !["nawawi", "qudsi"].includes(h.book) || /رواه[\s([]*(البخاري|مسلم)/.test(h.text.replace(/[\u064b-\u0652\u0670\u0640]/g, "").replace(/ٱ/g, "ا"));
-/** The hadith of that day, or the next one that is sahih. */
+/** The hadith of that day, among those that are sahih: a hadith comes back only when all have been shown. */
 export function pickOfDay(pool: PoolHadith[], d = new Date()): PoolHadith | null {
-  const from = dayIndex(pool.length || 1, d);
-  return pool.map((_, i) => pool[(from + i) % pool.length]).find(inTheTwoSahihs) ?? null;
+  const sahih = pool.filter(inTheTwoSahihs);
+  return sahih[dayIndex(sahih.length || 1, d)] ?? null;
 }
 
 export function useHadithOfTheDay() {

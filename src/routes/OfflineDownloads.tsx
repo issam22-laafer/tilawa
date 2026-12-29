@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Download, Trash2 } from "lucide-react";
+import { AlertTriangle, Download, Play, Trash2 } from "lucide-react";
 import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { getJson } from "@/lib/api/http";
 import { useNumber } from "@/lib/format";
@@ -17,7 +17,7 @@ import {
   useDownloads,
 } from "@/lib/offline";
 import { TAFSIRS, downloadTafsir, tafsirItemId } from "@/lib/tafsir";
-import { getReciter, useDefaultReciterId } from "@/features/player/engine";
+import { getReciter, playSurah, useDefaultReciterId } from "@/features/player/engine";
 import { downloadWhole, fullMushafSize, reciterDownloadable, stopWhole, useWhole } from "@/features/player/downloads";
 import { reciterName } from "@/features/player/reciters";
 import { usePlayer } from "@/features/player/store";
@@ -26,6 +26,7 @@ import { BackLink, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { ProgressBar, ProgressRing } from "@/components/ui/Display";
 import { Switch } from "@/components/ui/Controls";
 import { Button } from "@/components/ui/Button";
+import { ICON, IconButton } from "@/components/ui/IconButton";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { AUDIO_NOTE } from "@/lib/storage";
 import { Note } from "@/components/ui/Display";
@@ -79,8 +80,14 @@ export function WholeDownload() {
   );
 }
 
-/** One row: name · size/status · download / cancel / retry / delete. */
-export function DownloadRow({ id, title, sub, onDownload }: { id: string; title: ReactNode; sub?: ReactNode; onDownload: () => void }) {
+/** Plays a downloaded recitation, when the app still knows who its reciter is. */
+function playerOf(id: string) {
+  const [, reciterId, surah] = id.split(":");
+  return getReciter(reciterId).id === reciterId ? () => void playSurah(Number(surah), 1, { reciterId }) : undefined;
+}
+
+/** One row: name · size/status · play · download / cancel / retry / delete. */
+export function DownloadRow({ id, title, sub, onDownload, onPlay }: { id: string; title: ReactNode; sub?: ReactNode; onDownload: () => void; onPlay?: () => void }) {
   const { t } = useTranslation();
   const { n } = useNumber();
   const online = useOnline();
@@ -104,6 +111,11 @@ export function DownloadRow({ id, title, sub, onDownload }: { id: string; title:
         {item && !active && <span className="block text-[13px] text-text-3">{formatBytes(item.size, n)}</span>}
       </span>
       <span className="flex items-center gap-1 text-[14px]">
+        {item && !active && onPlay && (
+          <IconButton label={t("player.play")} onClick={onPlay}>
+            <Play {...ICON} />
+          </IconButton>
+        )}
         {item && !active && (
           <Button variant="danger" size="sm" onClick={() => void removeDownload(id)}>
             {t("common.remove")}
@@ -166,6 +178,7 @@ function MoreTranslations() {
         <SearchField data-autofocus label={t("reader.findTranslation")} value={filter} onValueChange={setFilter} />
         {q.isPending && <div className="skeleton mt-4 h-24" />}
         {q.isError && <LoadErrorOrOffline onRetry={() => q.refetch()} />}
+        {q.data && list.length === 0 && <p className="mt-6 text-center text-text-2">{t("search.noResults", { q: filter })}</p>}
         <ul className="mt-2">
           {list.map((e) => (
             <DownloadRow key={e.identifier} id={`text:${e.identifier}`} title={e.englishName} sub={e.language} onDownload={() => downloadText(e.identifier, `${e.englishName} (${e.language})`)} />
@@ -378,7 +391,7 @@ export default function OfflineDownloads() {
             <DownloadRow key={id} id={id} title={a.title} onDownload={a.retry} />
           ))}
         {audioItems.map((i) => (
-          <DownloadRow key={i.id} id={i.id} title={i.title} onDownload={() => {}} />
+          <DownloadRow key={i.id} id={i.id} title={i.title} onDownload={() => {}} onPlay={playerOf(i.id)} />
         ))}
       </ul>
 

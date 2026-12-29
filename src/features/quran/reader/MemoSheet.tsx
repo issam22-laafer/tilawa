@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { EyeOff, Mic, Play, X } from "lucide-react";
-import { Sheet } from "@/components/ui/Sheet";
+import { afterClose, Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl, Switch } from "@/components/ui/Controls";
 import { Fwd } from "@/components/ui/Fwd";
@@ -28,24 +28,26 @@ export function MemoSheet({ surah, count, visibleAyah: onScreen, warsh, lastWord
   const visibleAyah = Math.min(useReaderUi((u) => u.memoFrom) ?? onScreen, count);
   const s = useSettings();
   const repeat = usePlayer((p) => p.repeat);
+  const range = repeat.mode === "range" && (!repeat.surah || repeat.surah === surah);
   // Hiding the ayah being recited needs a recording that follows the ayah.
   const timed = usePlayer((p) => followsAyah(readingReciter(surah, p)));
   const close = () => setUi({ memoOpen: false, memoFrom: null });
 
   const start = () => {
     s.set({ hideText: true });
-    const from = Math.min(repeat.mode === "range" ? repeat.from : visibleAyah, count);
+    const from = Math.min(range ? repeat.from : visibleAyah, count);
     void playSurah(surah, warsh ? warsh[from - 1].from : from, { warshAyah: warsh && from });
     close();
   };
 
   // Tasmee' by voice: the repeat range when one is set, else from the ayah on screen to the end of the surah.
   const byVoice = () => {
-    const [from, to] = repeat.mode === "range" ? [Math.min(repeat.from, count), Math.min(repeat.to, count)] : [visibleAyah, count];
+    const [from, to] = range ? [Math.min(repeat.from, count), Math.min(repeat.to, count)] : [visibleAyah, count];
     s.set({ hideText: true });
     const [first, last] = warsh ? [warsh[from - 1].from, warsh[to - 1].to] : [from, to];
-    recite({ surah, from: first, to: last }, lastWord(last));
     close();
+    // It can open a sheet of its own: once this one is gone.
+    afterClose(() => recite({ surah, from: first, to: last }, lastWord(last)));
   };
 
   return (
@@ -113,7 +115,7 @@ export function MemoSheet({ surah, count, visibleAyah: onScreen, warsh, lastWord
           />
         </div>
         {/* Repeat range lives here too, so hide-while-reciting and repetition are set up together. */}
-        {timed && <RepeatControls count={count} />}
+        {timed && <RepeatControls surah={surah} count={count} onScreen={visibleAyah} />}
         <div className="border-b border-rule">
           <Switch checked={s.memoSelfCheck} onChange={(v) => s.set({ memoSelfCheck: v })} label={t("memo.selfCheck")} hint={t("memo.selfCheckHint")} />
         </div>

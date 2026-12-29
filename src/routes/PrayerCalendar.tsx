@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "@/features/prayer/locationStore";
 import { LocationPrompt } from "@/features/home/PrayerRow";
 import { MonthTable } from "@/features/prayer/MonthTable";
-import { dateInZone, SIX, useCalendar } from "@/lib/api/prayer";
+import { dateInZone, SIX, useCalcParams, useCalendar } from "@/lib/api/prayer";
+import { usePrayerSettings } from "@/features/prayer/prayerStore";
+import { computeDay } from "@/lib/prayer/calc";
 import { useNumber } from "@/lib/format";
 import { APP_SLUG } from "@/config/app";
 import { buildIcs, downloadFile as download } from "@/lib/prayer/ics";
@@ -25,6 +27,8 @@ export default function PrayerCalendar() {
   const [, tm, ty] = today.split("-").map(Number);
   const [ym, setYm] = useState({ y: ty, m: tm });
   const q = useCalendar(place, ym.y, ym.m);
+  const calc = useCalcParams(place);
+  const hijriOffset = usePrayerSettings((s) => s.hijriOffset);
   const mobile = useIsMobile();
   const thisMonth = ym.y === ty && ym.m === tm;
   // The month's name stays in sight above the table, whose own heading sticks right under it.
@@ -43,9 +47,9 @@ export default function PrayerCalendar() {
   // The Hijri months this Gregorian month spans ("Jumada II – Rajab 1448").
   const hijriSpan = (() => {
     try {
-      const f = new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura`, { month: "long", year: "numeric", numberingSystem: digits });
-      const a = f.format(new Date(ym.y, ym.m - 1, 1));
-      const b = f.format(new Date(ym.y, ym.m, 0));
+      const f = new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura`, { month: "long", year: "numeric", numberingSystem: digits, timeZone: "UTC" });
+      const a = f.format(Date.UTC(ym.y, ym.m - 1, 1 + hijriOffset));
+      const b = f.format(Date.UTC(ym.y, ym.m, hijriOffset));
       return a === b ? a : `${a} – ${b}`;
     } catch {
       return "";
@@ -85,9 +89,10 @@ export default function PrayerCalendar() {
           buildIcs(
             q.data!.map((d) => {
               const [dd, mm, yy] = d.date.gregorian.date.split("-").map(Number);
-              return { date: { y: yy, m: mm, d: dd }, timings: d.timings };
+              const date = { y: yy, m: mm, d: dd };
+              return { date, at: computeDay(place!.lat, place!.lng, place!.timezone, date, { ...calc, tune: calc.tuneMap }).at };
             }),
-            { tz: place!.timezone, place: place!.name, names },
+            { place: place!.name, names },
           ),
           "text/calendar",
         ),

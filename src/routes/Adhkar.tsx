@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FilterBar } from "@/components/ui/Filters";
 import { TILE_GRID, TileCard } from "@/components/ui/Card";
@@ -23,7 +23,10 @@ export default function Adhkar() {
   const { n, lang } = useNumber();
   const counts = useTodayCounts();
   const hisn = useHisnChapters(lang);
-  const [q, setQ] = useState("");
+  // In the address, so that Back from a chapter finds the same list.
+  const [params, setParams] = useSearchParams();
+  const [q, type] = useState(params.get("q") ?? "");
+  const setQ = (v: string) => (type(v), setParams(v ? { q: v } : {}, { replace: true, state: { keepScroll: true } }));
 
   const progressFor = (slug: "morning" | "evening") => {
     const cat = bundledCategory(slug, lang, "");

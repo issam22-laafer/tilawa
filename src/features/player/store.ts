@@ -8,6 +8,8 @@ export interface Repeat {
   // The range, in the ayah numbers of the recording that plays.
   from: number;
   to: number;
+  /** The surah the range is of. */
+  surah?: number;
   /** Seconds of silence before each repeat (memorization: time to recite it back). */
   gap?: number;
 }

@@ -110,8 +110,11 @@ export function mergeLibrary(cur: Record<string, unknown>, inc: Record<string, u
   };
   type B = Stamped & { key: string };
   type H = Stamped & { surah: number };
-  const notes: Record<string, Stamped> = { ...(inc.notes as Record<string, Stamped>) };
-  for (const [k, v] of Object.entries((cur.notes as Record<string, Stamped>) ?? {})) notes[k] = newer(notes[k], v)!;
+  const newest = (a: unknown, b: unknown) => {
+    const out = { ...(b as Record<string, Stamped>) };
+    for (const [k, v] of Object.entries((a as Record<string, Stamped>) ?? {})) out[k] = newer(out[k], v)!;
+    return out;
+  };
   const progress: Record<string, number> = { ...(inc.progress as Record<string, number>) };
   for (const [k, v] of Object.entries((cur.progress as Record<string, number>) ?? {})) progress[k] = Math.max(progress[k] ?? 0, v);
   const union = (a: unknown, b: unknown) => [...new Set([...((a as string[]) ?? []), ...((b as string[]) ?? [])])];
@@ -119,7 +122,7 @@ export function mergeLibrary(cur: Record<string, unknown>, inc: Record<string, u
     ...inc,
     ...cur,
     bookmarks: byKey(cur.bookmarks as B[], inc.bookmarks as B[], (b) => b.key),
-    notes,
+    notes: newest(cur.notes, inc.notes),
     progress,
     history: byKey(cur.history as H[], inc.history as H[], (h) => String(h.surah)).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)),
     lastRead: newer(cur.lastRead as Stamped | undefined, inc.lastRead as Stamped | undefined) ?? null,
@@ -127,7 +130,7 @@ export function mergeLibrary(cur: Record<string, unknown>, inc: Record<string, u
     collections: union(cur.collections, inc.collections),
     favoriteReciters: union(cur.favoriteReciters, inc.favoriteReciters),
     savedHadith: byKey(cur.savedHadith as B[], inc.savedHadith as B[], (h) => h.key),
-    review: { ...(inc.review as object), ...(cur.review as object) },
+    review: newest(cur.review, inc.review),
   };
 }
 

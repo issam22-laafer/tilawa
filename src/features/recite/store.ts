@@ -159,12 +159,12 @@ function findLastWord(range: Range) {
   );
 }
 /** What the reader of Warsh answered. */
-export function answer(yes: boolean) {
+export function answer(yes: boolean, later = (run: () => void) => run()) {
   const { asked } = get();
   set({ asked: null });
   if (!yes || !asked) return;
   localStorage.setItem(TOLD, "1");
-  start(asked.range, asked.lastWord);
+  later(() => start(asked.range, asked.lastWord));
 }
 const TOLD = "rahiquna-recite-hafs";
 

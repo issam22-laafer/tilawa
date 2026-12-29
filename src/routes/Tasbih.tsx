@@ -6,7 +6,8 @@ import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { ConfirmSheet } from "@/components/ui/Sheet";
 import { addDays } from "@/features/library/khatma";
-import { localDay, useTasbih } from "@/features/adhkar/store";
+import { useTasbih } from "@/features/adhkar/store";
+import { useToday } from "@/lib/useToday";
 import { useSettings } from "@/features/settings/store";
 import { useNumber } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
@@ -104,7 +105,7 @@ export default function Tasbih() {
   }, []);
 
   // Seven days, oldest first (time runs in the reading direction).
-  const today = localDay();
+  const today = useToday();
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const max = Math.max(1, ...week.map((d) => s.history[d] ?? 0));
   const weekday = (d: string) => new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
@@ -224,6 +225,7 @@ export default function Tasbih() {
         onOpenChange={setCustomOpen}
         title={t("tasbih.custom")}
         confirmLabel={t("common.save")}
+        disabled={!draft.label.trim()}
         onConfirm={() => {
           const label = draft.label.trim();
           // Another phrase starts from zero; the same one keeps its count.

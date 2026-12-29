@@ -1,4 +1,5 @@
 import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
+import { useSettings } from "@/features/settings/store";
 import { loadChapters, loadJuzs, loadSurah, loadVerse, pageStartKey } from "@/lib/quran-local";
 import { getTextPack } from "@/lib/offline";
 import { downloadedTafsir, tafsirToParagraphs } from "@/lib/tafsir";
@@ -278,10 +279,11 @@ export function useQuranSearch(q: string) {
 
 /** First ayah on a mushaf page (khatma "continue") — computed from bundled data. */
 export function usePageStart(page: number | null) {
+  const riwaya = useSettings((s) => s.riwaya);
   return useQuery({
-    queryKey: ["page-start", page],
+    queryKey: ["page-start", riwaya, page],
     enabled: !!page,
-    queryFn: () => pageStartKey(page!),
+    queryFn: () => pageStartKey(page!, riwaya),
     staleTime: FOREVER,
     gcTime: FOREVER,
   });

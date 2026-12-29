@@ -15,6 +15,7 @@ import { PageError } from "@/components/ui/PageError";
 import { useUi } from "@/components/ui/uiStore";
 import { InstallPopup, UpdatePrompt } from "@/features/pwa/PwaLines";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
+import { dropLeftovers } from "@/lib/offline";
 import { lazyNow, loadAhead } from "@/lib/lazyNow";
 import { useIsMobile } from "@/lib/useIsMobile";
 import MobileShell from "@/components/mobile/MobileShell";
@@ -78,6 +79,10 @@ export function Overlays() {
   const recite = useOnce(useRecite((s) => s.status !== "off"));
   // Known before the first tap: on iPhones the microphone opens only within it.
   useEffect(() => void checkSaved(), []);
+  useEffect(() => {
+    const id = setTimeout(() => void dropLeftovers().catch(() => {}), 6000);
+    return () => clearTimeout(id);
+  }, []);
   // One boundary each: the first open of one overlay (its chunk loading) must not hide the others, which
   // unmounted the open player sheet's effects for a moment when the reciter picker first opened over it.
   return (

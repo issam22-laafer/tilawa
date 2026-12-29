@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ListRow, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useUi } from "@/components/ui/uiStore";
 import { useSettings } from "@/features/settings/store";
-import { useDayLabel, usePrayerDay } from "@/features/prayer/usePrayerDay";
+import { shiftDate, useDayLabel, usePrayerDay } from "@/features/prayer/usePrayerDay";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
 import { CalcSettings } from "@/features/prayer/CalcSettings";
 import { AdhanSettings } from "@/features/prayer/AdhanSettings";
@@ -91,7 +91,7 @@ export default function PrayerTimes() {
   }, [hash]);
 
   // The day shown in the list (today by default; arrows move a day at a time).
-  const dayDate = place ? dateInZone(place.timezone, new Date(Date.now() + offset * 86_400_000)) : null;
+  const dayDate = place ? shiftDate(dateInZone(place.timezone), offset) : null;
   const dayQ = useTimings(place, offset === 0 ? null : dayDate);
   const q = offset === 0 ? todayQ : dayQ;
   const timings = q.data?.timings;
@@ -99,7 +99,8 @@ export default function PrayerTimes() {
 
   const fmt = (v?: string) => (v ? formatClock(v, clock, digits, lang) : "—");
   const { dayLabel, dayHijri, friday } = useDayLabel(dayDate, offset === 0, place?.countryCode);
-  const ramadan = useRamadanDay() !== null;
+  const fasting = useRamadanDay();
+  const ramadan = fasting !== null;
 
   return (
     <section className="page mx-auto max-w-[var(--w-list)]">
@@ -149,10 +150,10 @@ export default function PrayerTimes() {
               around={todayQ.data?.around}
               next={next}
               extra={
-                ramadan && today ? (
+                fasting?.night != null && today ? (
                   <p className="mt-4 border-t border-[color-mix(in_oklab,var(--accent)_20%,transparent)] pt-3 text-[15px] font-medium text-accent">
                     <bdi>
-                      {dayMinutes(today, "Fajr") <= nowMin && nowMin < dayMinutes(today, "Maghrib") ? t("prayer.iftarAt", { time: fmt(today.Maghrib) }) : t("prayer.suhoorAt", { time: fmt(today.Fajr) })}
+                      {dayMinutes(today, "Fajr") <= nowMin && nowMin < dayMinutes(today, "Maghrib") ? t("prayer.iftarAt", { time: fmt(today.Maghrib) }) : t("prayer.suhoorAt", { time: fmt(todayQ.data!.around.find((x) => x.day === (nowMin < dayMinutes(today, "Fajr") ? 0 : 1))!.time) })}
                     </bdi>
                   </p>
                 ) : undefined

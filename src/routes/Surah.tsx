@@ -246,7 +246,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     () => (translations.length ? verses.data?.map((_, i) => translations.map((tr) => ({ name: tr.name, rtl: tr.rtl, text: tr.texts?.[i] }))) : undefined),
     [translations, verses.data],
   );
-  const translationOffline = trQueries.some((q) => q.isError) && !navigator.onLine;
+  // Of a downloaded one (came with a backup from another phone, or was removed) only the choice is left.
+  const translationOffline = trQueries.some((q, i) => q.isError && (typeof trIds[i] === "string" || !navigator.onLine));
 
   /* ---------- Tafsir ⇄ URL (Back closes it) ---------- */
   /* ---------- Memorization: ?memo=1 (Home tile, More row) turns the mode on and opens its panel ---------- */

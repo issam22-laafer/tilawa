@@ -35,8 +35,11 @@ export function pace(plan: KhatmaPlan) {
 /** Today's wird: remaining pages spread evenly over remaining days (today included). Past the end date (`late`), it goes on at the plan's pace. */
 export function todayWird(plan: KhatmaPlan, today = localDay()) {
   const doneToday = plan.done[today];
-  const page = doneToday ? doneToday.from : plan.page;
   const left = Math.round((parse(plan.target) - parse(today)) / dayMs) + 1;
+  // Today's is read: the pages a day are those of the days after it.
+  if (doneToday && left > 1 && plan.page <= TOTAL_PAGES)
+    return { ...doneToday, perDay: Math.ceil((TOTAL_PAGES - plan.page + 1) / (left - 1)), daysLeft: left, late: false, doneToday: true };
+  const page = doneToday ? doneToday.from : plan.page;
   const daysLeft = Math.max(1, left);
   const remaining = TOTAL_PAGES - page + 1;
   const perDay = left < 1 ? pace(plan) : Math.max(1, Math.ceil(remaining / daysLeft));

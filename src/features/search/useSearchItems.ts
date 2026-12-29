@@ -49,7 +49,7 @@ export function useSearchItems(q: string, textQ: string) {
     if (!chapters) return out;
 
     // "2:255" on its own, or inside a sentence (text shared from another app: "آية الكرسي 2:255").
-    const ref = raw.match(/^(\d{1,3})\s*[:：/.]\s*(\d{1,3})$/) ?? raw.match(/(?:^|\s|\()(\d{1,3})\s*[:：]\s*(\d{1,3})(?=$|[\s).,،])/);
+    const ref = raw.match(/^(\d{1,3})\s*[:：/.\s]\s*(\d{1,3})$/) ?? raw.match(/(?:^|\s|\()(\d{1,3})\s*[:：]\s*(\d{1,3})(?=$|[\s).,،])/);
     if (ref) {
       const s = Number(ref[1]);
       const a = Number(ref[2]);
@@ -64,7 +64,7 @@ export function useSearchItems(q: string, textQ: string) {
     }
 
     // "البقرة 255", "baqarah 255", "Al-Baqarah 255": a surah name then an ayah number.
-    const named = !ref && raw.match(/^(.+?)\s+(\d{1,3})$/);
+    const named = !ref && raw.match(/^(.*?[^\d\s:：،,/.-])[\s:：،,/.-]*(?:(?:ال)?(?:آية|اية|ayah?|verset?|verse)\s*)?(\d{1,3})$/i);
     if (named) {
       const want = nameKeys(named[1]).at(-1) ?? "";
       const ch = chapters.find((c) => isNamed(c, named[1])) ?? (want.length >= 3 ? chapters.find((c) => nameKeys(c.name_simple).some((k) => k.startsWith(want))) : undefined);

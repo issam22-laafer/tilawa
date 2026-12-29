@@ -28,8 +28,10 @@ export default function Qibla() {
     if (state !== "on") return;
     const onOrient = (e: Event) => {
       const ev = e as OrientationEventWithCompass;
-      if (typeof ev.webkitCompassHeading === "number") setHeading(ev.webkitCompassHeading);
-      else if (ev.absolute && ev.alpha != null) setHeading((360 - ev.alpha) % 360);
+      // Where the top of the screen points: on a phone held sideways that is one of its long sides.
+      const turned = screen.orientation?.angle ?? 0;
+      if (typeof ev.webkitCompassHeading === "number") setHeading((ev.webkitCompassHeading + turned) % 360);
+      else if (ev.absolute && ev.alpha != null) setHeading((360 - ev.alpha + turned) % 360);
     };
     window.addEventListener("deviceorientationabsolute", onOrient);
     window.addEventListener("deviceorientation", onOrient);
@@ -66,13 +68,19 @@ export default function Qibla() {
   // Unstable readings (big swings between events): suggest calibrating.
   const [unstable, setUnstable] = useState(false);
   const lastHeading = useRef<number | null>(null);
+  const calm = useRef(0);
+  useEffect(() => () => clearTimeout(calm.current), []);
   useEffect(() => {
     if (heading == null) return;
     const prev = lastHeading.current;
     lastHeading.current = heading;
     if (prev != null) {
       const d = Math.abs(((heading - prev + 540) % 360) - 180);
-      if (d > 40) setUnstable(true);
+      if (d > 40) {
+        setUnstable(true);
+        clearTimeout(calm.current);
+        calm.current = window.setTimeout(() => setUnstable(false), 8000);
+      }
     }
   }, [heading]);
 

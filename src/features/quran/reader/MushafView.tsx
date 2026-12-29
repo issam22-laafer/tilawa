@@ -1,4 +1,5 @@
 import { currentKey, useReviewSession } from "@/features/library/reviewSession";
+import { bookmarkAt, noteAt } from "@/features/library/savedAt";
 import { Fragment, memo, useMemo } from "react";
 import { Bookmark, Flag, NotebookPen } from "lucide-react";
 import type { Verse, Word } from "@/lib/api/quran";
@@ -108,7 +109,7 @@ const Page = memo(function Page({
     runs
       .map(
         (r) =>
-          `${s.readingMark?.surah === surah && s.readingMark.ayah === r.verse.verse_number ? "m" : ""}${s.bookmarks.some((b) => b.key === r.verse.verse_key) ? "b" : ""}${s.notes[r.verse.verse_key] ? "n" : ""}`,
+          `${s.readingMark?.surah === surah && Math.floor(s.readingMark.ayah) === r.verse.verse_number ? "m" : ""}${bookmarkAt(s, { surah, ayah: r.verse.verse_number }) ? "b" : ""}${noteAt(s, { surah, ayah: r.verse.verse_number }) ? "n" : ""}`,
       )
       .join(","),
   );

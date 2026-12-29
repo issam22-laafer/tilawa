@@ -30,23 +30,31 @@ export const useRamadan = create<RamadanState>()(
   ),
 );
 
-/** Today's Umm al-Qura date with the user's ±days adjustment: { year, month, day }. */
-export function hijriToday(offset = 0, d = new Date()) {
-  try {
-    const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date(d.getTime() + offset * 86_400_000));
-    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value.replace(/\D/g, ""));
-    return { year: get("year"), month: get("month"), day: get("day") };
-  } catch {
-    return null;
-  }
+const umAlQura = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
+/** The Umm al-Qura date of a calendar day (UTC ms), `shift` days later. */
+function hijriOf(day: number, shift: number) {
+  const parts = umAlQura.formatToParts(day + shift * 86_400_000);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value.replace(/\D/g, ""));
+  return { year: get("year"), month: get("month"), day: get("day") };
 }
 
-/** In Ramadan (or previewing it: localStorage "rahiquna-ramadan-preview" = "1", for checking the card out of season). */
-export function useRamadanDay() {
+/**
+ * The day of Ramadan at the chosen city, with the user's ±days adjustment, and its `night`: from Maghrib on it is that of the next
+ * day, so the card opens on the evening before the first fast, and on the last evening there is no night left to pray.
+ * (Out of season: localStorage "rahiquna-ramadan-preview" = "1".)
+ */
+export function useRamadanDay(): { year: number; day: number; night: number | null } | null {
   const offset = usePrayerSettings((s) => s.hijriOffset);
-  const h = hijriToday(offset);
-  if (h?.month === 9) return h;
-  if (typeof localStorage !== "undefined" && localStorage.getItem("rahiquna-ramadan-preview") === "1" && h) return { year: h.year, month: 9, day: Math.min(h.day, 30) };
+  const { date, q, nowMin } = usePrayerDay(30_000);
+  const now = new Date();
+  const [d, m, y] = date ? date.split("-").map(Number) : [now.getDate(), now.getMonth() + 1, now.getFullYear()];
+  const today = Date.UTC(y, m - 1, d);
+  const evening = !!q.data && nowMin >= dayMinutes(q.data.timings, "Maghrib");
+  const h = hijriOf(today, offset);
+  const night = hijriOf(today, offset + (evening ? 1 : 0));
+  if (h.month === 9) return { year: h.year, day: h.day, night: night.month === 9 ? night.day : null };
+  if (night.month === 9) return { year: night.year, day: night.day, night: night.day };
+  if (typeof localStorage !== "undefined" && localStorage.getItem("rahiquna-ramadan-preview") === "1") return { year: h.year, day: Math.min(h.day, 30), night: Math.min(h.day, 30) };
   return null;
 }
 
@@ -66,7 +74,8 @@ export function RamadanCard({ className = "" }: { className?: string }) {
   if (!h) return null;
   const day = h.day;
   const juzDone = year?.juz.includes(day) ?? false;
-  const tarDone = year?.taraweeh.includes(day) ?? false;
+  const night = h.night;
+  const tarDone = night != null && (year?.taraweeh.includes(night) ?? false);
   const timings = q.data?.timings;
 
   let line: string | null = null;
@@ -75,11 +84,11 @@ export function RamadanCard({ className = "" }: { className?: string }) {
     const maghrib = dayMinutes(timings, "Maghrib");
     if (nowMin < fajr) line = `${t("ramadan.suhoorEnds")} ${remaining(fajr - nowMin)}`;
     else if (nowMin < maghrib) line = `${t("ramadan.iftar")} ${remaining(maghrib - nowMin)}`;
-    else line = t("prayer.suhoorAt", { time: formatClock(q.data!.around.find((x) => x.day === 1)!.time, clock, digits, lang) });
+    else if (night != null) line = t("prayer.suhoorAt", { time: formatClock(q.data!.around.find((x) => x.day === 1)!.time, clock, digits, lang) });
   }
-  const tick = (kind: "taraweeh" | "juz") => {
+  const tick = (kind: "taraweeh" | "juz", which: number) => {
     haptic("light");
-    toggle(h.year, kind, day);
+    toggle(h.year, kind, which);
   };
 
   return (
@@ -102,13 +111,15 @@ export function RamadanCard({ className = "" }: { className?: string }) {
           <Link to={`/juz/${Math.min(day, 30)}`} className="min-w-0 flex-1 text-text hover:text-accent">
             {t("ramadan.juzToday", { n: n(Math.min(day, 30)) })}
           </Link>
-          <TickButton on={juzDone} label={t("ramadan.juzDone")} onClick={() => tick("juz")} />
+          <TickButton on={juzDone} label={t("ramadan.juzDone")} onClick={() => tick("juz", day)} />
         </li>
-        <li className="flex min-h-14 items-center gap-3 ps-3 pe-1">
-          <Moon size={18} strokeWidth={1.6} className="shrink-0 text-text-2" aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-text">{t("ramadan.taraweeh")}</span>
-          <TickButton on={tarDone} label={t("ramadan.taraweehDone")} onClick={() => tick("taraweeh")} />
-        </li>
+        {night != null && (
+          <li className="flex min-h-14 items-center gap-3 ps-3 pe-1">
+            <Moon size={18} strokeWidth={1.6} className="shrink-0 text-text-2" aria-hidden="true" />
+            <span className="min-w-0 flex-1 text-text">{t("ramadan.taraweeh")}</span>
+            <TickButton on={tarDone} label={t("ramadan.taraweehDone")} onClick={() => tick("taraweeh", night)} />
+          </li>
+        )}
       </ul>
 
       {/* The month: one dot a night, filled for Taraweeh, ringed for the juz. */}

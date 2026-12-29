@@ -209,10 +209,12 @@ export function ImageStudio({
 
   // Never draw before the fonts are in, or the canvas falls back to a system face.
   useEffect(() => {
+    // With letters of both scripts: a font comes in parts, and only those of the text given are loaded.
+    const text = "aé0 سورة ٠";
     Promise.all([
-      document.fonts.load(`48px ${family}`),
-      document.fonts.load('700 40px "Amiri"'),
-      document.fonts.load('30px "IBM Plex Sans Arabic"'),
+      document.fonts.load(`48px ${family}`, text),
+      document.fonts.load('700 40px "Amiri"', text),
+      document.fonts.load('30px "IBM Plex Sans Arabic"', text),
     ])
       .then(() => document.fonts.ready)
       .then(() => setReady(true));

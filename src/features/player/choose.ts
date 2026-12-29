@@ -26,12 +26,15 @@ export interface MoshafLike {
   rewaya_en: string;
 }
 
+/** Fewer than this is a handful of surahs, not a reciter's Quran. */
+const SOME = 30;
+
 /**
- * Better recording first: Hafs (it matches the text on screen), then complete, then murattal (what people mean
+ * Better recording first: Hafs (it matches the text on screen) unless it is only a few surahs, then complete, then murattal (what people mean
  * by "play the surah"), then more surahs. Ties keep the catalogue's order.
  */
 export function compareMoshaf(a: MoshafLike, b: MoshafLike): number {
-  const score = (m: MoshafLike) => [isHafs(m) ? 1 : 0, m.surahs.length >= 114 ? 1 : 0, m.style === "murattal" ? 1 : 0, m.surahs.length];
+  const score = (m: MoshafLike) => [isHafs(m) && m.surahs.length >= SOME ? 1 : 0, m.surahs.length >= 114 ? 1 : 0, isHafs(m) ? 1 : 0, m.style === "murattal" ? 1 : 0, m.surahs.length];
   const sa = score(a);
   const sb = score(b);
   for (let i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return sb[i] - sa[i];

@@ -9,7 +9,7 @@ import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { useLibrary } from "@/features/library/store";
-import { useMp3Reciters, useRiwayat, type LibraryReciter } from "@/lib/api/mp3quran";
+import { useReciterLibrary, useRiwayat, type LibraryReciter } from "@/lib/api/mp3quran";
 import { FollowReciterRow, ReciterCard } from "@/features/player/ReciterCard";
 import { CURATED, reciterName, WARSH } from "@/features/player/reciters";
 import { getReciter, playStopped } from "@/features/player/engine";
@@ -25,7 +25,7 @@ const STYLES = ["murattal", "mujawwad", "muallim"] as const;
 export default function Listen() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
-  const reciters = useMp3Reciters(lang);
+  const reciters = useReciterLibrary(lang);
   const riwayat = useRiwayat(lang);
   const favs = useLibrary((s) => s.favoriteReciters);
   const [params, setParams] = useSearchParams();
@@ -50,13 +50,13 @@ export default function Listen() {
   };
 
   const name = (r: LibraryReciter) => (lang === "ar" ? r.name_ar : r.name_en);
+  // One recording has to be all that is asked: not Warsh in one and complete in another.
+  const wanted = (m: LibraryReciter["moshaf"][number]) => (!rewaya || m.rewayaId === rewaya) && (!style || m.style === style) && (!full || m.surahs.length >= 114);
   const list = useMemo(() => {
     const out = (reciters.data ?? []).filter(
       (r) =>
         nameMatches(`${r.name_ar} ${r.name_en}`, q) &&
-        (!rewaya || r.moshaf.some((m) => m.rewayaId === rewaya)) &&
-        (!style || r.moshaf.some((m) => m.style === style)) &&
-        (!full || r.moshaf.some((m) => m.surahs.length >= 114)) &&
+        r.moshaf.some(wanted) &&
         (!letter || r.letter === letter),
     );
     return [...out].sort((a, b) => (sort === "az" ? name(a).localeCompare(name(b), lang) : fameRank(a.name_ar) - fameRank(b.name_ar)));
@@ -66,7 +66,9 @@ export default function Listen() {
     const out = [...CURATED, ...WARSH].filter((r) => followsAyah(r) && nameMatches(`${r.name_ar} ${r.name_en}`, q) && (!style || r.style === style));
     return sort === "az" ? [...out].sort((a, b) => reciterName(a, lang).localeCompare(reciterName(b, lang), lang)) : out;
   }, [q, style, sort, lang]);
-  const favourites = useMemo(() => (reciters.data ?? []).filter((r) => r.moshaf.some((m) => favs.includes(m.id))).slice(0, 8), [reciters.data, favs]);
+  const favourites = useMemo(() => (reciters.data ?? []).filter((r) => r.moshaf.some((m) => favs.includes(m.id))), [reciters.data, favs]);
+  // Those of the reader's own list, which have no page in the library.
+  const houseFavourites = [...CURATED, ...WARSH].filter((r) => favs.includes(r.id) && !favourites.some((x) => x.moshaf.some((m) => m.id === r.id)));
 
   // Riwayat that have reciters, the ones that matter in Morocco first (Hafs, Warsh, Qalun), then by count.
   const riwayaCount = useMemo(() => {
@@ -103,12 +105,15 @@ export default function Listen() {
 
       <CarryOn />
 
-      {favourites.length > 0 && (
+      {favourites.length + houseFavourites.length > 0 && (
         <section className="mt-10 md:mt-20" aria-labelledby="fav-h">
           <SectionHeader id="fav-h" title={t("listen.favourites")} />
           <ul className={`mt-2 ${ROWS_GRID}`}>
             {favourites.map((r) => (
               <ReciterCard key={r.id} r={r} />
+            ))}
+            {houseFavourites.map((r) => (
+              <FollowReciterRow key={r.id} r={r} />
             ))}
           </ul>
         </section>
@@ -144,7 +149,7 @@ export default function Listen() {
             value={rewaya}
             defaultValue={0}
             onChange={(v) => setParam("riwayah", v ? String(v) : null)}
-            options={[{ value: 0, label: t("quran.all") }, ...riwayaChips.map((r) => ({ value: r.id, label: r.name, count: riwayaCount.get(r.id) }))]}
+            options={[{ value: 0, label: t("quran.all") }, ...riwayaChips.map((r) => ({ value: r.id, label: r.name.replace(/^Rewayat\s+/i, ""), count: riwayaCount.get(r.id) }))]}
           />
         )}
         {!follow && (
@@ -177,12 +182,12 @@ export default function Listen() {
         <div className="mt-4">
           {reciters.isPending && <RowsSkeleton count={10} />}
           {reciters.isError && <LoadErrorOrOffline onRetry={() => reciters.refetch()} offlineKey="offline.listenNotSaved" />}
-          {reciters.data && list.length === 0 && <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />}
+          {!reciters.isError && reciters.data && list.length === 0 && <EmptyState icon={SearchX} title={t("listen.noMatch")} action={{ onClick: clear, label: t("listen.clearFilters") }} />}
           {/* Only once loaded: an empty list under the placeholder jumped up when the catalogue arrived. */}
           {reciters.data && (
             <ul className={ROWS_GRID}>
               {list.map((r) => (
-                <ReciterCard key={r.id} r={r} />
+                <ReciterCard key={r.id} r={r} only={rewaya || style || full ? wanted : undefined} />
               ))}
             </ul>
           )}
