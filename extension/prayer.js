@@ -1157,6 +1157,7 @@ function normalizeArabic(input) {
 }
 
 // src/lib/cities.ts
+var countryCode = (cc) => cc === "EH" ? "MA" : cc === "IL" ? "PS" : cc;
 var ALSO = {
   Makkah: "mecca mecque makka",
   Madinah: "medina medine",
@@ -1180,14 +1181,51 @@ var ALSO = {
   Moscow: "moscou",
   Rome: "roma"
 };
+var FRENCH = {
+  Makkah: "La Mecque",
+  Madinah: "Médine",
+  Riyadh: "Riyad",
+  Jeddah: "Djeddah",
+  Cairo: "Le Caire",
+  Alexandria: "Alexandrie",
+  Algiers: "Alger",
+  Tangier: "Tanger",
+  Fes: "Fès",
+  Meknes: "Meknès",
+  Marrakesh: "Marrakech",
+  Damascus: "Damas",
+  Aleppo: "Alep",
+  Beirut: "Beyrouth",
+  Baghdad: "Bagdad",
+  Basrah: "Bassorah",
+  Mosul: "Mossoul",
+  Muscat: "Mascate",
+  Dubai: "Dubaï",
+  Tehran: "Téhéran",
+  London: "Londres",
+  Brussels: "Bruxelles",
+  Antwerp: "Anvers",
+  Geneva: "Genève",
+  Moscow: "Moscou",
+  Vienna: "Vienne",
+  Athens: "Athènes",
+  Lisbon: "Lisbonne",
+  Warsaw: "Varsovie",
+  Copenhagen: "Copenhague",
+  Barcelona: "Barcelone",
+  Genoa: "Gênes",
+  Singapore: "Singapour",
+  Beijing: "Pékin",
+  Seoul: "Séoul"
+};
 var parseCities = (d) => d.cities.map(([latin, arabic, cc, lat, lng, t]) => ({
   latin,
   arabic,
-  cc,
+  cc: countryCode(cc),
   lat,
   lng,
   tz: d.tz[t],
-  key: ` ${normalizeArabic(latin)} ${ALSO[latin] ?? ""} ${normalizeArabic(arabic)} `
+  key: ` ${normalizeArabic(latin)} ${ALSO[latin] ?? ""} ${normalizeArabic(FRENCH[latin] ?? "")} ${normalizeArabic(arabic)} `
 }));
 function searchCities(cities, q, limit = 8) {
   const nq = normalizeArabic(q);
@@ -1203,6 +1241,7 @@ function searchCities(cities, q, limit = 8) {
 }
 var regionNames = /* @__PURE__ */ new Map();
 function countryName(cc, lang) {
+  if (cc.toUpperCase() === "PS") return lang === "ar" ? "فلسطين" : "Palestine";
   let dn = regionNames.get(lang);
   if (!dn) {
     dn = new Intl.DisplayNames([lang], { type: "region" });
@@ -1214,7 +1253,8 @@ function countryName(cc, lang) {
     return cc;
   }
 }
-var cityName = (c, lang) => lang === "ar" && c.arabic ? c.arabic : c.latin;
+var ABROAD = /* @__PURE__ */ new Set(["US", "CA", "VE"]);
+var cityName = (c, lang) => lang === "ar" && c.arabic ? c.arabic : lang === "fr" && !ABROAD.has(c.cc) ? FRENCH[c.latin] ?? c.latin : c.latin;
 
 // scripts/extension-prayer.ts
 var METHODS = Object.keys(METHOD_NAMES_EN).map(Number);

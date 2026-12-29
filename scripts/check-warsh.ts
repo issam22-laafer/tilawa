@@ -6,12 +6,23 @@ import { readFileSync } from "node:fs";
 import { warshAt, warshGroup } from "../src/lib/warsh-place.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
-const { basmala, surahs } = read("warsh-10.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
+const { basmala, surahs } = read("warsh-10b.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
 const chapters = read("chapters.json") as { id: number; verses_count: number }[];
 
-assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "767f66df6fa1c6365272bc436313f6f39e40824fbee42798ee7f39b289599282", "the text was changed");
+assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "e144900c43fcf191d5e3c9edf3af475ec10a1d43776d3097129b4c1c83db3d77", "the text was changed");
 assert.equal(surahs.length, 114);
 assert.equal(surahs.flat().length, 6214, "the count of Madinah");
+// The faults the source had here and there (warsh-corrections.ts) are nowhere in the text.
+const text = surahs.flat().map((v) => v[0]);
+for (const [what, fault] of [
+  ["a word that begins with a letter without its vowel", /(?<![^\s\u00A0])[\u0628-\u063A\u0641-\u0648\u064A](?![\u064B-\u0670\u06D6-\u06ED])/],
+  ["a noon with a sukun before a letter it is said into", /\u0646\u0652[\u062A\u062B\u062C\u062F\u0630\u0632-\u0638\u0641\u0642\u0643]/],
+  ["a last alef that is not read, without its sign", /\u064F\u0648\u0653?\u0627(?=[\s\u06D6]|$)/],
+  ["the sign of a beginning after a waw", /\u0648\u064E\u0627\u064E\u06EC/],
+  // Not in "ana": its alef is short before a kasra.
+  ["a long alef before a hamza, without its madd", /(?<![\u0623\u0627]\u064E\u0646)\u064E\u0627\u06D6? [\u0623\u0625]/],
+] as const)
+  assert.deepEqual(text.filter((t) => fault.test(t)), [], what);
 let page = 1;
 for (const [i, list] of surahs.entries()) {
   const verses = list.map(([, p, juz, from, to], k) => ({ ayah: k + 1, page: p, juz, from, to }));

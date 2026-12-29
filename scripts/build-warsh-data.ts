@@ -1,16 +1,19 @@
 #!/usr/bin/env -S node --experimental-strip-types
 /**
- * Builds public/data/warsh-10.json: the text in the riwayah of Warsh 'an Nafi', untouched, and where each of its ayahs
+ * Builds public/data/warsh-10b.json: the text in the riwayah of Warsh 'an Nafi', with the corrections of
+ * warsh-corrections.ts and nothing else changed, and where each of its ayahs
  * stands in the Hafs numbering that the rest of the site uses (links, bookmarks, tafsir).
  *
  *   node --experimental-strip-types scripts/build-warsh-data.ts <warshData_v10.json>
  *
  * Source: King Fahd Glorious Quran Printing Complex, "UthmanicWarsh" data version 10 (the font in public/fonts is made for it),
  * from github.com/thetruetruth/quran-data-kfgqpc (warsh/data/warshData_v10.json).
+ * The service worker keeps the file for good: when the text changes, so must its name (src/lib/warsh.ts).
  */
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { splitWords } from "../src/lib/quran-words.ts";
+import { CORRECTIONS } from "./warsh-corrections.ts";
 
 interface Source {
   sura_no: number;
@@ -88,7 +91,13 @@ for (let s = 1; s <= 114; s++) {
     const m = /^(.*[^\s٠-٩])\s*([٠-٩]+)\s*$/su.exec(x.aya_text.replace(/\u200f/g, ""));
     assert.ok(m, `${s}:${x.aya_no}: ends with its number`);
     assert.equal(Number([...m[2]].map((d) => d.charCodeAt(0) - 0x660).join("")), x.aya_no, `${s}:${x.aya_no}: its own number`);
-    return m[1].trim();
+    let text = m[1].trim();
+    for (const [surah, ayah, source, corrected] of CORRECTIONS) {
+      if (surah !== s || ayah !== x.aya_no) continue;
+      assert.equal(text.split(source).length, 2, `${s}:${ayah}: the fault is there once`);
+      text = text.replace(source, corrected);
+    }
+    return text;
   });
   const hers = hafs(s).flatMap((v, i) => splitWords(v.u).map((w) => ({ w: bare(w), ayah: i + 1 })));
   const ours = texts.flatMap((u, i) => u.split(/\s+/).filter((w) => /[\u0621-\u064a]/.test(w)).map((w) => ({ w: bare(w), ayah: i })));
@@ -115,7 +124,7 @@ const naml = surahs[26].find((v) => v.from === 30)!.u.split(" ");
 const basmala = naml.slice(naml.findIndex((w) => bare(w) === "بسم")).slice(0, 4).join(" ").replace(/[\u06d6-\u06dc]$/, "");
 assert.deepEqual(basmala.split(" ").map(bare).length, 4);
 
-writeFileSync(new URL("../public/data/warsh-10.json", import.meta.url), JSON.stringify({ basmala, surahs: surahs.map((list) => list.map((v) => [v.u, v.p, v.j, v.from, v.to])) }));
+writeFileSync(new URL("../public/data/warsh-10b.json", import.meta.url), JSON.stringify({ basmala, surahs: surahs.map((list) => list.map((v) => [v.u, v.p, v.j, v.from, v.to])) }));
 console.log(`6214 ayahs, ${matched} of ${words} words found in Hafs; basmala: ${basmala}`);
 const spread = surahs.flat().filter((v) => v.to > v.from).length;
 console.log(`${spread} ayahs hold more than one of Hafs, ${surahs.map((l) => l.filter((v, i) => i && v.from === l[i - 1].to).length).reduce((a, b) => a + b)} share one with the ayah before`);

@@ -31,7 +31,7 @@ interface WarshText {
 export const WARSH_FONT = '"KFGQPC Warsh", "Amiri Quran", serif';
 
 type Raw = { basmala: string; surahs: [string, number, number, number, number][][] };
-const FILE = "/data/warsh-10.json";
+const FILE = "/data/warsh-10b.json";
 const query = {
   queryKey: ["warsh", "places"],
   queryFn: async (): Promise<WarshText> => {

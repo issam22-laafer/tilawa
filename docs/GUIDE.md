@@ -212,7 +212,7 @@ Every route except Home is lazy-loaded. The shared layout in `app/Layout.tsx` pr
   - Links, bookmarks and the last place read keep the Hafs numbers in both, so changing the riwayah loses nothing.
     `lib/warsh.ts` gives the Warsh ayah for a Hafs one: `/surah/2/255` opens Warsh 253.
   - Text and font: King Fahd Complex, version 10. Built once by `scripts/build-warsh-data.ts` into
-    `public/data/warsh-10.json`; `scripts/check-warsh.ts` fails if a letter changes. A new version needs a new file name
+    `public/data/warsh-10b.json`; `scripts/check-warsh.ts` fails if a letter changes. A new version needs a new file name
     (the service worker keeps `/data` files for good).
 - **Tasmee' by voice (سمّع بصوتك)** — `features/recite/`, built on Tilawa (tilawa.dev, MIT, `@tilawa/core`).
   The reader recites into the microphone; each word shows as it is said, and words left out, changed or skipped are

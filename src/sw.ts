@@ -68,6 +68,8 @@ function serveApp() {
             if (res) await to.put(req, res);
           }
         }
+        // The text of Warsh before its corrections.
+        await (await caches.open(CACHES.data)).delete("/data/warsh-10.json");
         for (const name of await caches.keys()) {
           if (!KEEP.has(name) && !name.startsWith("workbox-precache")) await caches.delete(name);
         }

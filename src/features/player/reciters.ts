@@ -80,7 +80,7 @@ export const CURATED: Reciter[] = [
 
 /**
  * Recordings in the riwayah of Warsh, for reading its text: complete, with ayah timings that count the ayahs as that text
- * does (all 114 surahs of each compared with public/data/warsh-10.json). Same ids as in the Listen library.
+ * does (all 114 surahs of each compared with public/data/warsh-10b.json). Same ids as in the Listen library.
  */
 const warsh = (reciter: number, read: number, folder: string, name_ar: string, name_en: string, featured = false): SurahReciter => ({
   id: `mp3q-${reciter}-${read}`,

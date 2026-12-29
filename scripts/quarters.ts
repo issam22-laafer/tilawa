@@ -20,7 +20,7 @@ export const hafsAyahs = (): Ayah[] =>
     (data(`quran/${String(surah).padStart(3, "0")}.json`).verses as { n: number; u: string; h: number }[]).map((v) => ({ key: `${surah}:${v.n}`, surah, hizb: v.h, marked: v.u.includes("۞"), first: v.n === 1 })),
   );
 export const warshAyahs = (): Ayah[] =>
-  (data("warsh-10.json").surahs as [string, number, number][][]).flatMap((list, i) =>
+  (data("warsh-10b.json").surahs as [string, number, number][][]).flatMap((list, i) =>
     list.map(([text, , juz], k) => ({ key: `${i + 1}:${k + 1}`, surah: i + 1, hizb: warshHizb(i + 1, { ayah: k + 1, juz }), marked: text.includes("۞"), first: k === 0 })),
   );
 
@@ -43,21 +43,17 @@ function beginnings(ayahs: Ayah[], step: 1 | 2, known: Record<string, number>, a
     const from = (hizb - 1) * 8;
     out[start.key] = from;
     const may = rest.filter((a) => a.marked || a.first);
-    const missing = 8 / step - 1 - may.filter((a) => a.marked).length;
-    // In Warsh, one place in surah 15 has no mark at all.
-    const gaps = Math.max(0, missing - may.filter((a) => !a.marked).length);
     // Every way to give the parts to the marks and to the surahs that begin here, in order.
     const ways: Map<Ayah, number>[] = [];
-    const place = (at: number, slot: number, left: number, way: [Ayah, number][]) => {
+    const place = (at: number, slot: number, way: [Ayah, number][]) => {
       if (slot === 8) return void (may.slice(at).some((a) => a.marked || (all && known[a.key] != null)) || ways.push(new Map(way)));
-      if (left) place(at, slot + step, left - 1, way);
       for (let i = at; i < may.length; i++) {
         const a = may[i];
-        if ((known[a.key] ?? from + slot) === from + slot) place(i + 1, slot + step, left, [...way, [a, slot]]);
+        if ((known[a.key] ?? from + slot) === from + slot) place(i + 1, slot + step, [...way, [a, slot]]);
         if (a.marked || (all && known[a.key] != null)) break;
       }
     };
-    place(0, step, gaps, []);
+    place(0, step, []);
     if (!ways.length) throw new Error(`hizb ${hizb}: its parts cannot be placed`);
     for (const a of may) {
       const places = new Set(ways.map((w) => w.get(a)));
@@ -72,7 +68,7 @@ function beginnings(ayahs: Ayah[], step: 1 | 2, known: Record<string, number>, a
 export function quarters() {
   const hafs = beginnings(hafsAyahs(), 2, OPENING, true);
   // A place that begins a quarter in Hafs begins the same one in Warsh.
-  const surahs = data("warsh-10.json").surahs as [string, number, number, number, number][][];
+  const surahs = data("warsh-10b.json").surahs as [string, number, number, number, number][][];
   const known: Record<string, number> = {};
   surahs.forEach((list, i) =>
     list.forEach(([, , , from, to], k) => {
