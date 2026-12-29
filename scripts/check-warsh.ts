@@ -9,7 +9,7 @@ const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/${p}
 const { basmala, surahs } = read("warsh-10b.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
 const chapters = read("chapters.json") as { id: number; verses_count: number }[];
 
-assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "c38b0d8fc0ba24521c9a5a84f1e901c9f9f9651cf6d6e22988549b376b0ac076", "the text was changed");
+assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "0ee4c0818ae729163db8922660302d6b676cf28e250fe8edf15c2c81a3637ba2", "the text was changed");
 assert.equal(surahs.length, 114);
 assert.equal(surahs.flat().length, 6214, "the count of Madinah");
 // The faults the source had here and there (warsh-corrections.ts) are nowhere in the text.
