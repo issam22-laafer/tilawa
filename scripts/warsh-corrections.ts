@@ -6,6 +6,11 @@
  * Found on 29 December 2026 by comparing all 77,000 words with the Complex's version 3.0 of 2026 (through
  * github.com/quran-ws/quran-text), which writes every one of them as corrected here. The words were also checked in the
  * Complex's text of Qalun and on the pages of another printed mushaf of Warsh. Nothing else in the text is touched.
+ *
+ * 2:71 was added after a second check with one more text of Warsh, spelled on its own system (letters, vowels, shadda,
+ * sukun and imala of every word: github.com/ShinShinningstonvonShinberg/The-Canonical-Qurans). Version 3.0 also has the
+ * sukun but leaves the ra without its vowel, so the word is written as in the Complex's Qalun and Hafs. The other printed
+ * mushaf prints it with no hamza at all, another way of reading it.
  */
 export const CORRECTIONS: [surah: number, ayah: number, source: string, corrected: string, why: string][] = [
   [3, 60, "\u0641\u0646\u064E", "\u0641\u064E\u0646\u064E", "a vowel is missing"],
@@ -34,4 +39,5 @@ export const CORRECTIONS: [surah: number, ayah: number, source: string, correcte
   [37, 17, "\u0623\u064E\u0648\u064E\u0020\u0621", "\u0623\u064E\u0648\u064E\u0621", "one word, as in 56:51"],
   [41, 50, "\u0627\u0628\u0650\u062C\u064E\u0627\u0646", "\u0627\u0020\u0628\u0650\u062C\u064E\u0627\u0646", "two words, as in 17:83"],
   [15, 22, "\u0648\u064E\u0623\u064E\u0631", "\u06DE\u00A0\u0648\u064E\u0623\u064E\u0631", "the sign of an eighth of the hizb is missing"],
+  [2, 71, "\u0631\u064E\u0670\u0654\u062A", "\u0631\u064E\u0670\u0621\u0652\u062A", "the hamza has no sukun; written as in the Complex's Qalun and Hafs"],
 ];

@@ -9,7 +9,7 @@ const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/${p}
 const { basmala, surahs } = read("warsh-10b.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
 const chapters = read("chapters.json") as { id: number; verses_count: number }[];
 
-assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "e144900c43fcf191d5e3c9edf3af475ec10a1d43776d3097129b4c1c83db3d77", "the text was changed");
+assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "c38b0d8fc0ba24521c9a5a84f1e901c9f9f9651cf6d6e22988549b376b0ac076", "the text was changed");
 assert.equal(surahs.length, 114);
 assert.equal(surahs.flat().length, 6214, "the count of Madinah");
 // The faults the source had here and there (warsh-corrections.ts) are nowhere in the text.
@@ -53,5 +53,14 @@ for (const list of surahs) {
   }
   assert.equal(warsh.size, verses.length);
   assert.equal(hafs.size, last - verses[0].from + 1);
+}
+// The ayahs inside the morning and evening adhkar are those of the mushaf, letter for letter.
+const adhkar = JSON.parse(readFileSync(new URL("../src/data/adhkar/morning-evening.json", import.meta.url), "utf8")) as { order: number; content: string }[];
+const plain = (t: string) => t.replace(/[\u06D6-\u06DE\u06E9\u0640*\u060C]/g, " ").replace(/\s+/g, "");
+const mushaf = (s: number, from: number, to: number) =>
+  plain((read(`quran/${String(s).padStart(3, "0")}.json`).verses as { u: string }[]).slice(from - 1, to).map((v) => v.u).join(" "));
+for (const [order, s, from, to] of [[2, 2, 255, 255], [3, 2, 285, 286], [4, 112, 1, 4], [5, 113, 1, 5], [6, 114, 1, 6]]) {
+  const content = adhkar.find((x) => x.order === order)!.content;
+  assert.equal(plain(/\uFD3F(.*)\uFD3E|\uFD3E(.*)\uFD3F/.exec(content)?.slice(1).find(Boolean) ?? content), mushaf(s, from, to), `dhikr ${order}: the words of the mushaf`);
 }
 console.log("warsh ok: 6214 ayahs, all 6236 of Hafs found in them");
