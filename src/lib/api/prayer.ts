@@ -91,7 +91,8 @@ const parseDay = (ddmmyyyy: string) => {
 export function useTimings(place: Place | null, date: string | null) {
   const c = useCalcParams(place);
   return useQuery({
-    queryKey: ["timings-local", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, date],
+    // New key: copies saved under "timings-local" by older builds have no `around` and crashed the prayer page.
+    queryKey: ["timings-day", place?.lat, place?.lng, place?.timezone, c.method, c.school, c.tune, c.latitudeRule, date],
     enabled: !!place && !!date,
     networkMode: "always",
     queryFn: (): Timings => {

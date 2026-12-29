@@ -26,7 +26,7 @@ listenForInstall();
 document.querySelector('meta[name="description"][data-static]')?.remove();
 
 // Bundled Quran data is already precached by the service worker; don't duplicate it in IndexedDB.
-const LOCAL_OR_CHEAP = new Set(["chapters", "juzs", "chapter-verses", "verse", "page-start", "quran-search", "geocode"]);
+const LOCAL_OR_CHEAP = new Set(["chapters", "juzs", "chapter-verses", "verse", "page-start", "quran-search", "geocode", "timings-day", "calendar-local"]);
 
 // Bundled hadith files (precached): books, kitab lists, daily pool, 40-hadith books.
 const LOCAL_HADITH = new Set(["books", "sections", "daily", "forty"]);
