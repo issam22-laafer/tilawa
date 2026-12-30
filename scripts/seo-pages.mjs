@@ -20,8 +20,8 @@ function tr(ar, key, vars = {}) {
   return s.replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars[k] ?? ""));
 }
 
-/** Arabic-Indic digits, as the Arabic interface shows them. */
-const num = (n) => new Intl.NumberFormat("ar-u-nu-arab", { useGrouping: false }).format(n);
+/** 123, as the interface shows them by default. */
+const num = (n) => new Intl.NumberFormat("ar-u-nu-latn", { useGrouping: false }).format(n);
 
 const ADHKAR = [
   ["morning", "adhkar.morning"],
@@ -33,7 +33,8 @@ const ADHKAR = [
 
 export function seoPages(brandName) {
   const ar = json("src/lib/i18n/ar.json");
-  const t = (k, v) => tr(ar, k, { brand: brandName, ...v });
+  // As the page itself writes them (the "digits" postprocessor in src/lib/i18n).
+  const t = (k, v) => tr(ar, k, { brand: brandName, ...v }).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/٪/g, "%");
   const title = (s) => `${s} · ${brandName}`;
   const chapters = json("public/data/chapters.json");
   const juzs = json("public/data/juz.json");
@@ -96,8 +97,8 @@ export function seoPages(brandName) {
   /** A city's prayer times (PrayerCity.tsx). Today's times come from JavaScript; this HTML has what stays true: the year's table. */
   const cities = json("src/data/prayer/cities.json");
   const PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
-  const monthYear = new Intl.DateTimeFormat("ar-MA-u-nu-arab", { month: "long", year: "numeric", timeZone: "UTC" });
-  const clock = (hhmm) => hhmm.replace(/^0/, "").replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const monthYear = new Intl.DateTimeFormat("ar-MA-u-nu-latn", { month: "long", year: "numeric", timeZone: "UTC" });
+  const clock = (hhmm) => hhmm.replace(/^0/, "");
   const cityLink = (c) => [c.ar, `/prayer-times/${c.slug}`];
   const cityPages = cities.map((c) => {
     const deg = num(Math.round(qiblaBearing(c.lat, c.lng)));

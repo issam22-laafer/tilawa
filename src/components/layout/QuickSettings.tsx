@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Select, Slider, TextToggle } from "@/components/ui/Controls";
 import { buttonClass } from "@/components/ui/Button";
-import { QURAN_FONT_FAMILY, QURAN_SIZE, useSettings, type DigitPref, type Theme } from "@/features/settings/store";
+import { QURAN_FONT_FAMILY, QURAN_SIZE, useSettings, type Digits, type Theme } from "@/features/settings/store";
 import { useNumber, ayahNumber } from "@/lib/format";
 import { LANGS } from "./Header";
 import { POPOVER } from "@/components/ui/menuStyle";
@@ -15,9 +15,8 @@ import { POPOVER } from "@/components/ui/menuStyle";
 export function useDigitOptions() {
   const { t } = useTranslation();
   return [
-    { value: "auto" as DigitPref, label: t("settings.digitsAuto") },
-    { value: "arab" as DigitPref, label: t("settings.digitsEastern") },
-    { value: "latn" as DigitPref, label: t("settings.digitsWestern") },
+    { value: "latn" as Digits, label: t("settings.digitsWestern") },
+    { value: "arab" as Digits, label: t("settings.digitsEastern") },
   ];
 }
 

@@ -21,10 +21,19 @@ async function ensure(lang: Lang) {
   i18n.addResource(lang, "translation", "site.tagline", brandTagline(lang));
 }
 
+/** The numbers written in the Arabic strings themselves ("حتى ٤٠ حرفًا") are in ١٢٣: with 123 chosen they follow it. */
+const digits = {
+  type: "postProcessor",
+  name: "digits",
+  process: (text: string, key: string | string[]) =>
+    useSettings.getState().digits === "arab" || typeof text !== "string" || String(key) === "settings.digitsEastern" ? text : text.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/٪/g, "%"),
+} as const;
+
 /** Resolves once the saved language's strings are ready — call before the first render. */
 export async function initI18n() {
   const lang = useSettings.getState().lang;
-  await i18n.use(initReactI18next).init({
+  await i18n.use(initReactI18next).use(digits).init({
+    postProcess: ["digits"],
     resources: {},
     lng: lang,
     fallbackLng: false,

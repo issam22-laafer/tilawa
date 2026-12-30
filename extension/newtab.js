@@ -3,7 +3,7 @@ import { ayahUrl, reciterName, reciterOf } from "./reciters.js";
 import "./select.js";
 import { placeShortcuts, showShortcuts } from "./shortcuts.js";
 import { kindOf, weatherOf } from "./weather.js";
-import { SITE, adhkarOf, choose, digits, getSettings, labelOf, nextPrayer, pageOf, pools, reference, saveSettings, setLanguage, surahs, t, todayCounts, todayNote, toggleSaved } from "./core.js";
+import { SITE, adhkarOf, ayahNumber, choose, digits, getSettings, labelOf, nextPrayer, pageOf, pools, reference, saveSettings, setLanguage, surahs, t, todayCounts, todayNote, toggleSaved } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -41,7 +41,7 @@ async function draw(kind) {
 /** An ayah ends with its number, as in the mushaf. */
 function showText(parent, x) {
   const p = add(parent, "p", { lang: "ar", dir: "rtl", className: x.surah ? "quran" : "dhikr", textContent: x.hadith ? digits(x.text) : x.text });
-  if (x.surah) add(p, "span", { className: "number", textContent: `\u00a0﴿${digits(x.a)}﴾` });
+  if (x.surah) add(p, "span", { className: "number", textContent: `\u00a0﴿${ayahNumber(x.a)}﴾` });
   if (lang !== "ar" && x[lang]) add(parent, "p", { className: "meaning", textContent: x[lang] });
 }
 

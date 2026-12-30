@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Field, Select, Stepper, TextToggle } from "@/components/ui/Controls";
-import { useSettings, type DigitPref } from "@/features/settings/store";
+import { useSettings, type Digits } from "@/features/settings/store";
 import { METHOD_NAMES_AR, methodForCountry, methodName } from "@/lib/prayer/methods";
 import { useNumber } from "@/lib/format";
 import { useLocation } from "./locationStore";
@@ -94,14 +94,13 @@ export function CalcSettings() {
         />
       </Field>
       <Field label={t("settings.digits")}>
-        <TextToggle<DigitPref>
+        <TextToggle<Digits>
           label={t("settings.digits")}
           value={s.digits}
           onChange={s.setDigits}
           options={[
-            { value: "auto", label: t("settings.digitsAuto") },
-            { value: "arab", label: t("settings.digitsEastern") },
             { value: "latn", label: t("settings.digitsWestern") },
+            { value: "arab", label: t("settings.digitsEastern") },
           ]}
         />
       </Field>

@@ -4,8 +4,6 @@ import { persist } from "zustand/middleware";
 export type Theme = "light" | "sepia" | "dark" | "system";
 export type Lang = "ar" | "en" | "fr";
 export type Digits = "arab" | "latn";
-/** "auto" = Arabic-Indic for the Arabic UI, Western for en/fr (avoids mixed scripts). */
-export type DigitPref = "auto" | Digits;
 /** Whose reading the text is in: Hafs 'an 'Asim, or Warsh 'an Nafi' (for reading: lib/warsh.ts). */
 export type Riwaya = "hafs" | "warsh";
 export type ReaderMode = "ayah" | "mushaf" | "book";
@@ -17,7 +15,8 @@ interface SettingsState {
   lang: Lang;
   /** Vibration feedback on touch devices. */
   haptics: boolean;
-  digits: DigitPref;
+  /** 123 in every language unless ١٢٣ is chosen. The ayah numbers in the Quran text stay ١٢٣ (ayahNumber). */
+  digits: Digits;
   clock: "24h" | "12h";
   riwaya: Riwaya;
   quranFont: QuranFont;
@@ -59,7 +58,7 @@ interface SettingsState {
   set: (patch: Partial<Omit<SettingsState, "set" | "setTheme" | "setLang" | "setDigits">>) => void;
   setTheme: (t: Theme) => void;
   setLang: (l: Lang) => void;
-  setDigits: (d: DigitPref) => void;
+  setDigits: (d: Digits) => void;
 }
 
 /** Reader display preferences — what "Reset to defaults" in the reader sheet restores. */
@@ -92,7 +91,7 @@ export const useSettings = create<SettingsState>()(
       uiScale: 1,
       reduceMotion: null,
       haptics: true,
-      digits: "auto", // Arabic-Indic digits in the Arabic UI, Western in English and French
+      digits: "latn",
       clock: "24h",
       riwaya: "hafs",
       ...READER_DEFAULTS,
@@ -122,11 +121,16 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "rahiquna-settings",
-      version: 2,
+      version: 3,
       // 2: a review hides the words only while it lasts; one begun in an older version had left them hidden.
+      // 3: 123 became the default; "auto" wrote ١٢٣ in Arabic, and whoever chose those keeps them.
       migrate: (saved, version) => {
         const s = saved as SettingsState;
-        return version < 2 && s.hiddenForReview === undefined ? { ...s, hideText: false } : s;
+        return {
+          ...s,
+          ...(version < 2 && s.hiddenForReview === undefined && { hideText: false }),
+          ...(version < 3 && s.digits !== "arab" && { digits: "latn" as const }),
+        };
       },
     },
   ),
@@ -151,10 +155,6 @@ export function applyTheme(theme: Theme) {
   const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = bg));
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
-}
-
-export function resolveDigits(pref: DigitPref, lang: Lang): Digits {
-  return pref === "auto" ? (lang === "ar" ? "arab" : "latn") : pref;
 }
 
 export function defaultTafsir(lang: Lang): TafsirId {

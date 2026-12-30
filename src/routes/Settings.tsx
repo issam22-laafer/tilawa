@@ -41,7 +41,7 @@ import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { RiwayaToggle } from "@/features/quran/reader/RiwayaToggle";
 import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
 import { toast } from "@/components/ui/Toast";
-import { QURAN_SIZE, useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type ReaderMode, type TafsirId, type Theme } from "@/features/settings/store";
+import { QURAN_SIZE, useSettings, defaultTafsir, type Digits, type Lang, type QuranFont, type ReaderMode, type TafsirId, type Theme } from "@/features/settings/store";
 import { clearAllData, exportBackup, openBackup, restoreBackup, type ReadBackup } from "@/features/settings/backup";
 import { useLibrary } from "@/features/library/store";
 import { TranslationPicker } from "@/features/quran/reader/ReaderSettings";
@@ -228,26 +228,23 @@ export default function Settings() {
             <ControlRow icon={SunMoon} title={t("settings.theme")}>
               <TextToggle<Theme> stretch label={t("settings.theme")} value={s.theme} onChange={s.setTheme} options={themes} />
             </ControlRow>
-            <ControlRow icon={ALargeSmall} title={t("settings.uiSize")} hint={`${n(Math.round((s.uiScale ?? 1) * 100))}${lang === "ar" ? "٪" : "%"}`}>
+            <ControlRow icon={ALargeSmall} title={t("settings.uiSize")} hint={`${n(Math.round((s.uiScale ?? 1) * 100))}${digits === "arab" ? "٪" : "%"}`}>
               <Slider label={t("settings.uiSize")} value={s.uiScale ?? 1} min={0.9} max={1.3} step={0.05} onChange={(v) => s.set({ uiScale: Math.round(v * 100) / 100 })} dir={lang === "ar" ? "rtl" : "ltr"} />
             </ControlRow>
             <ControlRow icon={Hash} title={t("settings.digits")} hint={t("settings.digitsPreview", { example: digitsOf("12:24") + "، " + digitsOf("114") })}>
-              <TextToggle<DigitPref>
+              <TextToggle<Digits>
                 stretch
                 label={t("settings.digits")}
                 value={s.digits}
                 onChange={s.setDigits}
                 options={digitOptions.map((o) => ({
                   value: o.value,
-                  label:
-                    o.value === "auto" ? (
-                      o.label
-                    ) : (
-                      <>
-                        <span aria-hidden="true">{o.value === "arab" ? "١٢٣" : "123"}</span>
-                        <span className="sr-only">{o.label}</span>
-                      </>
-                    ),
+                  label: (
+                    <>
+                      <span aria-hidden="true">{o.value === "arab" ? "١٢٣" : "123"}</span>
+                      <span className="sr-only">{o.label}</span>
+                    </>
+                  ),
                 }))}
               />
             </ControlRow>

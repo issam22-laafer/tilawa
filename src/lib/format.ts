@@ -1,5 +1,5 @@
 import { useLocation } from "@/features/prayer/locationStore";
-import { resolveDigits, useSettings, type Digits, type Lang } from "@/features/settings/store";
+import { useSettings, type Digits, type Lang } from "@/features/settings/store";
 
 const nfCache = new Map<string, Intl.NumberFormat>();
 
@@ -36,7 +36,7 @@ export function useLargeText() {
 
 export function useNumber() {
   const lang = useSettings((s) => s.lang);
-  const digits = resolveDigits(useSettings((s) => s.digits), lang);
+  const digits = useSettings((s) => s.digits);
   return {
     n: (v: number) => formatNumber(v, digits, lang),
     /** "x of y": "٢٥٥ من ٢٨٦" in Arabic; "255 / 286" isolated left-to-right elsewhere (never reversed by RTL). */

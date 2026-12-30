@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
 import { afterClose, Sheet } from "@/components/ui/Sheet";
 import { Field, Slider, Switch, TextToggle } from "@/components/ui/Controls";
-import { QURAN_SIZE, READER_DEFAULTS, useSettings, type DigitPref, type QuranFont, type ReaderMode } from "@/features/settings/store";
+import { QURAN_SIZE, READER_DEFAULTS, useSettings, type Digits, type QuranFont, type ReaderMode } from "@/features/settings/store";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { useTranslationResources } from "@/lib/api/quran";
@@ -260,14 +260,13 @@ export function ReaderSettings({ onAyahs }: { onAyahs?: (mode: ReaderMode) => vo
         <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t(book ? "mushaf.follow" : "reader.autoFollow")} />
       </div>
       <Field label={t("settings.digits")}>
-        <TextToggle<DigitPref>
+        <TextToggle<Digits>
           label={t("settings.digits")}
           value={s.digits}
           onChange={s.setDigits}
           options={[
-            { value: "auto", label: t("settings.digitsAuto") },
-            { value: "arab", label: t("settings.digitsEastern") },
             { value: "latn", label: t("settings.digitsWestern") },
+            { value: "arab", label: t("settings.digitsEastern") },
           ]}
         />
       </Field>

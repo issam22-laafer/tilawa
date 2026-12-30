@@ -17,7 +17,7 @@ export const DEFAULTS = {
   silent: false,
   theme: "light", // "dark" | "auto": the system's
   language: "auto", // "ar" | "en" | "fr"
-  numbers: "arabic", // or "western" (123), for the Arabic interface
+  numbers: "western", // 123; or "eastern" (١٢٣), for the Arabic interface
   size: "m", // "s" | "l"
   place: null, // the chosen city: { latin, arabic, cc, lat, lng, tz }
   method: "auto", // the country's, or a number of the site's list
@@ -38,6 +38,8 @@ export const DEFAULTS = {
 
 /** Stored settings, completed; 1.0 had one `kind` ("ayah", "dua" or "both") where there are now several sources. */
 export function withDefaults({ kind, ...stored } = {}) {
+  // Up to 1.3.10 ١٢٣ was the default, called "arabic", and saved with any other setting: it was nobody's choice.
+  if (stored.numbers === "arabic") delete stored.numbers;
   if (kind && !stored.sources) stored.sources = kind === "ayah" ? ["ayah"] : kind === "dua" ? ["quranDua", "sunnahDua", "adhkar"] : DEFAULTS.sources;
   return { ...DEFAULTS, ...stored };
 }
@@ -262,7 +264,7 @@ let loaded;
 let arabicNumbers;
 export async function setLanguage({ language, numbers }) {
   const lang = language === "auto" ? chrome.i18n.getMessage("lang") : language;
-  arabicNumbers = lang === "ar" && numbers !== "western";
+  arabicNumbers = lang === "ar" && numbers === "eastern";
   if (lang !== loaded) strings = await (await fetch(chrome.runtime.getURL(`_locales/${lang}/messages.json`))).json();
   loaded = lang;
   return lang;
@@ -270,6 +272,8 @@ export async function setLanguage({ language, numbers }) {
 /** Numbers as the reader wants them: ١٢٣ or 123, however they were written. */
 export const digits = (v) =>
   arabicNumbers ? String(v).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]) : String(v).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+/** In the text of the Quran an ayah's number is in ١٢٣, as in the printed mushaf and on the site, whatever was chosen. */
+export const ayahNumber = (v) => String(v).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 export const t = (key, ...args) => digits(strings[key].message.replace(/\$(\d)/g, (_, n) => args[n - 1]));
 
 /** What it is: an ayah, a dua from the Quran or the sunnah, or a dhikr. */

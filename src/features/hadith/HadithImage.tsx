@@ -15,8 +15,7 @@ const NASKH: TextStyle = { family: '"Noto Naskh Arabic"', max: 60, min: 24, line
  */
 export default function HadithImage({ h, book, open, onOpenChange }: { h: Hadith; book: HadithBook; open: boolean; onOpenChange: (o: boolean) => void }) {
   const { t } = useTranslation();
-  const digitPref = useSettings((s) => s.digits);
-  const digits = digitPref === "latn" ? "latn" : "arab";
+  const digits = useSettings((s) => s.digits);
   const [withTr, setWithTr] = useState(false);
 
   const tokens = useMemo<Token[]>(() => {
