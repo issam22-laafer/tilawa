@@ -1,7 +1,7 @@
 import { METHODS, cityName, countryName, methodName, methodOf, parseCities, searchCities, timesOn } from "./prayer.js";
 import { RECITERS, reciterName, reciterOf } from "./reciters.js";
 import "./select.js";
-import { ALARM, adhkarOf, digits, getSettings, labelOf, lastItem, listOf, nextPrayer, notify, pageOf, pickNext, reference, saveSettings, setLast, t, titleOf, todayCounts, toggleSaved, setLanguage } from "./core.js";
+import { ALARM, adhkarOf, digits, getSettings, labelOf, lastItem, listOf, nextPrayer, notify, offerUpdate, pageOf, pickNext, reference, saveSettings, setLast, t, titleOf, todayCounts, toggleSaved, setLanguage } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
 const PRESETS = [15, 30, 60, 120, 180, 360, 720, 1440];
@@ -63,6 +63,7 @@ async function showStatus() {
   $("status").textContent = !settings.on || !alarm ? t("statusOff") : t(paused ? "statusPaused" : "statusNext", clock(new Date(alarm.scheduledTime)));
   $("pauseHour").hidden = $("pauseDay").hidden = paused;
   $("resume").hidden = !paused;
+  await offerUpdate($("update"));
   $("blocked").hidden = (await chrome.notifications.getPermissionLevel()) !== "denied";
 }
 

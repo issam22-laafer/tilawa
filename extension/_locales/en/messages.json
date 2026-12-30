@@ -541,5 +541,11 @@
   },
   "print": {
     "message": "Print"
+  },
+  "updateReady": {
+    "message": "A new version is ready."
+  },
+  "updateNow": {
+    "message": "Update now"
   }
 }

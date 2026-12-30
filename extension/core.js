@@ -256,6 +256,24 @@ export async function pickNext(s) {
   return item;
 }
 
+// ——— Updates ———
+
+// Chrome looks for a new version every few hours and puts it in place once nothing of the old one is open. A new tab
+// left open holds it back: background.js notes the version that waits, and the pages offer to install it at once.
+
+/** 1.3.10 comes after 1.3.9. */
+export function isNewer(version, than) {
+  const [a, b] = [version, than].map((v) => String(v ?? "").split(".").map(Number));
+  for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  return false;
+}
+/** Shows this button while a new version waits. A tap installs it (install in background.js). */
+export async function offerUpdate(button) {
+  button.hidden = !isNewer((await chrome.storage.local.get("update")).update, chrome.runtime.getManifest().version);
+  button.replaceChildren(`${t("updateReady")} `, Object.assign(document.createElement("b"), { textContent: t("updateNow") }));
+  button.onclick = () => chrome.runtime.sendMessage("update");
+}
+
 // ——— Words ———
 
 // chrome.i18n only speaks Chrome's own language: the chosen one is read from the same files.

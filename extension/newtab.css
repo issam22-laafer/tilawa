@@ -64,7 +64,13 @@ time, b, small { font-variant-numeric: tabular-nums; }
 .plus { position: sticky; inset-inline-end: 0; display: flex; align-items: center; gap: 6px; background: var(--bg); }
 .plus::before { content: ""; width: 16px; height: 16px; background: currentColor; mask: var(--i-plus) center / contain no-repeat; }
 .tools { position: absolute; z-index: 1; top: 20px; inset-inline-end: 36px; display: flex; gap: 4px; }
-#offline { position: absolute; z-index: 1; top: 66px; inset-inline-start: 44px; color: var(--warning); font-size: 14px; }
+#offline, #update { position: absolute; z-index: 1; top: 66px; inset-inline-start: 44px; font-size: 14px; }
+#offline { color: var(--warning); }
+#update { color: var(--muted); }
+#update b { color: var(--accent); }
+#update:hover b { text-decoration: underline; }
+/* One line at a time there. */
+#offline:not([hidden]) + #update { display: none; }
 #arc { position: absolute; inset: 0; width: 100%; height: 100%; }
 #horizon { stroke: color-mix(in srgb, var(--text) 16%, transparent); }
 #path { fill: none; stroke: color-mix(in srgb, var(--text) 32%, transparent); stroke-width: 1.5; stroke-dasharray: 1.5 5; stroke-linecap: round; }
@@ -286,7 +292,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   .brand { position: absolute; top: 20px; inset-inline-start: 20px; height: 38px; }
   #shortcuts { width: 100%; justify-content: safe center; }
   .tools { inset-inline-end: 12px; }
-  #offline { inset-inline-start: 20px; }
+  #offline, #update { top: 59px; inset-inline-start: 20px; }
   #arc { display: none; }
   #clock, #now, #prayers li { position: static; transform: none !important; }
   #clock { order: 1; }

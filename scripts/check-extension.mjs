@@ -2,7 +2,7 @@
 /** Self-check of the Chrome extension: when a reminder may come, what is chosen, 1.0 settings, strings and data. */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { DEFAULTS, adhkarStillFit, allowedFrom, choose, dueAlert, fitsHour, isQuiet, nextAdhkar, nextAlert, nextPrayer, siteOf, todayNote, withDefaults } from "../extension/core.js";
+import { DEFAULTS, adhkarStillFit, allowedFrom, choose, dueAlert, fitsHour, isNewer, isQuiet, nextAdhkar, nextAlert, nextPrayer, siteOf, todayNote, withDefaults } from "../extension/core.js";
 import { RECITERS } from "../extension/reciters.js";
 import { kindOf } from "../extension/weather.js";
 import { PRAYERS, parseCities, searchCities, timesOn } from "../extension/prayer.js";
@@ -112,5 +112,7 @@ for (const x of sunnah) {
 }
 const source = new Map(json("src/data/adhkar/morning-evening.json").map((x) => [`d${x.order}`, x]));
 for (const x of adhkar) assert.equal(x.text, source.get(x.id).content, `dhikr ${x.id} differs from the site`);
+// A new version is offered, never the one in use or an older one.
+assert.deepEqual([["1.3.10", "1.3.9"], ["1.4", "1.3.12"], ["1.3.12", "1.3.12"], ["1.3.9", "1.3.10"], [undefined, "1.0"]].map((v) => isNewer(...v)), [true, true, false, false, false]);
 for (const f of Object.values(json("extension/manifest.json").icons)) assert.ok(existsSync(new URL(`../extension/${f}`, import.meta.url)));
 console.log(`extension ok: ${ayahs.length} ayahs, ${sunnah.length} sunnah duas, ${adhkar.length} adhkar`);

@@ -3,7 +3,7 @@ import { ayahUrl, reciterName, reciterOf } from "./reciters.js";
 import "./select.js";
 import { placeShortcuts, showShortcuts } from "./shortcuts.js";
 import { kindOf, weatherOf } from "./weather.js";
-import { SITE, adhkarOf, ayahNumber, choose, digits, getSettings, labelOf, nextPrayer, pageOf, pools, reference, saveSettings, setLanguage, surahs, t, todayCounts, todayNote, toggleSaved } from "./core.js";
+import { SITE, adhkarOf, ayahNumber, choose, digits, getSettings, labelOf, nextPrayer, offerUpdate, pageOf, pools, reference, saveSettings, setLanguage, surahs, t, todayCounts, todayNote, toggleSaved } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -573,6 +573,7 @@ async function showAll() {
   tick();
   showListen();
   showNotice();
+  await offerUpdate($("update"));
   await showTasbih();
   // Once every card has its place.
   fitAll();
@@ -614,6 +615,7 @@ chrome.storage.onChanged.addListener(async (changes) => {
   if (changes.sites) await showShortcuts(settings);
   if (changes.tasbih) await showTasbih();
   if (changes.counts) await showAdhkar();
+  if (changes.update) await offerUpdate($("update"));
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showAll);
 for (const e of ["online", "offline"])

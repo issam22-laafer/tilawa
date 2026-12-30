@@ -9,8 +9,23 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     const s = await getSettings();
     await schedule(s, { keep: true });
     await scheduleTimes(s);
+    const { reopen = [] } = await chrome.storage.local.get("reopen");
+    await chrome.storage.local.remove(["reopen", "update"]);
+    for (const id of reopen) await chrome.tabs.update(id, { url: "chrome://newtab/" }).catch(() => {});
   }
 });
+// Said on the new tab page and in the popup (offerUpdate in core.js).
+chrome.runtime.onUpdateAvailable.addListener(({ version }) => void chrome.storage.local.set({ update: version }));
+/** Installs the new version that waits. Chrome closes the extension's tabs then, and itself with the last one: they show Chrome's own page before, and come back after. */
+async function install() {
+  const reopen = [...new Set((await chrome.runtime.getContexts({ contextTypes: ["TAB"] })).map((c) => c.tabId))];
+  await chrome.storage.local.set({ reopen });
+  await Promise.allSettled(reopen.map((id) => chrome.tabs.update(id, { url: "chrome://new-tab-page/" })));
+  // Until they have left.
+  for (let i = 0; i < 20 && (await chrome.runtime.getContexts({ contextTypes: ["TAB"] })).length; i++) await new Promise((done) => setTimeout(done, 50));
+  chrome.runtime.reload();
+}
+chrome.runtime.onMessage.addListener((message) => void (message === "update" && install()));
 chrome.runtime.onStartup.addListener(() => void ensureScheduled());
 
 chrome.alarms.onAlarm.addListener(async ({ name, scheduledTime }) => {
