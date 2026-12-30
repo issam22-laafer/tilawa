@@ -3,7 +3,7 @@ import { splitWords } from "@/lib/quran-words";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
-import { useSettings } from "@/features/settings/store";
+import { QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
 import { getJson } from "@/lib/api/http";
 import { cleanTranslation, QURAN_COM, type Chapter, type Verse } from "@/lib/api/quran";
 import { formatNumber, ayahNumber } from "@/lib/format";
@@ -11,7 +11,7 @@ import { WARSH_FONT, type WarshAyah } from "@/lib/warsh";
 import { APP_SLUG } from "@/config/app";
 import { ImageStudio, type TextStyle, type Token } from "./ImageStudio";
 
-const QURAN_STYLE: TextStyle = { family: '"Amiri Quran"', max: 96, min: 28, lineHeight: 2 };
+const QURAN_STYLE: TextStyle = { family: QURAN_FONT_FAMILY["amiri-quran"], max: 96, min: 28, lineHeight: 2 };
 const WARSH_STYLE: TextStyle = { ...QURAN_STYLE, family: WARSH_FONT };
 
 /** Ayah image: the ayah with its marker in accent, "سورة … · n", optional translation. */

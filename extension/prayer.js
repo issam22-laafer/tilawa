@@ -1151,7 +1151,7 @@ var METHOD_NAMES_FR = {
 var methodName = (id, lang) => (lang === "ar" ? METHOD_NAMES_AR[id] : lang === "fr" && METHOD_NAMES_FR[id] || METHOD_NAMES_EN[id]) ?? String(id);
 
 // src/lib/arabic-normalize.ts
-var HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+var HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭـ\u200C\u2022\u2380-\u2387]/g;
 function normalizeArabic(input) {
   return input.replace(HARAKAT, "").replace(/[ٱأإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/^سوره\s*/, "").toLowerCase().replace(/[\u00c0-\u024f\u1e00-\u1eff]+/g, (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "")).replace(/[\s\-'’`]+/g, " ").trim();
 }

@@ -156,7 +156,8 @@ export function defaultTafsir(lang: Lang): TafsirId {
   return lang === "ar" ? 16 : 169;
 }
 
+/** "Pause Signs" stands first: it draws the pause signs and the spaces, the same on every device (scripts/build-pause-signs.ts). */
 export const QURAN_FONT_FAMILY: Record<QuranFont, string> = {
-  "amiri-quran": '"Amiri Quran", "Amiri", serif',
-  amiri: '"Amiri", "Noto Naskh Arabic", serif',
+  "amiri-quran": '"Pause Signs", "Amiri Quran", "Amiri", serif',
+  amiri: '"Pause Signs", "Amiri", "Noto Naskh Arabic", serif',
 };

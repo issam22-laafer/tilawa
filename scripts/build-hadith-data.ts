@@ -87,12 +87,17 @@ const warnings: string[] = [];
 const fail = (m: string) => errors.push(m);
 const warn = (m: string) => warnings.push(m);
 
+/** In a few texts a vowel stands after a space: back to its letter, as in src/features/adhkar/data.ts. */
+const joinVowels = (s: string) =>
+  s.replace(/([\u0621-\u064A])([\u064B-\u0652]*)\s+([\u064B-\u0652]+)(?![\u0621-\u0652])/g, (_, letter: string, has: string, stray: string) =>
+    letter + has + [...stray].filter((c) => (c === "\u0651" ? !has.includes(c) : !/[\u064B-\u0650\u0652]/.test(has))).join(""));
+
 async function get<T>(path: string): Promise<T> {
   for (const url of [`${BASE}${path}.min.json`, `${BASE}${path}.json`]) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const res = await fetch(url);
-        if (res.ok) return (await res.json()) as T;
+        if (res.ok) return JSON.parse(joinVowels(await res.text())) as T;
         if (res.status === 404) break;
       } catch {
         /* retry */

@@ -8,6 +8,7 @@
 @import "@fontsource/noto-naskh-arabic/600.css";
 @import "tailwindcss";
 @import "./warsh-dot.css";
+@import "./pause-signs.css";
 
 /* Quran font served from /public so index.html can preload it. block: Uthmani text in a fallback font shows broken marks. */
 @font-face {
@@ -480,7 +481,7 @@
   /* Headings use the interface font (§3); --font-display stays as a name for existing classes. */
   /* Headings, the logo, surah names and big numbers: Amiri 700 (the original preview). */
   --font-display: "Amiri", "Noto Naskh Arabic", serif;
-  --font-quran: "Amiri Quran", "Amiri", serif;
+  --font-quran: "Pause Signs", "Amiri Quran", "Amiri", serif;
   /* shortcut: no surah-name ligature font yet, surah names use the Quran font; add one in phase 4. */
   --font-surah: "Amiri Quran", "Amiri", serif;
   --font-ui: "IBM Plex Sans Arabic", system-ui, sans-serif;

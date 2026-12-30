@@ -14,7 +14,7 @@ declare const self: ServiceWorkerGlobalScope;
  * Caching rules
  *  precache (versioned)  app shell, JS/CSS, fonts, icons, bundled Quran data + search text, default adhan
  *  navigations           → index.html (deep links like /surah/36/12 open offline)
- *  rahiquna-data-v1    CacheFirst  other /data files fetched on demand (cities list)
+ *  rahiquna-data-v1    SWR         other /data files fetched on demand (cities list, the text of Warsh)
  *  rahiquna-api-v1     SWR         tafsir, translations, word meanings, recitation timings, reciter/adhkar catalogues
  *  NetworkOnly                    Open-Meteo, Aladhan (the UI shows an offline fallback)
  *  rahiquna-audio-v1   CacheFirst  downloaded audio only, with range support so seeking works offline
@@ -55,6 +55,22 @@ function serveApp() {
     if (e.data?.type === "SKIP_WAITING") void self.skipWaiting();
   });
 
+  // A new version may correct a file kept on demand: fetched again before this version is used. Without a connection the
+  // kept one stays, and is compared at its next use (below).
+  self.addEventListener("install", (event) => {
+    event.waitUntil(
+      (async () => {
+        const kept = await caches.open(CACHES.data);
+        await Promise.all(
+          (await kept.keys()).map(async (req) => {
+            const res = await fetch(req.url, { cache: "no-cache" }).catch(() => undefined);
+            if (res?.ok) await kept.put(req, res);
+          }),
+        );
+      })().catch(() => {}),
+    );
+  });
+
   self.addEventListener("activate", (event) => {
     event.waitUntil(
       (async () => {
@@ -80,7 +96,8 @@ function serveApp() {
   registerRoute(new NavigationRoute(createHandlerBoundToURL("/index.html"), { denylist: [/^\/sw\.js$/, /^\/manifest\.webmanifest$/] }));
 
   // On-demand bundled data (not precached to keep the install small).
-  registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/data/"), new CacheFirst({ cacheName: CACHES.data, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }));
+  // They may be corrected under the same name (the text of Warsh was): what is kept is compared with the site's at each use.
+  registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/data/"), new StaleWhileRevalidate({ cacheName: CACHES.data, fetchOptions: { cache: "no-cache" }, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }));
 
   // Tasmee' by voice: kept out of the install (15 MB); the page keeps it once it is used. The names hold a hash.
   registerRoute(

@@ -84,6 +84,11 @@ interface HisnItem {
 /** The source's titles have letters in their joined forms, and here and there a vowel before its letter ("دعاء ُلبس"). */
 const cleanTitle = (s: string) => s.trim().replace(/[\uFE70-\uFEFC]/g, (c) => c.normalize("NFKC")).replace(/(^|\s)([\u064B-\u0652]+)\s*([\u0621-\u064A])/g, "$1$3$2");
 
+/** In a few of its texts a vowel stands after a space ("السَّجْدَة ِ،"): back to its letter. */
+export const joinVowels = (s: string) =>
+  s.replace(/([\u0621-\u064A])([\u064B-\u0652]*)\s+([\u064B-\u0652]+)(?![\u0621-\u0652])/g, (_, letter: string, has: string, stray: string) =>
+    letter + has + [...stray].filter((c) => (c === "\u0651" ? !has.includes(c) : !/[\u064B-\u0650\u0652]/.test(has))).join(""));
+
 const hisnLang = (lang: string) => (lang === "en" ? "en" : "ar");
 
 export function useHisnChapters(lang: string) {
@@ -101,7 +106,7 @@ export function useHisnChapters(lang: string) {
 export function useHisnChapter(id: number | null, lang: string) {
   const l = hisnLang(lang);
   return useQuery({
-    queryKey: ["hisn-chapter", id, l, 2],
+    queryKey: ["hisn-chapter", id, l, 3],
     enabled: id != null,
     staleTime: 30 * 24 * 60 * 60 * 1000,
     queryFn: async ({ signal }) => {
@@ -111,7 +116,7 @@ export function useHisnChapter(id: number | null, lang: string) {
         title: cleanTitle(title),
         items: items.map<Dhikr>((x) => ({
           id: String(x.ID),
-          text: x.ARABIC_TEXT.trim(),
+          text: joinVowels(x.ARABIC_TEXT.trim()),
           count: Math.max(1, Number(x.REPEAT) || 1),
           translation: l === "en" ? x.TRANSLATED_TEXT?.trim() || undefined : undefined,
         })),

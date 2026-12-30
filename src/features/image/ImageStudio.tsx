@@ -209,8 +209,8 @@ export function ImageStudio({
 
   // Never draw before the fonts are in, or the canvas falls back to a system face.
   useEffect(() => {
-    // With letters of both scripts, and the dot of 23:44 in Warsh: a font comes in parts, and only those of the text given are loaded.
-    const text = "aé0 سورة ٠\u2022";
+    // With letters of both scripts, the dot of 23:44 in Warsh and a pause sign: a font comes in parts, and only those of the text given are loaded.
+    const text = "aé0 سورة ٠\u2022\u06DA";
     Promise.all([
       document.fonts.load(`48px ${family}`, text),
       document.fonts.load('700 40px "Amiri"', text),

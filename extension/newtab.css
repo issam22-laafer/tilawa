@@ -134,7 +134,7 @@ time, b, small { font-variant-numeric: tabular-nums; }
 .words { flex: 1; display: grid; align-content: center; width: 100%; min-height: 0; contain: size; }
 #ayah .words { max-width: 1120px; text-align: center; }
 /* newtab.js finds the largest size that fits (--fit). */
-.quran { font: calc(var(--fit) * var(--scale)) / 1.9 "Amiri Quran", "Plex", serif; text-wrap: balance; }
+.quran { font: calc(var(--fit) * var(--scale)) / 1.9 "Pause Signs", "Amiri Quran", "Plex", serif; text-wrap: balance; }
 .dhikr { font-size: calc(var(--fit) * 0.86 * var(--scale)); line-height: 1.85; }
 .meaning { font-size: calc(var(--fit) * 0.8 * var(--scale)); line-height: 1.6; }
 .cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; }
