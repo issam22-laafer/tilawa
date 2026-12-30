@@ -38,16 +38,15 @@ Everything stays on the device, like the rest of Rahiquna: there are no accounts
   - hamzat al-wasl and silent letters: grey.
 - **Where:** Reader › Display settings › «ألوان التجويد». When it is on, a colour key appears under the switch.
 - **How it works:**
-  - The text comes from the quran.com API (`/quran/verses/uthmani_tajweed`), fetched once per surah, only while the option is on.
-  - The service worker already caches `api.quran.com`, so a surah read once stays coloured offline.
-  - The API's markup is rebuilt into safe HTML: only the rule tags survive, as classed spans; everything else is escaped.
+  - The rules are read from the letters and signs of the bundled Hafs text itself (`tajweedText.ts`), so the colours work offline.
+  - They were compared letter by letter with quran.com's coloured text; `scripts/check-tajweed.ts` keeps the words whose rule is easily missed.
   - Each word is wrapped in its own `data-w` span, numbered like the reader's word list. So tapping a word for its meaning and the word-by-word recitation highlight work on coloured text too. All 6236 ayahs were checked to number their words the same way as the reader.
   - Colours are CSS variables, with lighter values in the dark theme.
 - **Limits:**
   - Applies to the ayah-by-ayah view, not to continuous (mushaf) reading.
   - Memorization mode takes priority over tajweed.
 - **Code:**
-  - `src/features/quran/reader/tajweed.ts` (fetching, sanitizing, legend);
+  - `src/features/quran/reader/tajweedText.ts` (the rules) and `tajweed.ts` (hook, legend);
   - `AyahBlock.tsx` (`tajweedHtml` prop);
   - `ReaderSettings.tsx` (switch and legend);
   - `src/styles/index.css` (the `.tj-*` colours);

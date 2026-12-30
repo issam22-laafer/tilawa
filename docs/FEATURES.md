@@ -894,7 +894,7 @@ File: `src/routes/NotFound.tsx`.
 | `reader/memo.tsx` | Hiding words, revealing, the "Memorizing" chip |
 | `reader/MemoGrade.tsx` | Missed / Hard / Got it, with the next review date |
 | `reader/ReviewBar.tsx` | Review session bar and summary |
-| `reader/tajweed.ts` | Tajweed text: fetching, cleaning to safe markup, colour key |
+| `reader/tajweed.ts` | Tajweed colours (rules in `tajweedText.ts`) and colour key |
 | `reader/readerUi.ts` | Reader state: visible ayah, open sheets, tafsir and image requests |
 
 ### Player: `src/features/player/`

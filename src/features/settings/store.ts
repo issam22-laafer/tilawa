@@ -77,7 +77,7 @@ export const READER_DEFAULTS = {
   lineSpacing: "normal" as "compact" | "normal" | "relaxed",
 };
 
-export const LINE_HEIGHT = { compact: 2, normal: 2.2, relaxed: 2.5 } as const;
+export const LINE_HEIGHT = { compact: 2.05, normal: 2.2, relaxed: 2.5 } as const;
 
 // Key name is read by the inline script in index.html — keep in sync.
 export const useSettings = create<SettingsState>()(

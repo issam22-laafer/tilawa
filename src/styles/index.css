@@ -1545,9 +1545,9 @@ html:not(.is-mobile) {
 .tj-madda_obligatory { color: var(--tj-madd-4); }
 .tj-madda_permissible { color: var(--tj-madd-2); }
 .tj-madda_normal { color: var(--tj-madd-n); }
-.tj-ghunnah, .tj-idgham_ghunnah { color: var(--tj-ghunnah); }
+.tj-ghunnah, .tj-idgham_ghunnah, .tj-idgham_shafawi { color: var(--tj-ghunnah); }
 .tj-ikhafa, .tj-ikhafa_shafawi { color: var(--tj-ikhfa); }
 .tj-iqlab { color: var(--tj-iqlab); }
-.tj-idgham_wo_ghunnah, .tj-idgham_shafawi, .tj-idgham_mutajanisayn, .tj-idgham_mutaqaribayn { color: var(--tj-idgham); }
+.tj-idgham_wo_ghunnah, .tj-idgham_letters { color: var(--tj-idgham); }
 .tj-qalaqah { color: var(--tj-qalqalah); }
 .tj-ham_wasl, .tj-slnt, .tj-laam_shamsiyah { color: var(--tj-silent); }
