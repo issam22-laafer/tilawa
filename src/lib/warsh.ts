@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api/http";
 import { queryClient, restored } from "./queryClient";
 
-import { placed } from "./warsh-place";
+import { placed, warshDrawn } from "./warsh-place";
 
 export { isAt, warshAt, warshGroup, warshHizb, warshToCopy } from "./warsh-place";
 
@@ -28,7 +28,7 @@ interface WarshText {
   surahs: WarshAyah[][];
 }
 
-export const WARSH_FONT = '"KFGQPC Warsh", "Amiri Quran", serif';
+export const WARSH_FONT = '"KFGQPC Warsh", "Warsh Dot", "Amiri Quran", serif';
 
 type Raw = { basmala: string; surahs: [string, number, number, number, number][][] };
 const FILE = "/data/warsh-10b.json";
@@ -36,7 +36,7 @@ const query = {
   queryKey: ["warsh", "places"],
   queryFn: async (): Promise<WarshText> => {
     const d = await getJson<Raw>(FILE);
-    return { basmala: d.basmala, surahs: d.surahs.map((s) => placed(s.map(([text, page, juz, from, to], i) => ({ ayah: i + 1, text, page, juz, from, to })))) };
+    return { basmala: d.basmala, surahs: d.surahs.map((s) => placed(s.map(([text, page, juz, from, to], i) => ({ ayah: i + 1, text: warshDrawn(text), page, juz, from, to })))) };
   },
   staleTime: Infinity,
 };

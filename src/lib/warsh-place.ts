@@ -37,6 +37,12 @@ export function warshHizb(surah: number, v: { ayah: number; juz: number }) {
   return v.juz * 2 - (surah < s || (surah === s && v.ayah < a) ? 1 : 0);
 }
 
+/** The eased hamza of "umma" in 23:44, as the text has it, and as it is shown: an alef and a dot (scripts/build-warsh-dot.ts). */
+const EASED = "\u0627\u06DF\u064F";
+const EASED_DRAWN = "\u0627\u2022";
+/** An ayah of Warsh as it is shown. The font would add a stroke to the alef of 23:44 that no printed mushaf has. */
+export const warshDrawn = (text: string) => text.replace(EASED, EASED_DRAWN);
+
 /**
  * An ayah of Warsh to copy or share. The Complex's font draws a few signs that its text leaves out, and the reader sees
  * them; in another font they would be missing. Written as our text of Hafs has the word (17:7), as 9:12 has the eased hamza,
@@ -44,6 +50,7 @@ export function warshHizb(surah: number, v: { ayah: number; juz: number }) {
  */
 export const warshToCopy = (text: string) =>
   text
+    .replace(EASED_DRAWN, EASED)
     .replace(/(\u064A\u064E\u0633\u064F\u0640)(\u0654\u064F\u0648\u0627)/, "$1\u06E5\u0653\u0640$2") // 17:7
     .replace(/(\u0644\u0650\u0627\u064E)(\u0647\u064E\u0628\u064E)/, "$1\u06EC$2") // 19:18
     .replace(/([\u0623\u0627]\u064E)\u0626\u0650/g, "$1\u064A\u06EA")

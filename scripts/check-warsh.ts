@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { warshAt, warshGroup, warshToCopy } from "../src/lib/warsh-place.ts";
+import { warshAt, warshGroup, warshToCopy, warshDrawn } from "../src/lib/warsh-place.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const { basmala, surahs } = read("warsh-10b.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
@@ -27,6 +27,10 @@ for (const [what, fault] of [
 const COPIED = "6:20 17:7 19:18 21:72 26:40 27:57 27:69 28:4 28:41 29:28 32:24 36:18 37:36 37:86 41:8 56:50 87:1 87:11 92:15 92:17".split(" ");
 const copied = surahs.flatMap((list, s) => list.flatMap(([u], k) => (warshToCopy(u) === u ? [] : [`${s + 1}:${k + 1}`])));
 assert.deepEqual(copied, COPIED, "the ayahs written out to be copied");
+// One word is shown otherwise than it is written: the eased hamza of 23:44, back as it was when copied.
+const drawn = surahs.flatMap((list, s) => list.flatMap(([u], k) => (warshDrawn(u) === u ? [] : [`${s + 1}:${k + 1}`])));
+assert.deepEqual(drawn, ["23:44"], "the ayahs shown with a dot of our own");
+assert.ok(text.every((u) => !u.includes("\u2022") && warshToCopy(warshDrawn(u)) === warshToCopy(u)), "copied as it is written");
 let page = 1;
 for (const [i, list] of surahs.entries()) {
   const verses = list.map(([, p, juz, from, to], k) => ({ ayah: k + 1, page: p, juz, from, to }));
