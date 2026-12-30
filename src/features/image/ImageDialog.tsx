@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { splitWords } from "@/lib/quran-words";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
@@ -39,8 +40,8 @@ export default function ImageDialog({ chapter, verses, warsh, oneToOne = false }
     () =>
       warsh
         ? // Its font draws the number inside the ayah mark.
-          [...warsh.text.split(/\s+/).map((w) => ({ text: w, tone: "ink" as const })), { text: ayahNumber(warsh.ayah), tone: "accent" as const }]
-        : (verse ? [...verse.text_uthmani.split(/\s+/).map((w) => ({ text: w, tone: "ink" as const })), { text: `﴿${ayahNumber(ayah)}﴾`, tone: "accent" as const }] : []),
+          [...splitWords(warsh.text).map((w) => ({ text: w, tone: "ink" as const })), { text: ayahNumber(warsh.ayah), tone: "accent" as const }]
+        : (verse ? [...splitWords(verse.text_uthmani).map((w) => ({ text: w, tone: "ink" as const })), { text: `﴿${ayahNumber(ayah)}﴾`, tone: "accent" as const }] : []),
     [verse, ayah, warsh],
   );
 

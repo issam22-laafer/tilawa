@@ -115,7 +115,7 @@ export function PlayerSheet() {
                 {warshVerse?.text ?? verse.data?.text_uthmani}
               </p>
             )}
-            <Link to={`/surah/${p.surah}/${p.ayah}`} onClick={() => p.set({ expanded: false })} className={buttonClass("ghost", "sm", "mt-1")}>
+            <Link to={`/surah/${p.surah}/${warshVerse?.at ?? p.ayah}`} onClick={() => p.set({ expanded: false })} className={buttonClass("ghost", "sm", "mt-1")}>
               {t("player.openInReader")}
             </Link>
           </div>

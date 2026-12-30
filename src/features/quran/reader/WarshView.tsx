@@ -12,7 +12,7 @@ import { Chip, PartHead, SignChip, usePartTitle, withSigns } from "@/features/qu
 import { ayahNumber, useNumber } from "@/lib/format";
 import { useQuarter } from "@/lib/quarters";
 import { isSajda } from "@/lib/signs";
-import { WARSH_FONT, isAt, warshAt, warshHizb, type WarshAyah } from "@/lib/warsh";
+import { WARSH_FONT, isAt, warshAt, warshHizb, warshToCopy, type WarshAyah } from "@/lib/warsh";
 import { ALL, MemoWord, useMemoReveal, warshMemoKey, wordHidden } from "./memo";
 import { GradeRow } from "./MemoGrade";
 import { openAyahSheet, useReaderUi } from "./readerUi";
@@ -127,7 +127,7 @@ function Marker({ v, surah, button = false }: { v: WarshAyah; surah: number; but
   const cls = "cursor-pointer whitespace-nowrap rounded-[6px] text-ornament hover:bg-surface-2";
   const open = (e: React.MouseEvent) => {
     e.stopPropagation();
-    openAyahSheet(`${surah}:${v.from}`, e.currentTarget, v.ayah);
+    openAyahSheet(`${surah}:${v.at}`, e.currentTarget, v.ayah);
   };
   return (
     <>
@@ -312,4 +312,4 @@ const Ayah = memo(function Ayah({ v, nextFrom, surah, flash, playing, hide, tran
   );
 });
 
-export const copyWarsh = (v: WarshAyah, surahName: string, number: string, riwaya: string) => navigator.clipboard.writeText(`${v.text} [${surahName}: ${number}، ${riwaya}]`);
+export const copyWarsh = (v: WarshAyah, surahName: string, number: string, riwaya: string) => navigator.clipboard.writeText(`${warshToCopy(v.text)} [${surahName}: ${number}، ${riwaya}]`);

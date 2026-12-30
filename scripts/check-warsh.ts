@@ -3,13 +3,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { warshAt, warshGroup } from "../src/lib/warsh-place.ts";
+import { warshAt, warshGroup, warshToCopy } from "../src/lib/warsh-place.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const { basmala, surahs } = read("warsh-10b.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
 const chapters = read("chapters.json") as { id: number; verses_count: number }[];
 
-assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "0ee4c0818ae729163db8922660302d6b676cf28e250fe8edf15c2c81a3637ba2", "the text was changed");
+assert.equal(createHash("sha256").update(basmala + surahs.flat().map((v) => v[0]).join("\n")).digest("hex"), "1de9ea5d36354cea16f230163c1156c847e1a764f21e665d7e10b1ca509ef654", "the text was changed");
 assert.equal(surahs.length, 114);
 assert.equal(surahs.flat().length, 6214, "the count of Madinah");
 // The faults the source had here and there (warsh-corrections.ts) are nowhere in the text.
@@ -23,6 +23,10 @@ for (const [what, fault] of [
   ["a long alef before a hamza, without its madd", /(?<![\u0623\u0627]\u064E\u0646)\u064E\u0627\u06D6? [\u0623\u0625]/],
 ] as const)
   assert.deepEqual(text.filter((t) => fault.test(t)), [], what);
+// Copied, only the words whose signs the font alone draws are written out: no letter is lost, and nothing else is touched.
+const COPIED = "6:20 17:7 19:18 21:72 26:40 27:57 27:69 28:4 28:41 29:28 32:24 36:18 37:36 37:86 41:8 56:50 87:1 87:11 92:15 92:17".split(" ");
+const copied = surahs.flatMap((list, s) => list.flatMap(([u], k) => (warshToCopy(u) === u ? [] : [`${s + 1}:${k + 1}`])));
+assert.deepEqual(copied, COPIED, "the ayahs written out to be copied");
 let page = 1;
 for (const [i, list] of surahs.entries()) {
   const verses = list.map(([, p, juz, from, to], k) => ({ ayah: k + 1, page: p, juz, from, to }));

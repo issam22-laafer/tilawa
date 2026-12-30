@@ -4,7 +4,7 @@ import { queryClient, restored } from "./queryClient";
 
 import { placed } from "./warsh-place";
 
-export { isAt, warshAt, warshGroup, warshHizb } from "./warsh-place";
+export { isAt, warshAt, warshGroup, warshHizb, warshToCopy } from "./warsh-place";
 
 /**
  * The text in the riwayah of Warsh 'an Nafi' (built by scripts/build-warsh-data.ts), for reading. It has its own count

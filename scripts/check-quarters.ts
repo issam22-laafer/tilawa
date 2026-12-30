@@ -7,6 +7,7 @@ const data = (name: string) => JSON.parse(readFileSync(new URL(`../public/data/$
 const kept = data("quarters.json") as ReturnType<typeof quarters>;
 assert.deepEqual(kept, quarters(), "built from the texts as they are now (scripts/build-quarters.ts)");
 assert.deepEqual(Object.values(kept.hafs), Array.from({ length: 240 }, (_, i) => i * 2), "240 quarters in Hafs, one after the other");
+assert.deepEqual(Object.values(kept.warsh), Array.from({ length: 480 }, (_, i) => i), "480 eighths in Warsh, one after the other");
 for (const [riwaya, ayahs] of [["hafs", hafsAyahs()], ["warsh", warshAyahs()]] as const) {
   const at = kept[riwaya];
   let last = -1;

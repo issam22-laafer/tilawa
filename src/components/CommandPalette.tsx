@@ -14,13 +14,13 @@ import { toggle } from "@/features/player/engine";
 import { useBackCloses } from "@/components/ui/Sheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 
-type PaletteItem = (SearchItem | { id: string; group: "actions" | "recent"; title: string; meta?: string; to?: string; run?: () => void; icon?: typeof Play }) & {
+type PaletteItem = (SearchItem | { id: string; group: "actions" | "recent"; title: string; family?: string; meta?: string; to?: string; run?: () => void; icon?: typeof Play }) & {
   run?: () => void;
   icon?: typeof Play;
 };
 
 const RECENT_KEY = "rahiquna-palette-recent";
-const readRecent = (): { id: string; title: string; to: string }[] => {
+const readRecent = (): { id: string; title: string; family?: string; to: string }[] => {
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
     return Array.isArray(kept) ? kept : [];
@@ -94,7 +94,7 @@ export function CommandPalette() {
     setOpen(false);
     if (item.to) {
       if (item.group !== "actions" && item.group !== "recent") {
-        const list = [{ id: item.id, title: item.title, to: item.to }, ...readRecent().filter((r) => r.id !== item.id)].slice(0, 5);
+        const list = [{ id: item.id, title: item.title, family: item.family, to: item.to }, ...readRecent().filter((r) => r.id !== item.id)].slice(0, 5);
         localStorage.setItem(RECENT_KEY, JSON.stringify(list));
       }
       navigate(item.to);
@@ -183,6 +183,7 @@ export function CommandPalette() {
                       className={`min-w-0 flex-1 truncate ${it.group === "surahs" ? "font-quran text-[20px] leading-[1.6]" : it.group === "text" && it.id !== "t-all" ? "quran-text text-[18px] leading-[1.9]" : "text-[15px]"} text-text`}
                       lang={it.group === "text" || it.group === "surahs" ? "ar" : undefined}
                       dir={it.group === "text" || it.group === "surahs" ? "rtl" : undefined}
+                      style={{ fontFamily: it.family }}
                     >
                       {it.title}
                     </span>

@@ -27,7 +27,7 @@ export function wordHidden(style: MemoStyle, i: number, revealed: number) {
 export function MemoWord({ text, hidden, style }: { text: string; hidden: boolean; style: MemoStyle }): ReactNode {
   if (!hidden) return withSigns(text);
   // The sign of a hizb before the word is not part of what is memorized.
-  if (text.startsWith("۞ "))
+  if (/^۞\s/.test(text))
     return (
       <>
         {withSigns("۞ ")}

@@ -63,12 +63,12 @@ export const CURATED: Reciter[] = [
   seg(2, "عبد الباسط عبد الصمد", "Abdul Basit Abdul Samad", "murattal", true),
   seg(3, "عبد الرحمن السديس", "Abdur-Rahman As-Sudais", "murattal", true),
   seg(10, "سعود الشريم", "Saud Ash-Shuraim", "murattal", true),
-  ayah("maher", { kind: "islamic", edition: "ar.mahermuaiqly" }, "ماهر المعيقلي", "Maher Al-Muaiqly", "murattal", true),
+  ayah("maher", { kind: "everyayah", folder: "MaherAlMuaiqly128kbps" }, "ماهر المعيقلي", "Maher Al-Muaiqly", "murattal", true),
   seg(97, "ياسر الدوسري", "Yasser Ad-Dossary", "murattal", true),
   ayah("ghamdi", { kind: "everyayah", folder: "Ghamadi_40kbps" }, "سعد الغامدي", "Saad Al-Ghamdi", "murattal", true),
   seg(1, "عبد الباسط عبد الصمد", "Abdul Basit Abdul Samad", "mujawwad"),
   seg(12, "محمود خليل الحصري", "Mahmoud Khalil Al-Husary", "muallim"),
-  ayah("husary-mujawwad", { kind: "islamic", edition: "ar.husarymujawwad" }, "محمود خليل الحصري", "Mahmoud Khalil Al-Husary", "mujawwad"),
+  ayah("husary-mujawwad", { kind: "everyayah", folder: "Husary_128kbps_Mujawwad" }, "محمود خليل الحصري", "Mahmoud Khalil Al-Husary", "mujawwad"),
   seg(4, "أبو بكر الشاطري", "Abu Bakr Ash-Shatri"),
   seg(5, "هاني الرفاعي", "Hani Ar-Rifai"),
   seg(161, "خليفة الطنيجي", "Khalifa Al-Tunaiji"),
@@ -124,13 +124,23 @@ export const MISTIMED: Record<string, number[]> = {
 /** Surahs whose timings run slow against the file (they go on past its end), and by how much to shorten them. */
 export const SLOW_TIMINGS: Record<string, Record<number, number>> = { "qdc-4": { 10: 0.9975, 17: 0.9973, 59: 0.9973 }, "qdc-161": { 72: 0.9926 } };
 
+/** Files cut short or with more than their ayah in the recording itself, and where the same reciter has that ayah whole (everyayah.com). */
+const WHOLE: Record<string, Record<string, string>> = {
+  "ayah-ajamy": { "50:9": "ahmed_ibn_ali_al_ajamy_128kbps", "50:10": "ahmed_ibn_ali_al_ajamy_128kbps" },
+  "ayah-jibreel": { "8:73": "Muhammad_Jibreel_128kbps" },
+  "ayah-maher": { "7:199": "Maher_AlMuaiqly_64kbps" },
+};
+/** Files that go on to the end of the next ayah: that one is not played again after them. */
+export const JOINED: Record<string, string[]> = { "ayah-maher": ["2:258", "22:46", "23:107", "25:51", "34:2", "34:24", "35:4", "44:50", "56:80"] };
+
 export const DEFAULT_RECITER = "qdc-7";
 export const DEFAULT_WARSH = WARSH[0].id;
 
 export function ayahFileUrl(r: AyahReciter, surah: number, ayahNo: number, globalAyah: number): string {
-  if (r.source.kind === "islamic")
+  const whole = WHOLE[r.id]?.[`${surah}:${ayahNo}`];
+  if (r.source.kind === "islamic" && !whole)
     return `https://cdn.islamic.network/quran/audio/128/${r.source.edition}/${globalAyah}.mp3`;
-  return `https://everyayah.com/data/${r.source.folder}/${String(surah).padStart(3, "0")}${String(ayahNo).padStart(3, "0")}.mp3`;
+  return `https://everyayah.com/data/${whole ?? (r.source as { folder: string }).folder}/${String(surah).padStart(3, "0")}${String(ayahNo).padStart(3, "0")}.mp3`;
 }
 
 export function surahFileUrl(r: SurahReciter, surah: number): string {

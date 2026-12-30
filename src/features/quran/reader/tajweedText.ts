@@ -65,6 +65,8 @@ function rulesFor(text: string[], { letters, rules }: { letters: string[]; rules
   }
   // A sign the other text has not: as the letter it is on.
   for (const i of alone.reverse()) if (i && isMark(text[i]) && !/[۞۩]/.test(text[i])) out[i] = out[i - 1];
+  // A tanween and its silent alef are one sound: quran.com writes the tanween after the alef, ours before it.
+  for (let i = 0; i < n - 1; i++) if (/[\u064B-\u064D]/.test(text[i]) && !out[i] && /[\u0627\u0649]/.test(text[i + 1])) out[i] = out[i + 1];
   return out;
 }
 

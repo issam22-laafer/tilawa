@@ -28,5 +28,22 @@ export const RECITERS = [
   ["tunaiji", "خليفة الطنيجي", "Khalifa Al-Tunaiji", "khalefa_al_tunaiji_64kbps", "khalifa-tunaiji/r1"],
   ["tablawi", "محمد الطبلاوي", "Muhammad At-Tablawi", "Mohammad_al_Tablaway_128kbps", "muhammad-tablawi/r1"],
 ];
+/**
+ * Files of everyayah.com that are cut short, hold another ayah or more than their own: the same reciter's other file, or
+ * the piece of his whole surah (from–to, in seconds) that is that ayah, or the place in the file where it ends.
+ */
+const FAULTY = {
+  ajmi: (k) => (k === "50:9" || k === "50:10") && ["ahmed_ibn_ali_al_ajamy_128kbps", k],
+  maher: (k) => (k === "34:2" ? [21, 35.2] : k === "7:199" ? ["Maher_AlMuaiqly_64kbps", k] : (k === "34:24" || k === "35:4") && ["MaherAlMuaiqly128kbps", k, k === "35:4" ? "#t=0,8.3" : "#t=0,12.9"]),
+  tablawi: (k) => k === "11:71" && [1676.2, 1693],
+  // His surah 14 is one ayah ahead from its first file to the fiftieth.
+  tunaiji: (k, s, a) => (k === "14:1" ? [6, 27.6] : k === "34:47" ? [953, 967.7] : k === "34:50" ? [984.7, 1006.2] : s === 14 && a <= 50 && ["khalefa_al_tunaiji_64kbps", `${s}:${a - 1}`]),
+};
+const three = (n) => String(n).padStart(3, "0");
+/** Where a reciter's recording of an ayah is. */
+export function ayahUrl([id, , , ayahs, whole], s, a) {
+  const [x, y, part = ""] = FAULTY[id]?.(`${s}:${a}`, s, a) || [ayahs, `${s}:${a}`];
+  return typeof x === "number" ? `https://cdn.mp3quran.net/audio/${whole}/${three(s)}.mp3#t=${x},${y}` : `https://everyayah.com/data/${x}/${y.split(":").map(three).join("")}.mp3${part}`;
+}
 export const reciterOf = (settings) => RECITERS.find(([id]) => id === settings.reciter) ?? RECITERS[0];
 export const reciterName = ([, ar, latin], lang) => (lang === "ar" ? ar : latin);

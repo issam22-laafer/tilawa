@@ -8,7 +8,7 @@ import { audioItemId, savedTimestamps } from "./downloads";
 import i18n from "@/lib/i18n";
 import { toast } from "@/components/ui/Toast";
 import { usePlayer, type QueueItem } from "./store";
-import { ayahFileUrl, CURATED, DEFAULT_RECITER, DEFAULT_WARSH, MISTIMED, reciterName, SLOW_TIMINGS, surahFileUrl, WARSH, type Reciter } from "./reciters";
+import { ayahFileUrl, CURATED, DEFAULT_RECITER, DEFAULT_WARSH, JOINED, MISTIMED, reciterName, SLOW_TIMINGS, surahFileUrl, WARSH, type Reciter } from "./reciters";
 import { ayahIndexAt, followsAyah } from "./follow";
 import { adjacentSurah, hasSurah, isWarsh } from "./choose";
 import { fetchReadTimings, readKey, type ReadTiming } from "@/lib/api/mp3quran";
@@ -326,6 +326,12 @@ function trackSegments() {
   const idx = ayahIndexAt(timestamps, ms);
   const t = timestamps[idx];
   if (!t) return; // a recording without timings: nothing to follow
+  // A silence of half a minute and more between two ayahs (28 times in Al-Husary's Warsh) is a fault of the recording.
+  const next = timestamps[idx + 1];
+  if (next && !audio.paused && ms > t.timestamp_to + 2000 && next.timestamp_from - t.timestamp_to > 15_000 && next.timestamp_from - ms > 1500) {
+    audio.currentTime = (next.timestamp_from - 700) / 1000;
+    return;
+  }
   const seg = t.segments.find((s) => s.length >= 3 && ms >= s[1] && ms < s[2]);
   const word = seg ? seg[0] : null;
   const s = get();
@@ -485,12 +491,14 @@ async function onEnded() {
       set({ repeatLeft: repeatLeft - 1 });
       return afterGap(() => void playAyahFile(ayah));
     }
-    if (repeat.mode === "range" && ayah === repeat.to && repeatLeft > 1) {
+    const heard = ayah + (JOINED[r.id]?.includes(`${surah}:${ayah}`) ? 1 : 0);
+    if (repeat.mode === "range" && ayah <= repeat.to && heard >= repeat.to && repeatLeft > 1) {
       set({ repeatLeft: repeatLeft - 1 });
       return afterGap(() => void playAyahFile(repeat.from));
     }
     if (repeat.mode === "ayah") set({ repeatLeft: repeat.times });
-    if (ayah < (await versesCount(surah))) return void playAyahFile(ayah + 1);
+    const next = heard + 1;
+    if (next <= (await versesCount(surah))) return void playAyahFile(next);
   }
   // The last ayah of a timed recording: its file may end a little before the time written for it.
   const last = own();

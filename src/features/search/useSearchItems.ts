@@ -1,16 +1,19 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { EXTRAS, SECTIONS } from "@/components/layout/nav";
-import { useAyahNumbers } from "@/features/quran/reading";
-import { useChapters, useJuzs, useQuranSearch } from "@/lib/api/quran";
+import { useAyahNumbers, useFoundAyahs } from "@/features/quran/reading";
+import { useChapters, useJuzs } from "@/lib/api/quran";
 import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
+import { WARSH_FONT } from "@/lib/warsh";
 import { CORE } from "@/features/adhkar/data";
 
 export interface SearchItem {
   id: string;
   group: "ayah" | "surahs" | "juzs" | "text" | "adhkar" | "pages";
   title: string;
+  /** The font its title is written for, when it has one of its own. */
+  family?: string;
   meta?: string;
   to: string;
 }
@@ -28,6 +31,12 @@ const isNamed = (c: { name_arabic: string; name_simple: string }, typed: string)
 
 const toLatinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 
+/** The first words of an ayah, for a line of results. */
+const opening = (text: string) => {
+  const words = text.split(/\s+/);
+  return words.length > 16 ? `${words.slice(0, 16).join(" ")}…` : text;
+};
+
 /** Ayah text search only for real Arabic words (not numbers or references). */
 export const textQueryOf = (q: string) => (/[ء-ي]{3,}/.test(normalizeArabic(q)) ? q.trim() : "");
 
@@ -40,7 +49,7 @@ export function useSearchItems(q: string, textQ: string) {
   const { n, sep, lang } = useNumber();
   const { data: chapters } = useChapters();
   const { data: juzs } = useJuzs();
-  const textSearch = useQuranSearch(textQ);
+  const textSearch = useFoundAyahs(textQ);
   const numbers = useAyahNumbers();
 
   const items = useMemo<SearchItem[]>(() => {
@@ -98,11 +107,12 @@ export function useSearchItems(q: string, textQ: string) {
       for (const m of textSearch.data.matches.slice(0, 5)) {
         const ch = chapters[m.surah - 1];
         out.push({
-          id: `t-${m.surah}-${m.ayah}`,
+          id: `t-${m.surah}-${m.place}`,
           group: "text",
-          title: m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text,
-          meta: `${ch?.name_arabic ?? m.surah}: ${n(numbers.at(m.surah, m.ayah))}`,
-          to: `/surah/${m.surah}/${m.ayah}`,
+          title: opening(m.warsh ?? m.plain),
+          family: m.warsh && WARSH_FONT,
+          meta: `${ch?.name_arabic ?? m.surah}: ${n(m.ayah)}`,
+          to: `/surah/${m.surah}/${m.place}`,
         });
       }
       if (textSearch.data.count > 5)

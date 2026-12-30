@@ -33,10 +33,16 @@ const OPENING: Record<string, number> = Object.fromEntries(
 );
 
 /**
- * Each beginning, as an eighth counted from 0 through the 60 hizbs; -1 where the marks do not say which one it is.
- * `known`: places of which that is known already; `all`: every surah that opens one is among them.
+ * The eighths of Warsh that its marks do not settle: the ones beside a surah that opens an eighth, and those surahs. As
+ * the Complex's edition of 2026 (its margin) and the Moroccan mushaf both have them.
  */
-function beginnings(ayahs: Ayah[], step: 1 | 2, known: Record<string, number>, all = false): Record<string, number> {
+const OPENING_WARSH: Record<string, number> = {"44:24": 396, "45:1": 397, "63:1": 441, "63:9": 442, "64:7": 443, "65:1": 444, "68:19": 450, "68:48": 451, "69:18": 452, "70:1": 453, "70:40": 454, "74:31": 459, "75:1": 460, "79:1": 465, "79:41": 466, "81:1": 467, "82:1": 468, "83:14": 469, "84:16": 470, "85:12": 471, "88:17": 473, "90:1": 474, "92:1": 475, "94:1": 476, "98:1": 477, "106:1": 479};
+
+/**
+ * Each beginning, as an eighth counted from 0 through the 60 hizbs; -1 where the marks do not say which one it is.
+ * `known`: places of which that is known already; `sure`: those of them that surely begin one, marked or not.
+ */
+function beginnings(ayahs: Ayah[], step: 1 | 2, known: Record<string, number>, sure: Record<string, number>): Record<string, number> {
   const out: Record<string, number> = {};
   for (let hizb = 1; hizb <= 60; hizb++) {
     const [start, ...rest] = ayahs.filter((a) => a.hizb === hizb);
@@ -46,11 +52,11 @@ function beginnings(ayahs: Ayah[], step: 1 | 2, known: Record<string, number>, a
     // Every way to give the parts to the marks and to the surahs that begin here, in order.
     const ways: Map<Ayah, number>[] = [];
     const place = (at: number, slot: number, way: [Ayah, number][]) => {
-      if (slot === 8) return void (may.slice(at).some((a) => a.marked || (all && known[a.key] != null)) || ways.push(new Map(way)));
+      if (slot === 8) return void (may.slice(at).some((a) => a.marked || sure[a.key] != null) || ways.push(new Map(way)));
       for (let i = at; i < may.length; i++) {
         const a = may[i];
         if ((known[a.key] ?? from + slot) === from + slot) place(i + 1, slot + step, [...way, [a, slot]]);
-        if (a.marked || (all && known[a.key] != null)) break;
+        if (a.marked || sure[a.key] != null) break;
       }
     };
     place(0, step, []);
@@ -66,7 +72,7 @@ function beginnings(ayahs: Ayah[], step: 1 | 2, known: Record<string, number>, a
 }
 
 export function quarters() {
-  const hafs = beginnings(hafsAyahs(), 2, OPENING, true);
+  const hafs = beginnings(hafsAyahs(), 2, OPENING, OPENING);
   // A place that begins a quarter in Hafs begins the same one in Warsh.
   const surahs = data("warsh-10b.json").surahs as [string, number, number, number, number][][];
   const known: Record<string, number> = {};
@@ -75,5 +81,5 @@ export function quarters() {
       for (let a = from; a <= to; a++) if (hafs[`${i + 1}:${a}`] != null) known[`${i + 1}:${k + 1}`] = hafs[`${i + 1}:${a}`];
     }),
   );
-  return { hafs, warsh: beginnings(warshAyahs(), 1, known) };
+  return { hafs, warsh: beginnings(warshAyahs(), 1, { ...known, ...OPENING_WARSH }, OPENING_WARSH) };
 }

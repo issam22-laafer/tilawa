@@ -91,7 +91,8 @@ for (let s = 1; s <= 114; s++) {
     const m = /^(.*[^\s٠-٩])\s*([٠-٩]+)\s*$/su.exec(x.aya_text.replace(/\u200f/g, ""));
     assert.ok(m, `${s}:${x.aya_no}: ends with its number`);
     assert.equal(Number([...m[2]].map((d) => d.charCodeAt(0) - 0x660).join("")), x.aya_no, `${s}:${x.aya_no}: its own number`);
-    let text = m[1].trim();
+    // Four ayahs that run on to the next page have two spaces there.
+    let text = m[1].trim().replace(/ {2,}/g, " ");
     for (const [surah, ayah, source, corrected] of CORRECTIONS) {
       if (surah !== s || ayah !== x.aya_no) continue;
       assert.equal(text.split(source).length, 2, `${s}:${ayah}: the fault is there once`);

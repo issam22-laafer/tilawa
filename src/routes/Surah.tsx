@@ -67,12 +67,15 @@ const ImageDialog = lazyNow(() => import("@/features/image/ImageDialog"));
 export default function SurahRoute() {
   const { id, ayah } = useParams();
   const { data: chapters } = useChapters();
+  const inWarsh = useSettings((x) => x.riwaya === "warsh");
   const surah = Number(id);
   if (!/^\d+$/.test(id ?? "") || surah < 1 || surah > 114) return <NotFound />;
-  const target = ayah && /^\d+(\.1)?$/.test(ayah) ? Number(ayah) : null;
+  const named = ayah && /^\d+(\.1)?$/.test(ayah) ? Number(ayah) : null;
+  // 255.1 is an ayah of Warsh only: a reader of Hafs who opens that link is at 255.
+  const target = named != null && !inWarsh ? Math.floor(named) : named;
   // Out-of-range ayah → the surah itself, with a note.
   const count = chapters?.[surah - 1]?.verses_count;
-  if (target != null && count && (target < 1 || target > count)) return <InvalidAyah surah={surah} />;
+  if (target != null && count && (target < 1 || Math.floor(target) > count)) return <InvalidAyah surah={surah} />;
   return <Reader key={surah} surah={surah} target={target} />;
 }
 
@@ -418,7 +421,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
     const save = (whole: boolean) => {
       const key = useReaderUi.getState().visibleKey ?? `${surah}:1`;
       const v = verses.data![ayahOf(key) - 1];
-      if (v) setLastRead({ surah, ayah: placeOf(key), juz: v.juz_number, page: v.page_number }, { [surah]: whole ? verses.data!.length : placeOf(key) });
+      if (v) setLastRead({ surah, ayah: placeOf(key), juz: v.juz_number, page: v.page_number }, { [surah]: whole ? (warsh?.at(-1)?.at ?? verses.data!.length) : placeOf(key) });
     };
     let moved = false;
     const onScroll = (e?: Event) => {
@@ -662,7 +665,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       if (e.repeat && ![nextKey, prevKey, "j", "k"].includes(e.key)) return;
       // While this surah is recited, B / T / C act on the ayah being recited; otherwise on the one at the top.
       const pl = usePlayer.getState();
-      const cur = pl.surah === surah && pl.status !== "idle" && pl.ayah ? `${surah}:${pl.ayah}` : vk;
+      const cur = pl.surah === surah && pl.status !== "idle" && pl.ayah ? `${surah}:${(warsh && pl.warshAyah && warsh[pl.warshAyah - 1]?.at) || pl.ayah}` : vk;
       // An ayah of Warsh can hold several of Hafs: on to the one after it.
       const step = (by: 1 | -1) => (!warsh ? va + by : (warsh[warsh.indexOf(warshAt(warsh, va)) + by]?.at ?? 0));
       if (e.key === nextKey || e.key === "j") scrollToAyah(step(1));
@@ -710,8 +713,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       const translatable = s.readerMode === "ayah";
       const translationOf = (from: number, to = from) => translations[0]?.texts?.slice(from - 1, to).join(" ") || undefined;
       if (warsh) {
-        const w = warshPicked(warsh, v.verse_number);
-        return { surah, ayah: w.ayah, key: `${surah}:${w.from}`, text: w.text, surahName: name, end, translation: translationOf(w.from, w.to), translatable, warsh: w };
+        const w = warshPicked(warsh, placeOf(key));
+        return { surah, ayah: w.ayah, key: `${surah}:${w.at}`, text: w.text, surahName: name, end, translation: translationOf(w.from, w.to), translatable, warsh: w };
       }
       return { surah, ayah: v.verse_number, key, text: v.text_uthmani, surahName: name, end, translation: translationOf(v.verse_number), translatable };
     },

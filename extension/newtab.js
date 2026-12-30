@@ -1,5 +1,5 @@
 import { cityName, dayInZone, timesOn } from "./prayer.js";
-import { reciterName, reciterOf } from "./reciters.js";
+import { ayahUrl, reciterName, reciterOf } from "./reciters.js";
 import "./select.js";
 import { placeShortcuts, showShortcuts } from "./shortcuts.js";
 import { kindOf, weatherOf } from "./weather.js";
@@ -450,11 +450,13 @@ async function describe(words) {
 async function play(next, at = 0) {
   showNotice();
   const voice = reciterOf(settings);
-  const [, , , ayahs, whole] = voice;
-  const src = next.x ? `https://everyayah.com/data/${ayahs}/${three(next.x.s)}${three(next.x.a)}.mp3` : `https://cdn.mp3quran.net/audio/${whole}/${three(next.s)}.mp3`;
+  const [, , , , whole] = voice;
+  const src = next.x ? ayahUrl(voice, next.x.s, next.x.a) : `https://cdn.mp3quran.net/audio/${whole}/${three(next.s)}.mp3`;
   if (track && audio.src !== src) await keep();
   track = next;
-  if (audio.src !== src) {
+  // A piece of a surah (#t=from,to) that has been heard begins again, and does not go on past its end.
+  const end = Number(/#t=.*,(.*)/.exec(src)?.[1] ?? Infinity);
+  if (audio.src !== src || audio.currentTime >= end) {
     audio.src = src;
     audio.currentTime = at;
   } else if (audio.error) audio.load();

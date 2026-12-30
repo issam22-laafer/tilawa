@@ -26,8 +26,10 @@ export function normalizeArabic(input: string): string {
     .trim();
 }
 
-/** Signs only the mushaf's writing has: a dagger alef, a wasla, the small signs over the letters, the brackets of an ayah. */
-const MUSHAF_SIGNS = /[\u0656-\u065E\u0670\u0671\u06D6-\u06ED﴿]/;
+/** What nobody types in a search: vowels, a wasla, the small signs over the letters, the brackets of an ayah. */
+const MUSHAF_SIGNS = /[\u064B-\u065E\u0670\u0671\u06D6-\u06ED﴿]/;
+/** Without the brackets of an ayah and the "[البقرة: 255]" after it. */
+export const withoutReference = (text: string) => text.replace(/\[[^\]]*\]?|[﴿﴾]/g, " ").trim() || text;
 /**
  * What is left of an ayah whichever way it is written: the mushaf writes ٱلۡعَٰلَمِينَ, ٱلصَّلَوٰةَ and يَٰٓأَيُّهَا where one
  * types العالمين, الصلاة and يا أيها. Without long vowels, hamzas, spaces and doubled letters they are the same.
@@ -38,6 +40,6 @@ export const letterBones = (text: string) =>
 /** For text copied from a mushaf (with "[البقرة: 255]" after it, maybe): its bones. Null for anything typed. */
 export const copiedAyah = (typed: string) => {
   if (!MUSHAF_SIGNS.test(typed)) return null;
-  const bones = letterBones(typed.replace(/\[[^\]]*\]?/g, ""));
+  const bones = letterBones(withoutReference(typed));
   return bones.length > 3 ? bones : null;
 };

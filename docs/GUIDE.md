@@ -208,6 +208,9 @@ Every route except Home is lazy-loaded. The shared layout in `app/Layout.tsx` pr
     covers; the tafsir panel names the Hafs number when it differs.
   - Listening: 11 complete Warsh recordings (`WARSH` in `features/player/reciters.ts`) follow the ayah, with mp3quran's
     timings (`fetchReadTimings`). The Warsh reciter is remembered apart from the Hafs one (`warshReciterId`).
+  - Faulty recordings, for every riwayah: some files of islamic.network and everyayah.com are cut short or go on into the
+    next ayah. `WHOLE` (another folder has it whole) and `JOINED` (the next ayah is not played again) in
+    `features/player/reciters.ts` hold them; the extension has its own list, `FAULTY` in `extension/reciters.js`.
   - Hafs only: tasmee' by voice, review sessions, word meanings, tajweed colours, word highlighting and search.
   - Links, bookmarks and the last place read keep the Hafs numbers in both, so changing the riwayah loses nothing.
     `lib/warsh.ts` gives the Warsh ayah for a Hafs one: `/surah/2/255` opens Warsh 253.

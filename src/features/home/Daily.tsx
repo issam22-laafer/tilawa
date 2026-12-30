@@ -16,8 +16,8 @@ import { usePlayer } from "@/features/player/store";
 import { playSurah, toggle } from "@/features/player/engine";
 import { JuzRows, RowsSkeleton, SurahRows } from "@/features/quran/IndexRows";
 import { SavedList, SavedEmpty, sortSaved } from "@/features/quran/SavedRows";
-import { useJuzParts } from "@/features/quran/reading";
-import { useChapters, useVerse } from "@/lib/api/quran";
+import { useJuzParts, useReadingAyah } from "@/features/quran/reading";
+import { useChapters } from "@/lib/api/quran";
 import { ayahNumber, useNumber } from "@/lib/format";
 import { useIsMobile } from "@/lib/useIsMobile";
 
@@ -38,13 +38,13 @@ export function HeroAyah() {
   useToday();
   const key = ayahOfTheDay();
   const [s, a] = key.split(":").map(Number);
-  const verse = useVerse(key);
+  const verse = useReadingAyah(key);
   const { data: chapters } = useChapters();
   const ch = chapters?.[s - 1];
   const playing = usePlayer((p) => p.status === "playing" && p.surah === s && p.ayah === a);
   const loaded = usePlayer((p) => p.surah === s && p.ayah === a && p.status !== "idle");
   const [q, setQ] = useState("");
-  const ref = `﴿${verse.data?.text_uthmani ?? ""}﴾ [${ch?.name_arabic ?? s}: ${a}]`;
+  const ref = `﴿${verse.data?.plain ?? ""}﴾ [${ch?.name_arabic ?? s}: ${verse.data?.ayah ?? a}${verse.data?.warshAyah ? "، برواية ورش" : ""}]`;
 
   const copy = async () => {
     await navigator.clipboard.writeText(`${ref}\n${location.origin}/surah/${s}/${a}`);
@@ -73,8 +73,8 @@ export function HeroAyah() {
         )}
         {verse.isError && <LoadErrorOrOffline onRetry={() => verse.refetch()} />}
         {verse.data && (
-          <p className="quran-text text-[26px] leading-[2.1] text-text md:text-[44px]">
-            {verse.data.text_uthmani} <span className="whitespace-nowrap text-accent">﴿{ayahNumber(a)}﴾</span>
+          <p className="quran-text text-[26px] leading-[2.1] text-text md:text-[44px]" style={{ fontFamily: verse.data.family }}>
+            {verse.data.text} <span className="whitespace-nowrap text-accent">﴿{ayahNumber(verse.data.ayah)}﴾</span>
           </p>
         )}
       </div>

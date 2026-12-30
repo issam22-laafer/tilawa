@@ -16,7 +16,7 @@ import { useReaderUi } from "./readerUi";
 import { ALL, useMemoReveal, warshMemoKey } from "./memo";
 import { GradeRow } from "./MemoGrade";
 import { open as recite } from "@/features/recite/store";
-import { isAt, type WarshAyah } from "@/lib/warsh";
+import { isAt, type WarshAyah, warshToCopy } from "@/lib/warsh";
 import { afterClose } from "@/components/ui/Sheet";
 import { POPOVER } from "@/components/ui/menuStyle";
 
@@ -44,6 +44,9 @@ interface Action {
   run: () => void | Promise<void>;
 }
 
+/** The text of an ayah as it is copied and shared. */
+const toCopy = (a: AyahRef) => (a.warsh ? warshToCopy(a.text) : a.text);
+
 /** The ayah actions, shared by the action sheet and the mushaf/word popovers. */
 export function useAyahActions(a: AyahRef): Action[] {
   const { t } = useTranslation();
@@ -59,7 +62,7 @@ export function useAyahActions(a: AyahRef): Action[] {
   const showTranslation = useSettings((s) => s.showTranslation && s.translations.length > 0);
   const ui = useReaderUi((s) => s.set);
   const navigate = useNavigate();
-  const url = `${location.origin}/surah/${a.surah}/${hafs}`;
+  const url = `${location.origin}/surah/${a.surah}/${a.warsh?.at ?? hafs}`;
 
   const actions: Action[] = [
     { id: "play", label: t("reader.playFrom"), icon: Play, run: () => void playSurah(a.surah, hafs, { warshAyah: a.warsh?.ayah }) },
@@ -138,12 +141,13 @@ async function shareLink(url: string, title: string, copiedLabel: string) {
 
 /** "نسخ" with its three forms. */
 function CopyRow({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowClass: string }) {
+  const text = toCopy(a);
   const { t } = useTranslation();
   const { n } = useNumber();
   const [open, setOpen] = useState(false);
   const ref = `[${a.surahName}: ${n(a.ayah)}${a.warsh ? `، ${t("reader.riwayaOf_warsh")}` : ""}]`;
-  const copy = async (text: string) => {
-    await navigator.clipboard.writeText(text);
+  const copy = async (what: string) => {
+    await navigator.clipboard.writeText(what);
     onDone();
     toast(t("reader.copiedAyah"));
   };
@@ -157,14 +161,14 @@ function CopyRow({ a, onDone, rowClass }: { a: AyahRef; onDone: () => void; rowC
       </button>
       {open && (
         <div className="border-b border-rule pb-1">
-          <button type="button" className={sub} onClick={() => void copy(a.text)}>
+          <button type="button" className={sub} onClick={() => void copy(text)}>
             {t("reader.copyText")}
           </button>
-          <button type="button" className={sub} onClick={() => void copy(`${a.text} ${ref}`)}>
+          <button type="button" className={sub} onClick={() => void copy(`${text} ${ref}`)}>
             {t("reader.copyWithRef")}
           </button>
           {a.translation && (
-            <button type="button" className={sub} onClick={() => void copy(`${a.text} ${ref}\n\n${a.translation}`)}>
+            <button type="button" className={sub} onClick={() => void copy(`${text} ${ref}\n\n${a.translation}`)}>
               {t("reader.copyWithTranslation")}
             </button>
           )}

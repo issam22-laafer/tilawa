@@ -19,7 +19,9 @@
  * small waw in the same way; the text is left as the font needs it.)
  *
  * The same check settled twelve pause signs that the Complex moved in 2026: the Moroccan mushaf has every one as the new
- * edition does. Where only the Moroccan mushaf differs (7:122, 39:46, 42:15) the text stays as the Complex prints it.
+ * edition does. Four more (7:122, 26:46, 39:46, 42:15) differ from it in every edition of the Complex's Warsh. They follow
+ * the list of pauses these signs come from, al-Habti's (Taqyid waqf al-Quran al-karim, ed. al-Hasan Wakkak, 1991, pages
+ * 222, 256, 274 and 278), which the Moroccan mushaf agrees with, as does the text itself where the phrase comes again.
  */
 export const CORRECTIONS: [surah: number, ayah: number, source: string, corrected: string, why: string][] = [
   [3, 60, "\u0641\u0646\u064E", "\u0641\u064E\u0646\u064E", "a vowel is missing"],
@@ -63,4 +65,9 @@ export const CORRECTIONS: [surah: number, ayah: number, source: string, correcte
   [43, 65, "\u064A\u064E\u0648\u0652\u0645\u064D\u06D6\u0020\u0627\u064E\u0644\u0650", "\u064A\u064E\u0648\u0652\u0645\u064D\u0020\u0627\u064E\u0644\u0650", "a pause sign to remove"],
   [73, 16, "\u0634\u0650\u064A\u0628\u0627\u064B\u06D6\u0020\u0627\u0650\u06EC\u0644", "\u0634\u0650\u064A\u0628\u0627\u064B\u0020\u0627\u0650\u06EC\u0644", "a pause sign to remove"],
   [80, 3, "\u064A\u064F\u062F\u0652\u0631\u0650\u064A\u0643\u064E\u0020\u0644\u064E\u0639\u064E", "\u064A\u064F\u062F\u0652\u0631\u0650\u064A\u0643\u064E\u06D6\u0020\u0644\u064E\u0639\u064E", "a pause sign is missing"],
+  // As al-Habti's own list and the Moroccan mushaf have them.
+  [42, 15, "\u064A\u064F\u062F\u0652\u0631\u0650\u064A\u0643\u064E\u0020\u0644", "\u064A\u064F\u062F\u0652\u0631\u0650\u064A\u0643\u064E\u06D6\u0020\u0644", "a pause sign is missing"],
+  [39, 46, "\u0641\u0650\u062A\u0652\u0646\u064E\u0629\u065E\u0020\u0648", "\u0641\u0650\u062A\u0652\u0646\u064E\u0629\u065E\u06D6\u0020\u0648", "a pause sign is missing"],
+  [26, 46, "\u0627\u0650\u06EC\u0644\u0652\u0639\u064E\u0670\u0644\u064E\u0645\u0650\u064A\u0646\u064E\u06D6", "\u0627\u0650\u06EC\u0644\u0652\u0639\u064E\u0670\u0644\u064E\u0645\u0650\u064A\u0646\u064E", "a pause sign to remove"],
+  [7, 122, "\u0623\u064E\u0647\u0652\u0644\u064E\u0647\u064E\u0627\u06D6\u0020\u0641", "\u0623\u064E\u0647\u0652\u0644\u064E\u0647\u064E\u0627\u0020\u0641", "a pause sign to remove"],
 ];

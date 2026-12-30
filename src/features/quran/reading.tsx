@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { QURAN_FONT_FAMILY, useSettings } from "@/features/settings/store";
-import { useJuzs, useVerse } from "@/lib/api/quran";
-import { useWarsh, WARSH_FONT, warshAt } from "@/lib/warsh";
+import { useJuzs, useQuranSearch, useVerse } from "@/lib/api/quran";
+import { warshHolding } from "@/lib/quran-match";
+import { useWarsh, WARSH_FONT, warshAt, warshToCopy } from "@/lib/warsh";
 
 /**
  * The Quran as the reader chose to read it, for every list, card and panel outside the pages: the text, the font and
@@ -26,6 +27,27 @@ export function useAyahNumbers() {
     }),
     [surahs],
   );
+}
+
+/** What a search of the text found, as the ayahs of the riwayah being read: each once, with its place for links. */
+export function useFoundAyahs(q: string) {
+  const { surahs } = useWarshText();
+  const res = useQuranSearch(q);
+  const data = useMemo(() => {
+    if (!res.data) return undefined;
+    const seen = new Set<string>();
+    const matches = res.data.matches.flatMap((m) => {
+      const own = surahs && warshHolding(surahs[m.surah - 1], m.ayah, q);
+      const place = own ? own.at : m.ayah;
+      const key = `${m.surah}:${place}`;
+      if ((surahs && !own) || seen.has(key)) return [];
+      seen.add(key);
+      // `same`: the same words as the plain text searched, not a longer or a shorter ayah.
+      return [{ key, surah: m.surah, place, ayah: own ? own.ayah : m.ayah, plain: m.text, warsh: own?.text, same: !own || (own.from === own.to && own.at === m.ayah && !surahs![m.surah - 1].some((v) => v !== own && v.from <= m.ayah && v.to >= m.ayah)) }];
+    });
+    return { count: res.data.count - (res.data.matches.length - matches.length), matches };
+  }, [res.data, surahs, q]);
+  return { data, isPending: res.isPending, isError: res.isError, refetch: res.refetch };
 }
 
 /** The part of a surah that is in a juz. */
@@ -84,6 +106,10 @@ export interface ReadingAyah {
   text: string;
   /** The font the text is written for: the two always go together. */
   family: string;
+  /** The text in plain Unicode, to copy and share. */
+  plain: string;
+  /** Its number among the ayahs of Warsh, when it is one of them. */
+  warshAyah?: number;
 }
 
 /** One ayah by its Hafs key. */
@@ -95,8 +121,8 @@ export function useReadingAyah(key: string | null) {
   let data: ReadingAyah | undefined;
   if (surahs) {
     const v = warshAt(surahs[s - 1], a);
-    data = { ayah: v.ayah, text: v.text, family: WARSH_FONT };
-  } else if (!chosen && verse.data) data = { ayah: a, text: verse.data.text_uthmani, family };
+    data = { ayah: v.ayah, text: v.text, plain: warshToCopy(v.text), family: WARSH_FONT, warshAyah: v.ayah };
+  } else if (!chosen && verse.data) data = { ayah: Math.floor(a), text: verse.data.text_uthmani, plain: verse.data.text_uthmani, family };
   const { isPending, isError, refetch } = chosen ? q : verse;
   return { data, isPending, isError, refetch };
 }

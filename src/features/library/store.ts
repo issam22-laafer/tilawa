@@ -36,7 +36,7 @@ export interface LibraryState {
   /** The place the reader marked by hand («ضع علامة القراءة هنا»); "continue reading" goes here when set. */
   readingMark: LastRead | null;
   setReadingMark: (r: { surah: number; ayah: number } | null) => void;
-  /** Furthest ayah reached per surah, for "45 / 110" in the index. */
+  /** Furthest ayah reached per surah, for "45 / 110" in the index: its place (warsh-place.ts), a tenth further for some of Warsh. */
   progress: Record<number, number>;
   /** Most recent first, one entry per surah. */
   history: LastRead[];
@@ -126,7 +126,7 @@ export const useLibrary = create<LibraryState>()(
           const entry = { ...r, at: Date.now() };
           return {
             lastRead: entry,
-            progress: { ...s.progress, ...Object.fromEntries(Object.entries(reached).map(([k, a]) => [k, Math.max(s.progress[Number(k)] ?? 0, Math.floor(a))])) },
+            progress: { ...s.progress, ...Object.fromEntries(Object.entries(reached).map(([k, a]) => [k, Math.max(s.progress[Number(k)] ?? 0, a)])) },
             history: [entry, ...s.history.filter((h) => h.surah !== r.surah)].slice(0, 30),
           };
         }),
