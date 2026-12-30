@@ -3,6 +3,7 @@ import { withSigns } from "@/features/quran/Signs";
 import { create } from "zustand";
 import { useSettings } from "@/features/settings/store";
 import { usePlayer } from "@/features/player/store";
+import { warshDrawn, warshWritten } from "@/lib/warsh-place";
 
 export type MemoStyle = "all" | "firstWord" | "firstLetters" | "blur";
 
@@ -36,14 +37,16 @@ export function MemoWord({ text, hidden, style }: { text: string; hidden: boolea
     );
   if (style === "blur") return <span className="memo-blur">{text}</span>;
   if (style === "firstLetters") {
-    const first = text.match(FIRST)?.[0] ?? "";
+    // As it is written: some signs of Warsh are shown before or after their letter (lib/warsh-place.ts).
+    const word = warshWritten(text);
+    const first = word.match(FIRST)?.[0] ?? "";
     return (
       <>
-        {first}
+        {warshDrawn(first)}
         {"‍"}
         <span className="memo-hidden memo-rest">
           {"‍"}
-          {text.slice(first.length)}
+          {word.slice(first.length)}
         </span>
       </>
     );

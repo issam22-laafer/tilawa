@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api/http";
 import { queryClient, restored } from "./queryClient";
 
-import { placed, warshDrawn } from "./warsh-place";
+import { placed, warshDrawn, warshWritten } from "./warsh-place";
 
-export { isAt, warshAt, warshGroup, warshHizb, warshToCopy } from "./warsh-place";
+export { isAt, warshAt, warshGroup, warshHizb, warshToCopy, warshWritten } from "./warsh-place";
 
 /**
  * The text in the riwayah of Warsh 'an Nafi' (built by scripts/build-warsh-data.ts), for reading. It has its own count
@@ -53,3 +53,12 @@ export async function keepWarsh() {
   await navigator.serviceWorker.ready;
   if (navigator.serviceWorker.controller && !(await caches.match(FILE))) await fetch(FILE);
 }
+
+// Text selected by hand and copied: as it is written, without the signs that only our font has.
+document.addEventListener("copy", (e) => {
+  const shown = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement ? "" : (getSelection()?.toString() ?? "");
+  const written = warshWritten(shown);
+  if (written === shown || !e.clipboardData) return;
+  e.clipboardData.setData("text/plain", written);
+  e.preventDefault();
+});

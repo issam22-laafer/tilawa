@@ -1,4 +1,5 @@
-const HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+// The last ones are those of lib/warsh-place.ts, for the signs of Warsh.
+const HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭـ\u200C\u2022\u2380-\u2387]/g;
 
 /** Whether a name answers what was typed: every word of it, in any order, and "عبد الباسط" as well as "عبدالباسط". */
 export function nameMatches(name: string, typed: string): boolean {

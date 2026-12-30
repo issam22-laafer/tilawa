@@ -1,9 +1,10 @@
 #!/usr/bin/env -S node --experimental-strip-types
 /** Self-check of the text of Warsh (scripts/build-warsh-data.ts): unaltered, whole, and every Hafs ayah has its place in it. */
 import assert from "node:assert/strict";
+import { normalizeArabic } from "../src/lib/arabic-normalize.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { warshAt, warshGroup, warshToCopy, warshDrawn } from "../src/lib/warsh-place.ts";
+import { warshAt, warshGroup, warshToCopy, warshDrawn, warshWritten } from "../src/lib/warsh-place.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../public/data/${p}`, import.meta.url), "utf8"));
 const { basmala, surahs } = read("warsh-10b.json") as { basmala: string; surahs: [string, number, number, number, number][][] };
@@ -27,10 +28,14 @@ for (const [what, fault] of [
 const COPIED = "6:20 17:7 19:18 21:72 26:40 27:57 27:69 28:4 28:41 29:28 32:24 36:18 37:36 37:86 41:8 56:50 87:1 87:11 92:15 92:17".split(" ");
 const copied = surahs.flatMap((list, s) => list.flatMap(([u], k) => (warshToCopy(u) === u ? [] : [`${s + 1}:${k + 1}`])));
 assert.deepEqual(copied, COPIED, "the ayahs written out to be copied");
-// One word is shown otherwise than it is written: the eased hamza of 23:44, back as it was when copied.
-const drawn = surahs.flatMap((list, s) => list.flatMap(([u], k) => (warshDrawn(u) === u ? [] : [`${s + 1}:${k + 1}`])));
-assert.deepEqual(drawn, ["23:44"], "the ayahs shown with a dot of our own");
-assert.ok(text.every((u) => !u.includes("\u2022") && warshToCopy(warshDrawn(u)) === warshToCopy(u)), "copied as it is written");
+// Shown with some signs moved to where print has them, and back as it was when copied: none is missed, and nothing else moves.
+const shown = text.map(warshDrawn);
+const count = (sign: RegExp) => shown.join(" ").match(sign)?.length ?? 0;
+assert.deepEqual([/\u2022/g, /\u2380/g, /\u2381/g, /\u2382/g, /\u2383/g, /\u2384/g, /\u2385/g, /\u2386/g, /\u2387/g].map(count), [1, 27, 28, 27, 3, 4, 5, 2, 1], "the signs of our own");
+assert.equal(count(/\u200C/g), text.join(" ").match(/\u0644\u0651?\u064E\u0627\u0653/g)!.length, "every lam-alef with a madd");
+assert.ok(text.every((u, i) => !/[\u2022\u2380-\u2387\u200C]/.test(u) && warshWritten(shown[i]) === u && warshToCopy(shown[i]) === warshToCopy(u)), "copied as it is written");
+const letters = (x: string) => normalizeArabic(x).replace(/ء/g, "");
+assert.ok(text.every((u, i) => letters(shown[i]) === letters(u)), "a search finds the same letters");
 let page = 1;
 for (const [i, list] of surahs.entries()) {
   const verses = list.map(([, p, juz, from, to], k) => ({ ayah: k + 1, page: p, juz, from, to }));
