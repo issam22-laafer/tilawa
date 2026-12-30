@@ -1,0 +1,105 @@
+{
+ "kahf": {
+  "name": {
+   "ar": "البيهقي في الدعوات الكبير",
+   "en": "Al-Bayhaqi, Ad-Da'awat al-Kabir",
+   "fr": "Al-Bayhaqi, Ad-Da‘awat al-Kabir"
+  },
+  "site": {
+   "ar": "مشكاة المصابيح 2175",
+   "en": "Mishkat al-Masabih 2175",
+   "fr": "Mishkat al-Masabih 2175"
+  },
+  "url": "https://dorar.net/hadith/sharh/146478",
+  "grade": {
+   "ar": "صححه الألباني",
+   "en": "Sahih (Al-Albani)",
+   "fr": "Sahih (Al-Albani)"
+  },
+  "note": {
+   "ar": "وذكر ابن باز أن في أحاديثها ضعفًا، وأن من قرأها يرجو هذا الفضل فقد أحسن.",
+   "en": "Ibn Baz said that the hadiths about it have some weakness, and that whoever recites it on Friday hoping for this reward has done well.",
+   "fr": "Ibn Baz a dit que les hadiths à ce sujet ont une certaine faiblesse, et que celui qui la récite le vendredi en espérant cette récompense a bien fait."
+  },
+  "text": "عَنْ أَبِي سَعِيدٍ رَضِيَ اللَّهُ عَنْهُ أَنَّ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ: «من قَرَأَ سُورَة الْكَهْف فِي يَوْم الْجُمُعَة أَضَاء لَهُ النُّور مَا بَيْنَ الْجُمْعَتَيْنِ»",
+  "en": "Abū Sa'id reported the Prophet as saying, “If anyone recites sūra al-Kahf (Qur’ān, 18) on Friday, light will shine brightly for him till the next Friday.”"
+ },
+ "kursi": {
+  "name": {
+   "ar": "النسائي في السنن الكبرى (9848)",
+   "en": "An-Nasa'i, As-Sunan al-Kubra (9848)",
+   "fr": "An-Nasa’i, As-Sunan al-Kubra (9848)"
+  },
+  "site": {
+   "ar": "موسوعة الأحاديث النبوية HadeethEnc.com",
+   "en": "HadeethEnc.com",
+   "fr": "HadeethEnc.com"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "en": "Sahih",
+   "fr": "Sahih"
+  },
+  "url": "https://hadeethenc.com/ar/browse/hadith/10950",
+  "text": "عَنْ أَبِي أُمَامَةَ رضي الله عنه قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «مَنْ قَرَأَ آيَةَ الْكُرْسِيِّ فِي دُبُرِ كُلِّ صَلَاةٍ مَكْتُوبَةٍ لَمْ يَمْنَعْهُ مِنْ دُخُولِ الْجَنَّةِ إِلَّا أَنْ يَمُوتَ».",
+  "en": "Abu ’Umāmah (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Whoever recites the Verse of the Kursi right after each obligatory prayer will have nothing preventing him from entering Paradise except that he dies.\""
+ },
+ "town": {
+  "name": {
+   "ar": "النسائي في السنن الكبرى (8775)",
+   "en": "An-Nasa'i, As-Sunan al-Kubra (8775)",
+   "fr": "An-Nasa’i, As-Sunan al-Kubra (8775)"
+  },
+  "site": {
+   "ar": "موسوعة الأحاديث النبوية HadeethEnc.com",
+   "en": "HadeethEnc.com",
+   "fr": "HadeethEnc.com"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "en": "Sahih",
+   "fr": "Sahih"
+  },
+  "url": "https://hadeethenc.com/ar/browse/hadith/65876",
+  "text": "عَن صُهَيْبٍ صَاحِبَ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ أَنَّ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ لَمْ يَرَ قَرْيَةً يُرِيدُ دُخُولَهَا إِلَّا قَالَ حِينَ يَرَاهَا: «اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَمَا أَظْلَلْنَ، وَرَبَّ الْأَرَضِينَ وَمَا أَقْلَلْنَ، وَرَبَّ الشَّيَاطِينَ وَمَا أَضْلَلْنَ، وَرَبَّ الرِّيَاحِ وَمَا ذَرَيْنَ، فَإِنَّا نَسْأَلُكَ خَيْرَ هَذِهِ الْقَرْيَةِ وَخَيْرَ أَهْلِهَا، وَنَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ أَهْلِهَا، وَشَرِّ مَا فِيهَا»."
+ },
+ "sapling": {
+  "name": {
+   "ar": "مسند أحمد (12902)",
+   "en": "Musnad Ahmad (12902)",
+   "fr": "Musnad Ahmad (12902)"
+  },
+  "site": {
+   "ar": "موسوعة الأحاديث النبوية HadeethEnc.com",
+   "en": "HadeethEnc.com",
+   "fr": "HadeethEnc.com"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "en": "Sahih",
+   "fr": "Sahih"
+  },
+  "url": "https://hadeethenc.com/ar/browse/hadith/66161",
+  "text": "عَنْ أَنَسِ بْنِ مَالِكٍ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: «إِنْ قَامَتْ عَلَى أَحَدِكُمُ الْقِيَامَةُ وَفِي يَدِهِ فَسِيلَةٌ فَلْيَغْرِسْهَا»."
+ },
+ "khuluq": {
+  "name": {
+   "ar": "مسند أحمد",
+   "en": "Musnad Ahmad",
+   "fr": "Musnad Ahmad"
+  },
+  "site": {
+   "ar": "موسوعة الأحاديث النبوية HadeethEnc.com",
+   "en": "HadeethEnc.com",
+   "fr": "HadeethEnc.com"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "en": "Sahih",
+   "fr": "Sahih"
+  },
+  "url": "https://hadeethenc.com/ar/browse/hadith/5491",
+  "text": "عن عبد الله بن مسعود رضي الله عنه قال: قال رسول الله صلى الله عليه وسلم :«اللهم كما حَسَّنْت خَلْقِي فَحَسِّنْ خُلُقِي».",
+  "en": "‘Abdullāh ibn Mas‘ūd (may Allah be pleased with him) reported that the Prophet (may Allah's peace and blessings be upon him) said: \"O Allah, just as You made my external form beautiful, make my character beautiful as well.\""
+ }
+}

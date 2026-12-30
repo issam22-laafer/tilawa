@@ -472,9 +472,9 @@
   },
   "sunan": {
     "title": "Sunnahs of the Prophet ﷺ",
-    "subtitle": "The sunnahs of his day and night, each with its authentic hadith and where it comes from.",
-    "metaDescription": "Sunnahs of the Prophet ﷺ in prayer, dhikr and daily life: Fajr, the night prayer, eating, sleeping, travel and Ramadan, each with its authentic hadith from al-Bukhari, Muslim and the four Sunan.",
-    "categoryMetaDescription": "{{title}}: {{about}} Each sunnah in a few words, with its authentic hadith, book and number.",
+    "subtitle": "The sunnahs of his day and night, each with its hadith, its source and its grade.",
+    "metaDescription": "Sunnahs of the Prophet ﷺ in prayer, dhikr and daily life: Fajr, the night prayer, eating, sleeping, travel and Ramadan, each with its hadith from al-Bukhari, Muslim and the four Sunan.",
+    "categoryMetaDescription": "{{title}}: {{about}} Each sunnah in a few words, with its hadith, book and number.",
     "ofTheDay": "Sunnah of the day",
     "readHadith": "Read the hadith",
     "groups": "Groups of sunnahs",
@@ -496,7 +496,10 @@
     "share": "Share this sunnah",
     "subjects": "Subjects of the sunnahs",
     "track": "Track your voluntary prayers",
-    "note": "The hadiths are from Sahih al-Bukhari and Sahih Muslim, and from the Sunan of Abu Dawud, at-Tirmidhi, an-Nasa'i and Ibn Majah when Al-Albani graded them sahih and none of the other scholars listed called them weak. They are as they stand in the books. The titles and short explanations are ours, to make them easier to follow. For rulings, ask people of knowledge."
+    "differ": "Scholars differ on whether this hadith is authentic.",
+    "read": "Read it in the Quran",
+    "openSource": "Open the source of the hadith",
+    "note": "The hadiths are from Sahih al-Bukhari and Sahih Muslim, and from the Sunan of Abu Dawud, at-Tirmidhi, an-Nasa'i and Ibn Majah when Al-Albani graded them sahih or hasan. They are as they stand in the books. When another of the scholars listed called one weak, we say so under it. A few are from other books, taken from HadeethEnc.com and Mishkat al-Masabih, with their source. The titles and short explanations are ours, to make them easier to follow. For rulings, ask people of knowledge."
   },
   "image": {
     "template": "Template",

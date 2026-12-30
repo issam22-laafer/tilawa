@@ -329,7 +329,8 @@ There are three ways to play, defined in `features/player/reciters.ts`:
   page moves on to the next dhikr. Progress resets every day.
 - **Tasbih** has presets, custom dhikr and a history of daily totals.
 - **Sunnahs** (`/sunan`): the hadiths come from the six books in fawazahmed0/hadith-api (public domain). The four Sunan
-  give only hadiths that Al-Albani graded sahih and no listed grader called weak.
+  give only hadiths that Al-Albani graded sahih or hasan; where another grader called one weak, the card says so. Five are
+  from other books, with their source.
 
 ### 3.6 Library and khatma
 

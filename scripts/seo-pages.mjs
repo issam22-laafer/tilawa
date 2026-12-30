@@ -181,8 +181,8 @@ export function seoPages(brandName) {
       description: t("sunan.categoryMetaDescription", { title: c.title.ar, about: c.about.ar }),
       crumbs: [home, sec.sunan],
       // Each sunnah, then its hadith and where it comes from.
-      text: c.items.flatMap((x) => [`${x.title.ar}: ${x.how.ar}`, `${x.text} (${books.find((b) => b.key === x.book).ar}، ${num(x.known ?? x.number)})`]),
-      links: c.items.map((x) => [`${books.find((b) => b.key === x.book).ar} ${num(x.known ?? x.number)}`, `/hadith/${x.book}/${x.number}`]),
+      text: c.items.flatMap((x) => [`${x.title.ar}: ${x.how.ar}`, `${x.text} (${x.source ? `${x.source.name.ar}، ${x.source.site.ar}` : `${books.find((b) => b.key === x.book).ar}، ${num(x.known ?? x.number)}`})`]),
+      links: c.items.filter((x) => x.book).map((x) => [`${books.find((b) => b.key === x.book).ar} ${num(x.known ?? x.number)}`, `/hadith/${x.book}/${x.number}`]),
     })),
     { path: "/tasbih", crumbs: [home, sec.adhkar], title: title(t("tasbih.title")), description: t("tasbih.metaDescription") },
     { path: "/habits", title: title(t("habits.title")), description: t("habits.metaDescription") },

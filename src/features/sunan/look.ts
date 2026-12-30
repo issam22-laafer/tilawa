@@ -59,6 +59,19 @@ export const RELATED: Record<string, { to: string; label: string }> = {
   sleep: { to: "/adhkar/sleep", label: "adhkar.sleep" },
 };
 
+/** The surah or ayah a sunnah asks to recite, when it is one. */
+export const READ: Record<string, string> = {
+  "after-prayer/kursi": "/surah/2/255",
+  "friday/kahf": "/surah/18",
+  "quran/ikhlas": "/surah/112",
+  "quran/mulk": "/surah/67",
+  "quran/kahf": "/surah/18",
+  "sleep/kursi": "/surah/2/255",
+  "sleep/baqarah": "/surah/2/285",
+  "sleep/kafirun": "/surah/109",
+  "home/baqarah": "/surah/2",
+};
+
 /** The subject of the hour. `now` and the prayers in minutes from midnight; the Duha begins about 20 minutes after sunrise. */
 export function subjectNow({ now, fajr, dhuhr, isha, sunrise }: { now: number; fajr: number; sunrise: number; dhuhr: number; isha: number }, friday: boolean): string {
   if (now < fajr) return "qiyam";

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Copy, Share2 } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
+import { buttonClass } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import type { HadithBook } from "@/features/hadith/api";
 import { GradeBadges, SaveHadithButton } from "@/features/hadith/HadithCard";
@@ -10,6 +11,7 @@ import { bookName, gradeLabel } from "@/features/hadith/meta";
 import { translationOn, useHadithSettings } from "@/features/hadith/store";
 import { useNumber } from "@/lib/format";
 import { asHadith, parts, sunnahPath, translationOf, type Sunnah } from "./data";
+import { READ } from "./look";
 
 /**
  * One sunnah: what to do (ours, in the language of the site), then its hadith as the book has it with the words to say
@@ -17,17 +19,20 @@ import { asHadith, parts, sunnahPath, translationOf, type Sunnah } from "./data"
  */
 export const SunnahCard = memo(function SunnahCard({ x, slug, index, book, flash }: { x: Sunnah; slug: string; index: number; book: HadithBook | null; flash: boolean }) {
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { n, s: localize, lang } = useNumber();
   const size = useHadithSettings((s) => s.size);
-  const translated = translationOn(useHadithSettings((s) => s.showTranslation), lang);
   const translation = translationOf(x, lang);
-  const source = book ? `${bookName(book, lang)} · ${t("hadith.numberN", { n: n(x.known ?? x.number) })}` : "";
+  const translated = translationOn(useHadithSettings((s) => s.showTranslation), lang) && translation.text !== "";
+  const other = x.source;
+  const source = other ? localize(`${other.name[lang]} · ${other.site[lang]}`) : book ? `${bookName(book, lang)} · ${t("hadith.numberN", { n: n(x.known ?? x.number ?? 0) })}` : "";
   const arabic = `${x.text}${x.rest ? " …" : ""}`;
   const hadith = asHadith(x);
   // "Sahih", and by whom when the book isn't one of the two Sahihs.
-  const albani = hadith.grades.find((g) => g.name.includes("Albani"));
-  const grade = albani ? Object.values(gradeLabel(albani, lang)).join(" · ") : t("hadith.sahih");
-  const text = [x.title[lang], x.how[lang], "", arabic, ...(translated && lang !== "ar" ? ["", translation.text] : []), `[${source} · ${grade}]`].join("\n");
+  const albani = hadith?.grades.find((g) => g.name.includes("Albani"));
+  const grade = other ? other.grade[lang] : albani ? Object.values(gradeLabel(albani, lang)).join(" · ") : t("hadith.sahih");
+  // What an honest reader should know of its grade.
+  const caveat = other?.note?.[lang] ?? (x.differ ? t("sunan.differ") : "");
+  const text = [x.title[lang], x.how[lang], "", arabic, ...(translated && lang !== "ar" ? ["", translation.text] : []), `[${source} · ${grade}]`, ...(caveat ? [caveat] : [])].join("\n");
 
   const copy = async () => {
     await navigator.clipboard.writeText(text);
@@ -74,9 +79,24 @@ export const SunnahCard = memo(function SunnahCard({ x, slug, index, book, flash
         )}
       </blockquote>
 
+      {READ[`${slug}/${x.id}`] && (
+        <Link to={READ[`${slug}/${x.id}`]} className={buttonClass("secondary", "md", "mt-4")}>
+          {t("sunan.read")}
+        </Link>
+      )}
+      {caveat && <p className="mt-3 max-w-[68ch] text-[14px] leading-[1.7] text-text-2">{caveat}</p>}
+
       <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          {book && (
+          {other && (
+            <>
+              <a href={other.url} target="_blank" rel="noreferrer" aria-label={`${source}. ${t("sunan.openSource")}`} className="-my-2 inline-flex min-h-11 items-center text-[14px] font-medium text-text-2 underline decoration-border-input underline-offset-4 hover:text-accent">
+                {source}
+              </a>
+              <span className="inline-flex h-6 items-center rounded-full border border-[color-mix(in_oklab,var(--accent)_55%,transparent)] px-2.5 text-[13px] font-medium text-accent">{other.grade[lang]}</span>
+            </>
+          )}
+          {book && hadith && (
             <>
               <Link to={`/hadith/${x.book}/${x.number}`} aria-label={`${source}. ${t("sunan.openHadith")}`} className="-my-2 inline-flex min-h-11 items-center text-[14px] font-medium text-text-2 underline decoration-border-input underline-offset-4 hover:text-accent">
                 {source}
@@ -86,7 +106,7 @@ export const SunnahCard = memo(function SunnahCard({ x, slug, index, book, flash
           )}
         </div>
         <div className="-me-2 ms-auto flex items-center">
-          <SaveHadithButton h={hadith} />
+          {hadith && <SaveHadithButton h={hadith} />}
           <IconButton label={t("sunan.copy")} onClick={() => void copy()}>
             <Copy size={20} strokeWidth={1.5} />
           </IconButton>

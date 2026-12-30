@@ -3,7 +3,9 @@
  * Builds src/data/sunan.json from scripts/sunan-source.mjs: every hadith is cut, letter for letter, out of Sahih
  * al-Bukhari, Sahih Muslim or one of the four Sunan (fawazahmed0/hadith-api@1, The Unlicense), with its English and
  * French translations (there is no French edition of at-Tirmidhi). A hadith of the four Sunan is taken only when
- * Al-Albani graded it sahih and none of the graders the site shows called it weak; its grades are kept with it.
+ * Al-Albani graded it sahih or hasan; its grades are kept with it. When another of the graders called it weak, the
+ * source must say so (`differ`), and the page tells the reader. A few well-known sunnahs are in other books: their
+ * texts, as HadeethEnc.com and Mishkat al-Masabih have them, are in scripts/sunan-extra.json (`extra`).
  * Only the marks around the words are tidied: straight quotes become «…», direction marks and doubled spaces go.
  *   node scripts/build-sunan.mjs [folder]   (a folder holding ara-bukhari.json … eng-tirmidhi.json; else downloaded)
  */
@@ -11,6 +13,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { CATEGORIES } from "./sunan-source.mjs";
 
+const EXTRA = JSON.parse(readFileSync(new URL("./sunan-extra.json", import.meta.url), "utf8"));
 const BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions";
 const BOOKS = { b: "bukhari", m: "muslim", d: "abudawud", t: "tirmidhi", n: "nasai", i: "ibnmajah" };
 const SAHIH = ["bukhari", "muslim"];
@@ -99,20 +102,25 @@ function arabic(item) {
   const out = tidy(balance(cut));
   assert.equal(words(out), words(cut), `${item.ref}: tidying changed the words`);
   assert.equal(marks(out), marks(cut), `${item.ref}: tidying changed the vowels`);
-  const say = [item.say, item.say2].filter(Boolean).map(([a, b]) => {
+  return { h, text: out, say: sayIn(item, out), rest };
+}
+/** Where the words to say are in the text. */
+function sayIn(item, out) {
+  return [item.say, item.say2].filter(Boolean).map(([a, b]) => {
     const f = find(out, a);
     const l = f && find(out, b, { after: f.start, last: item.toLast });
-    assert.ok(f && l, `${item.ref}: words to say not found (${a} … ${b}) in: ${words(out)}`);
+    assert.ok(f && l, `${item.ref ?? item.extra}: words to say not found (${a} … ${b}) in: ${words(out)}`);
     return [f.start, l.stop];
   });
-  return { h, text: out, say, rest };
 }
-/** The grades of a hadith of the four Sunan, which must be sahih. */
+/** The grades of a hadith of the four Sunan, which must be sahih or hasan. */
 function grades(item, h) {
   if (SAHIH.includes(BOOKS[item.ref[0]])) return null;
   const list = h.grades.map((g) => [g.name, g.grade]);
   const albani = list.find(([name]) => name.includes("Albani"))?.[1] ?? "";
-  assert.ok(/^(Hasan )?Sahih/i.test(albani) && !list.some(([, g]) => /da.?if|munkar|mawdu|shadh|weak/i.test(g)), `${item.ref}: not sahih for all (${list.join("; ")})`);
+  assert.ok(/^(Hasan|Sahih)\b/i.test(albani), `${item.ref}: neither sahih nor hasan (${list.join("; ")})`);
+  const weak = list.some(([, g]) => /da.?if|munkar|mawdu|shadh|weak/i.test(g));
+  assert.equal(Boolean(item.differ), weak, `${item.ref}: ${weak ? "called weak by one, say it with" : "nobody calls it weak, take away"} differ: true (${list.join("; ")})`);
   return list;
 }
 const marks = (s) => s.replace(/[^\u0621-\u063a\u0641-\u0652\u0670\u0671]/g, "");
@@ -141,6 +149,12 @@ function translation(item, l) {
     // The blessing on the Prophet, written in letters in a few places.
     .replace(/\[SAW\]|\((?:saas|S\.a\.w)\)/g, "(ﷺ)")
     .replace(/:"$/, '"')
+    // A grade put into the words: every grade is shown apart.
+    .replace(/\s*\((?:Hasan|Sahih|Da['’]?if)\)$/i, "")
+    // Marks doubled or set apart from their word.
+    .replace(/,(?=[,:])/g, "")
+    .replace(/^Narrated \./, "Narrated ")
+    .replace(l === "en" ? / +(?=[,)]|\.(?!\.))/g : /(?!)/g, "")
     .trim();
   // French words cut out of a quote get its opening mark back.
   if ((text.match(/»/g) ?? []).length > (text.match(/«/g) ?? []).length) text = text.replace(/^… /, "… « ");
@@ -170,6 +184,11 @@ const out = CATEGORIES.map((c) => ({
   title: three(c.t),
   about: three(c.d),
   items: c.items.map((item) => {
+    if (item.extra) {
+      const { text, en, fr, ...source } = EXTRA[item.extra];
+      const say = attempt(() => sayIn(item, text)) ?? [];
+      return { id: item.id, title: three(item.t), how: three(item.h), source, text, ...(say.length && { say }), en, fr };
+    }
     const cut = attempt(() => arabic(item));
     const [en, fr] = ["en", "fr"].map((l) => attempt(() => translation(item, l)));
     if (!cut) return null;
@@ -186,6 +205,7 @@ const out = CATEGORIES.map((c) => ({
       ...(known !== h.hadithnumber && { known }),
       section: h.reference.book,
       ...(graded && { grades: graded }),
+      ...(item.differ && { differ: true }),
       text,
       ...(say.length && { say }),
       // The hadith goes on in the book after these words.

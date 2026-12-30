@@ -578,7 +578,7 @@ File: `src/routes/AdhkarCategory.tsx`, with `src/features/adhkar/`.
 
 Files: `src/routes/Sunan.tsx` and `src/routes/SunanCategory.tsx`, with `src/features/sunan/`.
 
-- **What is in it:** 449 sunnahs in 36 subjects and 5 groups: prayer, dhikr and the Quran, the day, people, seasons.
+- **What is in it:** 634 sunnahs in 36 subjects and 5 groups: prayer, dhikr and the Quran, the day, people, seasons.
 - **Sunnah of the day:** a different one each day, with a link to its hadith.
 - **Search:** over the titles, the explanations and the hadiths. It is kept in the address (`?q=`).
 - **Group filter:** "All" or one group, also in the address (`?group=`).
@@ -587,12 +587,16 @@ Files: `src/routes/Sunan.tsx` and `src/routes/SunanCategory.tsx`, with `src/feat
   - a list of its sunnahs, opened by a tap when there are more than six;
   - for each sunnah: what to do, the hadith, its translation, the book and number, and the grade for the four Sunan;
   - save, copy and share, and the hadith display settings;
+  - "Read it in the Quran" when the sunnah is to recite one surah or ayah;
   - a link to the related page, when there is one (tasbih, adhkar, habits, Quran).
 - **Which hadiths:** Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasai and Ibn Majah. From the last four, only those Al-Albani
-  graded sahih and no listed grader called weak. `scripts/check-sunan.mjs` checks it with every `npm run lint`.
-- **Languages:** the French edition has no Tirmidhi, so those hadiths show their English translation.
+  graded sahih or hasan. When another listed grader called one weak (32 of them), the card says that scholars differ.
+  Five well-known ones are from other books (Al-Kahf on Friday, Ayat al-Kursi after the prayer…), taken from HadeethEnc.com
+  and Mishkat al-Masabih, with a link to their source. `scripts/check-sunan.mjs` checks all this with every `npm run lint`.
+- **Languages:** the French edition has no Tirmidhi, so those hadiths show their English translation. Two of the five from
+  other books have no translation: only the Arabic is shown, with our explanation.
 - **To change something:** edit `scripts/sunan-source.mjs`, then run `scripts/build-sunan.mjs`. The hadith texts are copied
-  from the books, never typed.
+  from the books, never typed (those of other books are in `scripts/sunan-extra.json`).
 
 ### 2.12 Tasbih: `/tasbih`
 
@@ -974,7 +978,7 @@ File: `src/routes/NotFound.tsx`.
 | File | Feature |
 |---|---|
 | `data.ts` | The subjects and groups, search, sunnah of the day |
-| `look.ts` | Each subject's icon, colour, time of day and related pages |
+| `look.ts` | Each subject's icon, colour, time of day and related pages, and the surah a sunnah asks to recite |
 | `SunnahCard.tsx` | One sunnah with its hadith and actions |
 
 ### Hadith: `src/features/hadith/`

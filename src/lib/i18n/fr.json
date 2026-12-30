@@ -474,9 +474,9 @@
   },
   "sunan": {
     "title": "Sunnahs du Prophète ﷺ",
-    "subtitle": "Les sunnahs de ses jours et de ses nuits, chacune avec son hadith authentique et sa source.",
-    "metaDescription": "Les sunnahs du Prophète ﷺ dans la prière, le dhikr et la vie quotidienne : Fajr, prière de nuit, repas, sommeil, voyage et Ramadan, chacune avec son hadith authentique tiré d’al-Bukhari, de Muslim et des quatre Sunan.",
-    "categoryMetaDescription": "{{title}} : {{about}} Chaque sunnah en quelques mots, avec son hadith authentique, son livre et son numéro.",
+    "subtitle": "Les sunnahs de ses jours et de ses nuits, chacune avec son hadith, sa source et son degré.",
+    "metaDescription": "Les sunnahs du Prophète ﷺ dans la prière, le dhikr et la vie quotidienne : Fajr, prière de nuit, repas, sommeil, voyage et Ramadan, chacune avec son hadith tiré d’al-Bukhari, de Muslim et des quatre Sunan.",
+    "categoryMetaDescription": "{{title}} : {{about}} Chaque sunnah en quelques mots, avec son hadith, son livre et son numéro.",
     "ofTheDay": "Sunnah du jour",
     "readHadith": "Lire le hadith",
     "groups": "Groupes de sunnahs",
@@ -499,7 +499,10 @@
     "share": "Partager cette sunnah",
     "subjects": "Thèmes des sunnahs",
     "track": "Suivre vos prières surérogatoires",
-    "note": "Les hadiths viennent de Sahih al-Bukhari et de Sahih Muslim, et des Sunan d’Abu Dawud, at-Tirmidhi, an-Nasa’i et Ibn Majah quand Al-Albani les a jugés authentiques et qu’aucun des autres savants cités ne les a jugés faibles. Ils sont tels qu’ils sont dans les livres. Les titres et les courtes explications sont de nous, pour en faciliter la lecture. Pour les règles, interrogez les gens de science."
+    "differ": "Les savants divergent sur l’authenticité de ce hadith.",
+    "read": "Lire dans le Coran",
+    "openSource": "Ouvrir la source du hadith",
+    "note": "Les hadiths viennent de Sahih al-Bukhari et de Sahih Muslim, et des Sunan d’Abu Dawud, at-Tirmidhi, an-Nasa’i et Ibn Majah quand Al-Albani les a jugés sahih ou hasan. Ils sont tels qu’ils sont dans les livres. Quand un autre des savants cités en a jugé un faible, nous le disons en dessous. Quelques-uns viennent d’autres livres, repris de HadeethEnc.com et de Mishkat al-Masabih, avec leur source. Les titres et les courtes explications sont de nous, pour en faciliter la lecture. Pour les règles, interrogez les gens de science."
   },
   "image": {
     "template": "Modèle",

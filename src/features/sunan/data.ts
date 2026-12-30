@@ -5,27 +5,32 @@ import type { Hadith } from "@/features/hadith/api";
 
 /**
  * The sunnahs, by subject. Built by scripts/build-sunan.mjs: the hadiths are cut letter for letter out of the two
- * Sahihs and, when graded sahih, the four Sunan; the titles and the explanations are ours. Only the pages of the section (and search) load this file.
+ * Sahihs and, when graded sahih or hasan, the four Sunan (a few are from other books, with their source); the titles and the explanations are ours. Only the pages of the section (and search) load this file.
  */
 type Three = Record<Lang, string>;
 export interface Sunnah {
   id: string;
   title: Three;
   how: Three;
-  book: "bukhari" | "muslim" | "abudawud" | "tirmidhi" | "nasai" | "ibnmajah";
+  book?: "bukhari" | "muslim" | "abudawud" | "tirmidhi" | "nasai" | "ibnmajah";
   /** The number in the address of the hadith's page. */
-  number: number;
+  number?: number;
   /** Muslim's usual number (Abd al-Baqi's edition), when it is another one. */
   known?: number;
-  section: number;
+  section?: number;
   /** [scholar, grade] of a hadith of the four Sunan; the two Sahihs need none. */
   grades?: [string, string][];
+  /** One of those scholars called it weak: the reader is told. */
+  differ?: boolean;
+  /** For a hadith outside the six books, instead of book and number: where it is, who graded it, what else to know. */
+  source?: { name: Three; site: Three; url: string; grade: Three; note?: Three };
   text: string;
   /** The words to say in it: where each part starts and ends in `text`. */
   say?: [number, number][];
   /** The hadith goes on in the book. */
   rest?: boolean;
-  en: string;
+  /** Two hadiths outside the six books have no translation we may show. */
+  en?: string;
   /** There is no French edition of at-Tirmidhi. */
   fr?: string;
 }
@@ -64,10 +69,13 @@ export function parts(x: Sunnah): { text: string; say: boolean }[] {
 }
 
 export const sunnahPath = (slug: string, id: string) => `/sunan/${slug}#${id}`;
-/** As the hadith pages know it, for saving it to the Library. */
-export const asHadith = (x: Sunnah): Hadith => ({ book: x.book, number: x.number, arabicNumber: x.known ?? null, section: x.section, text: x.text, grades: (x.grades ?? []).map(([name, grade]) => ({ name, grade })) });
+/** As the hadith pages know it, for saving it to the Library; null when it isn't in the six books. */
+export const asHadith = (x: Sunnah): Hadith | null =>
+  x.book && x.number && x.section !== undefined
+    ? { book: x.book, number: x.number, arabicNumber: x.known ?? null, section: x.section, text: x.text, grades: (x.grades ?? []).map(([name, grade]) => ({ name, grade })) }
+    : null;
 /** The translation shown with a sunnah: English where there is no French one. */
-export const translationOf = (x: Sunnah, lang: Lang) => (lang === "fr" && x.fr ? { text: x.fr, lang: "fr" } : { text: x.en, lang: "en" });
+export const translationOf = (x: Sunnah, lang: Lang) => (lang === "fr" && x.fr ? { text: x.fr, lang: "fr" } : { text: x.en ?? "", lang: "en" });
 
 /** Every word typed is in the title, the explanation, the subject or the hadith; a match in the title comes first. */
 export function searchSunan(q: string, lang: Lang) {
