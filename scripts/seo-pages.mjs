@@ -40,6 +40,7 @@ export function seoPages(brandName) {
   const books = json("public/data/hadith/books.json");
   const ch = (id) => chapters.find((c) => c.id === Number(id));
   const adhkarBundled = json("src/data/adhkar/morning-evening.json");
+  const sunan = json("src/data/sunan.json");
   const sectionsAr = json("src/data/hadith/sections-ar.json");
   const quran = (id) => json(`public/data/quran/${String(id).padStart(3, "0")}.json`).verses;
   const home = [brandName, "/"];
@@ -48,6 +49,7 @@ export function seoPages(brandName) {
     prayer: [t("nav.prayer"), "/prayer-times"],
     adhkar: [t("nav.adhkar"), "/adhkar"],
     hadith: [t("nav.hadithFull"), "/hadith"],
+    sunan: [t("sunan.title"), "/sunan"],
   };
 
   const range = (a, b) => (a === b ? num(a) : `${num(a)}–${num(b)}`);
@@ -172,6 +174,16 @@ export function seoPages(brandName) {
               .map((x) => `${x.content} (${x.count_ar})`)
           : null,
     })),
+    { path: "/sunan", title: title(t("sunan.title")), description: t("sunan.metaDescription"), links: sunan.map((c) => [c.title.ar, `/sunan/${c.slug}`]) },
+    ...sunan.map((c) => ({
+      path: `/sunan/${c.slug}`,
+      title: title(`${c.title.ar} · ${t("nav.sunan")}`),
+      description: t("sunan.categoryMetaDescription", { title: c.title.ar, about: c.about.ar }),
+      crumbs: [home, sec.sunan],
+      // Each sunnah, then its hadith and where it comes from.
+      text: c.items.flatMap((x) => [`${x.title.ar}: ${x.how.ar}`, `${x.text} (${books.find((b) => b.key === x.book).ar}، ${num(x.known ?? x.number)})`]),
+      links: c.items.map((x) => [`${books.find((b) => b.key === x.book).ar} ${num(x.known ?? x.number)}`, `/hadith/${x.book}/${x.number}`]),
+    })),
     { path: "/tasbih", crumbs: [home, sec.adhkar], title: title(t("tasbih.title")), description: t("tasbih.metaDescription") },
     { path: "/habits", title: title(t("habits.title")), description: t("habits.metaDescription") },
     { path: "/listen", title: tailed("nav.listen", "listen.titleTail"), description: t("listen.metaDescription") },
@@ -219,7 +231,7 @@ export function seoPages(brandName) {
     }),
   ];
   // Section pages (and the rest) sit under Home; every page links to the main sections.
-  const main = [sec.quran, sec.prayer, sec.adhkar, sec.hadith, [t("nav.listen"), "/listen"]];
+  const main = [sec.quran, sec.prayer, sec.adhkar, sec.sunan, sec.hadith, [t("nav.listen"), "/listen"]];
   return pages.map((p) => ({
     heading: p.title.split(" · ")[0],
     crumbs: p.path === "/" ? [] : [home],

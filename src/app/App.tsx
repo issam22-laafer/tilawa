@@ -25,6 +25,8 @@ const Qibla = lazyNow(() => import("@/routes/Qibla"));
 const PrayerLog = lazyNow(() => import("@/routes/PrayerLog"));
 const Adhkar = lazyNow(() => import("@/routes/Adhkar"));
 const AdhkarCategory = lazyNow(() => import("@/routes/AdhkarCategory"));
+const Sunan = lazyNow(() => import("@/routes/Sunan"));
+const SunanCategory = lazyNow(() => import("@/routes/SunanCategory"));
 const Habits = lazyNow(() => import("@/routes/Habits"));
 const Tasbih = lazyNow(() => import("@/routes/Tasbih"));
 const Library = lazyNow(() => import("@/routes/Library"));
@@ -213,6 +215,8 @@ export default function App() {
         <Route path="prayer-times/:city" element={<PrayerCity />} />
         <Route path="adhkar" element={<Adhkar />} />
         <Route path="adhkar/:slug" element={<AdhkarCategory />} />
+        <Route path="sunan" element={<Sunan />} />
+        <Route path="sunan/:slug" element={<SunanCategory />} />
         <Route path="tasbih" element={<Tasbih />} />
         <Route path="habits" element={<Habits />} />
         <Route path="library" element={<Library />} />

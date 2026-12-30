@@ -21,14 +21,14 @@ export function BrandMark({ size = 32, className = "" }: { size?: number; classN
  * The wordmark: the mark on the start side, then the name as live text — "رحيقنا" in Amiri 700, "Rahiquna" in
  * IBM Plex Sans 600 (−0.01em). The gap is 0.4× the text size; `size` is the text size in px.
  */
-export function Wordmark({ size = 28, className = "" }: { size?: number; className?: string }) {
+export function Wordmark({ size = 28, className = "", nameClass = "" }: { size?: number; className?: string; nameClass?: string }) {
   const { t, i18n } = useTranslation();
   const ar = i18n.language === "ar";
   return (
     <span className={`inline-flex items-center leading-none text-text ${className}`} style={{ gap: size * 0.4 }}>
       <BrandMark size={Math.round(size * 1.1)} />
       <span
-        className={ar ? "font-display font-bold" : "font-ui font-semibold tracking-[-0.01em]"}
+        className={`${ar ? "font-display font-bold" : "font-ui font-semibold tracking-[-0.01em]"} ${nameClass}`}
         // Plex sits larger than Amiri at the same size; this keeps both names the same visual height.
         style={{ fontSize: ar ? size : size * 0.82 }}
       >

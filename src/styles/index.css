@@ -325,6 +325,11 @@
   --accent: var(--plum);
   --accent-tint: var(--plum-tint);
 }
+/* The sunnahs: the green of what grows; each subject has its own hue. */
+[data-section="sunan"] {
+  --accent: var(--green);
+  --accent-tint: var(--green-tint);
+}
 [data-section="library"] {
   --accent: var(--terra);
   --accent-tint: var(--terra-tint);

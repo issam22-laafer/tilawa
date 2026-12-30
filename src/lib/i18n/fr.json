@@ -26,7 +26,8 @@
     "hadithFull": "Hadiths",
     "breadcrumbs": "Fil d’Ariane",
     "searchDots": "Rechercher…",
-    "searchShort": "Rechercher"
+    "searchShort": "Rechercher",
+    "sunan": "Sunnahs"
   },
   "hero": {
     "label": "Verset du jour",
@@ -253,7 +254,8 @@
     "try": "Essayez",
     "hintMorning": "matin",
     "adhkar": "Adhkar",
-    "goPage": "Moshaf, page {{n}}"
+    "goPage": "Moshaf, page {{n}}",
+    "sunan": "Sunnahs"
   },
   "footer": {
     "about": "À propos",
@@ -469,6 +471,35 @@
     "dhikrCount_other": "{{n}} adhkar",
     "focusShort": "Focus",
     "tasbihNone": "Pas encore aujourd’hui"
+  },
+  "sunan": {
+    "title": "Sunnahs du Prophète ﷺ",
+    "subtitle": "Les sunnahs de ses jours et de ses nuits, chacune avec son hadith authentique et sa source.",
+    "metaDescription": "Les sunnahs du Prophète ﷺ dans la prière, le dhikr et la vie quotidienne : Fajr, prière de nuit, repas, sommeil, voyage et Ramadan, chacune avec son hadith authentique tiré d’al-Bukhari, de Muslim et des quatre Sunan.",
+    "categoryMetaDescription": "{{title}} : {{about}} Chaque sunnah en quelques mots, avec son hadith authentique, son livre et son numéro.",
+    "ofTheDay": "Sunnah du jour",
+    "readHadith": "Lire le hadith",
+    "groups": "Groupes de sunnahs",
+    "group_prayer": "Prière",
+    "group_dhikr": "Dhikr et Coran",
+    "group_day": "Jour et nuit",
+    "group_people": "Avec les gens",
+    "group_seasons": "Saisons et jeûne",
+    "onPage": "Les sunnahs de cette page",
+    "search": "Chercher dans les sunnahs",
+    "none": "Aucune sunnah avec ces mots",
+    "noneHint": "Essayez un autre mot, par exemple siwak, witr ou salut.",
+    "showAll": "Voir toutes les sunnahs",
+    "count_one": "{{n}} sunnah",
+    "count_many": "{{n}} sunnahs",
+    "count_other": "{{n}} sunnahs",
+    "openHadith": "Ouvrir le hadith dans son livre",
+    "copy": "Copier la sunnah et son hadith",
+    "copied": "Sunnah et hadith copiés",
+    "share": "Partager cette sunnah",
+    "subjects": "Thèmes des sunnahs",
+    "track": "Suivre vos prières surérogatoires",
+    "note": "Les hadiths viennent de Sahih al-Bukhari et de Sahih Muslim, et des Sunan d’Abu Dawud, at-Tirmidhi, an-Nasa’i et Ibn Majah quand Al-Albani les a jugés authentiques et qu’aucun des autres savants cités ne les a jugés faibles. Ils sont tels qu’ils sont dans les livres. Les titres et les courtes explications sont de nous, pour en faciliter la lecture. Pour les règles, interrogez les gens de science."
   },
   "image": {
     "template": "Modèle",

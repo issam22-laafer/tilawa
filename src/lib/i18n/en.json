@@ -26,7 +26,8 @@
     "hadithFull": "Hadith",
     "breadcrumbs": "Breadcrumbs",
     "searchDots": "Search…",
-    "searchShort": "Search"
+    "searchShort": "Search",
+    "sunan": "Sunnahs"
   },
   "hero": {
     "label": "Ayah of the day",
@@ -251,7 +252,8 @@
     "try": "Try",
     "hintMorning": "morning",
     "adhkar": "Adhkar",
-    "goPage": "Mushaf, page {{n}}"
+    "goPage": "Mushaf, page {{n}}",
+    "sunan": "Sunnahs"
   },
   "footer": {
     "about": "About",
@@ -467,6 +469,34 @@
     "dhikrCount_other": "{{n}} adhkar",
     "focusShort": "Focus",
     "tasbihNone": "Not started today"
+  },
+  "sunan": {
+    "title": "Sunnahs of the Prophet ﷺ",
+    "subtitle": "The sunnahs of his day and night, each with its authentic hadith and where it comes from.",
+    "metaDescription": "Sunnahs of the Prophet ﷺ in prayer, dhikr and daily life: Fajr, the night prayer, eating, sleeping, travel and Ramadan, each with its authentic hadith from al-Bukhari, Muslim and the four Sunan.",
+    "categoryMetaDescription": "{{title}}: {{about}} Each sunnah in a few words, with its authentic hadith, book and number.",
+    "ofTheDay": "Sunnah of the day",
+    "readHadith": "Read the hadith",
+    "groups": "Groups of sunnahs",
+    "group_prayer": "Prayer",
+    "group_dhikr": "Dhikr and Quran",
+    "group_day": "Day and night",
+    "group_people": "With people",
+    "group_seasons": "Seasons and fasting",
+    "onPage": "Sunnahs on this page",
+    "search": "Search the sunnahs",
+    "none": "No sunnah with these words",
+    "noneHint": "Try another word, such as siwak, witr or salam.",
+    "showAll": "Show all sunnahs",
+    "count_one": "{{n}} sunnah",
+    "count_other": "{{n}} sunnahs",
+    "openHadith": "Open the hadith in its book",
+    "copy": "Copy the sunnah and its hadith",
+    "copied": "Sunnah and hadith copied",
+    "share": "Share this sunnah",
+    "subjects": "Subjects of the sunnahs",
+    "track": "Track your voluntary prayers",
+    "note": "The hadiths are from Sahih al-Bukhari and Sahih Muslim, and from the Sunan of Abu Dawud, at-Tirmidhi, an-Nasa'i and Ibn Majah when Al-Albani graded them sahih and none of the other scholars listed called them weak. They are as they stand in the books. The titles and short explanations are ours, to make them easier to follow. For rulings, ask people of knowledge."
   },
   "image": {
     "template": "Template",

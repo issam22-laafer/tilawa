@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenText, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ListTodo, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ListTodo, ScrollText, Settings, Sprout, Target, type LucideIcon } from "lucide-react";
 import { Tasbih } from "@/components/ui/icons";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -24,6 +24,7 @@ export const SECTIONS: Section[] = [
   { key: "hadith", to: "/hadith", label: "nav.hadithFull", short: "nav.hadith", icon: ScrollText, match: ["/hadith"] },
   { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"] },
   { key: "adhkar", to: "/adhkar", label: "nav.adhkar", short: "nav.adhkar", icon: HandHeart, match: ["/adhkar", "/tasbih"] },
+  { key: "sunan", to: "/sunan", label: "nav.sunan", short: "nav.sunan", icon: Sprout, match: ["/sunan"] },
   { key: "library", to: "/library", label: "nav.library", short: "nav.libraryShort", icon: Bookmark, match: ["/library"] },
 ];
 
@@ -59,7 +60,7 @@ export interface Tab {
   match: string[];
 }
 
-// Six tabs: Home · Quran · Listen · Hadith · Prayer · More. Adhkar and Library live under More.
+// Six tabs: Home · Quran · Listen · Hadith · Prayer · More. Adhkar, the sunnahs and Library live under More.
 const TAB_SECTIONS = ["quran", "listen", "hadith", "prayer"];
 const section = (key: string) => SECTIONS.find((s) => s.key === key)!;
 
@@ -102,7 +103,7 @@ export function parentOf(pathname: string): string {
   if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
   if (pathname === "/tasbih") return "/adhkar";
   if (pathname === "/search" || isTabRoot(pathname)) return "/";
-  if (["/library", "/habits", "/settings", "/about", "/adhkar"].includes(pathname)) return "/more";
+  if (["/library", "/habits", "/settings", "/about", "/adhkar", "/sunan"].includes(pathname)) return "/more";
   const m = pathname.match(/^\/hadith\/([^/]+)\/(section\/[^/]+|[^/]+)$/);
   if (m) return `/hadith/${m[1]}`;
   return pathname.replace(/\/[^/]+$/, "") || "/";
@@ -110,7 +111,7 @@ export function parentOf(pathname: string): string {
 
 const pathOf = (to: string) => to.split("?")[0];
 /** Screens of one kind: from one to the next (another surah, the same one as a book, another juz) is not a step to undo. */
-const kindOf = (path: string) => (isReaderPath(path) || isBookPath(path) ? "reading" : path.replace(/^(\/juz|\/adhkar|\/hadith\/[^/]+\/section|\/hadith\/[^/]+)\/[^/]+$/, "$1/:one"));
+const kindOf = (path: string) => (isReaderPath(path) || isBookPath(path) ? "reading" : path.replace(/^(\/juz|\/adhkar|\/sunan|\/hadith\/[^/]+\/section|\/hadith\/[^/]+)\/[^/]+$/, "$1/:one"));
 /** Whether `path` is somewhere under `root`. */
 const under = (path: string, root: string) => {
   for (let p = path; p !== "/"; ) if ((p = pathOf(parentOf(p))) === root) return true;

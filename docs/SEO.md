@@ -50,7 +50,7 @@ forums where people ask for an ad-free Quran site. Don't buy links: Google treat
 - **One HTML file per public page** (`scripts/seo-pages.mjs`, written by `vite.config.js`): title, description, canonical,
   share tags, structured data and the page's real text. Crawlers that don't run JavaScript, which includes many AI ones,
   can read it.
-- **504 pages:** the main pages, 58 cities' prayer times, 114 surahs with their text, 30 juz, the adhkar, the hadith books, every hadith of the
+- **788 pages:** the main pages, the sunnahs (one page per subject), 58 cities' prayer times, 114 surahs with their text, 30 juz, the adhkar, the hadith books, every hadith of the
   three forty-hadith books, and the chapters of Bukhari and Muslim.
 - **Real 404s.** `vercel.json` lists the addresses the app answers without a prerendered file; they get `app.html`.
   Anything else gets `404.html` with status 404.

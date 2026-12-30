@@ -116,6 +116,7 @@ buttons, chips, segmented controls, search and the tab bar. Every overlay uses t
 | `/prayer-times/calendar` | Monthly table, print, .ics and CSV export | `routes/PrayerCalendar.tsx` |
 | `/prayer-times/qibla` | Qibla compass | `routes/Qibla.tsx` |
 | `/adhkar` and `/adhkar/:slug` | Adhkar categories and the dhikr counter | `routes/Adhkar.tsx`, `routes/AdhkarCategory.tsx` |
+| `/sunan` and `/sunan/:slug` | The sunnahs by subject, each with its hadith | `routes/Sunan.tsx`, `routes/SunanCategory.tsx` |
 | `/tasbih` | Tasbih counter with daily totals | `routes/Tasbih.tsx` |
 | `/library` | Bookmarks, notes, history, favourite reciters, khatma planner | `routes/Library.tsx` |
 | `/listen` and `/listen/:id` | Reciter library (mp3quran) and a reciter's surahs | `routes/Listen.tsx`, `routes/ReciterPage.tsx` |
@@ -327,6 +328,8 @@ There are three ways to play, defined in `features/player/reciters.ts`:
 - **Counters.** You tap the counter under each dhikr. The count turns green when complete and the
   page moves on to the next dhikr. Progress resets every day.
 - **Tasbih** has presets, custom dhikr and a history of daily totals.
+- **Sunnahs** (`/sunan`): the hadiths come from the six books in fawazahmed0/hadith-api (public domain). The four Sunan
+  give only hadiths that Al-Albani graded sahih and no listed grader called weak.
 
 ### 3.6 Library and khatma
 
@@ -425,6 +428,7 @@ src/
     player/      engine, store, reciters, downloads, bar, sheet, picker
     prayer/      location, settings, calculation UI, adhan scheduler, city dialog
     adhkar/      data loading and day counters
+    sunan/       sunnahs by subject, card, sunnah of the day
     library/     bookmarks/notes store, khatma
     settings/    settings store, backup
     image/       ayah image generator (canvas)

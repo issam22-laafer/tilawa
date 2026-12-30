@@ -71,7 +71,7 @@ This file was written from the code on 2026-12-19. If it and the code disagree, 
   | A juz | the juz list |
   | /tasbih | /adhkar |
   | /search | Home |
-  | /library, /settings, /about, /adhkar | /more |
+  | /library, /settings, /about, /adhkar, /sunan | /more |
   | One hadith or a hadith book's section | the book |
   | Anything else | one level up |
 
@@ -574,6 +574,26 @@ File: `src/routes/AdhkarCategory.tsx`, with `src/features/adhkar/`.
 - **More menu:** share, reset today's progress (asks first).
 - **When finished:** "You completed …", "All adhkar" and "Start over". The evening page notes that the evening adhkar begin at Asr.
 
+### 2.11b Sunnahs: `/sunan` and `/sunan/:slug`
+
+Files: `src/routes/Sunan.tsx` and `src/routes/SunanCategory.tsx`, with `src/features/sunan/`.
+
+- **What is in it:** 449 sunnahs in 36 subjects and 5 groups: prayer, dhikr and the Quran, the day, people, seasons.
+- **Sunnah of the day:** a different one each day, with a link to its hadith.
+- **Search:** over the titles, the explanations and the hadiths. It is kept in the address (`?q=`).
+- **Group filter:** "All" or one group, also in the address (`?group=`).
+- **The subject for the current time** (for example sleep at night) is marked "Now".
+- **A subject's page:**
+  - a list of its sunnahs, opened by a tap when there are more than six;
+  - for each sunnah: what to do, the hadith, its translation, the book and number, and the grade for the four Sunan;
+  - save, copy and share, and the hadith display settings;
+  - a link to the related page, when there is one (tasbih, adhkar, habits, Quran).
+- **Which hadiths:** Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasai and Ibn Majah. From the last four, only those Al-Albani
+  graded sahih and no listed grader called weak. `scripts/check-sunan.mjs` checks it with every `npm run lint`.
+- **Languages:** the French edition has no Tirmidhi, so those hadiths show their English translation.
+- **To change something:** edit `scripts/sunan-source.mjs`, then run `scripts/build-sunan.mjs`. The hadith texts are copied
+  from the books, never typed.
+
 ### 2.12 Tasbih: `/tasbih`
 
 File: `src/routes/Tasbih.tsx`.
@@ -733,7 +753,7 @@ The tab is in the address: `?tab=saved|notes|history|reciters|review|khatma`.
 
 File: `src/routes/More.tsx`.
 
-- **Tiles:** Adhkar, Library, Memorization, Tasbih, Qibla, Downloads.
+- **Tiles:** Adhkar, Sunnahs, Library, Memorization, Tasbih, Qibla, Downloads.
 - **App:** Settings, About, Privacy, Data sources, Share the app, Install the app (hidden once installed), Send feedback (email).
 - The tagline, "no account" line and version.
 
@@ -949,6 +969,14 @@ File: `src/routes/NotFound.tsx`.
 | `data.ts` | The five main categories, built-in morning/evening adhkar, Hisn al-Muslim loading |
 | `store.ts` | Today's counts and tasbih state/history |
 
+### Sunnahs: `src/features/sunan/`
+
+| File | Feature |
+|---|---|
+| `data.ts` | The subjects and groups, search, sunnah of the day |
+| `look.ts` | Each subject's icon, colour, time of day and related pages |
+| `SunnahCard.tsx` | One sunnah with its hadith and actions |
+
 ### Hadith: `src/features/hadith/`
 
 | File | Feature |
@@ -1023,6 +1051,7 @@ File: `src/routes/NotFound.tsx`.
 | `config/app.ts`, `config/brand.ts` | Site name, slug, address, storage prefix, old name |
 | `data/hero-ayah-keys.json` | Ayahs used for the ayah of the day |
 | `data/adhkar/morning-evening.json` | Built-in morning and evening adhkar |
+| `data/sunan.json` | The sunnahs and their hadiths, written by `scripts/build-sunan.mjs` |
 | `data/hadith/sections-ar.json` | Arabic chapter names for the hadith books |
 | `dev/Gallery.tsx` | Component gallery at `/dev/ui`, development builds only |
 | `styles/index.css` | The only place colours and design tokens live: themes, section colours, tajweed colours, print styles |

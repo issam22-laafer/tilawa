@@ -14,7 +14,7 @@ import { APP_VERSION } from "@/config/app";
 const pick = (key: string) => [...SECTIONS, ...EXTRAS].find((x) => x.key === key)!;
 // Everything without a tab of its own, three to a row: worship, then what is one's own, then the prayer tools.
 const TILES: { key: string; to: string; label: string; icon: LucideIcon; section?: string }[] = [
-  ...["adhkar", "tasbih", "memo", "library", "khatma", "prayerLog"].map(pick),
+  ...["adhkar", "sunan", "tasbih", "memo", "library", "khatma", "prayerLog"].map(pick),
   { key: "calendar", to: "/prayer-times/calendar", label: "prayer.monthly", icon: CalendarDays, section: "lapis" },
   pick("qibla"),
   pick("downloads"),

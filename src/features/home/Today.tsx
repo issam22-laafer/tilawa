@@ -24,7 +24,7 @@ export function useDayPhase() {
   const timings = q.data?.timings;
   const now = place ? nowMin : new Date().getHours() * 60 + new Date().getMinutes();
   const at = (k: (typeof FIVE)[number], fallback: number) => (timings ? dayMinutes(timings, k) : fallback);
-  return { now, fajr: at("Fajr", 5 * 60), dhuhr: at("Dhuhr", 12 * 60 + 30), asr: at("Asr", 15 * 60 + 30), maghrib: at("Maghrib", 18 * 60 + 30), isha: at("Isha", 20 * 60), timings };
+  return { now, fajr: at("Fajr", 5 * 60), sunrise: timings ? dayMinutes(timings, "Sunrise") : 6 * 60 + 30, dhuhr: at("Dhuhr", 12 * 60 + 30), asr: at("Asr", 15 * 60 + 30), maghrib: at("Maghrib", 18 * 60 + 30), isha: at("Isha", 20 * 60), timings };
 }
 
 /** "مواقيت الصلاة": h2 with the date line on the end side, the hairline grid of six times, then secondary buttons. */

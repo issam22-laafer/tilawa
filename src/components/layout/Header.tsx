@@ -63,7 +63,8 @@ export function Header() {
     >
       <div className="container-page flex items-center gap-4 lg:gap-6">
         <Link to="/" aria-label={t("site.name")} className="shrink-0">
-          <Wordmark size={stuck ? 24 : 30} />
+          {/* On a tablet the mark alone, so that the seven sections stay in the row. */}
+          <Wordmark size={stuck ? 24 : 30} nameClass="max-lg:hidden" />
         </Link>
 
         <nav aria-label={t("nav.sections")} className="ms-auto min-w-0">

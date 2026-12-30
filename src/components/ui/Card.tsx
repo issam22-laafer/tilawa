@@ -90,7 +90,7 @@ export function TileCard({
       {head}
       <span className="min-w-0">
         <span
-          className={`line-clamp-2 block leading-snug text-text ${titleLang === "ar" ? "font-naskh text-[21px]" : "font-display text-[22px] font-bold"}`}
+          className={`-mb-1.5 line-clamp-2 block pb-1.5 leading-snug text-text ${titleLang === "ar" ? "font-naskh text-[21px]" : "font-display text-[22px] font-bold"}`}
           lang={titleLang}
           dir={titleLang === "ar" ? "rtl" : undefined}
         >

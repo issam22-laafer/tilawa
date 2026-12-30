@@ -129,7 +129,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
           <Back size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
           <span className="min-w-0">
             <span className="block text-[13px] font-medium text-text-3">{prev.caption}</span>
-            <span className="line-clamp-2 block text-[16px] font-medium leading-snug text-text group-hover:text-accent">{prev.title}</span>
+            <span className="line-clamp-2 block hyphens-auto break-words text-[16px] font-medium leading-snug text-text group-hover:text-accent">{prev.title}</span>
           </span>
         </Link>
       ) : null}
@@ -137,7 +137,7 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: PrevNext
         <Link to={next.to} replace={replace} rel="next" className={`${cls} justify-end text-end`}>
           <span className="min-w-0">
             <span className="block text-[13px] font-medium text-text-3">{next.caption}</span>
-            <span className="line-clamp-2 block text-[16px] font-medium leading-snug text-text group-hover:text-accent">{next.title}</span>
+            <span className="line-clamp-2 block hyphens-auto break-words text-[16px] font-medium leading-snug text-text group-hover:text-accent">{next.title}</span>
           </span>
           <Fwd size={20} strokeWidth={1.5} className="shrink-0 text-text-3" aria-hidden="true" />
         </Link>
