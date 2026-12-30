@@ -21,7 +21,7 @@ import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
  * hiding the ayah being recited (tasmee'), repeat range with a pause, and the self-check.
  */
 /** Reading Warsh (`warsh`: its ayahs), `count` and `visibleAyah` are its own numbers. */
-export function MemoSheet({ surah, count, visibleAyah: onScreen, warsh, lastWord }: { surah: number; count: number; visibleAyah: number; warsh?: WarshAyah[]; /** Of an ayah of Hafs. */ lastWord: (ayah: number) => number }) {
+export function MemoSheet({ surah, count, visibleAyah: onScreen, warsh, lastWord }: { surah: number; count: number; visibleAyah: number; warsh?: WarshAyah[]; /** Of an ayah of Hafs; looked up when it isn't given. */ lastWord?: (ayah: number) => number }) {
   const { t } = useTranslation();
   const open = useReaderUi((u) => u.memoOpen);
   const setUi = useReaderUi((u) => u.set);
@@ -47,7 +47,7 @@ export function MemoSheet({ surah, count, visibleAyah: onScreen, warsh, lastWord
     const [first, last] = warsh ? [warsh[from - 1].from, warsh[to - 1].to] : [from, to];
     close();
     // It can open a sheet of its own: once this one is gone.
-    afterClose(() => recite({ surah, from: first, to: last }, lastWord(last)));
+    afterClose(() => recite({ surah, from: first, to: last }, lastWord?.(last)));
   };
 
   return (

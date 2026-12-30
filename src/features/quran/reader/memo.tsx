@@ -22,8 +22,7 @@ export function wordHidden(style: MemoStyle, i: number, revealed: number) {
 
 /**
  * A memorization-hidden word: a quiet bar the width of the word (layout never jumps), the word blurred, or, for
- * "first letters", the first letter kept visible. Zero-width joiners keep the letter in its joined form; the rest
- * is its own box (memo-rest), since a word shaped as one run is painted in the first letter's colour.
+ * "first letters", the first letter kept visible (a zero-width joiner keeps its joined form) with a bar for the rest.
  */
 export function MemoWord({ text, hidden, style }: { text: string; hidden: boolean; style: MemoStyle }): ReactNode {
   if (!hidden) return withSigns(text);
@@ -38,17 +37,19 @@ export function MemoWord({ text, hidden, style }: { text: string; hidden: boolea
   if (style === "blur") return <span className="memo-blur">{text}</span>;
   if (style === "firstLetters") {
     // As it is written: some signs of Warsh are shown before or after their letter (lib/warsh-place.ts).
-    const word = warshWritten(text);
-    const first = word.match(FIRST)?.[0] ?? "";
+    const first = warshWritten(text).match(FIRST)?.[0] ?? "";
+    // The whole word keeps its place, unseen; over it, the letter and a bar up to the end of the word.
     return (
-      <>
-        {warshDrawn(first)}
-        {"‍"}
-        <span className="memo-hidden memo-rest">
-          {"‍"}
-          {word.slice(first.length)}
+      <span className="relative whitespace-nowrap">
+        <span className="invisible">{text}</span>
+        <span className="absolute inset-0 flex leading-[normal]" aria-hidden="true">
+          <span>
+            {warshDrawn(first)}
+            {text.length > first.length && "\u200d"}
+          </span>
+          <span className="memo-hidden min-w-0 flex-1" />
         </span>
-      </>
+      </span>
     );
   }
   return <span className="memo-hidden">{text}</span>;
@@ -70,6 +71,9 @@ export const useMemoReveal = create<{
 
 /** The key of an ayah of Warsh there: its own number, since two of them can share a Hafs one. */
 export const warshMemoKey = (surah: number, ayah: number) => `w${surah}:${ayah}`;
+
+/** The key of an ayah on a page of the mushaf. */
+export const memoKeyOf = (a: { surah: number; ayah: number; key: string }, warsh: boolean) => (warsh ? warshMemoKey(a.surah, a.ayah) : a.key);
 
 // Turning the mode on or off, or changing how ayahs are hidden, hides everything again.
 useSettings.subscribe((s, p) => {

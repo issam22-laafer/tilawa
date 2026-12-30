@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Search, Settings } from "lucide
 import { PageError } from "@/components/ui/PageError";
 import { Toaster } from "@/components/ui/Toast";
 import { create } from "zustand";
-import { activeSection, backTarget, hasReadingBar, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
+import { activeSection, backTarget, hasReadingBar, isBookPath, isReaderPath, isTabRoot, SECTIONS, TABS, tabOf, useChrome, useGoBack } from "@/components/layout/nav";
 import { OfflineBanner, Overlays, RouteFallback } from "@/app/Layout";
 import { Wordmark } from "@/components/layout/Brand";
 import { AdhanScheduler } from "@/features/prayer/AdhanScheduler";
@@ -20,8 +20,8 @@ const APPBAR = 56; // px, plus the safe area on top
 const rtl = () => document.documentElement.dir === "rtl";
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
 
-/** Identity of a screen for transitions: the reader is one screen whatever ayah is in the URL. */
-const screenId = (pathname: string) => pathname.match(/^\/surah\/[^/]+/)?.[0] ?? pathname;
+/** Identity of a screen for transitions: the reader is one screen whatever ayah is in the URL, and the book whatever its page. */
+const screenId = (pathname: string) => (isBookPath(pathname) ? "/mushaf" : (pathname.match(/^\/surah\/[^/]+/)?.[0] ?? pathname));
 
 /** Each tab's own screen as it was left (its open list is in the query): a tab tap goes back to that, never to a page deep inside. */
 const savedLast = JSON.parse(sessionStorage.getItem("tab-last") || "{}") as Record<string, string>;
@@ -67,7 +67,8 @@ function AppBar() {
   const ownActions = useChrome((s) => s.actions > 0);
   const home = pathname === "/";
   const root = isTabRoot(pathname);
-  const reader = isReaderPath(pathname);
+  const reader = isReaderPath(pathname) || isBookPath(pathname);
+  const full = useChrome((s) => s.full);
   const pageTitle = usePageTitle();
   const [scrolled, setScrolled] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -94,9 +95,10 @@ function AppBar() {
   return (
     <header
       ref={ref}
-      className={`chrome fixed inset-x-0 top-0 z-20 border-b bg-bg pt-[env(safe-area-inset-top)] transition-[border-color] duration-[var(--dur-fast)] ${
-        scrolled ? "border-border" : "border-transparent"
-      }`}
+      inert={full}
+      className={`chrome fixed inset-x-0 top-0 z-20 border-b bg-bg pt-[env(safe-area-inset-top)] transition-[border-color,transform] duration-[var(--dur-base)] ${
+        scrolled || isBookPath(pathname) ? "border-border" : "border-transparent"
+      } ${full ? "-translate-y-full" : ""}`}
     >
       <div className="@container flex h-14 items-center gap-1 ps-2 pe-1">
         {home ? (
@@ -342,7 +344,8 @@ function Screen() {
 
   // Edge swipe back (24px zone on the inline-start edge), not on tab roots.
   useEffect(() => {
-    if (isTabRoot(loc.pathname)) return;
+    // In the book a swipe turns the page.
+    if (isTabRoot(loc.pathname) || isBookPath(loc.pathname)) return;
     const el = ref.current!;
     let startX = 0;
     let startY = 0;
@@ -464,6 +467,7 @@ function useReadingScroll(enabled: boolean, pathname: string) {
 export default function MobileShell() {
   const { pathname, search } = useLocation();
   const keyboard = useKeyboardOpen();
+  const full = useChrome((s) => s.full);
   const readingDown = useReadingScroll(isReaderPath(pathname), pathname);
   const remember = useTabLast((s) => s.set);
 
@@ -477,7 +481,7 @@ export default function MobileShell() {
       <AppBar />
       <Screen />
       {/* The tab bar steps aside for the on-screen keyboard, and in the reader while scrolling down. */}
-      <Dock tabsHidden={readingDown} allHidden={keyboard} reading={hasReadingBar(pathname)} />
+      <Dock tabsHidden={readingDown} allHidden={keyboard || full} reading={hasReadingBar(pathname)} />
       <Overlays />
       <UpdatePrompt />
       <InstallDialog />

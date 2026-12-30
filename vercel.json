@@ -31,6 +31,10 @@
       "destination": "/app"
     },
     {
+      "source": "/mushaf/:page(\\d+)",
+      "destination": "/app"
+    },
+    {
       "source": "/hadith/:book/section/:n(\\d+)",
       "destination": "/app"
     },

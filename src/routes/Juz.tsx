@@ -6,6 +6,7 @@ import { BackLink, ListRow, PageHeader, PrevNext, SectionHeader } from "@/compon
 import { ROWS_GRID, RowsSkeleton } from "@/features/quran/IndexRows";
 import { juzRead, useJuzParts, useReadingAyah } from "@/features/quran/reading";
 import { useChapters } from "@/lib/api/quran";
+import { useSettings } from "@/features/settings/store";
 import { useLibrary } from "@/features/library/store";
 import { Badge, ProgressBar } from "@/components/ui/Display";
 import { useNumber } from "@/lib/format";
@@ -20,6 +21,7 @@ export default function Juz() {
   const chapters = useChapters();
   const progress = useLibrary((x) => x.progress);
   const lastRead = useLibrary((x) => x.readingMark ?? x.lastRead);
+  const inBook = useSettings((x) => x.readerMode === "book");
   const num = Number(param);
   const segments = juzs.data?.[num - 1] ?? [];
   const opening = useReadingAyah(segments.length ? `${segments[0].surah}:${segments[0].start}` : null);
@@ -56,6 +58,12 @@ export default function Juz() {
             {first && (
               <Link to={`/surah/${first.surah}/${first.start}`} className={buttonClass("primary", "md")}>
                 {t("juz.start")}
+              </Link>
+            )}
+            {/* Who reads in the mushaf already gets there with "start". */}
+            {first && !inBook && (
+              <Link to={`/mushaf?at=${first.surah}:${first.start}`} className={buttonClass("secondary", "md")}>
+                {t("mushaf.openHere")}
               </Link>
             )}
             {inside && lastRead && (

@@ -13,6 +13,8 @@ import { gradeAyah } from "@/features/library/reviewSession";
 import { formatBytes } from "@/lib/offline";
 import { useNumber } from "@/lib/format";
 import { useOnline } from "@/lib/useOnline";
+import { isBookPath } from "@/components/layout/nav";
+import { useGoToAyah } from "@/features/quran/reader/place";
 import { useKeepAwake } from "@/lib/useKeepAwake";
 import { SoundsSwitch } from "./SoundsSwitch";
 import { inOrder, type Mistake } from "./logic";
@@ -26,7 +28,7 @@ export function ReciteBar() {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const online = useOnline();
-  const navigate = useNavigate();
+  const goToAyah = useGoToAyah();
   const { pathname } = useLocation();
   const s = useRecite();
   const [showing, setShowing] = useState(false);
@@ -37,20 +39,21 @@ export function ReciteBar() {
   const chapter = useChapters().data?.[(surah ?? 1) - 1];
   const name = (chapter && (lang === "ar" ? chapter.name_arabic : chapter.name_simple)) ?? "";
 
-  // Leaving the surah ends it.
+  // Leaving the surah ends it. The mushaf has them all.
   const was = useRef(pathname);
   useEffect(() => {
     if (was.current === pathname) return;
     was.current = pathname;
     const { range, goTo } = useRecite.getState();
-    if (range && !goTo && !new RegExp(`^/surah/${range.surah}(/|$)`).test(pathname)) cancel();
+    if (range && !goTo && !isBookPath(pathname) && !new RegExp(`^/surah/${range.surah}(/|$)`).test(pathname)) cancel();
   }, [pathname]);
   // Recognised: its page opens. From one surah to another, Back doesn't go through each.
   useEffect(() => {
     if (!s.goTo) return;
     useRecite.setState({ goTo: null });
-    if (pathname.split("/")[2] !== String(surah) || !pathname.startsWith("/surah/")) navigate(s.goTo, { replace: pathname.startsWith("/surah/") });
-  }, [s.goTo, navigate, pathname, surah]);
+    const [, , id, ayah] = s.goTo.split("/");
+    if (pathname.split("/")[2] !== id || !pathname.startsWith("/surah/")) void goToAyah(Number(id), Number(ayah));
+  }, [s.goTo, goToAyah, pathname]);
   useKeepAwake(isReciting(s));
   useFollow(surah);
 
@@ -200,6 +203,7 @@ function Result({ open, onOpenChange, surah, name, verses, again }: { open: bool
   const { t } = useTranslation();
   const { n } = useNumber();
   const navigate = useNavigate();
+  const goToAyah = useGoToAyah();
   const mistakes = useRecite((s) => s.mistakes);
   const sounds = useSettings((s) => s.reciteSounds);
   const what = useWhat();
@@ -239,7 +243,7 @@ function Result({ open, onOpenChange, surah, name, verses, again }: { open: bool
                 type="button"
                 className="flex min-h-14 w-full items-center justify-between gap-4 px-2 py-2 text-start hover:bg-surface-2"
                 onClick={() => {
-                  afterClose(() => navigate(`/surah/${surah}/${m.ayah}`, { replace: true }));
+                  afterClose(() => void goToAyah(surah, m.ayah));
                   onOpenChange(false);
                 }}
               >

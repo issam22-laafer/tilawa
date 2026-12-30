@@ -109,6 +109,7 @@ buttons, chips, segmented controls, search and the tab bar. Every overlay uses t
 | `/` | Home: date + next prayer, continue reading + adhkar, quick tiles, ayah and hadith of the day, recent surahs | `routes/Home.tsx`, `features/home/*` |
 | `/quran` (`?tab=surahs\|juzs\|saved`, `?type=meccan\|medinan`, `?order=revelation`) | Surah and juz index, saved ayahs, search by name or in the Quran text | `routes/QuranIndex.tsx` |
 | `/surah/:id` and `/surah/:id/:ayah` | Reader | `routes/Surah.tsx`, `features/quran/reader/*` |
+| `/mushaf` and `/mushaf/:page` | The mushaf, page by page (1 to 604) | `routes/Mushaf.tsx`, `features/mushaf/*`, `lib/mushaf.ts` |
 | `/juz/:n` | One juz: its surah ranges, start reading, previous/next juz | `routes/Juz.tsx` |
 | `/search?q=` | Search page (same results as Ctrl K, plus every ayah-text match) | `routes/Search.tsx`, `features/search/useSearchItems.ts` |
 | `/prayer-times` | Today's times, calculation and adhan settings | `routes/PrayerTimes.tsx` |

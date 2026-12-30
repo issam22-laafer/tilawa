@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Menu from "@/components/ui/dropdown";
-import { BookOpenText, Bookmark, EyeOff, MoreHorizontal, Play } from "lucide-react";
+import { BookOpen, BookOpenText, Bookmark, EyeOff, MoreHorizontal, Play } from "lucide-react";
 import type { Chapter } from "@/lib/api/quran";
 import { juzRead, useAyahNumbers, type JuzPart } from "./reading";
 import { useNumber } from "@/lib/format";
@@ -32,6 +32,10 @@ function SurahMenu({ id, open, onOpenChange }: { id: number; open: boolean; onOp
           <Menu.Item className={MENU_ITEM} onSelect={() => void playSurah(id, 1)}>
             <Play size={20} strokeWidth={1.5} aria-hidden="true" />
             {t("reader.playSurah")}
+          </Menu.Item>
+          <Menu.Item className={MENU_ITEM} onSelect={() => navigate(`/mushaf?at=${id}:1`)}>
+            <BookOpen size={20} strokeWidth={1.5} aria-hidden="true" />
+            {t("mushaf.openHere")}
           </Menu.Item>
           <Menu.Item className={MENU_ITEM} onSelect={() => navigate(`/surah/${id}?memo=1`)}>
             <EyeOff size={20} strokeWidth={1.5} aria-hidden="true" />

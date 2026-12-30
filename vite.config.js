@@ -60,7 +60,7 @@ function brand(siteUrl, googleVerification) {
 }
 
 /** The per-page HTML files are for crawlers; the service worker serves the app itself, so they stay out of the precache. */
-const SEO_PAGE_FILES = ["app.html", "404.html", "quran.html", "prayer-times.html", "prayer-times/**", "adhkar.html", "adhkar/**", "tasbih.html", "habits.html", "listen.html", "hadith.html", "hadith/**", "about.html", "surah/**", "juz/**"];
+const SEO_PAGE_FILES = ["app.html", "404.html", "quran.html", "prayer-times.html", "prayer-times/**", "adhkar.html", "adhkar/**", "tasbih.html", "habits.html", "listen.html", "mushaf.html", "hadith.html", "hadith/**", "about.html", "surah/**", "juz/**"];
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
@@ -86,6 +86,8 @@ export default defineConfig(({ mode }) => {
             "data/juz.json",
             "data/quarters.json",
             "data/quran/*.json",
+            "data/quran-hafs/*.json",
+            "data/mushaf-lines*.json",
             "data/search/*.json",
             "data/hadith/books.json",
             "data/hadith/daily-pool.json",

@@ -41,8 +41,9 @@ import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { RiwayaToggle } from "@/features/quran/reader/RiwayaToggle";
 import { SoundsSwitch } from "@/features/recite/SoundsSwitch";
 import { toast } from "@/components/ui/Toast";
-import { QURAN_SIZE, useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type TafsirId, type Theme } from "@/features/settings/store";
+import { QURAN_SIZE, useSettings, defaultTafsir, type DigitPref, type Lang, type QuranFont, type ReaderMode, type TafsirId, type Theme } from "@/features/settings/store";
 import { clearAllData, exportBackup, openBackup, restoreBackup, type ReadBackup } from "@/features/settings/backup";
+import { useLibrary } from "@/features/library/store";
 import { TranslationPicker } from "@/features/quran/reader/ReaderSettings";
 import { getReciter, useDefaultReciterId } from "@/features/player/engine";
 import { reciterName } from "@/features/player/reciters";
@@ -261,6 +262,23 @@ export default function Settings() {
           </Group>
 
           <Group id="reading" title={groupTitle.reading} section="quran">
+            <ControlRow icon={BookOpenText} title={t("reader.mode")} hint={t("settings.modeHint")}>
+              <TextToggle<ReaderMode>
+                stretch
+                label={t("reader.mode")}
+                value={s.readerMode}
+                onChange={(readerMode) => {
+                  s.set({ readerMode });
+                  // "Continue reading" opens in the view chosen here.
+                  useLibrary.setState((x) => (x.lastRead ? { lastRead: { ...x.lastRead, book: readerMode === "book" } } : {}));
+                }}
+                options={[
+                  { value: "ayah", label: t("reader.ayahMode") },
+                  { value: "mushaf", label: t("reader.mushafMode") },
+                  { value: "book", label: t("mushaf.title") },
+                ]}
+              />
+            </ControlRow>
             <ControlRow icon={BookOpen} title={t("reader.riwaya")} hint={t("reader.riwayaHint")}>
               <RiwayaToggle />
             </ControlRow>

@@ -1,14 +1,13 @@
-import { forwardRef, startTransition, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from "react";
+import { startTransition, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, Navigate, useLocation as useRouterLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Popover from "@radix-ui/react-popover";
 import * as Dropdown from "@/components/ui/dropdown";
-import { BookOpenText, ChevronsDown, CornerDownLeft, EyeOff, Keyboard, Mic, MoreHorizontal, Navigation, Pause, Play, Rows3, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { AlignJustify, BookOpenText, ChevronsDown, CornerDownLeft, EyeOff, Keyboard, Mic, MoreHorizontal, Navigation, Pause, Play, Rows3, Search, SlidersHorizontal } from "lucide-react";
 import NotFound from "./NotFound";
 import { IconButton, ICON } from "@/components/ui/IconButton";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { SegmentedControl } from "@/components/ui/Controls";
 import { toast } from "@/components/ui/Toast";
 import { PrevNext } from "@/components/ui/Page";
 import { MENU, MENU_ITEM, POPOVER } from "@/components/ui/menuStyle";
@@ -41,6 +40,12 @@ import { MemoChip, MemoSheet } from "@/features/quran/reader/MemoSheet";
 import { useReaderUi } from "@/features/quran/reader/readerUi";
 import { AyahSheet, type AyahRef } from "@/features/quran/reader/AyahActions";
 import { SurahDownload } from "@/features/quran/reader/SurahDownload";
+import { BarButton } from "@/features/quran/reader/BarButton";
+import { useShownRiwaya } from "@/features/quran/reader/place";
+import { afterClose } from "@/components/ui/Sheet";
+import { pageOfAyah } from "@/lib/mushaf";
+import { AppBarActions } from "@/components/mobile/AppBarActions";
+import { ModeSwitch } from "@/features/quran/reader/ModeSwitch";
 import { JumpSheet, ShortcutsSheet } from "@/features/quran/reader/JumpSheet";
 import { useDownloads } from "@/lib/offline";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
@@ -76,7 +81,40 @@ export default function SurahRoute() {
   // Out-of-range ayah → the surah itself, with a note.
   const count = chapters?.[surah - 1]?.verses_count;
   if (target != null && count && (target < 1 || Math.floor(target) > count)) return <InvalidAyah surah={surah} />;
-  return <Reader key={surah} surah={surah} target={target} />;
+  return <Opened key={surah} surah={surah} target={target} />;
+}
+
+/** The view chosen when the surah opens: the mushaf has its own address, by page. */
+function Opened({ surah, target }: { surah: number; target: number | null }) {
+  const [asBook] = useState(() => useSettings.getState().readerMode === "book");
+  return asBook ? <ToBook surah={surah} ayah={target} /> : <Reader surah={surah} target={target} />;
+}
+
+function ToBook({ surah, ayah }: { surah: number; ayah: number | null }) {
+  const riwaya = useShownRiwaya();
+  const [params] = useSearchParams();
+  const [page, setPage] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  // A specific tafsir in the link (?tafsir=91) becomes the selected source.
+  const source = Number(params.get("tafsir"));
+  useEffect(() => {
+    if (source > 1) useSettings.getState().set({ tafsirId: source });
+  }, [source]);
+  useEffect(() => {
+    let live = true;
+    pageOfAyah(riwaya, surah, ayah ?? 1).then(
+      (p) => live && setPage(p),
+      () => live && setFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [riwaya, surah, ayah]);
+  // The pages could not be fetched: the surah itself.
+  if (failed) return <Reader surah={surah} target={ayah} />;
+  // "?memo=1" and "?tafsir" go along.
+  const query = params.has("tafsir") ? `?tafsir=${surah}:${ayah ?? 1}` : params.has("memo") ? "?memo=1" : "";
+  return page ? <Navigate to={`/mushaf/${page}${query}`} replace state={{ aim: `${surah}:${ayah ?? 1}`, flash: ayah && ayah > 1 ? `${surah}:${ayah}` : undefined }} /> : null;
 }
 
 function InvalidAyah({ surah }: { surah: number }) {
@@ -86,24 +124,6 @@ function InvalidAyah({ surah }: { surah: number }) {
   }, [t]);
   return <Navigate to={`/surah/${surah}`} replace />;
 }
-
-/** One labelled action of the phone reading bar: an icon over its name, like the tabs it stands in for. */
-const BarButton = forwardRef<HTMLButtonElement, { icon: LucideIcon; label: string; pressed?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>>(function BarButton({ icon: Icon, label, pressed, ...rest }, ref) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      aria-pressed={pressed}
-      className={`press flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[13px] ${pressed ? "font-semibold text-text" : "font-medium text-text-2"}`}
-      {...rest}
-    >
-      <span className={`inline-flex h-7 w-12 items-center justify-center rounded-full text-accent transition-colors duration-[var(--dur-fast)] ${pressed ? "bg-accent-tint" : ""}`}>
-        <Icon size={22} strokeWidth={pressed ? 2 : 1.75} aria-hidden="true" />
-      </span>
-      <span className="max-w-full truncate px-0.5 @max-[340px]:px-0 @max-[340px]:text-[11.5px]">{label}</span>
-    </button>
-  );
-});
 
 const NO_TRANSLATIONS: (number | string)[] = [];
 const NO_TEXTS: { name: string; text: string | undefined; rtl: boolean }[] = [];
@@ -119,7 +139,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const chapter = chapters.data?.[surah - 1];
   const versesQuery = useChapterVerses(surah);
   const s = useSettings();
-  const mode = s.readerMode;
+  // Going to the mushaf: this text stays as it is until that opens.
+  const asBook = s.readerMode === "book";
+  const lastMode = useRef<"ayah" | "mushaf">("ayah");
+  if (s.readerMode !== "book") lastMode.current = s.readerMode;
+  const mode = lastMode.current;
   // Word meanings are an online extra: fetched only once word-by-word is on or a word is tapped.
   const [wantMeanings, setWantMeanings] = useState(false);
   const meanings = useWordMeanings(surah, wantMeanings || s.wordByWord);
@@ -175,26 +199,19 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const mobile = useIsMobile();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => setSlot(mobile ? document.getElementById("reading-bar") : null), [mobile]);
+  const openBookRef = useRef<() => Promise<void>>(undefined);
+  useEffect(() => {
+    if (!asBook) return;
+    ui.set({ settingsOpen: false, memoOpen: false });
+    // Once an open sheet has given its place in the history back.
+    return afterClose(() => void openBookRef.current?.());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asBook]);
   // A tap on the title in the phone app bar goes to another ayah or page.
   useEffect(() => {
     useChrome.setState({ onTitle: () => setJumpOpen(true) });
     return () => useChrome.setState({ onTitle: null });
   }, []);
-  // Mode toggle: icon + label; the label becomes screen-reader-only where the row can't fit it.
-  const modeLabel = (Icon: typeof Rows3, text: string, short: string) => (
-    <span className="inline-flex items-center gap-1.5" title={text}>
-      <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
-      {/* Full label from 640px, a short one on phones and beside the tafsir panel, icon only below 360px. */}
-      {splitOpen ? (
-        <span>{short}</span>
-      ) : (
-        <>
-          <span className="max-sm:hidden">{text}</span>
-          <span className="sm:hidden max-[359px]:sr-only">{short}</span>
-        </>
-      )}
-    </span>
-  );
   const splitOpen = wide && !!ui.tafsirKey;
   useEffect(() => {
     document.documentElement.classList.toggle("tafsir-split", splitOpen);
@@ -710,7 +727,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       if (!v) return null;
       const last = verses.data!.length;
       const end = { ayah: last, words: wordsIn(last) };
-      const translatable = s.readerMode === "ayah";
+      const translatable = mode === "ayah";
       const translationOf = (from: number, to = from) => translations[0]?.texts?.slice(from - 1, to).join(" ") || undefined;
       if (warsh) {
         const w = warshPicked(warsh, placeOf(key));
@@ -718,7 +735,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       }
       return { surah, ayah: v.verse_number, key, text: v.text_uthmani, surahName: name, end, translation: translationOf(v.verse_number), translatable };
     },
-    [verses.data, surah, name, translations, wordsIn, warsh, s.readerMode],
+    [verses.data, surah, name, translations, wordsIn, warsh, mode],
   );
 
   if (chapters.isError || verses.isError || (asWarsh && warshText.isError))
@@ -743,6 +760,17 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
   const playing = isThisPlaying && playerStatus === "playing";
   const pushedTafsir = (location.state as { tafsirPushed?: boolean } | null)?.tafsirPushed;
 
+  const openBook = async () => {
+    const a = asWarsh ? placeOf(ui.visibleKey) : (visibleVerse?.verse_number ?? 1);
+    try {
+      const page = await pageOfAyah(asWarsh ? "warsh" : "hafs", surah, a);
+      navigate(`/mushaf/${page}`, { replace: true, state: { aim: `${surah}:${a}`, flash: a > 1 ? `${surah}:${a}` : undefined } });
+    } catch {
+      s.set({ readerMode: mode });
+      toast(t("common.loadError"));
+    }
+  };
+  openBookRef.current = openBook;
   const openMemo = () => {
     if (!s.hideText) s.set({ hideText: true });
     ui.set({ memoOpen: true });
@@ -827,11 +855,11 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         <Dropdown.Content align="end" sideOffset={4} collisionPadding={12} className={MENU}>
           {[
             { label: t("jump.open"), icon: Navigation, run: () => setJumpOpen(true) },
-            // Phones have no reading toolbar: the ayah/mushaf switch is here (and in the display sheet).
+            // Phones have no reading toolbar: the choice of view is here (and in the display sheet).
             ...(slot
               ? [
-                  s.readerMode === "ayah"
-                    ? { label: t("reader.mushafMode"), icon: BookOpenText, run: () => s.set({ readerMode: "mushaf" }) }
+                  mode === "ayah"
+                    ? { label: t("reader.mushafMode"), icon: AlignJustify, run: () => s.set({ readerMode: "mushaf" }) }
                     : { label: t("reader.ayahMode"), icon: Rows3, run: () => s.set({ readerMode: "ayah" }) },
                 ]
               : []),
@@ -893,6 +921,15 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
         )}
       </header>
 
+      {/* Phones: the mushaf is one tap away, where the way back from it is over there. */}
+      <AppBarActions>
+        <IconButton label={t("mushaf.openHere")} onClick={() => s.set({ readerMode: "book" })}>
+          <BookOpenText {...ICON} size={22} />
+        </IconButton>
+        <IconButton label={t("nav.search")} onClick={() => navigate("/search")}>
+          <Search {...ICON} size={22} />
+        </IconButton>
+      </AppBarActions>
       {slot &&
         createPortal(
           <div role="toolbar" aria-label={t("reader.bar")} className="flex h-16">
@@ -908,17 +945,9 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
       {/* Sticky reading toolbar (desktop and tablets; phones use the app bar) */}
       {!slot && (
       <div ref={toolbarRef} className="sticky-bar z-10 mt-6">
-        <div className="flex h-14 items-center justify-between gap-3">
+        <div className="@container flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <SegmentedControl
-              label={t("reader.mode")}
-              value={s.readerMode}
-              onChange={(v) => s.set({ readerMode: v })}
-              options={[
-                { value: "ayah", label: modeLabel(Rows3, t("reader.ayahMode"), t("reader.ayahModeShort")) },
-                { value: "mushaf", label: modeLabel(BookOpenText, t("reader.mushafMode"), t("reader.mushafModeShort")) },
-              ]}
-            />
+            <ModeSwitch value={s.readerMode} onChange={(v) => s.set({ readerMode: v })} />
             <button type="button" onClick={() => setJumpOpen(true)} className={buttonClass("ghost", "sm", "text-[13px] !text-muted underline decoration-line underline-offset-4 hover:!text-ink max-xl:hidden")} aria-label={`${t("jump.title")} — ${jumpLabel}`}>
               <Navigation size={14} strokeWidth={1.6} aria-hidden="true" />
               {jumpLabel}
@@ -993,8 +1022,8 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             ))}
           </div>
         )}
-        {shownWarsh && chapter && <WarshView hide={hideText} translations={translations} verses={shownWarsh} surah={surah} mode={s.readerMode} flashAyah={flashKey || (tafsirOpen && ui.tafsirKey) ? Number((flashKey ?? ui.tafsirKey)!.split(":")[1]) : null} />}
-        {!asWarsh && verses.data && chapter && s.readerMode === "ayah" && (
+        {shownWarsh && chapter && <WarshView hide={hideText} translations={translations} verses={shownWarsh} surah={surah} mode={mode} flashAyah={flashKey || (tafsirOpen && ui.tafsirKey) ? Number((flashKey ?? ui.tafsirKey)!.split(":")[1]) : null} />}
+        {!asWarsh && verses.data && chapter && mode === "ayah" && (
           <div>
             {shown!.map((v, i) => (
               <AyahBlock
@@ -1012,7 +1041,7 @@ function Reader({ surah, target }: { surah: number; target: number | null }) {
             ))}
           </div>
         )}
-        {!asWarsh && verses.data && chapter && s.readerMode === "mushaf" && (
+        {!asWarsh && verses.data && chapter && mode === "mushaf" && (
           <MushafView verses={shown!} surah={surah} fontFamily={fontFamily} fontSize={s.quranSize} flashKey={flashKey ?? (tafsirOpen ? ui.tafsirKey : null)} hideText={hideText} tajweed={tajweed} />
         )}
       </div>

@@ -46,12 +46,12 @@ export const useWarsh = (enabled: boolean) => useQuery({ ...query, enabled });
 
 /**
  * For a reader of Warsh: its text on the device, to read offline. Choosing it fetches it, but on a first visit the
- * service worker does not see that request, so nothing would be kept.
+ * service worker does not see that request: it is put where the worker will look for it.
  */
 export async function keepWarsh() {
   if (!("serviceWorker" in navigator) || !("caches" in window)) return;
   await navigator.serviceWorker.ready;
-  if (navigator.serviceWorker.controller && !(await caches.match(FILE))) await fetch(FILE);
+  if (!(await caches.match(FILE))) await (await caches.open("rahiquna-data-v1")).add(FILE);
 }
 
 // Text selected by hand and copied: as it is written, without the signs that only our font has.

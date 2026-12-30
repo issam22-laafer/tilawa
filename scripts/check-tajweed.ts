@@ -5,7 +5,9 @@ import { colour, rulesOf } from "../src/features/quran/reader/tajweedText.ts";
 import { splitWords } from "../src/lib/quran-words.ts";
 
 const surah = (n: number) => JSON.parse(readFileSync(new URL(`../public/data/quran/${String(n).padStart(3, "0")}.json`, import.meta.url), "utf8")).verses as { n: number; u: string; w?: string[] }[];
-const all = Array.from({ length: 114 }, (_, i) => surah(i + 1).map((v) => ({ key: `${i + 1}:${v.n}`, words: v.w ?? splitWords(v.u) }))).flat();
+/** The words as the King Fahd Complex writes them, for the pages of the mushaf. */
+const hafs = (n: number) => JSON.parse(readFileSync(new URL(`../public/data/quran-hafs/${String(n).padStart(3, "0")}.json`, import.meta.url), "utf8")) as string[][];
+const all = Array.from({ length: 114 }, (_, i) => surah(i + 1).map((v, k) => ({ key: `${i + 1}:${v.n}`, words: v.w ?? splitWords(v.u), q: hafs(i + 1)[k] }))).flat();
 const at = new Map(all.map((v) => [v.key, v]));
 /** The rules of a word, each once, in order. */
 const kinds = (key: string, word: number) => {
@@ -45,7 +47,7 @@ for (const [key, word, want, why] of [
 ] as const) assert.equal(kinds(key, word), want, `${key} word ${word}, ${why}: «${at.get(key)!.words[word - 1]}»`);
 
 const count: Record<string, number> = {};
-for (const { key, words } of all) {
+for (const { key, words, q } of all) {
   const rules = rulesOf(words);
   const signs = [...words.join("").replace(/\s/g, "")];
   assert.equal(rules.length, signs.length, key);
@@ -58,5 +60,12 @@ for (const { key, words } of all) {
   });
   const plain = (html: string) => html.replace(/<[^>]*>/g, "");
   assert.equal(plain(colour(words)), words.join(" "), `${key}: the text is not touched`);
+  // The same, letter by letter, as the King Fahd Complex writes the words.
+  assert.equal(plain(colour(words, q)), q.join(" "), `${key}: the text is not touched`);
+  // It has no line for a dagger alef, whose natural madd gives way to the rule of the letter it is on.
+  const each = (html: string) => html.split(/(?=<span data-w=)/).map((w) => [...w.matchAll(/tj tj-([a-z_]+)/g)].map((m) => m[1]).filter((r) => r !== "madda_normal").filter((r, i, l) => r !== l[i - 1]).join(" "));
+  const [theirs, ours] = [each(colour(words, q)), each(colour(words))];
+  // A long madd on the letter that a noon goes into ("ḥayatun ya uli"): the madd is shown, the noon shows the other.
+  theirs.forEach((r, i) => assert.ok(r === ours[i] || r === ours[i].replace(/(ikhafa|idgham_ghunnah|iqlab) (?=madda_)/, ""), `${key}, word ${i + 1}: ${ours[i]}, but ${r} in the Complex's writing`));
 }
 console.log(`✓ tajweed: ${all.length} ayahs, ${Object.values(count).reduce((a, b) => a + b)} coloured places`);

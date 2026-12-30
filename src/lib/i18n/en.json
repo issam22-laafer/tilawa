@@ -250,7 +250,8 @@
     "actMemo": "Start memorization",
     "try": "Try",
     "hintMorning": "morning",
-    "adhkar": "Adhkar"
+    "adhkar": "Adhkar",
+    "goPage": "Mushaf, page {{n}}"
   },
   "footer": {
     "about": "About",
@@ -879,7 +880,10 @@
     "sizeLetter": "A",
     "hafsNumber": "Number in Hafs: {{n}}",
     "prevShort": "Previous",
-    "nextShort": "Next"
+    "nextShort": "Next",
+    "juzPageOf": "{{place}} · {{riwaya}}",
+    "short_hafs": "Hafs",
+    "short_warsh": "Warsh"
   },
   "settings": {
     "importConfirm": "Favourites, notes and reading places are added to those on this device. The settings, habits, adhkar and prayer log in the backup replace the ones here.",
@@ -942,7 +946,8 @@
     "updateAvailable": "Update available",
     "version": "Version",
     "shareBackup": "Send your data to another device",
-    "shareBackupHint": "With Nearby Share or any app, then import it there"
+    "shareBackupHint": "With Nearby Share or any app, then import it there",
+    "modeHint": "Surahs and ayahs open in it across the site. In the mushaf, the text is sized to fit the page."
   },
   "tasbih": {
     "title": "Tasbih",
@@ -1119,7 +1124,8 @@
     "search": "Search",
     "jump": "Go to",
     "close": "Close dialog",
-    "help": "Show shortcuts"
+    "help": "Show shortcuts",
+    "page": "Next / previous page"
   },
   "hadith": {
     "heading": "Hadith",
@@ -1379,6 +1385,25 @@
     "month": "Taraweeh {{t}} of {{all}} · juz {{j}} of {{all}}"
   },
   "mushaf": {
+    "title": "Mushaf",
+    "short": "Mushaf",
+    "subtitle": "The whole Quran, page by page like a book",
+    "metaDescription": "The whole mushaf with full vowel marks, {{n}} pages set in the lines of the printed one, in Hafs and Warsh, with listening, tafsir and memorization.",
+    "pageN": "Page {{n}}",
+    "pages": "Pages shown",
+    "onePage": "One page",
+    "twoPages": "Two facing pages",
+    "bySurah": "Read by surah",
+    "mark": "Mark",
+    "markPage": "Put the reading mark on this page",
+    "prev": "Previous page",
+    "next": "Next page",
+    "follow": "Turn the pages with the recitation",
+    "hintTouch": "Tap the page to show or hide the controls. Hold an ayah for its options.",
+    "hintMouse": "Click an ayah number for its options. The arrow keys or the mouse wheel turn the pages.",
+    "warshNote": "In Warsh, ayahs start on the pages of its own mushaf; the lines are set by the site. Word meanings, tajweed colours and reciting aloud use Hafs.",
+    "sizeNote": "The text of the mushaf is sized to fit the page. For larger text, choose ayah by ayah or continuous reading.",
+    "showBars": "Show the controls",
     "hizb": "Hizb {{n}}",
     "part": {
       "start": "Start of",
@@ -1390,7 +1415,8 @@
       "quarters3": "¾ of",
       "eighths7": "⅞ of",
       "anEighth": "An eighth of"
-    }
+    },
+    "openHere": "Open in the mushaf"
   },
   "habits": {
     "title": "Habits",
@@ -1519,5 +1545,12 @@
     "toDhuhr": "I prayed Dhuhr, not Jumu'ah",
     "hint": "The number in a circle is the rak'ahs of that sunnah prayer.",
     "fardStreak": "Days in a row, all five"
+  },
+  "flag": {
+    "put": "Reading mark put at {{place}}",
+    "moved": "Reading mark moved to {{place}}",
+    "removed": "Reading mark removed",
+    "here": "You stopped here",
+    "go": "Go to the reading mark"
   }
 }

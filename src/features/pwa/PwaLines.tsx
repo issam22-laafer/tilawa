@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+import { isBookPath } from "@/components/layout/nav";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast, useToast } from "@/components/ui/Toast";
@@ -71,6 +73,7 @@ export function InstallPopup() {
   const hidden = usePwa((s) => s.installed || s.installedHere || s.installPromptUntil > Date.now());
   const oneTap = usePwa((s) => !!s.installEvent);
   const playing = usePlayer((s) => s.status === "playing");
+  const { pathname } = useLocation();
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (hidden || ready || !canInstallHere()) return;
@@ -83,7 +86,8 @@ export function InstallPopup() {
     timer = setTimeout(show, INSTALL_DELAY);
     return () => clearTimeout(timer);
   }, [hidden, ready]);
-  if (hidden || !ready || playing) return null;
+  // Nor over the mushaf, which has the whole window.
+  if (hidden || !ready || playing || isBookPath(pathname)) return null;
 
   const snooze = (days: number) => usePwa.getState().set({ installPromptUntil: Date.now() + days * DAY });
   const install = async () => {

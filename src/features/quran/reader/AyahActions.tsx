@@ -32,7 +32,7 @@ export interface AyahRef {
   translation?: string;
   /** Reading Warsh: `ayah` and `text` are its own; the key, and everything saved, go by its place among the Hafs numbers. */
   warsh?: WarshAyah;
-  /** A translation can show under it: in the view ayah by ayah. */
+  /** A translation can show under it: in the view ayah by ayah, not on the pages of the mushaf. */
   translatable: boolean;
 }
 

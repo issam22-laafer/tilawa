@@ -44,9 +44,9 @@ export default function Search() {
   const [recent, setRecent] = useState(readRecent);
   const dq = useDebounced(q, 250);
   const textQ = textQueryOf(dq);
-  const items = useSearchItems(dq, "").filter((it) => it.group !== "text" && it.group !== "pages");
-  const top = items.filter((it) => it.group === "ayah");
-  const rest = items.filter((it) => it.group !== "ayah").slice(0, 6);
+  const items = useSearchItems(dq, "").filter((it) => it.group !== "text" && (it.group !== "pages" || it.id.startsWith("m-")));
+  const top = items.filter((it) => it.group === "ayah" || (it.id.startsWith("m-") && !/^[\d٠-٩]+$/.test(dq.trim())));
+  const rest = items.filter((it) => !top.includes(it)).slice(0, 6);
 
   // Typing → ?q= (replace); Back/links → the field.
   useEffect(() => {

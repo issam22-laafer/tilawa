@@ -23,15 +23,21 @@ export const withSigns = (text: string): ReactNode =>
 export const signsHtml = (html: string) => html.replace(/ ?۩/g, " ۩").replace(/[۞۩]/g, '<span class="quran-sign">$&</span>');
 
 const KEYS = ["start", "eighth", "quarter", "eighths3", "half", "eighths5", "quarters3", "eighths7"] as const;
+/** "نصف", "¾ of": what stands over the number of the hizb. */
+export function usePartName() {
+  const { t } = useTranslation();
+  return (p: Part) => t(`mushaf.part.${p.part < 0 ? "anEighth" : KEYS[p.part]}`);
+}
 /** "نصف الحزب ١٣", and where a juz begins, its number too. */
 export function usePartTitle() {
   const { t } = useTranslation();
   const { n, sep } = useNumber();
+  const name = usePartName();
   return (p: Part) => {
     const juz = juzStart(p);
     const hizb = t("mushaf.hizb", { n: n(p.hizb) });
     if (juz) return `${t("home.juz", { n: n(juz) })}${sep}${hizb}`;
-    return p.part === 0 ? hizb : `${t(`mushaf.part.${p.part < 0 ? "anEighth" : KEYS[p.part]}`)} ${hizb}`;
+    return p.part === 0 ? hizb : `${name(p)} ${hizb}`;
   };
 }
 

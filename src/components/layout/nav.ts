@@ -1,4 +1,4 @@
-import { BookOpen, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ListTodo, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, Bookmark, Clock, Compass, Download, EyeOff, HandHeart, Headphones, Home, Info, LayoutGrid, ListChecks, ListTodo, ScrollText, Settings, Target, type LucideIcon } from "lucide-react";
 import { Tasbih } from "@/components/ui/icons";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -19,7 +19,7 @@ export interface Section {
 }
 
 export const SECTIONS: Section[] = [
-  { key: "quran", to: "/quran", label: "nav.quranFull", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/juz", "/search"] },
+  { key: "quran", to: "/quran", label: "nav.quranFull", short: "nav.quran", icon: BookOpen, match: ["/quran", "/surah", "/mushaf", "/juz", "/search"] },
   { key: "listen", to: "/listen", label: "nav.listen", short: "nav.listen", icon: Headphones, match: ["/listen"] },
   { key: "hadith", to: "/hadith", label: "nav.hadithFull", short: "nav.hadith", icon: ScrollText, match: ["/hadith"] },
   { key: "prayer", to: "/prayer-times", label: "nav.prayer", short: "nav.prayerShort", icon: Clock, match: ["/prayer-times"] },
@@ -38,6 +38,7 @@ export interface Extra {
   section: string;
 }
 export const EXTRAS: Extra[] = [
+  { key: "mushaf", to: "/mushaf", label: "mushaf.title", icon: BookOpenText, group: "worship", section: "quran" },
   // Memorization: opens the reader where you left off, with the mode on and its panel open.
   { key: "memo", to: "/continue?memo=1", label: "memo.tile", icon: EyeOff, group: "worship", section: "adhkar" },
   { key: "tasbih", to: "/tasbih", label: "tasbih.title", icon: Tasbih, group: "worship", section: "adhkar" },
@@ -90,12 +91,14 @@ export function activeSection(pathname: string): string | null {
 
 export const isTabRoot = (pathname: string) => TABS.some((t) => t.root === pathname);
 export const isReaderPath = (pathname: string) => pathname.startsWith("/surah/");
-/** A surah that exists: on phones its reading bar takes the tab bar's place. */
-export const hasReadingBar = (pathname: string) => /^\/surah\/([1-9]\d?|10\d|11[0-4])(\/|$)/.test(pathname);
+/** The mushaf as a book of pages. */
+export const isBookPath = (pathname: string) => /^\/mushaf(\/|$)/.test(pathname);
+/** A surah that exists, or the book: on phones the reading bar takes the tab bar's place. */
+export const hasReadingBar = (pathname: string) => /^\/surah\/([1-9]\d?|10\d|11[0-4])(\/|$)/.test(pathname) || isBookPath(pathname);
 
 /** The screen above this one: where Back goes when it wasn't opened from anywhere in particular. */
 export function parentOf(pathname: string): string {
-  if (isReaderPath(pathname)) return "/quran";
+  if (isReaderPath(pathname) || isBookPath(pathname)) return "/quran";
   if (pathname.startsWith("/juz/")) return "/quran?tab=juzs";
   if (pathname === "/tasbih") return "/adhkar";
   if (pathname === "/search" || isTabRoot(pathname)) return "/";
@@ -106,8 +109,8 @@ export function parentOf(pathname: string): string {
 }
 
 const pathOf = (to: string) => to.split("?")[0];
-/** Screens of one kind: from one to the next (another surah, another juz) is not a step to undo. */
-const kindOf = (path: string) => (isReaderPath(path) ? "reading" : path.replace(/^(\/juz|\/adhkar|\/hadith\/[^/]+\/section|\/hadith\/[^/]+)\/[^/]+$/, "$1/:one"));
+/** Screens of one kind: from one to the next (another surah, the same one as a book, another juz) is not a step to undo. */
+const kindOf = (path: string) => (isReaderPath(path) || isBookPath(path) ? "reading" : path.replace(/^(\/juz|\/adhkar|\/hadith\/[^/]+\/section|\/hadith\/[^/]+)\/[^/]+$/, "$1/:one"));
 /** Whether `path` is somewhere under `root`. */
 const under = (path: string, root: string) => {
   for (let p = path; p !== "/"; ) if ((p = pathOf(parentOf(p))) === root) return true;
@@ -165,11 +168,13 @@ export function useGoBack() {
 
 /**
  * What a page gives the phone app bar: the reader's subtitle (juz and page) and what a tap on its title opens,
- * and how many blocks of actions it put there (AppBarActions).
+ * how many blocks of actions it put there (AppBarActions), and whether it has the whole screen (the bars step aside:
+ * the mushaf book).
  */
-export const useChrome = create<{ sub: string; setSub: (sub: string) => void; onTitle: (() => void) | null; actions: number }>()((set) => ({
+export const useChrome = create<{ sub: string; setSub: (sub: string) => void; onTitle: (() => void) | null; actions: number; full: boolean }>()((set) => ({
   sub: "",
   setSub: (sub) => set({ sub }),
   onTitle: null,
   actions: 0,
+  full: false,
 }));

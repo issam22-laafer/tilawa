@@ -103,6 +103,10 @@ export function useSearchItems(q: string, textQ: string) {
       if (j) out.push({ id: `j-${j.juz_number}`, group: "juzs", title: t("index.juzName", { n: n(j.juz_number) }), to: `/juz/${j.juz_number}` });
     }
 
+    // "صفحة 50", "page 50", or the number alone: that page of the mushaf.
+    const page = raw.match(/^(?:(?:ال)?صفح[ةه]|ص|page|p\.?)?\s*(\d{1,3})$/i);
+    if (page && Number(page[1]) >= 1 && Number(page[1]) <= 604) out.push({ id: `m-${page[1]}`, group: "pages", title: t("palette.goPage", { n: n(Number(page[1])) }), to: `/mushaf/${Number(page[1])}` });
+
     if (textQ && textSearch.data) {
       for (const m of textSearch.data.matches.slice(0, 5)) {
         const ch = chapters[m.surah - 1];

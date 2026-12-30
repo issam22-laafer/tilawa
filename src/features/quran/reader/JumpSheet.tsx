@@ -10,17 +10,23 @@ import { toast } from "@/components/ui/Toast";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { pageStartKey } from "@/lib/quran-local";
 import { loadQuarters } from "@/lib/quarters";
-import { loadWarsh, type WarshAyah } from "@/lib/warsh";
+import { loadWarsh, warshAt, type WarshAyah } from "@/lib/warsh";
+import { Flag } from "lucide-react";
+import { useLibrary } from "@/features/library/store";
 import { useSettings } from "@/features/settings/store";
 
+export type JumpTo = { surah: number; ayah: number } | { juz: number } | { page: number };
+
 /** "انتقل إلى": surah + ayah, juz, hizb, or mushaf page — keyboard friendly. */
-export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** The juz and page on screen. */ at?: { juz: number; page: number; hizb?: number }; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][] }) {
+export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh, onJump }: { open: boolean; onOpenChange: (o: boolean) => void; surah: number; ayah: number; /** The juz and page on screen. */ at?: { juz: number; page: number; hizb?: number }; /** Its numbers and pages, when that text is shown. */ warsh?: WarshAyah[][]; /** The mushaf goes there itself; `ayah` is a Hafs number. */ onJump?: (to: JumpTo) => void }) {
   const { t } = useTranslation();
   const { n, lang, s: localize } = useNumber();
   const navigate = useNavigate();
   const mobile = useIsMobile();
   const { data: chapters } = useChapters();
   const riwaya = useSettings((x) => x.riwaya);
+  const flag = useLibrary((x) => x.readingMark);
+  const flagChapter = flag && chapters?.[flag.surah - 1];
   const [s, setS] = useState(surah);
   const [a, setA] = useState(String(ayah));
   const [juz, setJuz] = useState(1);
@@ -40,9 +46,10 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
   }, [open]);
 
   const count = warsh?.[s - 1].length ?? chapters?.[s - 1]?.verses_count ?? 1;
-  const go = (to: string) => {
+  const go = (to: string, jump: JumpTo) => {
     // On a phone Back leads to the list of surahs, not through every place jumped to.
-    afterClose(() => navigate(to, { replace: mobile }));
+    if (onJump) onJump(jump);
+    else afterClose(() => navigate(to, { replace: mobile }));
     onOpenChange(false);
   };
   // Kept in ASCII digits, shown in the digits chosen; either may be typed.
@@ -50,7 +57,8 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
     const [quarters, text] = await Promise.all([loadQuarters(), riwaya === "warsh" ? loadWarsh() : null]);
     const first = Object.entries(quarters[riwaya]).find(([, eighth]) => eighth === (hizb - 1) * 8)![0];
     const [su, own] = first.split(":").map(Number);
-    go(`/surah/${su}/${text ? text.surahs[su - 1][own - 1].at : own}`);
+    const place = text ? text.surahs[su - 1][own - 1].at : own;
+    go(`/surah/${su}/${place}`, { surah: su, ayah: place });
   };
   const typed = (v: string) => v.replace(/[^\d٠-٩]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
   const shown = (v: string) => (v ? localize(v) : "");
@@ -58,12 +66,28 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} variant="center" title={t("jump.title")}>
+      {flag && flagChapter && (
+        <button
+          type="button"
+          className="press mb-5 flex min-h-14 w-full items-center gap-3 rounded-[var(--r-lg)] bg-accent-tint px-4 py-2 text-start text-on-tint"
+          onClick={() => go(`/surah/${flag.surah}/${flag.ayah}`, { surah: flag.surah, ayah: flag.ayah })}
+        >
+          <Flag size={20} strokeWidth={1.6} fill="currentColor" className="shrink-0" aria-hidden="true" />
+          <span className="min-w-0">
+            <span className="block text-[13px]">{t("flag.go")}</span>
+            <span className="block truncate text-[16px] font-medium">
+              {lang === "ar" ? flagChapter.name_arabic : flagChapter.name_simple}: {n(warsh ? warshAt(warsh[flag.surah - 1], flag.ayah).ayah : Math.floor(flag.ayah))}
+            </span>
+          </span>
+        </button>
+      )}
       <form
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
           const ay = Math.min(count, Math.max(1, Number(a) || 1));
-          go(`/surah/${s}/${warsh?.[s - 1][ay - 1].at ?? ay}`);
+          const place = warsh?.[s - 1][ay - 1].at ?? ay;
+          go(`/surah/${s}/${place}`, { surah: s, ayah: place });
         }}
       >
         <p className="text-[13px] text-muted">{t("jump.surahAyah")}</p>
@@ -100,7 +124,7 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
           className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
-            go(`/juz/${juz}`);
+            go(`/juz/${juz}`, { juz });
           }}
         >
           <p className="text-[13px] text-muted">{t("jump.juz")}</p>
@@ -131,9 +155,10 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
           onSubmit={(e) => {
             e.preventDefault();
             const p = Math.min(604, Math.max(1, Number(page) || 1));
+            if (onJump) return go("", { page: p });
             const w = warsh?.findIndex((list) => list[list.length - 1].page >= p) ?? -1;
-            if (warsh && w >= 0) return go(`/surah/${w + 1}/${warsh[w].find((v) => v.page >= p)!.at}`);
-            void pageStartKey(p).then((key) => go(`/surah/${key.replace(":", "/")}`));
+            if (warsh && w >= 0) return go(`/surah/${w + 1}/${warsh[w].find((v) => v.page >= p)!.at}`, { page: p });
+            void pageStartKey(p).then((key) => go(`/surah/${key.replace(":", "/")}`, { page: p }));
           }}
         >
           <p className="text-[13px] text-muted">{t("jump.page")}</p>
@@ -150,14 +175,18 @@ export function JumpSheet({ open, onOpenChange, surah, ayah, at, warsh }: { open
 }
 
 /** Reader keyboard shortcuts (opened with "?"). */
-export function ShortcutsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function ShortcutsSheet({ open, onOpenChange, book = false }: { open: boolean; onOpenChange: (o: boolean) => void; /** Of the mushaf, which turns pages. */ book?: boolean }) {
   const { t } = useTranslation();
   const rows: [string, string][] = [
     ["Space", t("keys.play")],
-    ["← / →", t("keys.ayah")],
-    ["T", t("keys.tafsir")],
-    ["B", t("keys.bookmark")],
-    ["C", t("keys.copy")],
+    ...(book
+      ? ([["← / →", t("keys.page")]] as [string, string][])
+      : ([
+          ["← / →", t("keys.ayah")],
+          ["T", t("keys.tafsir")],
+          ["B", t("keys.bookmark")],
+          ["C", t("keys.copy")],
+        ] as [string, string][])),
     ["/", t("keys.search")],
     ["G", t("keys.jump")],
     ["Esc", t("keys.close")],

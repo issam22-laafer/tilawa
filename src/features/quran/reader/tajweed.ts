@@ -1,15 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
+import { loadHafsWords } from "@/lib/hafs";
 import { loadSurah } from "@/lib/quran-local";
 import { colour } from "./tajweedText";
 
-/** Tajweed colours, made from the bundled text itself (tajweedText.ts), so offline too. */
-export function useTajweed(surah: number, enabled: boolean) {
+/**
+ * Tajweed colours, made from the bundled text itself (tajweedText.ts), so offline too. `complex`: on the words as the
+ * King Fahd Complex writes them, for the pages of the mushaf (lib/hafs.ts).
+ */
+export function useTajweed(surah: number, enabled: boolean, complex = false) {
   const q = useQuery({
-    queryKey: ["tajweed-colours", surah],
+    queryKey: ["tajweed-colours", surah, complex],
     enabled,
     staleTime: Infinity,
     networkMode: "always",
-    queryFn: async () => Object.fromEntries((await loadSurah(surah)).map((v) => [v.verse_key, colour(v.words.filter((w) => w.char_type_name === "word").map((w) => w.text_uthmani))])),
+    queryFn: async () => {
+      const [verses, written] = await Promise.all([loadSurah(surah), complex ? loadHafsWords(surah) : null]);
+      return Object.fromEntries(verses.map((v, i) => [v.verse_key, colour(v.words.filter((w) => w.char_type_name === "word").map((w) => w.text_uthmani), written?.[i])]));
+    },
   });
   // A disabled query keeps its cached data: turning the option off must take the colours away too.
   return enabled ? q.data : undefined;

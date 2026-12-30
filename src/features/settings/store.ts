@@ -8,6 +8,7 @@ export type Digits = "arab" | "latn";
 export type DigitPref = "auto" | Digits;
 /** Whose reading the text is in: Hafs 'an 'Asim, or Warsh 'an Nafi' (for reading: lib/warsh.ts). */
 export type Riwaya = "hafs" | "warsh";
+export type ReaderMode = "ayah" | "mushaf" | "book";
 export type QuranFont = "amiri-quran" | "amiri";
 export type TafsirId = number | "jalalayn";
 
@@ -40,7 +41,10 @@ interface SettingsState {
   reciteSounds: boolean;
   autoScrollSpeed: number; // px per second, 0 = off
   tafsirId: TafsirId | null; // null = default for language
-  readerMode: "ayah" | "mushaf";
+  /** How the Quran is read: ayah by ayah, as continuous text ("mushaf"), or on the pages of the printed mushaf ("book"). */
+  readerMode: ReaderMode;
+  /** The mushaf on a wide screen: one page, or two that face each other. */
+  bookPages: 1 | 2;
   /** Tap a word to see its meaning. Off by default on touch screens (scrolling/selection shouldn't open popovers). */
   wordTap: boolean;
   /** Play button when scrolled into a surah: ask, or always from the visible ayah / from the start. */
@@ -100,6 +104,7 @@ export const useSettings = create<SettingsState>()(
       translations: [],
       tafsirId: null,
       readerMode: "ayah",
+      bookPages: 2,
       set: (patch) => set(patch),
       setTheme: (theme) => {
         // Crossfade the whole page at once (one snapshot), instead of the root fading while bars snap.

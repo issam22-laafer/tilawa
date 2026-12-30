@@ -252,7 +252,8 @@
     "actMemo": "Commencer la mémorisation",
     "try": "Essayez",
     "hintMorning": "matin",
-    "adhkar": "Adhkar"
+    "adhkar": "Adhkar",
+    "goPage": "Moshaf, page {{n}}"
   },
   "footer": {
     "about": "À propos",
@@ -888,7 +889,10 @@
     "sizeLetter": "A",
     "hafsNumber": "Numéro selon Hafs : {{n}}",
     "prevShort": "Précédent",
-    "nextShort": "Suivant"
+    "nextShort": "Suivant",
+    "juzPageOf": "{{place}} · {{riwaya}}",
+    "short_hafs": "Hafs",
+    "short_warsh": "Warsh"
   },
   "settings": {
     "importConfirm": "Les favoris, les notes et les positions de lecture s’ajoutent à ceux de cet appareil. Les réglages, habitudes, adhkar et suivi des prières de la sauvegarde remplacent ceux d’ici.",
@@ -951,7 +955,8 @@
     "updateAvailable": "Mise à jour disponible",
     "version": "Version",
     "shareBackup": "Envoyer vos données vers un autre appareil",
-    "shareBackupHint": "Par partage à proximité ou une app, puis importez-les là-bas"
+    "shareBackupHint": "Par partage à proximité ou une app, puis importez-les là-bas",
+    "modeHint": "Les sourates et les versets s’ouvrent ainsi sur tout le site. Dans le moshaf, le texte est à la taille de la page."
   },
   "tasbih": {
     "title": "Tasbih",
@@ -1128,7 +1133,8 @@
     "search": "Rechercher",
     "jump": "Aller à",
     "close": "Fermer la fenêtre",
-    "help": "Afficher les raccourcis"
+    "help": "Afficher les raccourcis",
+    "page": "Page suivante / précédente"
   },
   "hadith": {
     "heading": "Hadiths",
@@ -1388,6 +1394,25 @@
     "month": "Tarawih {{t}} sur {{all}} · juz {{j}} sur {{all}}"
   },
   "mushaf": {
+    "title": "Moshaf",
+    "short": "Moshaf",
+    "subtitle": "Le Coran entier, page par page comme un livre",
+    "metaDescription": "Le moshaf entier avec toutes les voyelles, {{n}} pages selon les lignes du moshaf imprimé, en Hafs et en Warsh, avec écoute, tafsir et mémorisation.",
+    "pageN": "Page {{n}}",
+    "pages": "Pages affichées",
+    "onePage": "Une page",
+    "twoPages": "Deux pages en regard",
+    "bySurah": "Lire par sourate",
+    "mark": "Marquer",
+    "markPage": "Placer le marque-page ici",
+    "prev": "Page précédente",
+    "next": "Page suivante",
+    "follow": "Tourner les pages avec la récitation",
+    "hintTouch": "Touchez la page pour afficher ou masquer les commandes. Appuyez longuement sur un verset pour ses options.",
+    "hintMouse": "Cliquez sur le numéro d’un verset pour ses options. Les flèches ou la molette tournent les pages.",
+    "warshNote": "En Warsh, les versets commencent aux pages de leur moshaf ; les lignes sont composées par le site. Le sens des mots, les couleurs du tajwid et la récitation à voix haute utilisent Hafs.",
+    "sizeNote": "Le texte du moshaf est à la taille de la page. Pour l’agrandir, choisissez « Verset par verset » ou « Lecture continue ».",
+    "showBars": "Afficher les commandes",
     "hizb": "Hizb {{n}}",
     "part": {
       "start": "Début du",
@@ -1399,7 +1424,8 @@
       "quarters3": "¾ du",
       "eighths7": "⅞ du",
       "anEighth": "Un huitième du"
-    }
+    },
+    "openHere": "Ouvrir dans le moshaf"
   },
   "habits": {
     "title": "Habitudes",
@@ -1532,5 +1558,12 @@
     "toDhuhr": "J’ai prié le Dhuhr, pas le Joumouʿa",
     "hint": "Le chiffre dans le cercle est le nombre de rak‘as de la sunna.",
     "fardStreak": "Jours d’affilée, les cinq"
+  },
+  "flag": {
+    "put": "Marque-page placé : {{place}}",
+    "moved": "Marque-page déplacé : {{place}}",
+    "removed": "Marque-page retiré",
+    "here": "Vous êtes ici",
+    "go": "Aller au marque-page"
   }
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, ChevronLeft, ChevronRight, TextSearch } from "lucide-react";
+import { BookOpen, BookOpenText, ChevronLeft, ChevronRight, TextSearch } from "lucide-react";
 import { FilterBar, SortMenu } from "@/components/ui/Filters";
 import * as Tabs from "@radix-ui/react-tabs";
 import { TAB, TAB_LIST } from "@/components/ui/tabStyle";
@@ -94,7 +94,7 @@ export default function QuranIndex() {
   }, [chapters.data, dq, place, order, numbers]);
 
   // "2:255", "البقرة 255" or "جزء 3": that place, before the list.
-  const found = useSearchItems(dq, "").find((x) => x.group === "ayah" || (x.group === "juzs" && !/^[\d٠-٩]+$/.test(dq.trim())));
+  const found = useSearchItems(dq, "").find((x) => x.group === "ayah" || ((x.group === "juzs" || x.id.startsWith("m-")) && !/^[\d٠-٩]+$/.test(dq.trim())));
 
   const textQuery = !found && dq.trim() && !/^[\d٠-٩]+$/.test(dq.trim()) ? dq.trim() : "";
   const orderLabel = (o: Order) => t(`index.order_${o}`);
@@ -127,6 +127,16 @@ export default function QuranIndex() {
           )
         }
       />
+
+      {/* The same text as a book: opens where the reader stopped. */}
+      <Link to="/mushaf" className="press group mb-6 flex min-h-16 items-center gap-4 rounded-[var(--r-lg)] border border-border bg-surface px-4 py-3 hover:border-accent">
+        <BookOpenText size={24} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold text-text group-hover:text-accent">{t("mushaf.title")}</span>
+          <span className="block text-[14px] leading-snug text-text-2">{t("mushaf.subtitle")}</span>
+        </span>
+        <Chevron size={20} strokeWidth={1.5} className="shrink-0 text-text-2 group-hover:text-accent" aria-hidden="true" />
+      </Link>
 
       <FilterBar
         view={

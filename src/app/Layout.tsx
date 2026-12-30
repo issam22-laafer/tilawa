@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { activeSection } from "@/components/layout/nav";
+import { activeSection, isBookPath } from "@/components/layout/nav";
 import { useTranslation } from "react-i18next";
 import { Wifi, WifiOff } from "lucide-react";
 import { Header } from "@/components/layout/Header";
@@ -17,7 +17,7 @@ import { InstallPopup, UpdatePrompt } from "@/features/pwa/PwaLines";
 import { InstallDialog } from "@/features/pwa/InstallDialog";
 import { dropLeftovers } from "@/lib/offline";
 import { lazyNow, loadAhead } from "@/lib/lazyNow";
-import { useIsMobile } from "@/lib/useIsMobile";
+import { setBookOpen, useIsMobile } from "@/lib/useIsMobile";
 import MobileShell from "@/components/mobile/MobileShell";
 
 // Overlays load on first open, keeping them out of the initial bundle.
@@ -165,6 +165,8 @@ function BottomDock() {
 /** Phones get the app shell; tablets and desktops keep the website layout unchanged. */
 export function Layout() {
   const mobile = useIsMobile();
+  const book = isBookPath(useLocation().pathname);
+  useLayoutEffect(() => setBookOpen(book), [book]);
   useEffect(() => {
     document.documentElement.classList.toggle("is-mobile", mobile);
   }, [mobile]);
@@ -176,8 +178,13 @@ function DesktopLayout() {
   // The page takes its section's hue (see data-section in index.css).
   const { pathname } = useLocation();
   const section = activeSection(pathname) ?? undefined;
+  // The mushaf has the window to itself, down to the player: its own bar (Mushaf.tsx) has the way back.
+  const book = isBookPath(pathname);
+  useLayoutEffect(() => {
+    if (book) document.documentElement.style.setProperty("--header-h", "0px");
+  }, [book]);
   return (
-    <div className="ps-[var(--rail-w)]" style={{ paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
+    <div className={book ? "fixed inset-x-0 top-0 flex flex-col" : "ps-[var(--rail-w)]"} style={book ? { bottom: "var(--dock-h, 0px)" } : { paddingBottom: "calc(var(--dock-h, 0px) + 16px)" }}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:bg-bg focus:px-3 focus:py-2"
@@ -185,17 +192,17 @@ function DesktopLayout() {
         {t("nav.skip")}
       </a>
       <OfflineBanner />
-      <Header />
+      {!book && <Header />}
       {/* At least a screen tall, so the footer starts below the fold while a page loads its data instead of
           showing at the top and jumping down (the main source of layout shift on desktop). */}
-      <main id="main" className="container-page min-h-[100dvh]" tabIndex={-1} data-section={section}>
+      <main id="main" className={book ? "min-h-0 flex-1" : "container-page min-h-[100dvh]"} tabIndex={-1} data-section={section}>
         <PageError at={pathname}>
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
           </Suspense>
         </PageError>
       </main>
-      <Footer />
+      {!book && <Footer />}
       <BottomDock />
       <Overlays />
       <UpdatePrompt />

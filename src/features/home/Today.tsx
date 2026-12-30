@@ -108,6 +108,7 @@ export function ContinueAdhkarSplit() {
   const { t } = useTranslation();
   const { n, lang, progress: of } = useNumber();
   const lastRead = useLibrary((s) => s.readingMark ?? s.lastRead);
+  const bookPage = useLibrary((s) => (!s.readingMark && s.lastRead?.book ? s.lastRead.page : undefined));
   const progress = useLibrary((s) => s.progress);
   const { data: chapters } = useChapters();
   const counts = useTodayCounts();
@@ -137,8 +138,8 @@ export function ContinueAdhkarSplit() {
         <p className="mt-1 text-[14px] text-text-2 md:text-[15px]">
           {lastRead && ch ? (
             <>
-              {/* "Ayah 142 of 286". */}
-              {t("quran.ayahN", { n: of(numbers.at(lastRead.surah, lastRead.ayah), count) })}
+              {/* "Ayah 142 of 286"; for who reads in the mushaf, "Page 22 of 604". */}
+              {bookPage ? t("mushaf.pageN", { n: of(bookPage, 604) }) : t("quran.ayahN", { n: of(numbers.at(lastRead.surah, lastRead.ayah), count) })}
             </>
           ) : (
             t("home.startHint")

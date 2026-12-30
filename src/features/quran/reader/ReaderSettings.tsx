@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "@/components/ui/SearchField";
-import { Sheet } from "@/components/ui/Sheet";
+import { afterClose, Sheet } from "@/components/ui/Sheet";
 import { Field, Slider, Switch, TextToggle } from "@/components/ui/Controls";
-import { QURAN_SIZE, READER_DEFAULTS, useSettings, type DigitPref, type QuranFont } from "@/features/settings/store";
+import { QURAN_SIZE, READER_DEFAULTS, useSettings, type DigitPref, type QuranFont, type ReaderMode } from "@/features/settings/store";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { useTranslationResources } from "@/lib/api/quran";
@@ -12,6 +12,7 @@ import { normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { useReaderUi } from "./readerUi";
 import { useDownloads } from "@/lib/offline";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Link } from "react-router-dom";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { TAJWEED_LEGEND } from "./tajweed";
@@ -112,7 +113,8 @@ export function TranslationsSheet() {
   );
 }
 
-export function ReaderSettings() {
+/** How the text shows: over a surah, or (with `onAyahs`, the way to its ayahs) over the mushaf, whose text fits its page. */
+export function ReaderSettings({ onAyahs }: { onAyahs?: (mode: ReaderMode) => void }) {
   const { t } = useTranslation();
   const { n } = useNumber();
   const open = useReaderUi((s) => s.settingsOpen);
@@ -120,11 +122,21 @@ export function ReaderSettings() {
   const s = useSettings();
   // Word meanings, tajweed colours and the choice of font exist for the Hafs text.
   const hafs = s.riwaya === "hafs";
+  const book = !!onAyahs;
+  const facing = useMediaQuery("(min-width: 768px)");
+  const pick = (v: ReaderMode) => {
+    if (!book) return s.set({ readerMode: v });
+    if (v === "book") return;
+    // Once this sheet has given its place in the history back.
+    setUi({ settingsOpen: false });
+    afterClose(() => onAyahs?.(v));
+  };
   const size = (by: 1 | -1) => s.set({ quranSize: Math.min(QURAN_SIZE.max, Math.max(QURAN_SIZE.min, s.quranSize + by * QURAN_SIZE.step)) });
 
   return (
     <Sheet open={open} onOpenChange={(o) => setUi({ settingsOpen: o })} title={t("reader.settings")}>
       {/* What is changed most often comes first: the size, then the layout, then the text itself. */}
+      {!book && (
       <Field label={`${t("settings.quranSize")} (${n(s.quranSize)})`}>
         <div className="flex items-center gap-2">
           <IconButton label={t("common.decrease")} disabled={s.quranSize <= QURAN_SIZE.min} onClick={() => size(-1)} className="bg-surface-2">
@@ -138,17 +150,34 @@ export function ReaderSettings() {
           </IconButton>
         </div>
       </Field>
+      )}
       <Field label={t("reader.mode")}>
-        <TextToggle<"ayah" | "mushaf">
+        <TextToggle<ReaderMode>
           label={t("reader.mode")}
-          value={s.readerMode}
-          onChange={(v) => s.set({ readerMode: v })}
+          value={book ? "book" : s.readerMode}
+          onChange={pick}
           options={[
             { value: "ayah", label: t("reader.ayahMode") },
             { value: "mushaf", label: t("reader.mushafMode") },
+            { value: "book", label: t("mushaf.title") },
           ]}
         />
+        {book && <p className="mt-2 text-[13px] text-muted">{t("mushaf.sizeNote")}</p>}
       </Field>
+      {book && facing && (
+        <Field label={t("mushaf.pages")}>
+          <TextToggle<1 | 2>
+            label={t("mushaf.pages")}
+            value={s.bookPages}
+            onChange={(v) => s.set({ bookPages: v })}
+            options={[
+              { value: 2, label: t("mushaf.twoPages") },
+              { value: 1, label: t("mushaf.onePage") },
+            ]}
+          />
+        </Field>
+      )}
+      {!book && (
       <Field label={t("settings.lineSpacing")}>
         <TextToggle<"compact" | "normal" | "relaxed">
           label={t("settings.lineSpacing")}
@@ -157,11 +186,12 @@ export function ReaderSettings() {
           options={(["compact", "normal", "relaxed"] as const).map((v) => ({ value: v, label: t(`settings.spacing_${v}`) }))}
         />
       </Field>
+      )}
       <Field label={t("reader.riwaya")}>
         <RiwayaToggle />
-        {!hafs && <p className="mt-2 text-[13px] text-muted">{t("reader.riwayaHint")}</p>}
+        {!hafs && <p className="mt-2 text-[13px] text-muted">{t(book ? "mushaf.warshNote" : "reader.riwayaHint")}</p>}
       </Field>
-      {hafs && (
+      {hafs && !book && (
         <Field label={t("settings.quranFont")}>
           <TextToggle<QuranFont>
             label={t("settings.quranFont")}
@@ -174,6 +204,7 @@ export function ReaderSettings() {
           />
         </Field>
       )}
+      {!book && (
       <div className="border-b border-rule">
         <Switch checked={s.showTranslation} onChange={(v) => s.set({ showTranslation: v })} label={t("reader.showTranslation")} />
         {s.showTranslation && (
@@ -182,7 +213,8 @@ export function ReaderSettings() {
           </div>
         )}
       </div>
-      {hafs && (
+      )}
+      {hafs && !book && (
         <div className="border-b border-rule">
           <Switch
             checked={s.wordByWord}
@@ -225,7 +257,7 @@ export function ReaderSettings() {
         </Button>
       </div>
       <div className="border-b border-rule">
-        <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t("reader.autoFollow")} />
+        <Switch checked={s.autoFollow} onChange={(v) => s.set({ autoFollow: v })} label={t(book ? "mushaf.follow" : "reader.autoFollow")} />
       </div>
       <Field label={t("settings.digits")}>
         <TextToggle<DigitPref>
@@ -239,6 +271,7 @@ export function ReaderSettings() {
           ]}
         />
       </Field>
+      {!book && (
       <Field label={t("reader.autoScroll")}>
         <TextToggle<number>
           label={t("reader.autoScroll")}
@@ -252,6 +285,7 @@ export function ReaderSettings() {
           ]}
         />
       </Field>
+      )}
       <Button variant="ghost" size="sm" className="mt-6" onClick={() => s.set(READER_DEFAULTS)}>
         {t("reader.resetDefaults")}
       </Button>

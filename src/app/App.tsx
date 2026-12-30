@@ -17,6 +17,7 @@ import { useLibrary } from "@/features/library/store";
 // Route-level code splitting.
 const QuranIndex = lazyNow(() => import("@/routes/QuranIndex"));
 const Surah = lazyNow(() => import("@/routes/Surah"));
+const Mushaf = lazyNow(() => import("@/routes/Mushaf"));
 const PrayerTimes = lazyNow(() => import("@/routes/PrayerTimes"));
 const PrayerCalendar = lazyNow(() => import("@/routes/PrayerCalendar"));
 const PrayerCity = lazyNow(() => import("@/routes/PrayerCity"));
@@ -44,7 +45,10 @@ const Search = lazyNow(() => import("@/routes/Search"));
 /** /continue (PWA shortcut): jump to the last-read ayah, or the start of the mushaf. */
 function ContinueRedirect() {
   const last = useLibrary((s) => s.readingMark ?? s.lastRead);
+  const book = useLibrary((s) => !!s.lastRead?.book);
   const { search } = useLocation(); // e.g. ?memo=1 from the memorization tile
+  // Whoever reads in the mushaf goes back to it.
+  if (book) return <Navigate to={`/mushaf${search}`} replace />;
   return <Navigate to={`${last ? `/surah/${last.surah}/${last.ayah}` : "/surah/1"}${search}`} replace />;
 }
 
@@ -165,7 +169,8 @@ function useBrandHousekeeping() {
   const { t } = useTranslation();
   useEffect(() => {
     // An ayah link (/surah/2/255) is the surah's page scrolled to an ayah: its canonical is the surah, not a duplicate page.
-    const path = pathname.replace(/^(\/surah\/\d+)\/\d+\/?$/, "$1");
+    // So is each page of the mushaf.
+    const path = pathname.replace(/^(\/surah\/\d+)\/\d+\/?$/, "$1").replace(/^(\/mushaf)\/.*$/, "$1");
     const url = `${SITE_URL}${path === "/" ? "/" : path}`;
     // The shell for routes without a page of their own (app.html) has neither tag yet.
     const tag = (selector: string, make: () => HTMLElement) => document.querySelector(selector) ?? document.head.appendChild(make());
@@ -198,6 +203,7 @@ export default function App() {
         <Route path="quran" element={<QuranIndex />} />
         <Route path="surah/:id" element={<Surah />} />
         <Route path="surah/:id/:ayah" element={<Surah />} />
+        <Route path="mushaf/:page?" element={<Mushaf />} />
         <Route path="juz/:n" element={<Juz />} />
         <Route path="search" element={<Search />} />
         <Route path="prayer-times" element={<PrayerTimes />} />

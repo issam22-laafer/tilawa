@@ -59,7 +59,7 @@ function KeepTafsir({ id, name }: { id: TafsirId; name: string }) {
  * Tafsir drawer, driven by the URL (/surah/:n/:ayah?tafsir=…): Back closes it, links reopen it.
  * ≥1280px it is a non-blocking split view; below, a drawer; on phones a bottom sheet.
  */
-export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: { chapter: Chapter; verses: Verse[]; /** The surah in Warsh, when that is what is read. */ warsh?: WarshAyah[]; pushed: boolean; split: boolean }) {
+export default function TafsirDrawer({ chapter, verses, warsh, pushed, split, linkTo = (a, open) => `/surah/${chapter.id}/${a}${open ? "?tafsir=1" : ""}` }: { chapter: Chapter; verses: Verse[]; /** The surah in Warsh, when that is what is read. */ warsh?: WarshAyah[]; pushed: boolean; split: boolean; /** The address of an ayah, with or without its tafsir: the page of the mushaf has its own. */ linkTo?: (ayah: number, open: boolean) => string }) {
   const { t } = useTranslation();
   const { n, lang } = useNumber();
   const navigate = useNavigate();
@@ -93,11 +93,11 @@ export default function TafsirDrawer({ chapter, verses, warsh, pushed, split }: 
 
   const close = () => {
     if (pushed) navigate(-1);
-    else navigate(`/surah/${chapter.id}/${ayah}`, { replace: true, state: { keepScroll: true } });
+    else navigate(linkTo(ayah, false), { replace: true, state: { keepScroll: true } });
   };
   const go = (a: number) => {
     if (a < 1 || a > chapter.verses_count) return;
-    navigate(`/surah/${chapter.id}/${a}?tafsir=1`, { replace: true, state: { tafsirPushed: pushed, keepScroll: true } });
+    navigate(linkTo(a, true), { replace: true, state: { tafsirPushed: pushed, keepScroll: true } });
   };
 
   // ←/→ move between ayahs inside the drawer (RTL: → previous, ← next).

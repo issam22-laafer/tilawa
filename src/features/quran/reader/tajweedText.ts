@@ -112,12 +112,89 @@ export function rulesOf(words: string[]): (Rule | null)[] {
   return owner.map((x) => x?.rule ?? null);
 }
 
+/* The same rules on the words as the King Fahd Complex writes them for its own font: letter by letter, by the best match. */
+const isMark = (c: string) => /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c);
+/** The same sign, written differently: one group each. */
+const GROUP = new Map(["\u0670\u0672", "\u06DF\u06E0\u0652", "\u0649\u066E\u064A\u0626", "\u064B\u064E", "\u064C\u064F", "\u064D\u0650", "\u0627\u0623\u0625"].flatMap((s, g) => [...s].map((c) => [c, g] as const)));
+interface Sign {
+  char: string;
+  group: number;
+  mark: boolean;
+}
+const sign = (char: string): Sign => ({ char, group: GROUP.get(char) ?? -1, mark: isMark(char) });
+const cost = (a: Sign, b: Sign) => (a.char === b.char ? 0 : a.group >= 0 && a.group === b.group ? 1 : a.mark && b.mark ? 5 : 14);
+/** Leaving a sign out. */
+const skip = (a: Sign) => (a.mark ? 3 : 8);
+/** The two texts never drift further apart than this. */
+const BAND = 14;
+
+/** The rule of each letter of `text`, by the best match of the two spellings. */
+function rulesFor(text: string[], { letters, rules }: { letters: string[]; rules: (string | null)[] }): (string | null)[] {
+  const own = text.map(sign);
+  const other = letters.map(sign);
+  const [n, m] = [own.length, other.length];
+  const row = m + 1;
+  const band = BAND + Math.abs(n - m);
+  const best = new Uint16Array((n + 1) * row).fill(60000);
+  best[0] = 0;
+  for (let i = 0; i <= n; i++)
+    for (let j = Math.max(0, i - band); j <= Math.min(m, i + band); j++) {
+      let b = best[i * row + j];
+      if (i && j) b = Math.min(b, best[(i - 1) * row + j - 1] + cost(own[i - 1], other[j - 1]));
+      if (i) b = Math.min(b, best[(i - 1) * row + j] + skip(own[i - 1]));
+      if (j) b = Math.min(b, best[i * row + j - 1] + skip(other[j - 1]));
+      best[i * row + j] = b;
+    }
+  const out = new Array<string | null>(n).fill(null);
+  const alone: number[] = [];
+  for (let i = n, j = m; i > 0; ) {
+    const b = best[i * row + j];
+    if (j > 0 && b === best[(i - 1) * row + j - 1] + cost(own[i - 1], other[j - 1])) out[--i] = rules[--j];
+    else if (j > 0 && b === best[i * row + j - 1] + skip(other[j - 1])) j--;
+    else alone.push(--i);
+  }
+  // A sign the other text has not: as the letter it is on.
+  for (const i of alone.reverse()) if (i && isMark(text[i]) && !/[۞۩]/.test(text[i])) out[i] = out[i - 1];
+  return out;
+}
+
+/** How the King Fahd Complex writes some signs (scripts/check-hafs.ts), in Unicode: only to find each letter's place. */
+const COMPLEX: Record<string, string> = { "\u06E1": "\u0652", "\u0652": "\u06DF", "\u0657": "\u064B", "\u065E": "\u064C", "\u0656": "\u064D" };
+/** The rules of a word, for the same word as the Complex writes it. */
+function inComplex(own: string[], letters: string[], rules: (string | null)[]) {
+  const out = rulesFor(own.map((c) => COMPLEX[c] ?? c), { letters, rules });
+  // "liyasu'u" (17:7): it leaves out the small waw, which its font draws with the line of the hamza.
+  if (letters.includes("\u06E5") && !own.includes("\u06E5")) out[own.indexOf("\u0640")] = rules[letters.indexOf("\u06E5")];
+  // It writes no line under a dagger alef: the alef is on the letter before, which takes its colour if it has none, or
+  // has it from the word before, and the madd is a long one.
+  let from = 0;
+  for (let i = 1; i <= own.length; i++) {
+    if (i < own.length && isMark(own[i]) && !LETTER.test(own[i])) continue;
+    const alef = own.indexOf("\u0670", from);
+    const madd = alef > from && alef < i ? out[alef] : null;
+    out.fill(madd && (!out[from] || (madd !== "madda_normal" && out[from] !== "ghunnah")) ? madd : out[from], from, i);
+    from = i;
+  }
+  return out;
+}
+
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-/** The words of an ayah as HTML, each rule in a span of its class: <span data-w=position>…</span>, one space apart. */
-export function colour(words: string[]): string {
-  const rules = rulesOf(words);
+/**
+ * The words of an ayah as HTML, each rule in a span of its class: <span data-w=position>…</span>, one space apart.
+ * `complex`: the same words in the Complex's writing, to be coloured in place of these.
+ */
+export function colour(words: string[], complex?: string[]): string {
+  let rules: (string | null)[] = rulesOf(words);
+  if (complex) {
+    const letters = (s: string) => [...s.replace(/\s/g, "")];
+    let from = 0;
+    rules = words.flatMap((word, w) => {
+      const own = letters(word);
+      return inComplex(letters(complex[w]), own, rules.slice(from, (from += own.length)));
+    });
+  }
   let at = 0;
-  return words
+  return (complex ?? words)
     .map((word, w) => {
       const runs: { rule: string | null; text: string }[] = [];
       for (const c of word) {

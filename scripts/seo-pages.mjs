@@ -135,7 +135,8 @@ export function seoPages(brandName) {
 
   const pages = [
     { path: "/", title: `${brandName} · ${t("site.titleTail")}`, description: t("site.description"), links: surahLinks },
-    { path: "/quran", title: tailed("nav.quranFull", "quran.titleTail"), description: t("quran.metaDescription"), links: [...surahLinks, ...juzLinks] },
+    { path: "/quran", title: tailed("nav.quranFull", "quran.titleTail"), description: t("quran.metaDescription"), links: [["المصحف", "/mushaf"], ...surahLinks, ...juzLinks] },
+    { path: "/mushaf", crumbs: [home, sec.quran], title: tailed("mushaf.title", "mushaf.subtitle"), description: t("mushaf.metaDescription", { n: num(604) }), links: surahLinks },
     {
       path: "/prayer-times",
       title: tailed("nav.prayer", "prayer.titleTail"),

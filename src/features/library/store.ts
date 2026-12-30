@@ -7,6 +7,8 @@ export interface LastRead {
   ayah: number;
   juz?: number;
   page?: number;
+  /** Read in the mushaf, page by page: "continue reading" opens it there. */
+  book?: boolean;
   at: number;
 }
 

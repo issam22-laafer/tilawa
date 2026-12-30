@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowDown, ArrowUp, RotateCcw, RotateCw } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { useVerse } from "@/lib/api/quran";
@@ -18,7 +18,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { Sheet } from "@/components/ui/Sheet";
+import { afterClose, Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl, Slider, Switch } from "@/components/ui/Controls";
 import { IconButton, ICON } from "@/components/ui/IconButton";
@@ -28,6 +28,8 @@ import { useSettings } from "@/features/settings/store";
 import { useChapters } from "@/lib/api/quran";
 import { useNumber } from "@/lib/format";
 import { usePlayer } from "./store";
+import { isBookPath } from "@/components/layout/nav";
+import { useGoToAyah } from "@/features/quran/reader/place";
 import {
   getReciter,
   nextSurah,
@@ -63,6 +65,8 @@ export function PlayerSheet() {
     return seen.current!;
   });
   const autoFollow = useSettings((s) => s.autoFollow);
+  const { pathname } = useLocation();
+  const goToAyah = useGoToAyah();
   const memoOn = useSettings((s) => s.hideText);
   const setSettings = useSettings((s) => s.set);
   const { data: chapters } = useChapters();
@@ -115,7 +119,17 @@ export function PlayerSheet() {
                 {warshVerse?.text ?? verse.data?.text_uthmani}
               </p>
             )}
-            <Link to={`/surah/${p.surah}/${warshVerse?.at ?? p.ayah}`} onClick={() => p.set({ expanded: false })} className={buttonClass("ghost", "sm", "mt-1")}>
+            <Link
+              to={`/surah/${p.surah}/${warshVerse?.at ?? p.ayah}`}
+              onClick={(e) => {
+                p.set({ expanded: false });
+                // Reading in the mushaf: its page, there.
+                if (!isBookPath(pathname)) return;
+                e.preventDefault();
+                afterClose(() => void goToAyah(p.surah!, warshVerse?.at ?? p.ayah!));
+              }}
+              className={buttonClass("ghost", "sm", "mt-1")}
+            >
               {t("player.openInReader")}
             </Link>
           </div>

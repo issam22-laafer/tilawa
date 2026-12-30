@@ -409,6 +409,16 @@ File: `src/routes/Surah.tsx`, with the parts in `src/features/quran/reader/`.
 
 **Speed:** the first ayahs (or up to the linked ayah) show at once, and the rest render in idle time.
 
+### 2.3b The mushaf: `/mushaf/:page` (1 to 604)
+
+- The whole Quran as a book, with the pages and the 15 lines of the printed mushaf. Hafs is drawn in the King Fahd Complex's own font; Warsh has the pages of its mushaf, and its lines are divided by the site.
+- `/mushaf` alone opens the reading mark or the last page read; `?at=18:10` opens the page of an ayah, `?memo=1` starts memorizing, `?tafsir=18:10` opens the tafsir.
+- One preference, `readerMode` (`ayah`, `mushaf` = continuous, `book`), chosen by the same control over every view and in the settings: with `book`, links to a surah open its page. Changing view replaces the page in the history, so one Back returns to the list.
+- Phones: always full screen, text from side to side. The bars show for a moment, then a tap brings or hides them; holding an ayah opens its actions.
+- Computers: one or two facing pages; arrows, mouse wheel or keyboard turn them (the left arrow is the next page), `g` jumps, space listens, `?` lists the keys. On a wide screen the tafsir opens beside the book.
+- Everything of the reader works on the page: listening (the pages turn with it), hifz and self-check, review sessions, tasmee', reading mark, bookmarks, notes, image, word meanings (Hafs), tajweed colours (Hafs).
+- Data: `mushaf-lines.json`, `mushaf-lines-warsh.json` and `quran-hafs/*.json`, built by `scripts/build-*.ts` and compared word for word by `check-hafs.ts` and `check-mushaf.ts` in `npm run lint`.
+
 ### 2.4 Juz: `/juz/:n`
 
 File: `src/routes/Juz.tsx`.
