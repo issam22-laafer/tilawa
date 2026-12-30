@@ -1,8 +1,7 @@
 import { CalculationMethod, CalculationParameters, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes, SunnahTimes } from "adhan";
 
 /**
- * Prayer times computed on the device with adhan-js (no network). Method ids are Aladhan's, so the
- * country table, user overrides and the "method" setting keep working. Angles follow Aladhan's /methods.
+ * Prayer times computed on the device with adhan-js (no network).
  */
 
 export type TimingsMap = Record<"Imsak" | "Fajr" | "Sunrise" | "Dhuhr" | "Asr" | "Sunset" | "Maghrib" | "Isha" | "Midnight" | "Firstthird" | "Lastthird", string>;
@@ -14,7 +13,20 @@ function other(fajr: number, isha: number, extra: Partial<CalculationParameters>
   return Object.assign(p, extra);
 }
 
-/** Aladhan method id → adhan-js parameters. */
+/** Angles with the minutes the authority adds in its own timetable. */
+function official(fajr: number, isha: number, minutes: Partial<CalculationParameters["methodAdjustments"]> = {}, extra: Partial<CalculationParameters> = {}) {
+  const p = other(fajr, isha, extra);
+  p.methodAdjustments = { ...p.methodAdjustments, ...minutes };
+  return p;
+}
+/** Mosques in France add 5 minutes to Dhuhr and 3 to Maghrib. */
+const FRANCE = { dhuhr: 5, maghrib: 3 };
+
+/**
+ * Method id → adhan-js parameters. Up to 23 the ids are Aladhan's; from 24 they are our own, for authorities it doesn't have.
+ * Where a country's own timetable differs from Aladhan's figures the timetable wins: scripts/check-times.ts has the published
+ * days, and the minutes also follow two studies of the official calendars (mihrabhub/prayer-calibration, QuranGallery/prayer-times).
+ */
 export function methodParams(id: number): CalculationParameters {
   switch (id) {
     case 0: return other(16, 14, { maghribAngle: 4 }); // Jafari
@@ -25,17 +37,24 @@ export function methodParams(id: number): CalculationParameters {
     case 7: return CalculationMethod.Tehran();
     case 8: return other(19.5, 0, { ishaInterval: 90 }); // Gulf region
     case 9: return CalculationMethod.Kuwait();
-    case 10: return CalculationMethod.Qatar();
+    case 10: return official(18, 0, { fajr: -1, dhuhr: 1, asr: 1, maghrib: 2, isha: 2 }, { ishaInterval: 90 });
     case 11: return CalculationMethod.Singapore();
-    case 12: return other(12, 12); // France (UOIF)
+    // France: mosques there add 5 minutes to Dhuhr and 3 to Maghrib, which Aladhan leaves out.
+    case 12: return official(12, 12, FRANCE); // Musulmans de France (ex-UOIF)
+    case 24: { // Grande Mosquée de Paris: Fajr by the seasonal curve of the Moonsighting Committee, Isha 90 minutes after sunset
+      const p = CalculationMethod.MoonsightingCommittee();
+      p.methodAdjustments = { ...p.methodAdjustments, ...FRANCE };
+      return p;
+    }
+    case 25: return official(15, 15, FRANCE);
     case 13: return CalculationMethod.Turkey();
-    case 14: return other(16, 15); // Russia
+    case 14: return official(18, 15, { sunrise: -5, dhuhr: 5, maghrib: 5 }); // Russia
     case 15: return CalculationMethod.MoonsightingCommittee();
     case 16: return CalculationMethod.Dubai();
-    case 17: return other(20, 18); // JAKIM
-    case 18: return other(18, 18); // Tunisia
-    case 19: return other(18, 17); // Algeria
-    case 20: return other(20, 18); // KEMENAG
+    case 17: return official(18, 18, { fajr: 2, sunrise: -1, dhuhr: 3, asr: 2, maghrib: 2, isha: 2 }); // JAKIM: Fajr 18° since 2020, 20° before
+    case 18: return official(18, 18, { dhuhr: 7, maghrib: 3 }); // Tunisia
+    case 19: return official(18, 17, { fajr: 1, dhuhr: 1, asr: 1, maghrib: 4 }); // Algeria
+    case 20: return official(20, 18, { fajr: 2, sunrise: -3, dhuhr: 3, asr: 2, maghrib: 3, isha: 3 }); // KEMENAG
     case 21: {
       // Morocco (Ministry of Habous): 19° / 17°, Dhuhr and Maghrib +5 min. Checked against Aladhan
       // method 21 by scripts/check-morocco-method.ts.
@@ -53,6 +72,18 @@ export function methodParams(id: number): CalculationParameters {
       p.methodAdjustments = { ...p.methodAdjustments, maghrib: 5 };
       return p;
     }
+    case 26: return official(18, 18, { dhuhr: 5, asr: 5, maghrib: 5 }); // Oman
+    case 27: return official(18, 18, { dhuhr: 1 }); // Bahrain
+    case 28: return official(18, 18, { sunrise: -3, maghrib: 6 }); // Palestine: the horizon of Jerusalem's hills
+    case 29: return official(18, 17, { dhuhr: 1, maghrib: 2 }); // Syria
+    case 30: return official(19.7, 17.5, { maghrib: 4 }); // Lebanon
+    case 31: return official(18, 18, { fajr: -2, sunrise: -1, dhuhr: 3, maghrib: 3, isha: 1 }); // Libya
+    case 32: return official(15, 15, { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 }); // Kazakhstan; two more from 48° north, in computeDay
+    case 33: return official(18, 16, { asr: 2, maghrib: 7 }); // Kyrgyzstan
+    case 34: return official(15.6, 15.1, { dhuhr: 5, maghrib: 4 }); // Uzbekistan
+    case 35: return official(18, 16, { sunrise: -6, dhuhr: 1, maghrib: 6 }); // Bosnia and Herzegovina
+    case 36: return official(16, 15, { fajr: 1 }, { maghribAngle: 3.5 }); // Azerbaijan
+    case 37: return official(20, 18, { dhuhr: 1 }); // Brunei
     case 3:
     default:
       return CalculationMethod.MuslimWorldLeague();
@@ -145,11 +176,17 @@ export const computeTimings = (lat: number, lng: number, tz: string, day: { y: n
 export function computeDay(lat: number, lng: number, tz: string, day: { y: number; m: number; d: number }, o: CalcOptions): { timings: TimingsMap; at: Record<DayKey, number> } {
   const params = methodParams(o.method);
   if (o.method === 4 && inRamadan(day)) params.ishaInterval = 120;
+  if (o.method === 32 && lat >= 48) {
+    const a = params.methodAdjustments;
+    params.methodAdjustments = { ...a, sunrise: a.sunrise - 2, dhuhr: a.dhuhr + 2, asr: a.asr + 2, maghrib: a.maghrib + 2 };
+  }
   params.madhab = o.school === 1 ? Madhab.Hanafi : Madhab.Shafi;
   // By itself: in proportion to the angle, Aladhan's own rule. (adhan-js would take a seventh of the night north of 48°: Fajr
   // up to an hour late there, Isha as much too early.)
   if (o.latitudeRule === 1) params.highLatitudeRule = HighLatitudeRule.MiddleOfTheNight;
   else if (o.latitudeRule === 2) params.highLatitudeRule = HighLatitudeRule.SeventhOfTheNight;
+  // Musulmans de France: the true 12°, which the sun reaches every night south of 54°; the rule would cut 10 minutes off in June.
+  else if (o.method === 12 && o.latitudeRule === null && Math.abs(lat) < 54) params.highLatitudeRule = HighLatitudeRule.MiddleOfTheNight;
   else params.highLatitudeRule = HighLatitudeRule.TwilightAngle;
   params.adjustments = {
     fajr: o.tune.Fajr ?? 0,
@@ -168,12 +205,14 @@ export function computeDay(lat: number, lng: number, tz: string, day: { y: numbe
     params.polarCircleResolution = PolarCircleResolution.AqrabYaum;
     pt = new PrayerTimes(coords, date, params);
   }
-  // The method's own minutes for Asr only for Turkey, as Aladhan has them: it leaves out those adhan-js has for Dubai.
-  const extra = (o.method === 13 ? params.methodAdjustments.asr : 0) + (o.tune.Asr ?? 0);
+  // Dubai: adhan-js has 3 minutes for Asr, the official timetable 1.
+  const extra = (o.method === 16 ? 1 : params.methodAdjustments.asr) + (o.tune.Asr ?? 0);
   const praytimes = roundToMinute(praytimesAsr(lat, lng, day, o.school === 1 ? 2 : 1) + extra * 60_000);
   let asr = polar || Number.isNaN(praytimes) ? pt.asr : new Date(praytimes);
   // A sun that barely rises: no shadow to measure, halfway to sunset.
   if (!(asr > pt.dhuhr && asr < pt.maghrib)) asr = new Date(roundToMinute((pt.dhuhr.getTime() + pt.maghrib.getTime()) / 2));
+  // Grande Mosquée de Paris: Isha 90 minutes after sunset, all year.
+  const isha = o.method === 24 && !polar ? new Date(roundToMinute(pt.sunset.getTime() + (90 + (o.tune.Isha ?? 0)) * 60_000)) : pt.isha;
   const sunnah = new SunnahTimes(pt);
   const night = pt.fajr.getTime() + 86_400_000 - pt.sunset.getTime(); // sunset → next fajr (approx.)
   const c = (d: Date) => clockIn(tz, d);
@@ -185,14 +224,14 @@ export function computeDay(lat: number, lng: number, tz: string, day: { y: numbe
     Asr: c(asr),
     Sunset: c(pt.sunset),
     Maghrib: c(pt.maghrib),
-    Isha: c(pt.isha),
+    Isha: c(isha),
     Midnight: c(sunnah.middleOfTheNight),
     Firstthird: c(new Date(pt.sunset.getTime() + night / 3)),
     Lastthird: c(sunnah.lastThirdOfTheNight),
   };
   return {
     timings,
-    at: { Fajr: pt.fajr.getTime(), Sunrise: pt.sunrise.getTime(), Dhuhr: pt.dhuhr.getTime(), Asr: asr.getTime(), Maghrib: pt.maghrib.getTime(), Isha: pt.isha.getTime() },
+    at: { Fajr: pt.fajr.getTime(), Sunrise: pt.sunrise.getTime(), Dhuhr: pt.dhuhr.getTime(), Asr: asr.getTime(), Maghrib: pt.maghrib.getTime(), Isha: isha.getTime() },
   };
 }
 

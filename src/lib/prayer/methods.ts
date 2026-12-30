@@ -1,4 +1,4 @@
-/** Default Aladhan calculation method per ISO country code (spec 6.7). */
+/** Default calculation method per ISO country code (spec 6.7). */
 const METHOD_BY_COUNTRY: Record<string, number> = {
   MA: 21,
   EH: 21,
@@ -8,15 +8,13 @@ const METHOD_BY_COUNTRY: Record<string, number> = {
   AE: 16,
   KW: 9,
   QA: 10,
-  BH: 8,
-  OM: 8,
   JO: 23,
   EG: 5,
   TR: 13,
   MY: 17,
   ID: 20,
   SG: 11,
-  FR: 12,
+  FR: 24,
   RU: 14,
   PT: 22,
   IR: 7,
@@ -27,9 +25,26 @@ const METHOD_BY_COUNTRY: Record<string, number> = {
   US: 2,
   CA: 2,
   GB: 15,
+  OM: 26,
+  BH: 27,
+  PS: 28,
+  SY: 29,
+  LB: 30,
+  LY: 31,
+  KZ: 32,
+  KG: 33,
+  UZ: 34,
+  BA: 35,
+  AZ: 36,
+  BN: 37,
+  // Their communities follow the timetable of Diyanet (Albania, Kosovo) or of Bosnia.
+  AL: 13,
+  XK: 13,
+  HR: 35,
+  SI: 35,
 };
 
-const HANAFI_COUNTRIES = new Set(["PK", "IN", "BD", "AF"]);
+const HANAFI_COUNTRIES = new Set(["PK", "IN", "BD", "AF", "KZ", "KG", "UZ"]);
 
 export const DEFAULT_METHOD = 3; // Muslim World League
 
@@ -42,7 +57,7 @@ export function schoolForCountry(cc?: string | null): 0 | 1 {
   return cc && HANAFI_COUNTRIES.has(cc.toUpperCase()) ? 1 : 0;
 }
 
-/** Aladhan method ids → display names (static, so labels work offline). */
+/** Method ids → display names (static, so labels work offline). */
 export const METHOD_NAMES_AR: Record<number, string> = {
   0: "الشيعة الاثنا عشرية، معهد ليفا، قم",
   1: "جامعة العلوم الإسلامية، كراتشي",
@@ -55,7 +70,7 @@ export const METHOD_NAMES_AR: Record<number, string> = {
   9: "الكويت",
   10: "قطر",
   11: "المجلس الإسلامي، سنغافورة",
-  12: "اتحاد المنظمات الإسلامية في فرنسا",
+  12: "مسلمو فرنسا (اتحاد المنظمات الإسلامية سابقًا)",
   13: "رئاسة الشؤون الدينية، تركيا",
   14: "الإدارة الدينية لمسلمي روسيا",
   15: "لجنة رؤية الهلال العالمية",
@@ -67,6 +82,20 @@ export const METHOD_NAMES_AR: Record<number, string> = {
   21: "وزارة الأوقاف والشؤون الإسلامية المغربية",
   22: "الجالية الإسلامية في لشبونة",
   23: "وزارة الأوقاف والشؤون والمقدسات الإسلامية، الأردن",
+  24: "مسجد باريس الكبير",
+  25: "فرنسا، زاوية خمس عشرة درجة",
+  26: "وزارة الأوقاف والشؤون الدينية، عُمان",
+  27: "المجلس الأعلى للشؤون الإسلامية، البحرين",
+  28: "دائرة الأوقاف الإسلامية، القدس",
+  29: "وزارة الأوقاف السورية",
+  30: "دار الفتوى، لبنان",
+  31: "ليبيا",
+  32: "الإدارة الدينية لمسلمي كازاخستان",
+  33: "الإدارة الدينية لمسلمي قيرغيزستان",
+  34: "إدارة مسلمي أوزبكستان",
+  35: "الجماعة الإسلامية في البوسنة والهرسك",
+  36: "إدارة مسلمي القوقاز، أذربيجان",
+  37: "وزارة الشؤون الدينية، بروناي",
 };
 
 export const METHOD_NAMES_EN: Record<number, string> = {
@@ -81,7 +110,7 @@ export const METHOD_NAMES_EN: Record<number, string> = {
   9: "Kuwait",
   10: "Qatar",
   11: "Majlis Ugama Islam Singapura, Singapore",
-  12: "Union des Organisations Islamiques de France",
+  12: "Musulmans de France (ex-UOIF), 12°",
   13: "Diyanet İşleri Başkanlığı, Turkey",
   14: "Spiritual Administration of Muslims of Russia",
   15: "Moonsighting Committee Worldwide",
@@ -93,6 +122,20 @@ export const METHOD_NAMES_EN: Record<number, string> = {
   21: "Morocco, Ministry of Habous and Islamic Affairs",
   22: "Comunidade Islâmica de Lisboa",
   23: "Ministry of Awqaf, Jordan",
+  24: "Grande Mosquée de Paris",
+  25: "France, 15°",
+  26: "Ministry of Endowments and Religious Affairs, Oman",
+  27: "Supreme Council for Islamic Affairs, Bahrain",
+  28: "Islamic Awqaf Department, Jerusalem",
+  29: "Ministry of Awqaf, Syria",
+  30: "Dar al-Fatwa, Lebanon",
+  31: "Libya",
+  32: "Spiritual Administration of Muslims of Kazakhstan",
+  33: "Spiritual Administration of Muslims of Kyrgyzstan",
+  34: "Muslim Board of Uzbekistan",
+  35: "Islamic Community in Bosnia and Herzegovina",
+  36: "Caucasus Muslims Board, Azerbaijan",
+  37: "Ministry of Religious Affairs, Brunei",
 };
 
 /** Where the French name differs from the English one. */
@@ -114,6 +157,18 @@ const METHOD_NAMES_FR: Record<number, string> = {
   19: "Algérie",
   21: "Maroc, ministère des Habous et des Affaires islamiques",
   23: "Ministère des Awqaf, Jordanie",
+  26: "Ministère des Awqaf et des Affaires religieuses, Oman",
+  27: "Conseil supérieur des affaires islamiques, Bahreïn",
+  28: "Département des Awqaf islamiques, Jérusalem",
+  29: "Ministère des Awqaf, Syrie",
+  30: "Dar al-Fatwa, Liban",
+  31: "Libye",
+  32: "Administration spirituelle des musulmans du Kazakhstan",
+  33: "Administration spirituelle des musulmans du Kirghizistan",
+  34: "Direction des musulmans d'Ouzbékistan",
+  35: "Communauté islamique de Bosnie-Herzégovine",
+  36: "Direction des musulmans du Caucase, Azerbaïdjan",
+  37: "Ministère des Affaires religieuses, Brunei",
 };
 
 export const methodName = (id: number, lang: string) =>

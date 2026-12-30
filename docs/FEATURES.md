@@ -492,7 +492,7 @@ File: `src/routes/PrayerTimes.tsx`, with the parts in `src/features/prayer/`.
   - Also: "Same as the other prayers" (for Fajr) and "Notification only".
   - Each shows built in, on this device, downloading or not downloaded.
 - **Calculation settings** (`CalcSettings.tsx`, also reached by `#calc`):
-  - Method: automatic from the country (26 countries mapped), or any of 23 methods. Morocco uses its ministry's method.
+  - Method: automatic from the country (41 countries mapped), or any of 37 methods. Morocco uses its ministry's method.
   - Asr: automatic, majority (Shafi'i) or Hanafi.
   - High-latitude rule: middle of the night, one-seventh, or angle-based.
   - Minutes to add or subtract for each prayer, to match your mosque.

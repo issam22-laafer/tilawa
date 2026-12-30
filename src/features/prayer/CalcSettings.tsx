@@ -28,6 +28,7 @@ export function CalcSettings() {
             ...ids.map((id) => ({ value: id, label: methodName(id, lang) })),
           ]}
         />
+        {place?.countryCode?.toUpperCase() === "FR" && <p className="mt-2 text-[13px] text-muted">{t("prayer.methodFrance")}</p>}
       </Field>
       <Field label={t("prayer.asrMethod")}>
         <TextToggle<string>

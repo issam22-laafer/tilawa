@@ -875,6 +875,12 @@ function other(fajr, isha, extra = {}) {
   p.ishaAngle = isha;
   return Object.assign(p, extra);
 }
+function official(fajr, isha, minutes = {}, extra = {}) {
+  const p = other(fajr, isha, extra);
+  p.methodAdjustments = { ...p.methodAdjustments, ...minutes };
+  return p;
+}
+var FRANCE = { dhuhr: 5, maghrib: 3 };
 function methodParams(id) {
   switch (id) {
     case 0:
@@ -896,32 +902,40 @@ function methodParams(id) {
     case 9:
       return CalculationMethod_default.Kuwait();
     case 10:
-      return CalculationMethod_default.Qatar();
+      return official(18, 0, { fajr: -1, dhuhr: 1, asr: 1, maghrib: 2, isha: 2 }, { ishaInterval: 90 });
     case 11:
       return CalculationMethod_default.Singapore();
+    // France: mosques there add 5 minutes to Dhuhr and 3 to Maghrib, which Aladhan leaves out.
     case 12:
-      return other(12, 12);
-    // France (UOIF)
+      return official(12, 12, FRANCE);
+    // Musulmans de France (ex-UOIF)
+    case 24: {
+      const p = CalculationMethod_default.MoonsightingCommittee();
+      p.methodAdjustments = { ...p.methodAdjustments, ...FRANCE };
+      return p;
+    }
+    case 25:
+      return official(15, 15, FRANCE);
     case 13:
       return CalculationMethod_default.Turkey();
     case 14:
-      return other(16, 15);
+      return official(18, 15, { sunrise: -5, dhuhr: 5, maghrib: 5 });
     // Russia
     case 15:
       return CalculationMethod_default.MoonsightingCommittee();
     case 16:
       return CalculationMethod_default.Dubai();
     case 17:
-      return other(20, 18);
-    // JAKIM
+      return official(18, 18, { fajr: 2, sunrise: -1, dhuhr: 3, asr: 2, maghrib: 2, isha: 2 });
+    // JAKIM: Fajr 18° since 2020, 20° before
     case 18:
-      return other(18, 18);
+      return official(18, 18, { dhuhr: 7, maghrib: 3 });
     // Tunisia
     case 19:
-      return other(18, 17);
+      return official(18, 17, { fajr: 1, dhuhr: 1, asr: 1, maghrib: 4 });
     // Algeria
     case 20:
-      return other(20, 18);
+      return official(20, 18, { fajr: 2, sunrise: -3, dhuhr: 3, asr: 2, maghrib: 3, isha: 3 });
     // KEMENAG
     case 21: {
       const p = other(19, 17);
@@ -938,6 +952,42 @@ function methodParams(id) {
       p.methodAdjustments = { ...p.methodAdjustments, maghrib: 5 };
       return p;
     }
+    case 26:
+      return official(18, 18, { dhuhr: 5, asr: 5, maghrib: 5 });
+    // Oman
+    case 27:
+      return official(18, 18, { dhuhr: 1 });
+    // Bahrain
+    case 28:
+      return official(18, 18, { sunrise: -3, maghrib: 6 });
+    // Palestine: the horizon of Jerusalem's hills
+    case 29:
+      return official(18, 17, { dhuhr: 1, maghrib: 2 });
+    // Syria
+    case 30:
+      return official(19.7, 17.5, { maghrib: 4 });
+    // Lebanon
+    case 31:
+      return official(18, 18, { fajr: -2, sunrise: -1, dhuhr: 3, maghrib: 3, isha: 1 });
+    // Libya
+    case 32:
+      return official(15, 15, { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 });
+    // Kazakhstan; two more from 48° north, in computeDay
+    case 33:
+      return official(18, 16, { asr: 2, maghrib: 7 });
+    // Kyrgyzstan
+    case 34:
+      return official(15.6, 15.1, { dhuhr: 5, maghrib: 4 });
+    // Uzbekistan
+    case 35:
+      return official(18, 16, { sunrise: -6, dhuhr: 1, maghrib: 6 });
+    // Bosnia and Herzegovina
+    case 36:
+      return official(16, 15, { fajr: 1 }, { maghribAngle: 3.5 });
+    // Azerbaijan
+    case 37:
+      return official(20, 18, { dhuhr: 1 });
+    // Brunei
     case 3:
     default:
       return CalculationMethod_default.MuslimWorldLeague();
@@ -990,9 +1040,14 @@ function clockIn(tz, d) {
 function computeDay(lat, lng, tz, day, o) {
   const params = methodParams(o.method);
   if (o.method === 4 && inRamadan(day)) params.ishaInterval = 120;
+  if (o.method === 32 && lat >= 48) {
+    const a = params.methodAdjustments;
+    params.methodAdjustments = { ...a, sunrise: a.sunrise - 2, dhuhr: a.dhuhr + 2, asr: a.asr + 2, maghrib: a.maghrib + 2 };
+  }
   params.madhab = o.school === 1 ? Madhab.Hanafi : Madhab.Shafi;
   if (o.latitudeRule === 1) params.highLatitudeRule = HighLatitudeRule_default.MiddleOfTheNight;
   else if (o.latitudeRule === 2) params.highLatitudeRule = HighLatitudeRule_default.SeventhOfTheNight;
+  else if (o.method === 12 && o.latitudeRule === null && Math.abs(lat) < 54) params.highLatitudeRule = HighLatitudeRule_default.MiddleOfTheNight;
   else params.highLatitudeRule = HighLatitudeRule_default.TwilightAngle;
   params.adjustments = {
     fajr: o.tune.Fajr ?? 0,
@@ -1010,10 +1065,11 @@ function computeDay(lat, lng, tz, day, o) {
     params.polarCircleResolution = PolarCircleResolution.AqrabYaum;
     pt = new PrayerTimes(coords, date, params);
   }
-  const extra = (o.method === 13 ? params.methodAdjustments.asr : 0) + (o.tune.Asr ?? 0);
+  const extra = (o.method === 16 ? 1 : params.methodAdjustments.asr) + (o.tune.Asr ?? 0);
   const praytimes = roundToMinute(praytimesAsr(lat, lng, day, o.school === 1 ? 2 : 1) + extra * 6e4);
   let asr = polar || Number.isNaN(praytimes) ? pt.asr : new Date(praytimes);
   if (!(asr > pt.dhuhr && asr < pt.maghrib)) asr = new Date(roundToMinute((pt.dhuhr.getTime() + pt.maghrib.getTime()) / 2));
+  const isha = o.method === 24 && !polar ? new Date(roundToMinute(pt.sunset.getTime() + (90 + (o.tune.Isha ?? 0)) * 6e4)) : pt.isha;
   const sunnah = new SunnahTimes(pt);
   const night = pt.fajr.getTime() + 864e5 - pt.sunset.getTime();
   const c = (d) => clockIn(tz, d);
@@ -1025,14 +1081,14 @@ function computeDay(lat, lng, tz, day, o) {
     Asr: c(asr),
     Sunset: c(pt.sunset),
     Maghrib: c(pt.maghrib),
-    Isha: c(pt.isha),
+    Isha: c(isha),
     Midnight: c(sunnah.middleOfTheNight),
     Firstthird: c(new Date(pt.sunset.getTime() + night / 3)),
     Lastthird: c(sunnah.lastThirdOfTheNight)
   };
   return {
     timings,
-    at: { Fajr: pt.fajr.getTime(), Sunrise: pt.sunrise.getTime(), Dhuhr: pt.dhuhr.getTime(), Asr: asr.getTime(), Maghrib: pt.maghrib.getTime(), Isha: pt.isha.getTime() }
+    at: { Fajr: pt.fajr.getTime(), Sunrise: pt.sunrise.getTime(), Dhuhr: pt.dhuhr.getTime(), Asr: asr.getTime(), Maghrib: pt.maghrib.getTime(), Isha: isha.getTime() }
   };
 }
 function dayInZone(tz, at = /* @__PURE__ */ new Date()) {
@@ -1051,15 +1107,13 @@ var METHOD_BY_COUNTRY = {
   AE: 16,
   KW: 9,
   QA: 10,
-  BH: 8,
-  OM: 8,
   JO: 23,
   EG: 5,
   TR: 13,
   MY: 17,
   ID: 20,
   SG: 11,
-  FR: 12,
+  FR: 24,
   RU: 14,
   PT: 22,
   IR: 7,
@@ -1069,9 +1123,26 @@ var METHOD_BY_COUNTRY = {
   AF: 1,
   US: 2,
   CA: 2,
-  GB: 15
+  GB: 15,
+  OM: 26,
+  BH: 27,
+  PS: 28,
+  SY: 29,
+  LB: 30,
+  LY: 31,
+  KZ: 32,
+  KG: 33,
+  UZ: 34,
+  BA: 35,
+  AZ: 36,
+  BN: 37,
+  // Their communities follow the timetable of Diyanet (Albania, Kosovo) or of Bosnia.
+  AL: 13,
+  XK: 13,
+  HR: 35,
+  SI: 35
 };
-var HANAFI_COUNTRIES = /* @__PURE__ */ new Set(["PK", "IN", "BD", "AF"]);
+var HANAFI_COUNTRIES = /* @__PURE__ */ new Set(["PK", "IN", "BD", "AF", "KZ", "KG", "UZ"]);
 var DEFAULT_METHOD = 3;
 function methodForCountry(cc) {
   return cc && METHOD_BY_COUNTRY[cc.toUpperCase()] || DEFAULT_METHOD;
@@ -1091,7 +1162,7 @@ var METHOD_NAMES_AR = {
   9: "الكويت",
   10: "قطر",
   11: "المجلس الإسلامي، سنغافورة",
-  12: "اتحاد المنظمات الإسلامية في فرنسا",
+  12: "مسلمو فرنسا (اتحاد المنظمات الإسلامية سابقًا)",
   13: "رئاسة الشؤون الدينية، تركيا",
   14: "الإدارة الدينية لمسلمي روسيا",
   15: "لجنة رؤية الهلال العالمية",
@@ -1102,7 +1173,21 @@ var METHOD_NAMES_AR = {
   20: "وزارة الشؤون الدينية الإندونيسية",
   21: "وزارة الأوقاف والشؤون الإسلامية المغربية",
   22: "الجالية الإسلامية في لشبونة",
-  23: "وزارة الأوقاف والشؤون والمقدسات الإسلامية، الأردن"
+  23: "وزارة الأوقاف والشؤون والمقدسات الإسلامية، الأردن",
+  24: "مسجد باريس الكبير",
+  25: "فرنسا، زاوية خمس عشرة درجة",
+  26: "وزارة الأوقاف والشؤون الدينية، عُمان",
+  27: "المجلس الأعلى للشؤون الإسلامية، البحرين",
+  28: "دائرة الأوقاف الإسلامية، القدس",
+  29: "وزارة الأوقاف السورية",
+  30: "دار الفتوى، لبنان",
+  31: "ليبيا",
+  32: "الإدارة الدينية لمسلمي كازاخستان",
+  33: "الإدارة الدينية لمسلمي قيرغيزستان",
+  34: "إدارة مسلمي أوزبكستان",
+  35: "الجماعة الإسلامية في البوسنة والهرسك",
+  36: "إدارة مسلمي القوقاز، أذربيجان",
+  37: "وزارة الشؤون الدينية، بروناي"
 };
 var METHOD_NAMES_EN = {
   0: "Shia Ithna-Ashari, Leva Institute, Qum",
@@ -1116,7 +1201,7 @@ var METHOD_NAMES_EN = {
   9: "Kuwait",
   10: "Qatar",
   11: "Majlis Ugama Islam Singapura, Singapore",
-  12: "Union des Organisations Islamiques de France",
+  12: "Musulmans de France (ex-UOIF), 12°",
   13: "Diyanet İşleri Başkanlığı, Turkey",
   14: "Spiritual Administration of Muslims of Russia",
   15: "Moonsighting Committee Worldwide",
@@ -1127,7 +1212,21 @@ var METHOD_NAMES_EN = {
   20: "Kementerian Agama Republik Indonesia",
   21: "Morocco, Ministry of Habous and Islamic Affairs",
   22: "Comunidade Islâmica de Lisboa",
-  23: "Ministry of Awqaf, Jordan"
+  23: "Ministry of Awqaf, Jordan",
+  24: "Grande Mosquée de Paris",
+  25: "France, 15°",
+  26: "Ministry of Endowments and Religious Affairs, Oman",
+  27: "Supreme Council for Islamic Affairs, Bahrain",
+  28: "Islamic Awqaf Department, Jerusalem",
+  29: "Ministry of Awqaf, Syria",
+  30: "Dar al-Fatwa, Lebanon",
+  31: "Libya",
+  32: "Spiritual Administration of Muslims of Kazakhstan",
+  33: "Spiritual Administration of Muslims of Kyrgyzstan",
+  34: "Muslim Board of Uzbekistan",
+  35: "Islamic Community in Bosnia and Herzegovina",
+  36: "Caucasus Muslims Board, Azerbaijan",
+  37: "Ministry of Religious Affairs, Brunei"
 };
 var METHOD_NAMES_FR = {
   0: "Chiite ithna-ashari, institut Leva, Qom",
@@ -1146,7 +1245,19 @@ var METHOD_NAMES_FR = {
   18: "Tunisie",
   19: "Algérie",
   21: "Maroc, ministère des Habous et des Affaires islamiques",
-  23: "Ministère des Awqaf, Jordanie"
+  23: "Ministère des Awqaf, Jordanie",
+  26: "Ministère des Awqaf et des Affaires religieuses, Oman",
+  27: "Conseil supérieur des affaires islamiques, Bahreïn",
+  28: "Département des Awqaf islamiques, Jérusalem",
+  29: "Ministère des Awqaf, Syrie",
+  30: "Dar al-Fatwa, Liban",
+  31: "Libye",
+  32: "Administration spirituelle des musulmans du Kazakhstan",
+  33: "Administration spirituelle des musulmans du Kirghizistan",
+  34: "Direction des musulmans d'Ouzbékistan",
+  35: "Communauté islamique de Bosnie-Herzégovine",
+  36: "Direction des musulmans du Caucase, Azerbaïdjan",
+  37: "Ministère des Affaires religieuses, Brunei"
 };
 var methodName = (id, lang) => (lang === "ar" ? METHOD_NAMES_AR[id] : lang === "fr" && METHOD_NAMES_FR[id] || METHOD_NAMES_EN[id]) ?? String(id);
 
