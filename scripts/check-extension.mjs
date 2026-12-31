@@ -2,7 +2,8 @@
 /** Self-check of the Chrome extension: when a reminder may come, what is chosen, 1.0 settings, strings and data. */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { DEFAULTS, adhkarStillFit, allowedFrom, choose, dueAlert, fitsHour, isNewer, isQuiet, nextAdhkar, nextAlert, nextPrayer, siteOf, todayNote, withDefaults } from "../extension/core.js";
+import { DEFAULTS, adhkarStillFit, allowedFrom, choose, dueAlert, fitsHour, isNewer, isQuiet, lastPrayer, nextAdhkar, nextAlert, nextPrayer, siteOf, todayNote, withDefaults } from "../extension/core.js";
+import { COLORS, LOOK, ORIGINAL, PALETTES, WALLPAPERS, colorsOf, contrast, fadeOf, mix, tonesOf, unreadable } from "../extension/look.js";
 import { RECITERS } from "../extension/reciters.js";
 import { kindOf } from "../extension/weather.js";
 import { PRAYERS, parseCities, searchCities, timesOn } from "../extension/prayer.js";
@@ -51,6 +52,9 @@ const D = clocks.Dhuhr.at;
 const m = 60_000;
 assert.equal(nextPrayer(casa, D).name, "Asr");
 assert.equal(nextPrayer(casa, utc(2026, 11, 21, 23)).name, "Fajr", "after Isha: tomorrow's Fajr");
+assert.equal(lastPrayer(casa, D).name, "Dhuhr", "its adhan is now");
+assert.equal(lastPrayer(casa, D - m).name, "Fajr", "the sunrise has no adhan");
+assert.equal(lastPrayer(casa, utc(2026, 11, 21, 2)).name, "Isha", "yesterday's");
 assert.equal(nextAlert(casa, D - 60 * m), D);
 assert.equal(nextAlert({ ...casa, before: 10 }, D - 60 * m), D - 10 * m);
 assert.equal(nextAlert({ ...casa, before: 10 }, D - 10 * m), D, "after the early one, the prayer itself");
@@ -80,11 +84,32 @@ assert.equal(note(2026, 11, 27, 9), undefined, "not yet");
 assert.equal(note(2026, 1, 22, 16), undefined, "Ramadan 1447: no Monday note");
 assert.equal(note(2026, 4, 29, 19), undefined, "13 Dhu al-Hijjah 1447: no fasting");
 
+// The colours: the original ones are those of base.css, and every ready-made one can be read, on any ready-made background too.
+const css = read("extension/base.css");
+for (const [theme, end] of [["light", "day"], ["dark", "night"]]) {
+  for (const key of COLORS) assert.ok(css.includes(`--${key === "sun" ? "gold" : key}-${end}: ${ORIGINAL[theme][key]};`), `${key} (${theme}) differs from base.css`);
+  for (const [name, colors] of Object.entries(PALETTES)) {
+    const look = { ...s, theme, colors };
+    const c = colorsOf(look, theme);
+    assert.deepEqual(unreadable(c), [], `${name} (${theme})`);
+    assert.ok(contrast(c.muted, c.bg) >= 4.5 && contrast(c.accent, c.bg) >= 4.5, `${name} (${theme}): small text`);
+    for (const tones of [...Object.values(WALLPAPERS).map(tonesOf), ["#000000", "#ffffff"]])
+      for (const tone of tones) {
+        const behind = mix(tone, c.bg, fadeOf(look, tones) / 100);
+        assert.ok(contrast(behind, mix(c.text, c.bg, 0.05)) >= 4.5 && contrast(behind, c.accent) >= 3, `${name} (${theme}) on ${tones}`);
+      }
+  }
+}
+assert.equal(colorsOf({ colors: { light: { text: "#112233", accent: "red" } } }, "light").quran, "#112233", "the Quran's words follow the text");
+assert.notEqual(colorsOf({ colors: { dark: { bg: "#3a0ca3" } } }, "dark").surface, ORIGINAL.dark.surface, "the cards follow the page");
+assert.equal(colorsOf({ colors: { light: { accent: "red" } } }, "light").accent, ORIGINAL.light.accent, "only colours");
+for (const k of LOOK) assert.ok(k in DEFAULTS, k);
+
 // The same strings in the three languages, and every one the page and the manifest ask for.
 const [ar, ...others] = ["ar", "en", "fr"].map((l) => json(`extension/_locales/${l}/messages.json`));
 for (const o of others) assert.deepEqual(Object.keys(o).sort(), Object.keys(ar).sort(), "a string is missing in one language");
 const asked = [...(read("extension/popup.html") + read("extension/newtab.html")).matchAll(/data-t="(\w+)"/g), ...read("extension/manifest.json").matchAll(/__MSG_(\w+)__/g), ...(read("extension/core.js") + read("extension/popup.js") + read("extension/newtab.js")).matchAll(/\bt\((?:[^()"]*\? "\w+" : )?"(\w+)"/g)];
-for (const p of [...PRAYERS, "Sunrise", "offline", "audioError", "noteKahf", "noteWhite", "noteMonday", "noteThursday"]) assert.ok(ar[p]);
+for (const p of [...PRAYERS, ...COLORS.map((c) => `color_${c}`), ...["own", ...Object.keys(PALETTES)].map((c) => `palette_${c}`), ...["off", "custom", ...Object.keys(WALLPAPERS)].map((w) => `wp_${w}`), "Sunrise", "offline", "audioError", "noteKahf", "noteWhite", "noteMonday", "noteThursday"]) assert.ok(ar[p], p);
 // A shortcut: a web address, however it was typed, and nothing else.
 for (const [typed, url, called] of [["youtube.com", "https://youtube.com/", "Youtube"], [" http://www.a-b.org/x?y=1#z ", "http://www.a-b.org/x?y=1#z", "A-b"], ["localhost:5173", undefined], ["localhost:5173/x", undefined], ["example.com:8080", "https://example.com:8080/", "Example"], ["javascript:alert(1)", undefined], ["data:text/html,x", undefined], ["chrome://settings", undefined], ["hello", undefined], ["two words.com", undefined], ["", undefined]]) {
   if (typed.startsWith("localhost")) assert.ok(siteOf(typed).url.startsWith("https://localhost:5173/"));

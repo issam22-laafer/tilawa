@@ -1,7 +1,8 @@
 import { METHODS, cityName, countryName, methodName, methodOf, parseCities, searchCities, timesOn } from "./prayer.js";
 import { RECITERS, reciterName, reciterOf } from "./reciters.js";
 import "./select.js";
-import { ALARM, adhkarOf, digits, getSettings, labelOf, lastItem, listOf, nextPrayer, notify, offerUpdate, pageOf, pickNext, reference, saveSettings, setLast, t, titleOf, todayCounts, toggleSaved, setLanguage } from "./core.js";
+import { COLORS, PALETTES, WALLPAPERS, colorsOf, fadeOf, isDark, readPicture, tonesOf, unreadable, wearColors } from "./look.js";
+import { ALARM, adhkarOf, digits, getSettings, labelOf, lastItem, lastPrayer, listOf, nextPrayer, notify, offerUpdate, pageOf, pickNext, reference, saveSettings, setLast, sinceOf, t, titleOf, todayCounts, toggleSaved, setLanguage } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
 const PRESETS = [15, 30, 60, 120, 180, 360, 720, 1440];
@@ -70,6 +71,7 @@ async function showStatus() {
 function showSettings({ custom = !PRESETS.includes(settings.minutes) } = {}) {
   root.dataset.theme = settings.theme;
   root.dataset.size = settings.size;
+  wearColors(settings);
   // For theme.js and newtab-off.js, which can't wait for chrome.storage.
   localStorage.setItem("theme", settings.theme);
   localStorage.setItem("newtab", settings.newtab ? "on" : "off");
@@ -79,7 +81,9 @@ function showSettings({ custom = !PRESETS.includes(settings.minutes) } = {}) {
   for (const k of ["quietFrom", "quietTo", "theme", "language", "numbers", "size", "before", "school", "morning", "evening", "weather"]) $(k).value = settings[k];
   for (const box of $("sources").querySelectorAll("input")) box.checked = settings.sources.includes(box.value);
   for (const box of $("parts").querySelectorAll("input")) box.checked = settings.parts.includes(box.value);
-  $("parts").hidden = $("search-row").hidden = $("shortcuts-row").hidden = $("weather-row").hidden = $("hijri-row").hidden = $("reciter-row").hidden = !settings.newtab;
+  $("parts").hidden = $("search-row").hidden = $("shortcuts-row").hidden = $("weather-row").hidden = $("hijri-row").hidden = $("reciter-row").hidden = $("wallpaper-row").hidden = !settings.newtab;
+  showColors();
+  if (settings.newtab) void showWallpapers();
   $("reciter").value = reciterOf(settings)[0];
   $("hijri").value = settings.hijri;
   $("every").value = custom ? "custom" : settings.minutes;
@@ -93,6 +97,95 @@ function showSettings({ custom = !PRESETS.includes(settings.minutes) } = {}) {
 const add = (parent, tag, props) => Object.assign(parent.appendChild(document.createElement(tag)), props);
 /** The pressed one of a pair of buttons. */
 const press = (id, value) => $(id).querySelectorAll("button").forEach((b) => (b.ariaPressed = String(b.value === value)));
+
+/** Many at once, from a slider or a colour being moved: the page follows now, and only the last of them is saved. */
+let wanted;
+function soon(patch) {
+  settings = { ...settings, ...patch };
+  wearColors(settings);
+  const first = !wanted;
+  wanted = { ...wanted, ...patch };
+  if (first)
+    setTimeout(async () => {
+      const all = wanted;
+      wanted = undefined;
+      await saveSettings(all);
+    }, 80);
+}
+
+const theme = () => (isDark(settings) ? "dark" : "light");
+/** One theme's colours changed; "undefined" gives one back its original. */
+const recolor = (patch) => ({ colors: { ...settings.colors, [theme()]: Object.fromEntries(Object.entries({ ...settings.colors[theme()], ...patch }).filter(([, v]) => v)) } });
+
+/** The ready-made colours, and each colour of the theme in use. */
+function showColors() {
+  const same = (a, b) => ["light", "dark"].every((k) => COLORS.every((c) => a[k]?.[c] === b[k]?.[c]));
+  $("palettes").replaceChildren();
+  for (const [key, colors] of Object.entries(PALETTES)) {
+    const b = add($("palettes"), "button", { type: "button", value: key, ariaPressed: String(same(colors, settings.colors)) });
+    const { bg, accent } = colorsOf({ colors }, theme());
+    const dot = add(b, "i");
+    dot.style.setProperty("--page", bg);
+    dot.style.setProperty("--mark", accent);
+    add(b, "span", { textContent: t(`palette_${key}`) });
+  }
+  // Any other colour: opens the list of them all.
+  const own = add($("palettes"), "button", { type: "button", value: "own", ariaPressed: String(!Object.values(PALETTES).some((colors) => same(colors, settings.colors))) });
+  add(own, "i", { className: "any" });
+  add(own, "span", { textContent: t("palette_own") });
+  $("colors-of").textContent = t(isDark(settings) ? "colorsOfDark" : "colorsOfLight");
+  const used = colorsOf(settings, theme());
+  $("color-list").replaceChildren();
+  for (const key of COLORS) {
+    const row = add($("color-list"), "div", { className: "color" });
+    add(row, "label", { htmlFor: `color-${key}`, textContent: t(`color_${key}`) });
+    const back = add(row, "button", { type: "button", title: t("colorReset"), ariaLabel: `${t("colorReset")}: ${t(`color_${key}`)}`, disabled: !settings.colors[theme()]?.[key] });
+    const code = add(row, "input", { type: "text", dir: "ltr", value: used[key], maxLength: 7, spellcheck: false, autocomplete: "off", ariaLabel: `${t(`color_${key}`)} (#rrggbb)` });
+    const input = add(row, "input", { type: "color", id: `color-${key}`, value: used[key] });
+    input.oninput = () => {
+      code.value = input.value;
+      back.disabled = false;
+      soon(recolor({ [key]: input.value }));
+      warn();
+    };
+    // Typed or pasted, with or without its #.
+    code.onchange = () => {
+      const typed = `#${code.value.trim().replace(/^#/, "").replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3").toLowerCase()}`;
+      if (/^#[0-9a-f]{6}$/.test(typed)) void save(recolor({ [key]: typed }));
+      else code.value = input.value;
+    };
+    input.onchange = () => save(recolor({ [key]: input.value }));
+    back.onclick = () => save(recolor({ [key]: undefined }));
+  }
+  warn();
+  $("colors-reset").hidden = same(PALETTES.paper, settings.colors);
+}
+/** Said, not forbidden: the colours are the user's. */
+function warn() {
+  const hard = unreadable(colorsOf(settings, theme()));
+  $("colors-warning").hidden = !hard.length;
+  $("colors-warning").textContent = hard.length ? t("colorsHard", hard.map((k) => t(`color_${k}`)).join(lang === "ar" ? "، " : ", ")) : "";
+}
+
+/** The new tab's background: none, a ready-made one, or the user's picture, with its veil and its blur. */
+async function showWallpapers() {
+  const { wallpaperImage, wallpaperTones } = await chrome.storage.local.get(["wallpaperImage", "wallpaperTones"]);
+  const { wallpaper, fade, blur } = settings;
+  $("wallpapers").replaceChildren();
+  for (const [value, image] of [["custom", wallpaperImage && `url("${wallpaperImage}")`], ["off"], ...Object.entries(WALLPAPERS)]) {
+    const b = add($("wallpapers"), "button", { type: "button", value, ariaPressed: String(wallpaper === value), className: value === "custom" && !image ? "add" : "" });
+    if (image) b.style.backgroundImage = image;
+    add(b, "span", { textContent: t(`wp_${value}`) });
+  }
+  $("picture").textContent = t("pictureChange");
+  document.querySelector(".picture").hidden = !wallpaperImage;
+  const on = wallpaper !== "off";
+  for (const row of document.querySelectorAll(".slide")) row.hidden = !on;
+  if (!on) return;
+  $("fade").value = fadeOf(settings, wallpaper === "custom" ? (wallpaperTones ?? []) : tonesOf(WALLPAPERS[wallpaper]));
+  $("fade-auto").hidden = fade === "auto";
+  $("blur").value = blur;
+}
 
 /** The saved or the recent items: a tap shows one in full. */
 async function showList() {
@@ -124,6 +217,7 @@ function showNext(now) {
   const left = Math.max(1, Math.ceil((next.at - now) / 60_000));
   $("next-name").textContent = `${t(next.name)} ${digits(next.clock)}`;
   $("next-in").textContent = left < 60 ? t("inMinutes", digits(left)) : t("inHours", digits(Math.floor(left / 60)), digits(left % 60));
+  $("since").textContent = sinceOf(lastPrayer(settings, now), now);
   return next;
 }
 
@@ -244,6 +338,44 @@ $("sources").addEventListener("change", async () => {
   await showItem();
 });
 $("parts").addEventListener("change", () => save({ parts: [...$("parts").querySelectorAll("input:checked")].map((x) => x.value) }));
+$("palettes").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.value !== "own") return void save({ colors: PALETTES[b.value] });
+  $("colors").open = true;
+  $("colors").scrollIntoView();
+});
+$("colors-reset").addEventListener("click", () => save({ colors: PALETTES.paper }));
+$("wallpapers").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.classList.contains("add")) $("wallpaper-file").click();
+  else void save({ wallpaper: b.value });
+});
+$("picture").addEventListener("click", () => $("wallpaper-file").click());
+$("picture-remove").addEventListener("click", async () => {
+  await chrome.storage.local.remove(["wallpaperImage", "wallpaperTones"]);
+  await save(settings.wallpaper === "custom" ? { wallpaper: "off" } : {});
+});
+$("wallpaper-file").addEventListener("change", async (e) => {
+  const [file] = e.target.files;
+  if (!file) return;
+  $("wallpaper-error").hidden = true;
+  try {
+    await chrome.storage.local.set(await readPicture(file));
+    await save({ wallpaper: "custom", fade: "auto" });
+  } catch {
+    $("wallpaper-error").hidden = false;
+  }
+  // The same file can be chosen again.
+  e.target.value = "";
+});
+$("fade").addEventListener("input", (e) => {
+  soon({ fade: Number(e.target.value) });
+  $("fade-auto").hidden = false;
+});
+$("fade-auto").addEventListener("click", () => save({ fade: "auto" }));
+$("blur").addEventListener("input", (e) => soon({ blur: Number(e.target.value) }));
 $("to-city").addEventListener("click", () => showTab("prayer"));
 $("reciter").addEventListener("change", (e) => save({ reciter: e.target.value }));
 $("hijri").addEventListener("change", (e) => save({ hijri: Number(e.target.value) }));

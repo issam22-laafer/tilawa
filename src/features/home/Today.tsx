@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Bell, CalendarDays, Compass, LocateFixed, MapPin } from "lucide-react";
 import { useGeoLocate } from "@/features/prayer/useGeoLocate";
 import { useDayLabel, usePrayerDay } from "@/features/prayer/usePrayerDay";
+import { Countdown } from "@/features/prayer/Countdown";
 import { PrayerGrid } from "@/features/prayer/PrayerGrid";
 import { useUi } from "@/components/ui/uiStore";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -75,6 +76,22 @@ export function PrayerSection() {
         </div>
       ) : (
         <div className="mt-4">
+          {q.data && next && (
+            <dl className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 text-[15px] text-text-2">
+              <div className="flex items-baseline gap-3">
+                <dt>{t("prayer.next")}: {t(`prayer.${next.key.toLowerCase()}`)}</dt>
+                <dd>
+                  <Countdown around={q.data.around} className="font-display text-[26px] font-bold leading-tight text-accent" />
+                </dd>
+              </div>
+              <div className="flex items-baseline gap-3">
+                <dt>{t("prayer.since", { name: t(`prayer.${next.prev.key.toLowerCase()}`) })}</dt>
+                <dd>
+                  <Countdown around={q.data.around} since className="text-[17px] font-semibold text-text" />
+                </dd>
+              </div>
+            </dl>
+          )}
           <PrayerGrid timings={q.data?.timings} nowMin={nowMin} next={next} friday={new Date().getDay() === 5} />
         </div>
       )}

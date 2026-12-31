@@ -1,9 +1,18 @@
 /* One sheet of paper: the sky of the day, the ayah under it, a dua and a hadith, and one bar at the foot. Ink, one green, and the gold of the sun. */
-:root {
-  --gold: light-dark(#c98f2b, #e0b060);
-  --faint: light-dark(#6f675b, #a49d8f);
-}
 html { background: var(--bg); }
+
+/* ——— The picture behind the page, under a veil of the page's own colour (--fade, look.js) ——— */
+:root[data-wallpaper]::before, :root[data-wallpaper]::after { content: ""; position: fixed; inset: 0; z-index: -2; }
+/* Larger than the page when blurred: its edges would fade. */
+:root[data-wallpaper]::before { inset: calc(var(--blur) * -2); background: var(--wallpaper) center / cover no-repeat; filter: blur(var(--blur)); }
+:root[data-wallpaper]::after { z-index: -1; background: color-mix(in srgb, var(--bg) var(--fade), transparent); }
+/* What is small or pale on the page is darker on a picture, and the bars let a little of it through. */
+:root[data-wallpaper] body { --faint: color-mix(in srgb, var(--text) 95%, var(--bg)); --glass: color-mix(in srgb, var(--surface) 80%, transparent); }
+:root[data-wallpaper] dialog { --faint: var(--muted); }
+:root[data-wallpaper] :is(#search, #dock) { background: var(--glass); backdrop-filter: blur(14px); }
+:root[data-wallpaper] :is(#sky, #ayah, #passages) { text-shadow: 0 0 3px color-mix(in srgb, var(--bg) 55%, transparent), 0 0 12px var(--bg); }
+:root[data-wallpaper] :is(.plus, #dots circle:not(.past)) { background: none; }
+
 /* Only its background until newtab.js has drawn the page whole; were the script to fail, it shows after three seconds. */
 :root:not([data-ready]) body { visibility: hidden; animation: appear 0s 3s forwards; }
 @keyframes appear { to { visibility: visible; } }
@@ -92,6 +101,7 @@ time, b, small { font-variant-numeric: tabular-nums; }
 #now { position: absolute; left: 50%; width: max-content; max-width: 90%; text-align: center; transform: translateX(-50%); }
 #now p { color: var(--faint); font-size: 14px; }
 #now #next { color: var(--text); font-size: 16px; font-weight: 600; }
+#since { font-weight: 400; color: var(--faint); font-size: 14px; }
 #today { color: var(--accent); font-size: 14px; }
 
 /* ——— The weather ——— */
@@ -140,7 +150,7 @@ time, b, small { font-variant-numeric: tabular-nums; }
 .words { flex: 1; display: grid; align-content: center; width: 100%; min-height: 0; contain: size; }
 #ayah .words { max-width: 1120px; text-align: center; }
 /* newtab.js finds the largest size that fits (--fit). */
-.quran { font: calc(var(--fit) * var(--scale)) / 1.9 "Pause Signs", "Amiri Quran", "Plex", serif; text-wrap: balance; }
+.quran { color: var(--quran); font: calc(var(--fit) * var(--scale)) / 1.9 "Pause Signs", "Amiri Quran", "Plex", serif; text-wrap: balance; }
 .dhikr { font-size: calc(var(--fit) * 0.86 * var(--scale)); line-height: 1.85; }
 .meaning { font-size: calc(var(--fit) * 0.8 * var(--scale)); line-height: 1.6; }
 .cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; }
@@ -222,9 +232,11 @@ h2 { font: 23px/1.35 "Amiri", "Plex", serif; }
 /* ——— Above the page ——— */
 dialog { padding: 0; border: 0; background: var(--bg); color: var(--text); }
 dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+/* The page stays in sight while its colours and its picture are chosen. */
+#panel::backdrop { background: none; }
 .close { position: absolute; top: 10px; inset-inline-end: 10px; }
 /* The popup, at the side the settings button is on. */
-#panel { width: 400px; max-width: 100vw; height: 100vh; max-height: none; margin: 0; margin-inline-start: auto; }
+#panel { box-shadow: 0 0 40px rgb(0 0 0 / 0.28); width: 400px; max-width: 100vw; height: 100vh; max-height: none; margin: 0; margin-inline-start: auto; }
 #panel[open] { display: flex; flex-direction: column; padding-top: 48px; }
 #frame { flex: 1; width: 100%; border: 0; }
 #reader { width: min(720px, 100vw - 40px); max-height: 85vh; padding: 28px 36px 24px; border-radius: 20px; }
@@ -338,7 +350,8 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 /* The month alone on one A4 sheet, in ink on white whatever the theme. */
 @media print {
   @page { size: A4 portrait; margin: 12mm; }
-  :root:has(#month[open]) { --bg: #fff; --tint: #eee; --accent: #000; --text: #000; --faint: #444; --border: #bbb; color-scheme: light !important; print-color-adjust: exact; }
+  :root:has(#month[open]) { --bg: #fff !important; --tint: #eee !important; --accent: #000 !important; --text: #000 !important; --faint: #444 !important; --border: #bbb !important; color-scheme: light !important; print-color-adjust: exact; }
+  :root::before, :root::after { display: none; }
   body:has(#month[open]) { display: block; min-height: 0; height: auto; }
   body:has(#month[open]) > :not(#month) { display: none !important; }
   #month { position: static; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; }

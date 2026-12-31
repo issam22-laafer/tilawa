@@ -19,6 +19,7 @@ export const DEFAULTS = {
   language: "auto", // "ar" | "en" | "fr"
   numbers: "western", // 123; or "eastern" (١٢٣), for the Arabic interface
   size: "m", // "s" | "l"
+  colors: { light: {}, dark: {} }, // the user's own, by name (COLORS in look.js)
   place: null, // the chosen city: { latin, arabic, cc, lat, lng, tz }
   method: "auto", // the country's, or a number of the site's list
   school: "auto", // 0 majority, 1 Hanafi
@@ -28,6 +29,9 @@ export const DEFAULTS = {
   evening: "auto", // after Asr
   // The new tab page
   newtab: true,
+  wallpaper: "off", // one of WALLPAPERS (look.js), or "custom": the user's picture, kept apart as `wallpaperImage`
+  fade: "auto", // hundredths of the page's colour over it, or as much as the text needs
+  blur: 0, // of the picture, in pixels
   search: true, // its search box
   shortcuts: true, // the user's own sites, kept apart as `sites`
   weather: "c", // or "f", or "off": nothing is asked of Open-Meteo then
@@ -106,6 +110,8 @@ const LATE = 30 * MINUTE;
 /** Yesterday to tomorrow: Isha can fall after midnight, and the next prayer may be tomorrow's Fajr. */
 const around = (s, now) => [-1, 0, 1].flatMap((plus) => timesOn(s, now, plus)).filter((p) => p.name !== "Sunrise").sort((a, b) => a.at - b.at);
 export const nextPrayer = (s, now) => around(s, now).find((p) => p.at > now);
+/** The last prayer called, for the time since its adhan. */
+export const lastPrayer = (s, now) => around(s, now).findLast((p) => p.at <= now);
 
 /** When the next prayer alert comes. */
 export function nextAlert(s, now) {
@@ -152,6 +158,13 @@ export const TIMES = {
   "adhkar-evening": (s) => setAlarm("adhkar-evening", s.on && nextAdhkar(s, "evening", Date.now())),
 };
 export const scheduleTimes = (s) => Promise.all(Object.values(TIMES).map((set) => set(s)));
+
+/** "35 min since the Dhuhr adhan". */
+export function sinceOf(prayer, now) {
+  const gone = Math.floor((now - prayer.at) / MINUTE);
+  if (gone < 1) return t("prayerNow", t(prayer.name));
+  return gone < 60 ? t("sinceMinutes", t(prayer.name), digits(gone)) : t("sinceHours", t(prayer.name), digits(Math.floor(gone / 60)), digits(gone % 60));
+}
 
 // ——— What ———
 

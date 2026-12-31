@@ -356,6 +356,30 @@
   "newtabParts": {
     "message": "What it shows"
   },
+  "wallpaper": {
+    "message": "New tab wallpaper"
+  },
+  "wp_off": {
+    "message": "None"
+  },
+  "wp_dawn": {
+    "message": "Dawn"
+  },
+  "wp_meadow": {
+    "message": "Meadow"
+  },
+  "wp_dusk": {
+    "message": "Dusk"
+  },
+  "wp_sand": {
+    "message": "Sand"
+  },
+  "wp_night": {
+    "message": "Night"
+  },
+  "wp_custom": {
+    "message": "Your picture"
+  },
   "hadith": {
     "message": "Hadith"
   },
@@ -547,5 +571,95 @@
   },
   "updateNow": {
     "message": "Update now"
+  },
+  "sinceMinutes": {
+    "message": "$2 min since the $1 adhan"
+  },
+  "sinceHours": {
+    "message": "$2 h $3 min since the $1 adhan"
+  },
+  "colors": {
+    "message": "Colours"
+  },
+  "palette_paper": {
+    "message": "Paper"
+  },
+  "palette_white": {
+    "message": "White"
+  },
+  "palette_sky": {
+    "message": "Sky"
+  },
+  "palette_garden": {
+    "message": "Garden"
+  },
+  "palette_rose": {
+    "message": "Rose"
+  },
+  "palette_violet": {
+    "message": "Violet"
+  },
+  "palette_gold": {
+    "message": "Gold"
+  },
+  "eachColor": {
+    "message": "Choose each colour"
+  },
+  "colorsOfLight": {
+    "message": "These are the light theme's colours. The dark theme has its own: switch the theme above to change them."
+  },
+  "colorsOfDark": {
+    "message": "These are the dark theme's colours. The light theme has its own: switch the theme above to change them."
+  },
+  "color_text": {
+    "message": "Text"
+  },
+  "color_quran": {
+    "message": "Quran text"
+  },
+  "color_muted": {
+    "message": "Secondary text"
+  },
+  "color_accent": {
+    "message": "Main colour"
+  },
+  "color_bg": {
+    "message": "Page background"
+  },
+  "color_surface": {
+    "message": "Cards and fields"
+  },
+  "color_line": {
+    "message": "Lines and borders"
+  },
+  "color_sun": {
+    "message": "The sun"
+  },
+  "colorReset": {
+    "message": "Original colour"
+  },
+  "colorsReset": {
+    "message": "Restore the original colours"
+  },
+  "colorsHard": {
+    "message": "Hard to read on this background: $1"
+  },
+  "pictureChange": {
+    "message": "Another picture"
+  },
+  "pictureRemove": {
+    "message": "Remove the picture"
+  },
+  "pictureError": {
+    "message": "This picture could not be used. Try a JPG or PNG."
+  },
+  "fade": {
+    "message": "Fade the picture"
+  },
+  "blur": {
+    "message": "Blur"
+  },
+  "palette_own": {
+    "message": "Your colours"
   }
 }

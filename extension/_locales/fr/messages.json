@@ -356,6 +356,30 @@
   "newtabParts": {
     "message": "Ce qu’elle affiche"
   },
+  "wallpaper": {
+    "message": "Fond du nouvel onglet"
+  },
+  "wp_off": {
+    "message": "Aucun"
+  },
+  "wp_dawn": {
+    "message": "Aube"
+  },
+  "wp_meadow": {
+    "message": "Prairie"
+  },
+  "wp_dusk": {
+    "message": "Crépuscule"
+  },
+  "wp_sand": {
+    "message": "Sable"
+  },
+  "wp_night": {
+    "message": "Nuit"
+  },
+  "wp_custom": {
+    "message": "Votre image"
+  },
   "hadith": {
     "message": "Hadith"
   },
@@ -547,5 +571,95 @@
   },
   "updateNow": {
     "message": "Mettre à jour"
+  },
+  "sinceMinutes": {
+    "message": "$2 min depuis l’adhan de $1"
+  },
+  "sinceHours": {
+    "message": "$2 h $3 min depuis l’adhan de $1"
+  },
+  "colors": {
+    "message": "Couleurs"
+  },
+  "palette_paper": {
+    "message": "Papier"
+  },
+  "palette_white": {
+    "message": "Blanc"
+  },
+  "palette_sky": {
+    "message": "Ciel"
+  },
+  "palette_garden": {
+    "message": "Jardin"
+  },
+  "palette_rose": {
+    "message": "Rose"
+  },
+  "palette_violet": {
+    "message": "Violet"
+  },
+  "palette_gold": {
+    "message": "Or"
+  },
+  "eachColor": {
+    "message": "Choisir chaque couleur"
+  },
+  "colorsOfLight": {
+    "message": "Couleurs du thème clair. Le thème sombre a les siennes : changez de thème ci-dessus pour les modifier."
+  },
+  "colorsOfDark": {
+    "message": "Couleurs du thème sombre. Le thème clair a les siennes : changez de thème ci-dessus pour les modifier."
+  },
+  "color_text": {
+    "message": "Texte"
+  },
+  "color_quran": {
+    "message": "Texte du Coran"
+  },
+  "color_muted": {
+    "message": "Texte secondaire"
+  },
+  "color_accent": {
+    "message": "Couleur principale"
+  },
+  "color_bg": {
+    "message": "Fond de la page"
+  },
+  "color_surface": {
+    "message": "Cartes et champs"
+  },
+  "color_line": {
+    "message": "Lignes et bordures"
+  },
+  "color_sun": {
+    "message": "Le soleil"
+  },
+  "colorReset": {
+    "message": "Couleur d’origine"
+  },
+  "colorsReset": {
+    "message": "Rétablir les couleurs d’origine"
+  },
+  "colorsHard": {
+    "message": "Difficile à lire sur ce fond : $1"
+  },
+  "pictureChange": {
+    "message": "Une autre image"
+  },
+  "pictureRemove": {
+    "message": "Supprimer l’image"
+  },
+  "pictureError": {
+    "message": "Impossible d’utiliser cette image. Essayez un JPG ou un PNG."
+  },
+  "fade": {
+    "message": "Estomper l’image"
+  },
+  "blur": {
+    "message": "Flou"
+  },
+  "palette_own": {
+    "message": "Vos couleurs"
   }
 }

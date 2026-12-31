@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { AppBarActions } from "@/components/mobile/AppBarActions";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Fwd } from "@/components/ui/Fwd";
@@ -20,7 +20,7 @@ import NotFound from "./NotFound";
 export default function SunanCategory() {
   const { slug } = useParams();
   const { t } = useTranslation();
-  const { n, lang } = useNumber();
+  const { lang } = useNumber();
   const mobile = useIsMobile();
   const [displayOpen, setDisplayOpen] = useState(false);
   const books = useHadithBooks();
@@ -71,30 +71,11 @@ export default function SunanCategory() {
         </IconButton>
       </AppBarActions>
 
-      {cat.items.length > 6 && (
-        <details className="group mt-4 rounded-[var(--r-lg)] border border-border bg-surface md:mt-6">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[15px] font-medium text-text md:px-6 [&::-webkit-details-marker]:hidden">
-            {t("sunan.onPage")} ({n(cat.items.length)})
-            <ChevronDown size={20} strokeWidth={1.5} className="shrink-0 text-text-2 transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <ol className="grid border-t border-border p-2 md:grid-cols-2 md:p-4">
-            {cat.items.map((x, i) => (
-              <li key={x.id}>
-                <Link to={`#${x.id}`} replace className="flex min-h-11 items-center gap-2.5 rounded-[var(--r-md)] px-2 py-1.5 text-[15px] leading-snug text-text hover:bg-accent-tint">
-                  <span className="min-w-6 text-center text-[13px] tabular-nums text-text-3" aria-hidden="true">
-                    {n(i + 1)}
-                  </span>
-                  {x.title[lang]}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
-
-      <div className="mt-4 space-y-3 md:mt-6 md:space-y-4">
+      <div className="mt-5 md:mt-7">
         {cat.items.map((x, i) => (
-          <SunnahCard key={x.id} x={x} slug={cat.slug} index={i + 1} book={books.data?.find((b) => b.key === x.book) ?? null} flash={!back && x.id === id} />
+          <div key={x.id} className="-mt-px">
+            <SunnahCard x={x} slug={cat.slug} index={i + 1} book={books.data?.find((b) => b.key === x.book) ?? null} flash={!back && x.id === id} />
+          </div>
         ))}
       </div>
 

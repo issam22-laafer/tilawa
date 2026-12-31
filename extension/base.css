@@ -9,16 +9,33 @@
 /* The site's colours (src/styles/index.css), light then dark. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ece6da, #141412);
-  --surface: light-dark(#f4efe6, #1c1b18);
-  --text: light-dark(#1e1c18, #ece6d9);
-  --muted: light-dark(#5c554b, #a49d8f);
-  --hover: light-dark(#e3dccf, #22211e);
-  --border: light-dark(#d9d0bf, #2b2925);
-  --line: light-dark(#82796a, #736c60); /* round fields */
-  --accent: light-dark(#2b5d4a, #86bfa2);
-  --tint: light-dark(#d8e0da, #1b2a23);
-  --on-accent: light-dark(#f6f2ea, #141412);
+  /* The original colours, by day and by night: look.js puts the user's own in their place, one theme at a time. */
+  --bg-day: #ece6da; --bg-night: #141412;
+  --surface-day: #f4efe6; --surface-night: #1c1b18;
+  --text-day: #1e1c18; --text-night: #ece6d9;
+  --quran-day: #1e1c18; --quran-night: #ece6d9;
+  --muted-day: #5c554b; --muted-night: #a49d8f;
+  --faint-day: #6f675b; --faint-night: #a49d8f;
+  --hover-day: #e3dccf; --hover-night: #22211e;
+  --border-day: #d9d0bf; --border-night: #2b2925;
+  --line-day: #82796a; --line-night: #736c60; /* round fields */
+  --accent-day: #2b5d4a; --accent-night: #86bfa2;
+  --tint-day: #d8e0da; --tint-night: #1b2a23;
+  --on-accent-day: #f6f2ea; --on-accent-night: #141412;
+  --gold-day: #c98f2b; --gold-night: #e0b060;
+  --bg: light-dark(var(--bg-day), var(--bg-night));
+  --surface: light-dark(var(--surface-day), var(--surface-night));
+  --text: light-dark(var(--text-day), var(--text-night));
+  --quran: light-dark(var(--quran-day), var(--quran-night));
+  --muted: light-dark(var(--muted-day), var(--muted-night));
+  --faint: light-dark(var(--faint-day), var(--faint-night)); /* on the new tab page */
+  --hover: light-dark(var(--hover-day), var(--hover-night));
+  --border: light-dark(var(--border-day), var(--border-night));
+  --line: light-dark(var(--line-day), var(--line-night));
+  --accent: light-dark(var(--accent-day), var(--accent-night));
+  --tint: light-dark(var(--tint-day), var(--tint-night));
+  --on-accent: light-dark(var(--on-accent-day), var(--on-accent-night));
+  --gold: light-dark(var(--gold-day), var(--gold-night)); /* the sun */
   --warning: light-dark(#8a4b12, #e0a458);
   --scale: 1;
 }

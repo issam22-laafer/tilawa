@@ -356,6 +356,30 @@
   "newtabParts": {
     "message": "ما يظهر فيها"
   },
+  "wallpaper": {
+    "message": "خلفية صفحة التبويب الجديد"
+  },
+  "wp_off": {
+    "message": "بلا"
+  },
+  "wp_dawn": {
+    "message": "الفجر"
+  },
+  "wp_meadow": {
+    "message": "المروج"
+  },
+  "wp_dusk": {
+    "message": "الغروب"
+  },
+  "wp_sand": {
+    "message": "الرمال"
+  },
+  "wp_night": {
+    "message": "الليل"
+  },
+  "wp_custom": {
+    "message": "صورتك"
+  },
   "hadith": {
     "message": "حديث"
   },
@@ -547,5 +571,95 @@
   },
   "updateNow": {
     "message": "حدّث الآن"
+  },
+  "sinceMinutes": {
+    "message": "مضى على أذان $1: $2 د"
+  },
+  "sinceHours": {
+    "message": "مضى على أذان $1: $2 س و$3 د"
+  },
+  "colors": {
+    "message": "الألوان"
+  },
+  "palette_paper": {
+    "message": "ورق"
+  },
+  "palette_white": {
+    "message": "أبيض"
+  },
+  "palette_sky": {
+    "message": "سماء"
+  },
+  "palette_garden": {
+    "message": "حديقة"
+  },
+  "palette_rose": {
+    "message": "ورد"
+  },
+  "palette_violet": {
+    "message": "بنفسج"
+  },
+  "palette_gold": {
+    "message": "ذهب"
+  },
+  "eachColor": {
+    "message": "اختر كل لون بنفسك"
+  },
+  "colorsOfLight": {
+    "message": "ألوان المظهر الفاتح. للمظهر الداكن ألوانه: غيّر المظهر من الأعلى لتعديلها."
+  },
+  "colorsOfDark": {
+    "message": "ألوان المظهر الداكن. للمظهر الفاتح ألوانه: غيّر المظهر من الأعلى لتعديلها."
+  },
+  "color_text": {
+    "message": "النص"
+  },
+  "color_quran": {
+    "message": "نص القرآن"
+  },
+  "color_muted": {
+    "message": "النص الثانوي"
+  },
+  "color_accent": {
+    "message": "اللون الرئيسي"
+  },
+  "color_bg": {
+    "message": "خلفية الصفحة"
+  },
+  "color_surface": {
+    "message": "البطاقات والحقول"
+  },
+  "color_line": {
+    "message": "الخطوط والحدود"
+  },
+  "color_sun": {
+    "message": "الشمس"
+  },
+  "colorReset": {
+    "message": "اللون الأصلي"
+  },
+  "colorsReset": {
+    "message": "إعادة الألوان الأصلية"
+  },
+  "colorsHard": {
+    "message": "قراءته صعبة على هذه الخلفية: $1"
+  },
+  "pictureChange": {
+    "message": "صورة أخرى"
+  },
+  "pictureRemove": {
+    "message": "حذف الصورة"
+  },
+  "pictureError": {
+    "message": "تعذّر فتح هذه الصورة. جرّب صورة JPG أو PNG."
+  },
+  "fade": {
+    "message": "تخفيف الصورة"
+  },
+  "blur": {
+    "message": "ضبابية الصورة"
+  },
+  "palette_own": {
+    "message": "ألوانك"
   }
 }

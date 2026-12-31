@@ -57,11 +57,14 @@ export function NextPrayerCard({
             <div className="h-1.5 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--accent)_16%,transparent)]">
               <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${pct}%` }} />
             </div>
-            <div className="mt-1.5 flex justify-between text-[12px] text-text-2">
-              <span>{t(`prayer.${next.prev.key.toLowerCase()}`)}</span>
-              <span>{t(`prayer.${next.key.toLowerCase()}`)}</span>
-            </div>
           </div>
+          {/* What the bar has behind it: the last adhan and the time gone since, ticking up as the other ticks down. */}
+          <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 text-[15px] text-text-2">
+            <span>
+              {t("prayer.since", { name: t(`prayer.${next.prev.key.toLowerCase()}`) })} <bdi className="tabular-nums">({fmt(next.prev.time)})</bdi>
+            </span>
+            <Countdown around={around} since className="text-[17px] font-semibold text-text" />
+          </p>
         </>
       ) : (
         <div className="mt-3" aria-hidden="true">
@@ -143,6 +146,8 @@ export function PrayerDayList({
           // After Isha the next one is tomorrow's Fajr, at its own time.
           const time = isNext ? next?.time : timings?.[k];
           const past = live && !!time && !isNext && (!!next?.tomorrow || dayMinutes(timings!, k) <= nowMin);
+          // The last one called: how long ago.
+          const last = live && next?.prev.key === k && next.prev.day === 0;
           const name = k === "Dhuhr" && friday ? t("prayer.jumuah") : t(`prayer.${k.toLowerCase()}`);
           return (
             <li
@@ -153,6 +158,7 @@ export function PrayerDayList({
               <span className="min-w-0 flex-1">
                 <span className={`block text-[16px] ${isNext ? "font-semibold text-accent" : past ? "text-text-2" : "text-text"}`}>{name}</span>
                 {isNext && next && <span className="block text-[13px] text-accent">{remaining(next.minutesLeft)}</span>}
+                {last && <span className="block text-[13px] text-text-2">{remaining((next.prev.at - Date.now()) / 60_000)}</span>}
               </span>
               {time ? (
                 <bdi className={`font-display text-[26px] font-bold tabular-nums ${isNext ? "text-accent" : past ? "text-text-2" : "text-text"}`}>

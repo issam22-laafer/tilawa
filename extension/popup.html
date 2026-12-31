@@ -65,6 +65,7 @@
           <div>
             <p id="next-name"></p>
             <p id="next-in"></p>
+            <p id="since"></p>
           </div>
           <div class="buttons"><button id="change-city" type="button"></button></div>
         </div>
@@ -145,6 +146,38 @@
         <span data-t="cityLabel"></span>
         <span class="buttons"><button id="to-city" type="button"></button></span>
       </div>
+
+      <h2 id="colors-title" data-t="colors"></h2>
+      <div id="palettes" class="palettes" role="group" aria-labelledby="colors-title"></div>
+      <details id="colors">
+        <summary><span data-t="eachColor"></span></summary>
+        <p class="note" id="colors-of"></p>
+        <div id="color-list"></div>
+        <p class="warning" id="colors-warning" role="status" hidden></p>
+      </details>
+      <button id="colors-reset" class="plain" type="button" data-t="colorsReset"></button>
+
+      <section id="wallpaper-row">
+        <h2 id="wallpaper-title" data-t="wallpaper"></h2>
+        <div id="wallpapers" class="papers" role="group" aria-labelledby="wallpaper-title"></div>
+        <input id="wallpaper-file" type="file" accept="image/*" hidden />
+        <p class="warning" id="wallpaper-error" role="alert" hidden data-t="pictureError"></p>
+        <div class="row picture">
+          <span class="buttons">
+            <button id="picture" type="button"></button>
+            <button id="picture-remove" type="button" data-t="pictureRemove"></button>
+          </span>
+        </div>
+        <div class="row slide">
+          <label for="fade" data-t="fade"></label>
+          <button id="fade-auto" class="plain" type="button" data-t="auto"></button>
+          <input id="fade" type="range" min="0" max="95" step="1" />
+        </div>
+        <div class="row slide">
+          <label for="blur" data-t="blur"></label>
+          <input id="blur" type="range" min="0" max="30" step="1" />
+        </div>
+      </section>
 
       <h2 id="newtab-settings" data-t="newtabTitle"></h2>
       <div class="row">

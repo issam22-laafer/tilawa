@@ -46,74 +46,71 @@ export const SunnahCard = memo(function SunnahCard({ x, slug, index, book, flash
   };
 
   return (
-    <article id={x.id} aria-labelledby={`${x.id}-h`} className={`rounded-[var(--r-lg)] border border-border bg-surface p-4 md:p-6 ${flash ? "ayah-flash" : ""}`} style={{ scrollMarginTop: "calc(var(--header-h, 0px) + 16px)" }}>
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid h-8 min-w-8 shrink-0 place-items-center rounded-full bg-accent-tint px-1 text-[14px] font-semibold tabular-nums text-on-tint" aria-hidden="true">
-          {n(index)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id={`${x.id}-h`} className="font-display text-[21px] font-bold leading-snug text-text md:text-[23px]">
-            {x.title[lang]}
-          </h2>
-          <p className="mt-1.5 text-[16px] leading-[1.75] text-text">{x.how[lang]}</p>
-        </div>
+    // On a phone the actions close the card; from md up they stand beside the title, and the text keeps its edge.
+    <article id={x.id} aria-labelledby={`${x.id}-h`} className={`card grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 px-1 pt-5 pb-3 md:gap-x-4 md:px-2 md:py-7 ${flash ? "ayah-flash" : ""}`} style={{ scrollMarginTop: "calc(var(--header-h, 0px) + 16px)" }}>
+      <span className="grid h-8 min-w-8 place-items-center rounded-full bg-accent-tint px-1 text-[14px] font-semibold tabular-nums text-on-tint" aria-hidden="true">
+        {n(index)}
+      </span>
+      <h2 id={`${x.id}-h`} className="col-span-2 flex min-h-8 items-center font-display text-[21px] font-bold leading-snug text-text md:col-span-1 md:text-[23px]">
+        {x.title[lang]}
+      </h2>
+
+      <div className="col-span-3 mt-2 md:col-span-1 md:col-start-2 md:row-start-2">
+        <p className="max-w-[68ch] text-[16px] leading-[1.75] text-text">{x.how[lang]}</p>
+        {/* The words of the book behind a rule on the start side, as the long sayings on the hadith pages. */}
+        <blockquote className="mt-4 border-s-[3px] border-accent ps-4">
+          <p className="measure font-naskh leading-[2] text-text" style={{ fontSize: size }} lang="ar" dir="rtl">
+            {parts(x).map((p, i) =>
+              p.say ? (
+                <strong key={i} className="font-semibold text-accent">
+                  {p.text}
+                </strong>
+              ) : (
+                p.text
+              ),
+            )}
+            {x.rest && " …"}
+          </p>
+          {translated && (
+            <p className="hadith-tr mt-2 max-w-[68ch] text-[16px] leading-[1.65] text-text-2" dir="ltr" lang={translation.lang}>
+              {translation.text}
+            </p>
+          )}
+        </blockquote>
+        {caveat && <p className="mt-3 max-w-[68ch] text-[14px] leading-[1.7] text-text-2">{caveat}</p>}
+        {READ[`${slug}/${x.id}`] && (
+          <Link to={READ[`${slug}/${x.id}`]} className={buttonClass("secondary", "md", "mt-4")}>
+            {t("sunan.read")}
+          </Link>
+        )}
       </div>
 
-      <blockquote className="mt-4 border-t border-border pt-3">
-        <p className="measure font-naskh leading-[2] text-text" style={{ fontSize: size }} lang="ar" dir="rtl">
-          {parts(x).map((p, i) =>
-            p.say ? (
-              <strong key={i} className="font-semibold text-accent">
-                {p.text}
-              </strong>
-            ) : (
-              p.text
-            ),
-          )}
-          {x.rest && " …"}
-        </p>
-        {translated && (
-          <p className="hadith-tr mt-3 max-w-[68ch] text-[16px] leading-[1.65] text-text-2" dir="ltr" lang={translation.lang}>
-            {translation.text}
-          </p>
+      <div className="col-span-2 mt-2 flex min-h-11 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 md:col-span-1 md:col-start-2 md:row-start-3">
+        {other && (
+          <>
+            <a href={other.url} target="_blank" rel="noreferrer" aria-label={`${source}. ${t("sunan.openSource")}`} className="-my-2 inline-flex min-h-11 items-center text-[14px] font-medium text-text-2 underline decoration-border-input underline-offset-4 hover:text-accent">
+              {source}
+            </a>
+            <span className="inline-flex h-6 items-center rounded-full border border-[color-mix(in_oklab,var(--accent)_55%,transparent)] px-2.5 text-[13px] font-medium text-accent">{other.grade[lang]}</span>
+          </>
         )}
-      </blockquote>
-
-      {READ[`${slug}/${x.id}`] && (
-        <Link to={READ[`${slug}/${x.id}`]} className={buttonClass("secondary", "md", "mt-4")}>
-          {t("sunan.read")}
-        </Link>
-      )}
-      {caveat && <p className="mt-3 max-w-[68ch] text-[14px] leading-[1.7] text-text-2">{caveat}</p>}
-
-      <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          {other && (
-            <>
-              <a href={other.url} target="_blank" rel="noreferrer" aria-label={`${source}. ${t("sunan.openSource")}`} className="-my-2 inline-flex min-h-11 items-center text-[14px] font-medium text-text-2 underline decoration-border-input underline-offset-4 hover:text-accent">
-                {source}
-              </a>
-              <span className="inline-flex h-6 items-center rounded-full border border-[color-mix(in_oklab,var(--accent)_55%,transparent)] px-2.5 text-[13px] font-medium text-accent">{other.grade[lang]}</span>
-            </>
-          )}
-          {book && hadith && (
-            <>
-              <Link to={`/hadith/${x.book}/${x.number}`} aria-label={`${source}. ${t("sunan.openHadith")}`} className="-my-2 inline-flex min-h-11 items-center text-[14px] font-medium text-text-2 underline decoration-border-input underline-offset-4 hover:text-accent">
-                {source}
-              </Link>
-              <GradeBadges h={hadith} book={book} />
-            </>
-          )}
-        </div>
-        <div className="-me-2 ms-auto flex items-center">
-          {hadith && <SaveHadithButton h={hadith} />}
-          <IconButton label={t("sunan.copy")} onClick={() => void copy()}>
-            <Copy size={20} strokeWidth={1.5} />
-          </IconButton>
-          <IconButton label={t("sunan.share")} onClick={() => void share()}>
-            <Share2 size={20} strokeWidth={1.5} />
-          </IconButton>
-        </div>
+        {book && hadith && (
+          <>
+            <Link to={`/hadith/${x.book}/${x.number}`} aria-label={`${source}. ${t("sunan.openHadith")}`} className="-my-2 inline-flex min-h-11 items-center text-[14px] font-medium text-text-2 underline decoration-border-input underline-offset-4 hover:text-accent">
+              {source}
+            </Link>
+            <GradeBadges h={hadith} book={book} />
+          </>
+        )}
+      </div>
+      <div className="-me-2 mt-2 flex items-center self-start md:col-start-3 md:row-start-1 md:-mt-1.5">
+        {hadith && <SaveHadithButton h={hadith} />}
+        <IconButton label={t("sunan.copy")} onClick={() => void copy()}>
+          <Copy size={20} strokeWidth={1.5} />
+        </IconButton>
+        <IconButton label={t("sunan.share")} onClick={() => void share()}>
+          <Share2 size={20} strokeWidth={1.5} />
+        </IconButton>
       </div>
     </article>
   );

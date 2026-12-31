@@ -3,7 +3,8 @@ import { ayahUrl, reciterName, reciterOf } from "./reciters.js";
 import "./select.js";
 import { placeShortcuts, showShortcuts } from "./shortcuts.js";
 import { kindOf, weatherOf } from "./weather.js";
-import { SITE, adhkarOf, ayahNumber, choose, digits, getSettings, labelOf, nextPrayer, offerUpdate, pageOf, pools, reference, saveSettings, setLanguage, surahs, t, todayCounts, todayNote, toggleSaved } from "./core.js";
+import { LOOK, WALLPAPERS, fadeOf, isDark, tonesOf, wearColors } from "./look.js";
+import { SITE, adhkarOf, ayahNumber, choose, digits, getSettings, labelOf, lastPrayer, nextPrayer, offerUpdate, pageOf, pools, reference, saveSettings, setLanguage, sinceOf, surahs, t, todayCounts, todayNote, toggleSaved } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -183,7 +184,8 @@ function showPrayer(now) {
   if (!on) return $("clock").removeAttribute("style");
   const next = nextPrayer(settings, now);
   const left = Math.max(1, Math.ceil((next.at - now) / 60_000));
-  $("next").textContent = `${t(next.name)} ${left < 60 ? t("inMinutes", digits(left)) : t("inHours", digits(Math.floor(left / 60)), digits(left % 60))}`;
+  $("next-in").textContent = `${t(next.name)} ${left < 60 ? t("inMinutes", digits(left)) : t("inHours", digits(Math.floor(left / 60)), digits(left % 60))}`;
+  $("since").textContent = `· ${sinceOf(lastPrayer(settings, now), now)}`;
   // After Isha the next prayer is tomorrow's Fajr: the sky is tomorrow's.
   const today = timesOn(settings, now);
   drawSky(today.some((p) => p.at === next.at) ? today : timesOn(settings, now, 1), next, now);
@@ -537,17 +539,31 @@ navigator.mediaSession.setActionHandler("pause", () => audio.pause());
 
 // ——— The page ———
 
-const isDark = () => settings.theme === "dark" || (settings.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+/** The user's colours, and the picture behind the page with as much of the page's colour over it as the text needs. */
+async function showLook() {
+  root.dataset.theme = settings.theme;
+  wearColors(settings);
+  const choice = settings.wallpaper;
+  const { wallpaperImage, wallpaperTones } = choice === "custom" ? await chrome.storage.local.get(["wallpaperImage", "wallpaperTones"]) : {};
+  const image = choice === "custom" ? wallpaperImage && `url("${wallpaperImage}")` : WALLPAPERS[choice];
+  root.toggleAttribute("data-wallpaper", !!image);
+  if (!image) return root.style.removeProperty("--wallpaper");
+  // A large picture is not set again at each step of a slider.
+  if (root.style.getPropertyValue("--wallpaper") !== image) root.style.setProperty("--wallpaper", image);
+  root.style.setProperty("--fade", `${fadeOf(settings, wallpaperTones ?? tonesOf(image))}%`);
+  root.style.setProperty("--blur", `${settings.blur}px`);
+}
+
 async function showAll() {
   root.lang = lang;
   root.dir = lang === "ar" ? "rtl" : "ltr";
-  root.dataset.theme = settings.theme;
   root.dataset.size = settings.size;
+  await showLook();
   localStorage.setItem("theme", settings.theme);
   localStorage.setItem("newtab", settings.newtab ? "on" : "off");
   document.title = t("newtabTitle");
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
-  name($("theme"), t(isDark() ? "toLight" : "toDark")).className = `icon ${isDark() ? "sun" : "moon"}`;
+  name($("theme"), t(isDark(settings) ? "toLight" : "toDark")).className = `icon ${isDark(settings) ? "sun" : "moon"}`;
   name($("settings"), t("tabSettings"));
   name($("to-saved"), t("tabSaved"));
   for (const b of document.querySelectorAll(".close")) name(b, t("close"));
@@ -581,7 +597,7 @@ async function showAll() {
 }
 
 $("site").href = SITE;
-$("theme").onclick = () => saveSettings({ theme: isDark() ? "light" : "dark" });
+$("theme").onclick = () => saveSettings({ theme: isDark(settings) ? "light" : "dark" });
 
 /** The popup itself, beside the page. */
 function openPanel(where) {
@@ -605,13 +621,17 @@ $("panel").onclose = () => $("frame").removeAttribute("src");
 // Whatever changes it (this page, the popup, another tab), the page follows.
 chrome.storage.onChanged.addListener(async (changes) => {
   if (changes.settings) {
+    const { oldValue: old = {}, newValue: now } = changes.settings;
     const before = settings.reciter;
     settings = await getSettings();
+    // Only the look: a colour or a slider being moved, many times a second.
+    if (Object.keys(now).every((k) => LOOK.includes(k) || JSON.stringify(now[k]) === JSON.stringify(old[k]))) return showLook();
     if (!settings.newtab && document.visibilityState === "visible") return off();
     lang = await setLanguage(settings);
     if (settings.reciter !== before) await changeVoice();
     await showAll();
   } else if (changes.saved) for (const kind of PASSAGES) if (has(kind) && shown[kind]) await showPassage(kind);
+  if (changes.wallpaperImage) await showLook();
   if (changes.sites) await showShortcuts(settings);
   if (changes.tasbih) await showTasbih();
   if (changes.counts) await showAdhkar();

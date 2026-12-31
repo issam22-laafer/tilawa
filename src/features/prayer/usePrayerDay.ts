@@ -9,10 +9,11 @@ import { usePrayerSettings } from "./prayerStore";
 export function useRemaining() {
   const { t } = useTranslation();
   const { n } = useNumber();
+  /** "in 1 h 20 min", or "35 minutes ago" for a time that is past. */
   return (mins: number) => {
-    const whole = Math.floor(mins);
-    if (whole < 60) return t("prayer.in", { d: t("prayer.minutes", { count: whole, n: n(whole) }) });
-    return t("prayer.in", { d: t("prayer.hoursMinutes", { h: n(Math.floor(whole / 60)), m: n(whole % 60) }) });
+    const whole = Math.floor(Math.abs(mins));
+    const d = whole < 60 ? t("prayer.minutes", { count: whole, n: n(whole) }) : t("prayer.hoursMinutes", { h: n(Math.floor(whole / 60)), m: n(whole % 60) });
+    return t(mins < 0 ? "prayer.ago" : "prayer.in", { d });
   };
 }
 
