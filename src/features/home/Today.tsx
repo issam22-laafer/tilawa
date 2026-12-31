@@ -12,7 +12,7 @@ import { useLibrary } from "@/features/library/store";
 import { bundledCategory } from "@/features/adhkar/data";
 import { useTodayCounts } from "@/features/adhkar/store";
 import { useChapters } from "@/lib/api/quran";
-import { dayMinutes } from "@/lib/api/prayer";
+import { dayMinutes, justCalled } from "@/lib/api/prayer";
 import { useAyahNumbers } from "@/features/quran/reading";
 import { useNumber } from "@/lib/format";
 import { ProgressBar } from "@/components/ui/Display";
@@ -84,12 +84,14 @@ export function PrayerSection() {
                   <Countdown around={q.data.around} className="font-display text-[26px] font-bold leading-tight text-accent" />
                 </dd>
               </div>
-              <div className="flex items-baseline gap-3">
-                <dt>{t("prayer.since", { name: t(`prayer.${next.prev.key.toLowerCase()}`) })}</dt>
-                <dd>
-                  <Countdown around={q.data.around} since className="text-[17px] font-semibold text-text" />
-                </dd>
-              </div>
+              {justCalled(next) && (
+                <div className="flex items-baseline gap-3">
+                  <dt>{t("prayer.since", { name: t(`prayer.${next.prev.key.toLowerCase()}`) })}</dt>
+                  <dd>
+                    <Countdown around={q.data.around} since className="text-[17px] font-semibold text-text" />
+                  </dd>
+                </div>
+              )}
             </dl>
           )}
           <PrayerGrid timings={q.data?.timings} nowMin={nowMin} next={next} friday={new Date().getDay() === 5} />

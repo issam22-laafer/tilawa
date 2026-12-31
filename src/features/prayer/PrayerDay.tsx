@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { Button } from "@/components/ui/Button";
 import { useSettings } from "@/features/settings/store";
-import { SIX, dayMinutes, type Moment, type NextPrayer, type TimingsMap } from "@/lib/api/prayer";
+import { SIX, dayMinutes, justCalled, type Moment, type NextPrayer, type TimingsMap } from "@/lib/api/prayer";
 import { formatClock, useNumber } from "@/lib/format";
 import { AdhanStateButton } from "./PrayerGrid";
 import { Countdown } from "./Countdown";
@@ -58,13 +58,15 @@ export function NextPrayerCard({
               <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${pct}%` }} />
             </div>
           </div>
-          {/* What the bar has behind it: the last adhan and the time gone since, ticking up as the other ticks down. */}
-          <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 text-[15px] text-text-2">
-            <span>
-              {t("prayer.since", { name: t(`prayer.${next.prev.key.toLowerCase()}`) })} <bdi className="tabular-nums">({fmt(next.prev.time)})</bdi>
-            </span>
-            <Countdown around={around} since className="text-[17px] font-semibold text-text" />
-          </p>
+          {/* For half an hour: the last adhan and the time gone since, ticking up as the other ticks down. */}
+          {justCalled(next) && (
+            <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 text-[15px] text-text-2">
+              <span>
+                {t("prayer.since", { name: t(`prayer.${next.prev.key.toLowerCase()}`) })} <bdi className="tabular-nums">({fmt(next.prev.time)})</bdi>
+              </span>
+              <Countdown around={around} since className="text-[17px] font-semibold text-text" />
+            </p>
+          )}
         </>
       ) : (
         <div className="mt-3" aria-hidden="true">
@@ -146,8 +148,8 @@ export function PrayerDayList({
           // After Isha the next one is tomorrow's Fajr, at its own time.
           const time = isNext ? next?.time : timings?.[k];
           const past = live && !!time && !isNext && (!!next?.tomorrow || dayMinutes(timings!, k) <= nowMin);
-          // The last one called: how long ago.
-          const last = live && next?.prev.key === k && next.prev.day === 0;
+          // The one just called: how long ago.
+          const last = live && next?.prev.key === k && next.prev.day === 0 && justCalled(next);
           const name = k === "Dhuhr" && friday ? t("prayer.jumuah") : t(`prayer.${k.toLowerCase()}`);
           return (
             <li

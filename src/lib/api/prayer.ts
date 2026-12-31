@@ -160,6 +160,9 @@ export function nextPrayer(around: Moment[], now = Date.now()): NextPrayer {
   return { key, time, at, minutesLeft: Math.max(0, (at - now) / 60_000), tomorrow: day === 1, prev: around[i - 1] };
 }
 
+/** Whether the last adhan was less than half an hour ago: later, the time since it is no longer shown. */
+export const justCalled = (next: NextPrayer, now = Date.now()) => now - next.prev.at < 30 * 60_000;
+
 /** Umm al-Qura Hijri date for a DD-MM-YYYY day, shifted by the user's ±days adjustment. */
 export function hijriDate(ddmmyyyy: string, offset: number, lang: string, digits: "arab" | "latn"): string {
   const [d, m, y] = ddmmyyyy.split("-").map(Number);
