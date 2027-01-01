@@ -10,6 +10,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileFor, headFor, llmsTxt, seoPages, shellFor } from "./scripts/seo-pages.mjs";
 
+/** They collect data for SEO tools and send no reader, yet open every hadith and ayah (Ahrefs: a million requests in a day). Search engines stay welcome. */
+const SEO_CRAWLERS = ["AhrefsBot", "AhrefsSiteAudit", "SemrushBot", "SiteAuditBot", "MJ12bot", "DotBot", "BLEXBot", "DataForSeoBot"];
+
 const DESCRIPTION_AR = ar.site.description;
 const FULL_NAME_AR = `${BRAND.nameAr} · القرآن والحديث ومواقيت الصلاة`;
 
@@ -39,7 +42,7 @@ function brand(siteUrl, googleVerification) {
       // Addresses only: Google ignores changefreq and priority, and distrusts a lastmod that says "today" on every build.
       const urls = pages.map((p) => `  <url><loc>${siteUrl}${p.path}</loc></url>`);
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n` });
-      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\nDisallow: /search?\n\nSitemap: ${siteUrl}/sitemap.xml\n` });
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: `${SEO_CRAWLERS.map((b) => `User-agent: ${b}`).join("\n")}\nDisallow: /\n\nUser-agent: *\nAllow: /\nDisallow: /search?\n\nSitemap: ${siteUrl}/sitemap.xml\n` });
       this.emitFile({ type: "asset", fileName: "llms.txt", source: llmsTxt(pages, siteUrl, BRAND) });
     },
     // After the build: one HTML file per public page, the built index.html with that page's title, description,

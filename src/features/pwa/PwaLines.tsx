@@ -8,6 +8,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { usePlayer } from "@/features/player/store";
 import { promptInstall, usePwa } from "./pwa";
 import { canInstallHere, startInstall } from "./InstallDialog";
+import { isCrawler, whenUsed } from "@/lib/visitor";
 
 /**
  * New version waiting → a toast that stays until the user answers (it used to vanish after 8 s and not come
@@ -16,7 +17,14 @@ import { canInstallHere, startInstall } from "./InstallDialog";
  */
 const LATER_KEY = "rahiquna-update-later-until";
 let updateTimer: ReturnType<typeof setInterval> | undefined;
+/** The offline copy is for those who use the site: at once where it is already kept or the app is installed, else at the first touch. */
 export function UpdatePrompt() {
+  const [wanted, setWanted] = useState(() => !isCrawler && (!!navigator.serviceWorker?.controller || usePwa.getState().installed));
+  useEffect(() => (wanted || isCrawler ? undefined : whenUsed(() => setWanted(true))), [wanted]);
+  return wanted ? <Updates /> : null;
+}
+
+function Updates() {
   const { t } = useTranslation();
   const playing = usePlayer((s) => s.status === "playing");
   const setPwa = usePwa((s) => s.set);

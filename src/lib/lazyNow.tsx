@@ -1,4 +1,5 @@
 import { lazy, useState, type ComponentProps, type ComponentType } from "react";
+import { isCrawler } from "./visitor";
 
 const waiting: (() => Promise<unknown>)[] = [];
 
@@ -30,6 +31,7 @@ export function lazyNow<C extends ComponentType<any>>(load: () => Promise<{ defa
 
 /** Fetches every screen and panel, one at a time while the page is idle, so none of them is waited for later. */
 export function loadAhead() {
+  if (isCrawler) return;
   const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
   const next = () => {
     const start = waiting.shift();
