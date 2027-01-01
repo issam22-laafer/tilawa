@@ -17,7 +17,7 @@ import { AdhanPicker, useAdhanLabel } from "./AdhanPicker";
 import { AdhanStateButton } from "./PrayerGrid";
 import { NO_ADHAN, adhanFrom, getAdhan, isAdhanReady } from "./adhans";
 import { useDownloads } from "@/lib/offline";
-import { BadgeInfo, BellOff, BellRing, Sparkles, Sunrise, CalendarPlus, ChevronLeft, ChevronRight, Info, Play, Square, Timer, TriangleAlert, Volume2, type LucideIcon } from "lucide-react";
+import { BadgeInfo, BellOff, BellRing, Sparkles, Sunrise, CalendarPlus, ChevronLeft, ChevronRight, Info, Play, Square, Timer, TriangleAlert, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 
 /** Export the next 30 days with alarms: the phone's calendar then reminds even when the app is closed. */
 export function useIcsExport() {
@@ -301,6 +301,7 @@ export function AdhanSettings() {
 
         <SoundRow />
         <SoundRow target="fajr" />
+        <Row icon={VolumeX} title={t("adhan.quick")} value={t("adhan.quickHint")} />
 
         <Row icon={Timer} title={t("adhan.remind")} value={t("adhan.remindHint")}>
           <TextToggle<number>

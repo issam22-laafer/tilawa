@@ -4,6 +4,7 @@ import { BellRing, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "react-i18next";
 import { afterClose } from "@/components/ui/Sheet";
+import { onDoubleTap } from "@/lib/doubleTap";
 import { toMinutes } from "@/lib/api/prayer";
 import { usePrayerDay } from "./usePrayerDay";
 import { FIVE, usePrayerSettings } from "./prayerStore";
@@ -125,12 +126,17 @@ export function stopAdhan() {
 export function AdhanBanner() {
   const { t } = useTranslation();
   const { name, blocked, retry } = useAdhanNow();
+  // Quicker than finding the button: two taps anywhere, or Esc.
+  useEffect(() => (name && !blocked ? onDoubleTap(stopAdhan) : undefined), [name, blocked]);
   if (!name) return null;
   return (
     <div className="toast-in fixed inset-x-0 top-[calc(env(safe-area-inset-top)+8px)] z-[60] flex justify-center px-4 md:start-[var(--rail-w)]" data-section="prayer" role="status">
       <div className="flex max-w-[480px] flex-1 items-center gap-3 rounded-[var(--r-md)] border border-border bg-surface py-2 ps-4 pe-2 shadow-2">
         <BellRing size={20} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
-        <p className="min-w-0 flex-1 font-medium text-text">{t("adhan.timeFor", { name })}</p>
+        <div className="min-w-0 flex-1">
+          <p className="font-medium text-text">{t("adhan.timeFor", { name })}</p>
+          {!blocked && <p className="text-[13px] leading-[1.5] text-text-2">{t("adhan.quickNow")}</p>}
+        </div>
         {blocked && retry && (
           <Button size="sm" icon={<Play />} onClick={retry}>
             {t("adhan.playNow")}
