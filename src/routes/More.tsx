@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Database, Info, Mail, Settings, Share2, Shield, Smartphone, type LucideIcon } from "lucide-react";
+import { CalendarDays, Database, Heart, Info, Mail, Settings, Share2, Shield, Smartphone, type LucideIcon } from "lucide-react";
 import { SMALL_GRID, TileCard } from "@/components/ui/Card";
 import { Group, Row } from "@/components/mobile/Grouped";
 import { EXTRAS, SECTIONS } from "@/components/layout/nav";
-import { toast } from "@/components/ui/Toast";
+import { shareSite } from "@/lib/shareSite";
+import { BRAND } from "@/config/brand";
 import { startInstall } from "@/features/pwa/InstallDialog";
 import { HabitsCard } from "@/features/habits/HabitsCard";
 import { usePwa } from "@/features/pwa/pwa";
@@ -24,14 +25,6 @@ const TILES: { key: string; to: string; label: string; icon: LucideIcon; section
 export default function More() {
   const { t } = useTranslation();
   const installed = usePwa((s) => s.installed);
-  const share = async () => {
-    const url = location.origin;
-    if (navigator.share) await navigator.share({ title: t("site.name"), url }).catch(() => {});
-    else {
-      await navigator.clipboard.writeText(url);
-      toast(t("common.copied"));
-    }
-  };
 
   return (
     <section className="page pb-6">
@@ -52,7 +45,8 @@ export default function More() {
         <Row icon={Info} title={t("mobile.about")} to="/about" />
         <Row icon={Shield} title={t("footer.privacy")} to="/about#privacy" />
         <Row icon={Database} title={t("footer.sources")} to="/about#sources" />
-        <Row icon={Share2} title={t("mobile.shareApp")} onClick={() => void share()} />
+        <Row icon={Share2} title={t("mobile.shareApp")} onClick={() => void shareSite(t)} />
+        {BRAND.supportUrl && <Row icon={Heart} title={t("support.title")} to="/about#support" />}
         {!installed && <Row icon={Smartphone} title={t("mobile.install")} onClick={startInstall} />}
         <Row icon={Mail} title={t("settings.feedback")} onClick={() => (location.href = "mailto:issamlaafer509@gmail.com")} />
       </Group>

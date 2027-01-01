@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Search } from "lucide-react";
+import { Heart, Search } from "lucide-react";
 import { useThemeToggle } from "./ThemeToggle";
 import { useUi } from "@/components/ui/uiStore";
 import { IconButton } from "@/components/ui/IconButton";
@@ -10,6 +10,7 @@ import { activeSection, SECTIONS } from "./nav";
 import { QuickSettings } from "./QuickSettings";
 import { Wordmark } from "./Brand";
 import { LanguageMenu } from "./LanguageMenu";
+import { BRAND } from "@/config/brand";
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "ar", label: "العربية" },
@@ -23,7 +24,7 @@ export const LANGS: { code: Lang; label: string }[] = [
  * the top of the page; after 80px it sticks on the paper (blur + hairline) and tightens from 28px to 14px.
  */
 export function Header() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const openPalette = useUi((s) => s.openPalette);
   const themeToggle = useThemeToggle();
@@ -96,7 +97,7 @@ export function Header() {
             onClick={() => openPalette()}
             aria-label={t("nav.searchShort")}
             // A narrow window: the icon alone, so every section stays in the row.
-            className="press flex h-10 w-10 items-center justify-center gap-2 rounded-full border-border-input text-[15px] text-text-3 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] pointer-coarse:max-xl:h-11 pointer-coarse:max-xl:w-11 xl:w-48 xl:border xl:px-3.5"
+            className="press flex h-10 w-10 items-center justify-center gap-2 rounded-full border-border-input text-[15px] text-text-3 hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] pointer-coarse:max-xl:h-11 pointer-coarse:max-xl:w-11 xl:w-[174px] xl:border xl:px-3.5"
           >
             <Search size={18} strokeWidth={1.5} className="shrink-0 text-text-2" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate text-start max-xl:hidden">{t("nav.searchShort")}</span>
@@ -104,6 +105,19 @@ export function Header() {
               {mac ? "⌘K" : "Ctrl K"}
             </kbd>
           </button>
+          {/* With its word in Arabic only: the English and French menus leave no room for it. */}
+          {BRAND.supportUrl && (
+            <Link
+              to="/about#support"
+              data-section="honey"
+              aria-label={t("support.title")}
+              title={t("support.title")}
+              className={`press ms-1 inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full bg-accent-tint text-[14px] font-medium text-on-tint hover:bg-[color-mix(in_oklab,var(--accent)_16%,var(--accent-tint))] pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${i18n.language === "ar" ? "min-[1360px]:px-3.5" : ""}`}
+            >
+              <Heart size={18} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
+              {i18n.language === "ar" && <span className="hidden min-[1360px]:inline">{t("support.short")}</span>}
+            </Link>
+          )}
           <LanguageMenu />
           <IconButton label={themeToggle.label} onClick={themeToggle.toggle}>
             <themeToggle.icon size={20} strokeWidth={1.5} />

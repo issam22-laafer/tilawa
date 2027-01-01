@@ -311,6 +311,14 @@
     "quran": "Ouvrir le Coran",
     "surahRange": "Les sourates vont de 1 à 114."
   },
+  "support": {
+    "title": "Soutenir {{brand}}",
+    "hint": "Gratuit pour tous, sans publicité. Votre soutien l’aide à durer et à grandir.",
+    "body": "Je m’appelle Issam et je développe {{brand}} moi-même. Le site est gratuit pour tous, sans publicité ni inscription. Votre soutien m’aide à payer l’hébergement, à ajouter des fonctionnalités et à terminer l’application mobile.",
+    "share": "Si vous ne pouvez pas donner, partager le site avec un proche m’aide beaucoup aussi.",
+    "cta": "Soutenir sur Ko-fi",
+    "note": "Ko-fi s’ouvre dans un nouvel onglet. Le paiement se fait là-bas, pas sur ce site."
+  },
   "about": {
     "body": "{{brand}} est un site simple pour lire et écouter le Coran, lire les hadiths, consulter les horaires de prière et lire les adhkar. Sans inscription, sans publicité.",
     "privacy": "Toutes vos données (versets enregistrés, notes, réglages, plan de khatma) restent sur cet appareil. Vous pouvez les exporter ou les effacer dans Réglages.",

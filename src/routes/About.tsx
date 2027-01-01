@@ -1,10 +1,14 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check } from "lucide-react";
+import { Check, Heart, Share2 } from "lucide-react";
 import { PageHeader, SectionHeader } from "@/components/ui/Page";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { usePwa } from "@/features/pwa/pwa";
 import { APP_VERSION } from "@/config/app";
+import { BRAND } from "@/config/brand";
+import { shareSite } from "@/lib/shareSite";
 
 const SOURCES = [
   { name: "Quran.com API", url: "https://api.quran.com", key: "about.srcQuran" },
@@ -35,6 +39,21 @@ export default function About() {
   const { t } = useTranslation();
   const updateReady = usePwa((p) => p.updateReady);
   const applyUpdate = usePwa((p) => p.applyUpdate);
+  // The footer and "More" link to a section of this page; the router doesn't scroll to it by itself.
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    let here = true;
+    const go = () => here && document.getElementById(hash.slice(1))?.scrollIntoView();
+    // Again once the fonts are in: they change the height of the text above.
+    requestAnimationFrame(() => {
+      go();
+      void document.fonts.ready.then(go);
+    });
+    return () => {
+      here = false;
+    };
+  }, [hash, key]);
   return (
     <section className="page mx-auto max-w-[var(--w-reading)]">
       <title>{`${t("footer.about")} · ${t("site.name")}`}</title>
@@ -66,6 +85,27 @@ export default function About() {
           ))}
         </div>
       </section>
+
+      {/* A plain link, not Ko-fi's own button: nothing of theirs loads here. */}
+      {BRAND.supportUrl && (
+        <section id="support" className="mt-10 md:mt-20 scroll-mt-24" aria-labelledby="support-h">
+          <SectionHeader id="support-h" title={t("support.title")} />
+          <div className="mt-2 rounded-[var(--r-lg)] border border-border bg-surface p-5 md:p-6">
+            <p className="measure leading-[1.8] text-text">{t("support.body")}</p>
+            <p className="measure mt-2 leading-[1.8] text-text-2">{t("support.share")}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={BRAND.supportUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}>
+                <Heart strokeWidth={1.6} aria-hidden="true" />
+                {t("support.cta")}
+              </a>
+              <Button icon={<Share2 strokeWidth={1.6} />} onClick={() => void shareSite(t)}>
+                {t("mobile.shareApp")}
+              </Button>
+            </div>
+            <p className="mt-4 text-[13px] text-text-3">{t("support.note")}</p>
+          </div>
+        </section>
+      )}
 
       <section id="sources" className="mt-10 md:mt-20 scroll-mt-24" aria-labelledby="sources-h">
         <SectionHeader id="sources-h" title={t("about.sources")} />

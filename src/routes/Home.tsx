@@ -4,6 +4,7 @@ import { HeroAyah, SurahTabs } from "@/features/home/Daily";
 import { HabitsCard } from "@/features/habits/HabitsCard";
 import { useIsMobile } from "@/lib/useIsMobile";
 import { RamadanCard } from "@/features/ramadan/RamadanCard";
+import { SupportCard } from "@/features/support/SupportCard";
 
 /**
  * Home, as in the original "paper & ink" preview: hero ayah and search, prayer times, continue reading | adhkar,
@@ -32,8 +33,10 @@ export default function Home() {
         <div>
           <ContinueAdhkarSplit />
           <HabitsCard className="mt-4" />
+          <SupportCard className="mt-4" />
         </div>
       )}
+      {mobile && <SupportCard />}
       <div>
         <SurahTabs />
       </div>

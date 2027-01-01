@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/features/settings/store";
 import { APP_VERSION } from "@/config/app";
+import { BRAND } from "@/config/brand";
 import { LANGS } from "./Header";
 import { Wordmark } from "./Brand";
 
@@ -31,6 +32,7 @@ export function Footer() {
               ["/about#privacy", t("footer.privacy")],
               ["/about#sources", t("footer.sources")],
               ["/settings", t("nav.settings")],
+              ...(BRAND.supportUrl ? [["/about#support", t("support.title")]] : []),
             ].map(([to, label]) => (
               <Link key={to} to={to} className="link-quiet inline-flex min-h-11 items-center">
                 {label}

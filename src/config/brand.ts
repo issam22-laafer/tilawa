@@ -13,6 +13,8 @@ export const BRAND = {
   taglineFr: "Coran, hadiths et horaires de prière. Sans inscription, sans publicité.",
   domain: "rahiquna.com",
   siteUrl: "https://www.rahiquna.com",
+  // The page where people can support the project. Empty: every support link and the About section disappear.
+  supportUrl: "https://ko-fi.com/rahiquna_site" as string,
   legacyHosts: ["tilawa-website.vercel.app"],
   storagePrefix: "rahiquna",
   // Theme colours are not here: they live in src/styles/index.css (--bg), read by vite.config.js for the manifest.

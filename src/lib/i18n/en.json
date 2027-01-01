@@ -309,6 +309,14 @@
     "quran": "Open the Quran",
     "surahRange": "Surahs go from 1 to 114."
   },
+  "support": {
+    "title": "Support {{brand}}",
+    "hint": "Free for everyone, with no ads. Your support keeps it running and growing.",
+    "body": "I’m Issam, and I build {{brand}} myself. It’s free for everyone, with no ads and no sign-up. Your support helps me pay for hosting, add new features and finish the mobile app.",
+    "share": "If you can’t give, sharing the site with someone you love is a big help too.",
+    "cta": "Support on Ko-fi",
+    "note": "Ko-fi opens in a new tab. Payment happens there, not on this site."
+  },
   "about": {
     "body": "{{brand}} is a simple site to read and listen to the Quran, read hadith, check prayer times and read adhkar. No sign-up, no ads.",
     "privacy": "All your data (saved ayahs, notes, settings, khatma plan) stays on this device. You can export or delete it in Settings.",
