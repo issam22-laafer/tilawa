@@ -64,12 +64,12 @@ export function Header() {
     >
       <div className="container-page flex items-center gap-4 lg:gap-6">
         <Link to="/" aria-label={t("site.name")} className="shrink-0">
-          {/* On a tablet the mark alone, so that the seven sections stay in the row. */}
+          {/* On a tablet the mark alone, so that the eight sections stay in the row. */}
           <Wordmark size={stuck ? 24 : 30} nameClass="max-lg:hidden" />
         </Link>
 
         <nav aria-label={t("nav.sections")} className="ms-auto min-w-0">
-          <ul className="flex items-center gap-x-3 overflow-x-auto [scrollbar-width:none] lg:gap-x-6">
+          <ul className="flex items-center gap-x-3 overflow-x-auto [scrollbar-width:none] lg:gap-x-4 xl:gap-x-5">
             {SECTIONS.map((s) => {
               const active = current === s.key;
               return (
@@ -81,9 +81,9 @@ export function Header() {
                       active ? "font-semibold text-accent after:bg-accent" : "text-text-2 hover:text-accent"
                     }`}
                   >
-                    {/* The preview's labels: القرآن · الاستماع · الأحاديث · مواقيت الصلاة · الأذكار · مكتبتي. */}
+                    {/* French has no room for its "Horaires de prière". The preview's labels: القرآن · الاستماع · الأحاديث · مواقيت الصلاة · الأذكار · مكتبتي. */}
                     <span className="xl:hidden">{t(s.short)}</span>
-                    <span className="hidden xl:inline">{t(s.key === "prayer" ? s.label : s.short)}</span>
+                    <span className="hidden xl:inline">{t(s.key === "prayer" && i18n.language !== "fr" ? s.label : s.short)}</span>
                   </Link>
                 </li>
               );
@@ -119,7 +119,8 @@ export function Header() {
             </Link>
           )}
           <LanguageMenu />
-          <IconButton label={themeToggle.label} onClick={themeToggle.toggle}>
+          {/* The narrowest tablets change it in the quick settings beside it: the row is the sections'. */}
+          <IconButton label={themeToggle.label} onClick={themeToggle.toggle} className="max-[819px]:hidden">
             <themeToggle.icon size={20} strokeWidth={1.5} />
           </IconButton>
           <QuickSettings />

@@ -10,7 +10,7 @@ import { CORE } from "@/features/adhkar/data";
 
 export interface SearchItem {
   id: string;
-  group: "ayah" | "surahs" | "juzs" | "text" | "adhkar" | "sunan" | "pages";
+  group: "ayah" | "surahs" | "juzs" | "text" | "adhkar" | "duas" | "sunan" | "pages";
   title: string;
   /** The font its title is written for, when it has one of its own. */
   family?: string;
@@ -52,9 +52,13 @@ export function useSearchItems(q: string, textQ: string) {
   const textSearch = useFoundAyahs(textQ);
   const numbers = useAyahNumbers();
 
-  // The sunnahs load with the first search that could find one.
+  // The du'as and the sunnahs load with the first search that could find one.
   const words = normalizeArabic(q).replace(/[^\p{L}]/gu, "").length >= 2;
   const [sunan, setSunan] = useState<Pick<typeof import("@/features/sunan/data"), "searchSunan">>();
+  const [duas, setDuas] = useState<Pick<typeof import("@/features/duas/data"), "searchDuas">>();
+  useEffect(() => {
+    if (words && !duas) import("@/features/duas/data").then(setDuas, () => {});
+  }, [words, duas]);
   useEffect(() => {
     if (words && !sunan) import("@/features/sunan/data").then(setSunan, () => {}); // offline before it was ever saved: the other results
   }, [words, sunan]);
@@ -141,6 +145,9 @@ export function useSearchItems(q: string, textQ: string) {
         if (normalizeArabic(label).toLowerCase().includes(nq.toLowerCase())) out.push({ id: `d-${c.slug}`, group: "adhkar", title: label, to: `/adhkar/${c.slug}` });
       }
 
+    if (words && duas)
+      for (const { subject, item, rank } of duas.searchDuas(q, lang).slice(0, 5)) if (rank < 4) out.push({ id: `u-${subject.slug}-${item.id}`, group: "duas", title: item.title[lang], meta: subject.title[lang], to: `/duas/${subject.slug}#${item.id}` });
+
     if (words && sunan)
       for (const { category, item, rank } of sunan.searchSunan(q, lang).slice(0, 5)) if (rank < 3) out.push({ id: `n-${category.slug}-${item.id}`, group: "sunan", title: item.title[lang], meta: category.title[lang], to: `/sunan/${category.slug}#${item.id}` });
 
@@ -149,7 +156,7 @@ export function useSearchItems(q: string, textQ: string) {
       if (!nq || normalizeArabic(label).includes(nq)) out.push({ id: `p-${p.to}`, group: "pages", title: label, to: p.to });
     }
     return out;
-  }, [q, chapters, juzs, t, n, textQ, textSearch.data, numbers, lang, words, sunan]);
+  }, [q, chapters, juzs, t, n, textQ, textSearch.data, numbers, lang, words, sunan, duas]);
 
   return items;
 }

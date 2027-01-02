@@ -325,6 +325,11 @@
   --accent: var(--plum);
   --accent-tint: var(--plum-tint);
 }
+/* The du'as: beside the adhkar, in the blue of their sky. */
+[data-section="duas"] {
+  --accent: var(--lapis);
+  --accent-tint: var(--lapis-tint);
+}
 /* The sunnahs: the green of what grows; each subject has its own hue. */
 [data-section="sunan"] {
   --accent: var(--green);

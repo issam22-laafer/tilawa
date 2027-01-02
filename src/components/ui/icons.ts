@@ -8,6 +8,15 @@ export const Mosque = createLucideIcon("Mosque", [
   ["path", { d: "M10 21v-3a2 2 0 0 1 4 0v3", key: "door" }],
 ]);
 
+const MIRROR = "matrix(-1 0 0 1 24 0)";
+/** Two open hands raised in du'a. */
+export const DuaHands = createLucideIcon("DuaHands", [
+  ["path", { d: "M8.5 21v-2.3l-3.6-3.3a4 4 0 0 1-1.3-2.6L2.7 5.9a1.3 1.3 0 0 1 2.55-.5L6.7 10.5", key: "palm1" }],
+  ["path", { d: "m7.9 13.3-1.6-1.6a1.3 1.3 0 0 1 1.85-1.85l2.55 2.45a4.2 4.2 0 0 1 1.3 3V21", key: "thumb1" }],
+  ["path", { d: "M8.5 21v-2.3l-3.6-3.3a4 4 0 0 1-1.3-2.6L2.7 5.9a1.3 1.3 0 0 1 2.55-.5L6.7 10.5", transform: MIRROR, key: "palm2" }],
+  ["path", { d: "m7.9 13.3-1.6-1.6a1.3 1.3 0 0 1 1.85-1.85l2.55 2.45a4.2 4.2 0 0 1 1.3 3V21", transform: MIRROR, key: "thumb2" }],
+]);
+
 /** The Kaaba with its band, for Hajj and Umrah. */
 export const Kaaba = createLucideIcon("Kaaba", [
   ["path", { d: "M12 3 4 6.5v11L12 21l8-3.5v-11Z", key: "cube" }],

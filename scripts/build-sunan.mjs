@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds src/data/sunan.json from scripts/sunan-source.mjs: every hadith is cut, letter for letter, out of Sahih
+ * Builds src/data/sunan.json from scripts/sunan-source.mjs, and src/data/duas.json from scripts/duas-source.mjs: every hadith is cut, letter for letter, out of Sahih
  * al-Bukhari, Sahih Muslim or one of the four Sunan (fawazahmed0/hadith-api@1, The Unlicense), with its English and
  * French translations (there is no French edition of at-Tirmidhi). A hadith of the four Sunan is taken only when
  * Al-Albani graded it sahih or hasan; its grades are kept with it. When another of the graders called it weak, the
@@ -12,6 +12,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { CATEGORIES } from "./sunan-source.mjs";
+import { DUAS, MEANING } from "./duas-source.mjs";
 
 const EXTRA = JSON.parse(readFileSync(new URL("./sunan-extra.json", import.meta.url), "utf8"));
 const BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions";
@@ -178,9 +179,9 @@ const attempt = (fn) => {
   }
 };
 const three = ([ar, en, fr]) => ({ ar, en, fr });
-const out = CATEGORIES.map((c) => ({
+const build = (categories) => categories.map((c) => ({
   slug: c.slug,
-  group: c.group,
+  ...(c.group && { group: c.group }),
   title: three(c.t),
   about: three(c.d),
   items: c.items.map((item) => {
@@ -215,6 +216,67 @@ const out = CATEGORIES.map((c) => ({
     };
   }),
 }));
-if (wrong.length) throw new Error(`\n${wrong.join("\n")}`);
-writeFileSync(new URL("../src/data/sunan.json", import.meta.url), `${JSON.stringify(out, null, 1)}\n`);
-console.log(`sunan: ${out.length} categories, ${out.reduce((n, c) => n + c.items.length, 0)} sunnahs`);
+
+/** The du'a alone in a translation: its last mention that opens as a du'a does, up to where its quote or bracket ends. */
+const OPENS = { en: /(?:O|0|Oh) (?:Allah|God|Lord|our Lord|Living|Possessor|Turner)|Our Lord|My Lord|In the [Nn]ame|I seek refuge|I have (?:submitted|surrendered)|Praise|All praise|Glory|There is no|None has|May |Blessed/, fr: /(?:Ô|O|Oh) (?:Allah|Dieu|Seigneur|notre Seigneur|Vivant)|Notre Seigneur|Mon Seigneur|Seigneur|Au nom|Je cherche|Louange|Gloire|Il n[’']y a|Nulle divinité|Qu[’']|Que /};
+function meaning(x, at, l) {
+  const text = x[l];
+  const own = MEANING[at]?.[l];
+  // The source writes "0 Allah" for "O Allah" here and there.
+  const clean = (s) => s.replace(/^0 (?=Allah)/, "O ").replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+  if (typeof own === "string") return own;
+  if (!text) return undefined;
+  if (own)
+    return own
+      .map(([from, to]) => {
+        const a = text.indexOf(from);
+        const b = text.indexOf(to, a);
+        assert.ok(a >= 0 && b >= 0, `${at} ${l}: «${from} … ${to}» isn't in ${text}`);
+        return clean(text.slice(a, b + to.length));
+      })
+      .join(" … ");
+  const from = text.search(OPENS[l]);
+  assert.ok(from >= 0, `${at} ${l}: which words are the du'a in ${text}`);
+  // Up to the end of the quote or bracket it is in; an at-Tirmidhi also spells it in Latin letters, in brackets after it.
+  const open = text.slice(0, from).trimEnd().at(-1);
+  const close = { "“": "”", "«": "»", '"': '"', "(": ")", "[": "]" }[open];
+  let to = text.length;
+  if (/['‘]/.test(open)) to = from + Math.max(0, text.slice(from).search(/['’](?![\p{L}])/u));
+  else if (close)
+    for (let i = from, depth = 0; i < text.length; i++) {
+      if (open !== close && text[i] === open) depth++;
+      if (text[i] === close && depth-- === 0) {
+        to = i;
+        break;
+      }
+    }
+  if (to <= from) to = text.length;
+  const latin = text.slice(from, to).search(/[\s,]*\([^()]*[āīūḥṣṭẓḍĀĪŪ]/);
+  if (latin > 0) to = from + latin;
+  return clean(text.slice(from, to).replace(/[\s,"”»]+$/, ""));
+}
+
+const sunnah = (like) => {
+  const [slug, id] = like.split("/");
+  const x = CATEGORIES.find((c) => c.slug === slug)?.items.find((i) => i.id === id);
+  assert.ok(x, `no sunnah ${like}`);
+  return x;
+};
+const source = DUAS.map((c) => ({ ...c, items: c.items.map(({ like, ...own }) => ({ ...(like && sunnah(like)), ...own })) }));
+const sunan = build(CATEGORIES);
+const duas = build(source).map((c) => ({
+  ...c,
+  items: c.items.map((x) => {
+    if (!x) return null;
+    if (!x.say) wrong.push(`${c.slug}/${x.id}: which words are the du'a?`);
+    const mean = Object.fromEntries(["en", "fr"].map((l) => [l, attempt(() => meaning(x, `${c.slug}/${x.id}`, l))]));
+    return { ...x, mean };
+  }),
+}));
+const known = new Set(duas.flatMap((c) => c.items.map((x) => `${c.slug}/${x?.id}`)));
+for (const at of Object.keys(MEANING)) if (!known.has(at)) wrong.push(`a meaning for ${at}, which isn't there`);
+if (wrong.length) throw new Error(`\n${[...new Set(wrong)].join("\n")}`);
+for (const [name, out] of Object.entries({ sunan, duas })) {
+  writeFileSync(new URL(`../src/data/${name}.json`, import.meta.url), `${JSON.stringify(out, null, 1)}\n`);
+  console.log(`${name}: ${out.length} categories, ${out.reduce((n, c) => n + c.items.length, 0)} items`);
+}

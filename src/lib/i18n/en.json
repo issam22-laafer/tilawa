@@ -27,7 +27,9 @@
     "breadcrumbs": "Breadcrumbs",
     "searchDots": "Search…",
     "searchShort": "Search",
-    "sunan": "Sunnahs"
+    "sunan": "Sunnahs",
+    "duas": "Du'as",
+    "duasFull": "Du'as of the Prophet ﷺ"
   },
   "hero": {
     "label": "Ayah of the day",
@@ -256,7 +258,8 @@
     "hintMorning": "morning",
     "adhkar": "Adhkar",
     "goPage": "Mushaf, page {{n}}",
-    "sunan": "Sunnahs"
+    "sunan": "Sunnahs",
+    "duas": "Du'as"
   },
   "footer": {
     "about": "About",
@@ -513,6 +516,26 @@
     "read": "Read it in the Quran",
     "openSource": "Open the source of the hadith",
     "note": "The hadiths are from Sahih al-Bukhari and Sahih Muslim, and from the Sunan of Abu Dawud, at-Tirmidhi, an-Nasa'i and Ibn Majah when Al-Albani graded them sahih or hasan. They are as they stand in the books. When another of the scholars listed called one weak, we say so under it. A few are from other books, taken from HadeethEnc.com and Mishkat al-Masabih, with their source. The titles and short explanations are ours, to make them easier to follow. For rulings, ask people of knowledge."
+  },
+  "duas": {
+    "title": "Du'as of the Prophet ﷺ",
+    "subtitle": "The du'as transmitted from him, each with its hadith, its source and its grade.",
+    "metaDescription": "Authentic du'as of the Prophet ﷺ: comprehensive du'as, forgiveness, distress and worry, provision and debt, healing, prayer and travel, each with its meaning, its hadith and its grade.",
+    "categoryMetaDescription": "{{title}}: {{about}} Du'as of the Prophet ﷺ, each with its meaning, its hadith, book and number.",
+    "ofTheDay": "Du'a of the day",
+    "open": "Open the du'a",
+    "subjects": "Subjects",
+    "search": "Search the du'as",
+    "none": "No du'a with these words",
+    "noneHint": "Try another word, such as distress, debt or forgive.",
+    "showAll": "Show all du'as",
+    "count_one": "{{n}} du'a",
+    "count_other": "{{n}} du'as",
+    "hadith": "The hadith",
+    "copy": "Copy the du'a and its source",
+    "copied": "Du'a and source copied",
+    "share": "Share this du'a",
+    "note": "The du'as are from Sahih al-Bukhari and Sahih Muslim, and from the Sunan of Abu Dawud, at-Tirmidhi, an-Nasa'i and Ibn Majah when Al-Albani graded them sahih or hasan. They are as they stand in the books. When another of the scholars listed called one weak, we say so under it. Two are from other books, with their source. The titles and short explanations are ours, and so is the meaning of a few du'as that the translated books leave in Arabic."
   },
   "image": {
     "template": "Template",

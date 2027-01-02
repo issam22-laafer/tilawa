@@ -27,7 +27,9 @@
     "breadcrumbs": "Fil d’Ariane",
     "searchDots": "Rechercher…",
     "searchShort": "Rechercher",
-    "sunan": "Sunnahs"
+    "sunan": "Sunnahs",
+    "duas": "Douas",
+    "duasFull": "Invocations du Prophète ﷺ"
   },
   "hero": {
     "label": "Verset du jour",
@@ -258,7 +260,8 @@
     "hintMorning": "matin",
     "adhkar": "Adhkar",
     "goPage": "Moshaf, page {{n}}",
-    "sunan": "Sunnahs"
+    "sunan": "Sunnahs",
+    "duas": "Douas"
   },
   "footer": {
     "about": "À propos",
@@ -516,6 +519,27 @@
     "read": "Lire dans le Coran",
     "openSource": "Ouvrir la source du hadith",
     "note": "Les hadiths viennent de Sahih al-Bukhari et de Sahih Muslim, et des Sunan d’Abu Dawud, at-Tirmidhi, an-Nasa’i et Ibn Majah quand Al-Albani les a jugés sahih ou hasan. Ils sont tels qu’ils sont dans les livres. Quand un autre des savants cités en a jugé un faible, nous le disons en dessous. Quelques-uns viennent d’autres livres, repris de HadeethEnc.com et de Mishkat al-Masabih, avec leur source. Les titres et les courtes explications sont de nous, pour en faciliter la lecture. Pour les règles, interrogez les gens de science."
+  },
+  "duas": {
+    "title": "Invocations du Prophète ﷺ",
+    "subtitle": "Les invocations transmises de lui, chacune avec son hadith, sa source et son degré.",
+    "metaDescription": "Invocations authentiques du Prophète ﷺ : invocations complètes, pardon, détresse et soucis, subsistance et dettes, guérison, prière et voyage, chacune avec son sens, son hadith et son degré.",
+    "categoryMetaDescription": "{{title}} : {{about}} Invocations du Prophète ﷺ, chacune avec son sens, son hadith, son livre et son numéro.",
+    "ofTheDay": "Invocation du jour",
+    "open": "Ouvrir l’invocation",
+    "subjects": "Thèmes",
+    "search": "Chercher dans les invocations",
+    "none": "Aucune invocation avec ces mots",
+    "noneHint": "Essayez un autre mot, par exemple détresse, dette ou pardon.",
+    "showAll": "Voir toutes les invocations",
+    "count_one": "{{n}} invocation",
+    "count_many": "{{n}} invocations",
+    "count_other": "{{n}} invocations",
+    "hadith": "Le hadith",
+    "copy": "Copier l’invocation et sa source",
+    "copied": "Invocation et source copiées",
+    "share": "Partager cette invocation",
+    "note": "Les invocations viennent de Sahih al-Bukhari et de Sahih Muslim, et des Sunan d’Abu Dawud, at-Tirmidhi, an-Nasa’i et Ibn Majah quand Al-Albani les a jugées sahih ou hasan. Elles sont telles qu’elles sont dans les livres. Quand un autre des savants cités en a jugé une faible, nous le disons en dessous. Deux viennent d’autres livres, avec leur source. Les titres et les courtes explications sont de nous, ainsi que le sens de quelques invocations que les livres traduits laissent en arabe ou qui n’ont pas d’édition française."
   },
   "image": {
     "template": "Modèle",

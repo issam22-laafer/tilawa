@@ -27,6 +27,8 @@ const Adhkar = lazyNow(() => import("@/routes/Adhkar"));
 const AdhkarCategory = lazyNow(() => import("@/routes/AdhkarCategory"));
 const Sunan = lazyNow(() => import("@/routes/Sunan"));
 const SunanCategory = lazyNow(() => import("@/routes/SunanCategory"));
+const Duas = lazyNow(() => import("@/routes/Duas"));
+const DuasSubject = lazyNow(() => import("@/routes/DuasSubject"));
 const Habits = lazyNow(() => import("@/routes/Habits"));
 const Tasbih = lazyNow(() => import("@/routes/Tasbih"));
 const Library = lazyNow(() => import("@/routes/Library"));
@@ -217,6 +219,8 @@ export default function App() {
         <Route path="adhkar/:slug" element={<AdhkarCategory />} />
         <Route path="sunan" element={<Sunan />} />
         <Route path="sunan/:slug" element={<SunanCategory />} />
+        <Route path="duas" element={<Duas />} />
+        <Route path="duas/:slug" element={<DuasSubject />} />
         <Route path="tasbih" element={<Tasbih />} />
         <Route path="habits" element={<Habits />} />
         <Route path="library" element={<Library />} />

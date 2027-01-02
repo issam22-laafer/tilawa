@@ -18,26 +18,27 @@ for (const c of sunan) {
   assert.ok(GROUPS.includes(c.group), `${c.slug}: group`);
   assert.equal(new Set(c.items.map((x) => x.id)).size, c.items.length, `${c.slug}: two sunnahs share an address`);
   for (const x of [c, ...c.items]) for (const field of x === c ? ["title", "about"] : ["title", "how"]) for (const l of ["ar", "en", "fr"]) assert.ok(x[field][l]?.trim(), `${c.slug}/${x.id ?? ""}: no ${field} in ${l}`);
-  for (const x of c.items) {
-    const at = `${c.slug}/${x.id}`;
-    all.push(c.slug);
-    if (x.source) {
-      assert.ok(!x.book && x.text && /^https:/.test(x.source.url), `${at}: source`);
-      for (const f of ["name", "site", "grade"]) for (const l of ["ar", "en", "fr"]) assert.ok(x.source[f][l], `${at}: no ${f} in ${l}`);
-      checkText(x, at);
-      continue;
-    }
-    const section = sections[x.book]?.find((s) => s.n === x.section);
-    assert.ok(section && x.number >= section.first && x.number <= section.last, `${at}: ${x.book} ${x.number} isn't in its section ${x.section}`);
-    assert.ok(x.text && x.en && (x.fr || x.book === "tirmidhi"), `${at}: a text is missing`);
-    const sahih = ["bukhari", "muslim"].includes(x.book);
-    assert.equal(!x.grades, sahih, `${at}: grades`);
-    if (x.grades) {
-      assert.match(x.grades.find(([name]) => name.includes("Albani"))?.[1] ?? "", /^(Hasan|Sahih)\b/i, `${at}: graded neither sahih nor hasan`);
-      assert.equal(x.grades.some(([, g]) => /da.?if|munkar|mawdu|shadh|weak/i.test(g)), x.differ === true, `${at}: the reader must be told when scholars differ`);
-    }
+  for (const x of c.items) all.push(c.slug);
+  for (const x of c.items) checkItem(x, `${c.slug}/${x.id}`);
+}
+/** One hadith: where it is in the six books and how it is graded, or its source when it is from another book. */
+function checkItem(x, at) {
+  if (x.source) {
+    assert.ok(!x.book && x.text && /^https:/.test(x.source.url), `${at}: source`);
+    for (const f of ["name", "site", "grade"]) for (const l of ["ar", "en", "fr"]) assert.ok(x.source[f][l], `${at}: no ${f} in ${l}`);
     checkText(x, at);
+    return;
   }
+  const section = sections[x.book]?.find((s) => s.n === x.section);
+  assert.ok(section && x.number >= section.first && x.number <= section.last, `${at}: ${x.book} ${x.number} isn't in its section ${x.section}`);
+  assert.ok(x.text && x.en && (x.fr || x.book === "tirmidhi"), `${at}: a text is missing`);
+  const sahih = ["bukhari", "muslim"].includes(x.book);
+  assert.equal(!x.grades, sahih, `${at}: grades`);
+  if (x.grades) {
+    assert.match(x.grades.find(([name]) => name.includes("Albani"))?.[1] ?? "", /^(Hasan|Sahih)\b/i, `${at}: graded neither sahih nor hasan`);
+    assert.equal(x.grades.some(([, g]) => /da.?if|munkar|mawdu|shadh|weak/i.test(g)), x.differ === true, `${at}: the reader must be told when scholars differ`);
+  }
+  checkText(x, at);
 }
 function checkText(x, at) {
   assert.ok(!/["\u200e\u200f<>{}]|«\s*\.?\s*»| {2}/.test(x.text), `${at}: marks left in the text`);
@@ -58,3 +59,27 @@ assert.deepEqual([...new Set(sunan.map((c) => c.group))].sort(), [...GROUPS].sor
 const refs = sunan.flatMap((c) => c.items.map((x) => `${c.slug} ${x.book} ${x.number}`));
 assert.equal(new Set(refs).size, refs.length, "one hadith twice on a page");
 console.log(`sunan ok: ${sunan.length} subjects, ${all.length} sunnahs`);
+
+// The du'as (src/data/duas.json): the same, and each with its own words and what they mean.
+const duas = read("src/data/duas.json");
+assert.equal(new Set(duas.map((c) => c.slug)).size, duas.length, "two subjects of du'as share an address");
+let count2 = 0;
+for (const c of duas) {
+  assert.equal(new Set(c.items.map((x) => x.id)).size, c.items.length, `${c.slug}: two du'as share an address`);
+  for (const l of ["ar", "en", "fr"]) assert.ok(c.title[l] && c.about[l], `${c.slug}: no title in ${l}`);
+  for (const x of c.items) {
+    const at = `duas/${c.slug}/${x.id}`;
+    count2++;
+    for (const l of ["ar", "en", "fr"]) assert.ok(x.title[l]?.trim() && x.how[l]?.trim(), `${at}: no title in ${l}`);
+    checkItem(x, at);
+    assert.ok(x.say?.length, `${at}: which words are the du'a?`);
+    for (const l of ["en", "fr"]) {
+      const m = x.mean[l];
+      assert.ok(m?.trim() && !/[\u0621-\u064a]/.test(m), `${at}: no meaning in ${l}`);
+      assert.equal(count(m, "«"), count(m, "»"), `${at}: a quote isn't closed in ${l}`);
+    }
+  }
+}
+// data.ts, duaOfDay: steps of 37.
+assert.equal(new Set(Array.from({ length: count2 }, (_, i) => (i * 37) % count2)).size, count2, "the du'a of the day skips some");
+console.log(`duas ok: ${duas.length} subjects, ${count2} du'as`);
