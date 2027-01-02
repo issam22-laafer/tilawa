@@ -9,12 +9,13 @@ import { useReciterLibrary } from "@/lib/api/mp3quran";
 import { nameMatches, normalizeArabic } from "@/lib/arabic-normalize";
 import { useNumber } from "@/lib/format";
 import { usePlayer } from "./store";
-import { setReciter, useDefaultReciterId } from "./engine";
+import { lacksPlaying, setReciter, useDefaultReciterId } from "./engine";
 import { CURATED, reciterName, WARSH, type Reciter } from "./reciters";
 import { followsAyah } from "./follow";
 import { compareMoshaf, isHafs, isWarsh } from "./choose";
 import { useSettings } from "@/features/settings/store";
 import { Chip } from "@/components/ui/Chip";
+import { toast } from "@/components/ui/Toast";
 import { useDownloads } from "@/lib/offline";
 import { LoadErrorOrOffline } from "@/components/ui/OfflineNote";
 import { Button } from "@/components/ui/Button";
@@ -127,6 +128,8 @@ export function ReciterPicker() {
   }, [mp3.data, current, favIds, house, warsh]);
 
   const pick = (r: Reciter) => {
+    // Said over the list, which stays open for another choice; the one in use stays in use.
+    if (lacksPlaying(r)) return void toast(t("player.missingSurah"));
     setReciter(r.id, r);
     set({ pickerOpen: false });
   };

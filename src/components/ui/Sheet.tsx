@@ -163,7 +163,8 @@ export function Sheet({ open, onOpenChange, title, children, variant = "side", h
           aria-modal={blocking ? true : undefined}
           tabIndex={-1}
           onEscapeKeyDown={keepOpenWhileClearing}
-          onInteractOutside={(e) => !blocking && e.preventDefault()}
+          // A notice over the sheet is closed by itself: a tap on it is not a tap outside (by then the notice may be off the page, so its own box is looked for).
+          onInteractOutside={(e) => (!blocking || (e.target as Element).closest(".toast-in")) && e.preventDefault()}
           // Focus a marked field, else the sheet itself — never the close button (its tooltip would pop open).
           onCloseAutoFocus={focus.onCloseAutoFocus}
           onOpenAutoFocus={(e) => {

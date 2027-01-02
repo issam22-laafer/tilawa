@@ -648,6 +648,9 @@ export function setVolume(volume: number) {
   audio.volume = volume;
 }
 
+/** In the full player: whether `r` has no recording of the surah playing there, so that choosing it would change nothing heard. */
+export const lacksPlaying = (r: Reciter, s = get()) => s.expanded && !!s.surah && s.status !== "idle" && !hasSurah(r, s.surah);
+
 /**
  * Make `id` the default reciter. What is loaded switches to it when it was playing the default, or when the
  * choice is made from the full player ("Change reciter"); a recording opened from Listen keeps playing otherwise.
